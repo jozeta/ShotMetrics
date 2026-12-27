@@ -59,7 +59,10 @@ func printCandidates(_ analysis: SoundAnalysis, correct: [Double]) {
     }
 }
 
+/// The made-up runs have splits down to 0.10 s, and this measures if they are heard. The app offers splits that fast
+/// as uncertain shots.
 func reportSynthetic(name: String, noisy: Bool) {
+    let detector = SignalShotDetector(fastestSplit: 0)
     var report = DetectionReport()
     var beeps = 0
     let seeds = UInt64(1)...40

@@ -5,6 +5,7 @@
 struct ShotPicker {
     let analysis: SoundAnalysis
     let settings: DetectionSettings
+    let fastestSplit: Double
 
     func pick(startingAt chosenBeep: AudioPosition?) -> DetectionResult {
         let found = analysis.beepCandidates.map { DetectedSound(position: $0.position, confidence: $0.confidence) }
@@ -16,12 +17,25 @@ struct ShotPicker {
         let judged = judge(candidates)
         // At 0.5 a sound needs a confidence of 0.5.
         let limit = 0.95 - 0.9 * min(max(settings.sensitivity, 0), 1)
+        let shots = withoutTooFastSplits(judged.filter { $0.confidence >= limit })
+        let counted = Set(shots.map(\.position))
         return DetectionResult(
             beep: found.first,
             otherBeeps: Array(found.dropFirst()),
-            shots: judged.filter { $0.confidence >= limit },
-            uncertainShots: judged.filter { $0.confidence < limit && $0.confidence >= limit * 0.3 }
+            shots: shots,
+            uncertainShots: judged.filter { !counted.contains($0.position) && $0.confidence >= limit * 0.3 }
         )
+    }
+
+    /// Leaves out sounds that follow the last counted shot too closely. The first of them counts, because a shot comes
+    /// before the noises it causes.
+    private func withoutTooFastSplits(_ sounds: [DetectedSound]) -> [DetectedSound] {
+        var kept: [DetectedSound] = []
+        for sound in sounds {
+            if let last = kept.last, Self.seconds(from: last.position, to: sound.position) < fastestSplit { continue }
+            kept.append(sound)
+        }
+        return kept
     }
 
     /// The beep's own start and end are sudden sounds too, so the run starts when the beep has ended.

@@ -7,8 +7,9 @@ private func seconds(_ position: AudioPosition) -> Double {
     Double(position.sampleIndex) / Double(position.sampleRate)
 }
 
+/// Counts every split that can be heard, because these tests are about what the detector can tell apart.
 private func detect(_ run: SyntheticRun, _ settings: DetectionSettings = .init()) -> DetectionResult {
-    let detector = SignalShotDetector()
+    let detector = SignalShotDetector(fastestSplit: 0)
     return detector.pickMarkers(from: detector.analyse(run.audio), settings: settings)
 }
 
@@ -76,6 +77,17 @@ struct SyntheticDetectionTests {
             // The exact start may be a few milliseconds from where the sound was measured.
             #expect(zip(times, times.dropFirst()).allSatisfy { $1 - $0 > 0.065 }, "seed \(seed)")
         }
+    }
+
+    /// Splits this fast are nearly always a shot and another noise, so the user decides.
+    @Test func veryFastSplitsAreOfferedAsUncertain() {
+        let run = SyntheticRun(seed: 24, shotSeconds: [2, 2.11, 3, 3.16, 4, 4.1, 4.2])
+        let detector = SignalShotDetector()
+        let result = detector.pickMarkers(from: detector.analyse(run.audio), settings: .init())
+        func times(_ sounds: [DetectedSound]) -> [Int] { sounds.map { Int((seconds($0.position) * 100).rounded()) } }
+        // The third of the quick ones is far enough from the last one that counted.
+        #expect(times(result.shots) == [200, 300, 316, 400, 420])
+        #expect(times(result.uncertainShots) == [211, 410])
     }
 
     @Test func soundsBeforeTheBeepAreNotShots() {

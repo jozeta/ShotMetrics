@@ -68,6 +68,7 @@ Changing them never undoes what you have corrected yourself.
 1. Tap **+** and choose a video from Photos or Files. The original is copied and never changed.
 2. The start beep, every shot and the splits are listed. Tap one to see that moment in the video.
 3. Swipe left on a sound that wasn't a shot to delete it. Under **Uncertain**, add the sounds that were shots.
+   Sounds less than 0.13 s after a shot always end up there.
 4. If the wrong tone was used as the start, choose **Use another beep**.
 
 **Measure how accurate detection is** on your own recordings: see [Fixtures/Range/README.md](Fixtures/Range/README.md).

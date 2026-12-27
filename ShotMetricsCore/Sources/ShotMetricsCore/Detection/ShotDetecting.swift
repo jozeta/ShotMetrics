@@ -59,7 +59,14 @@ public struct DetectionResult: Hashable, Sendable {
 
 /// Detection by signal processing: sudden changes for the shots, a steady tone for the beep.
 public struct SignalShotDetector: ShotDetecting {
-    public init() {}
+    /// In seconds. A sound that follows a counted shot more closely than this is offered as uncertain instead.
+    private let fastestSplit: Double
+
+    /// - Parameter fastestSplit: the fastest split checked by hand so far is 0.134 s, while many false shots
+    ///   come sooner than that after a real one.
+    public init(fastestSplit: Double = 0.13) {
+        self.fastestSplit = fastestSplit
+    }
 
     public func analyse(_ audio: MonoAudio) -> SoundAnalysis {
         // One damaged value would spread through every calculation that touches it.
@@ -74,6 +81,6 @@ public struct SignalShotDetector: ShotDetecting {
     public func pickMarkers(
         from analysis: SoundAnalysis, settings: DetectionSettings, startingAt beep: AudioPosition?
     ) -> DetectionResult {
-        ShotPicker(analysis: analysis, settings: settings).pick(startingAt: beep)
+        ShotPicker(analysis: analysis, settings: settings, fastestSplit: fastestSplit).pick(startingAt: beep)
     }
 }
