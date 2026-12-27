@@ -18,6 +18,10 @@ All notable changes to ShotMetrics are listed here, newest first.
 - Added an editor: a waveform you can zoom, markers you can drag or nudge by milliseconds, looping, slow playback, trimming,
   and undo for every change.
 - Added scoring of each shot, with points, hit factor, power factor, penalties and official time.
+- Added the overlay: time, splits, scores and names drawn in the video, with five templates and your own, and a designer where
+  you move, resize, turn and style each element. **Show scores** decides whether each split has its score.
+- Added export for Messages, Instagram, TikTok and YouTube, with a choice of shape, resolution and format, saving to Photos,
+  sharing, and the shots as a table (CSV). Date and place are left out unless you include them.
 - Added `shotmetrics-report`, which measures how accurate detection is.
 - Removed the MIT license: ShotMetrics will be a paid app, all rights reserved.
 

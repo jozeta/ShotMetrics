@@ -9,7 +9,7 @@ you share the video with your friends from Photos or Messages.
 It's for IPSC shooters who want to see what they did during each split, without matching a shot timer's list to
 the footage by hand.
 
-**Version:** 0.1.0 · **Status:** early development. It records and imports videos, and you can correct and score the shots, but it can't draw on the video yet. Recording has not been tried on a real iPhone. Started 2026-12-27.
+**Version:** 0.1.0 · **Status:** early development. It records and imports videos, and you can correct and score the shots, design the overlay and export the finished video. Recording, the live preview of the overlay and exporting have not been tried on a real iPhone. Started 2026-12-27.
 
 ## What's new
 
@@ -28,13 +28,17 @@ the footage by hand.
   <tr>
     <td align="center"><img src="docs/screenshots/recording.png" alt="Recording a run" width="260"><br>While filming: clock, shot count and last split (simulator, which has no camera picture)</td>
     <td align="center"><img src="docs/screenshots/details.png" alt="Score details" width="260"><br>Division, power factor, penalties and official time</td>
+    <td align="center"><img src="docs/screenshots/designer.png" alt="Designing the overlay" width="260"><br>The overlay designer, with the switch for scores (drawn test video)</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/templates.png" alt="Templates" width="260"><br>Five templates, and your own below them</td>
+    <td align="center"><img src="docs/screenshots/export.png" alt="Export settings" width="260"><br>Export: what the video is for, shape, resolution and size</td>
+    <td align="center"><img src="docs/screenshots/exported-frame.png" alt="A frame of an exported video" width="260"><br>A frame of an exported video, with time, split and score</td>
   </tr>
 </table>
 
 ## Planned features
 
-- **Design the overlay** from templates or from scratch
-- **Export** for Photos, Messages, Instagram, TikTok and YouTube
 - **Library** of saved sessions, with trends over time
 - **Compare** two runs, side by side or as a ghost
 - **Slow motion and highlights**
@@ -73,6 +77,30 @@ Each recording has its own detection settings, at the bottom of its Times screen
 | Echo filter | 50 % | Higher removes more of the duller sounds that closely follow a shot |
 
 Changing them never undoes what you have corrected yourself.
+
+The overlay is set per video, under **Overlay**:
+
+| Setting | Default | What it does |
+|---|---|---|
+| Template | Split list | Minimal, Broadcast, Split list, Score focus, Social vertical, or one of your own |
+| Show scores | On | Writes A, C, D, M (miss), NS (no-shoot), ST (steel) or + (extra) after each split. Shots without a score show nothing extra |
+| Show safe area | On | A dashed line around what social apps don't cover with their own buttons. Approximate, and never in the video |
+| Look, per element | From the template | Font, weight, alignment, colours, opacity, corners, space, outline and shadow |
+| Timing, per element | From the template | Always, from the beep, or briefly after each shot; no animation, fade or pop |
+| Place, per element | From the template | Position, size, rotation and layer. Each shape of video has its own layout |
+
+The export is also set per video, under **Export**:
+
+| Setting | Default | What it does |
+|---|---|---|
+| Made for | Messaging | Messaging: 720p, at most 30 frames per second. Instagram and TikTok: 9:16, 1080p. YouTube: 4K in HEVC. Each can be changed below |
+| Overlay | On | Off exports the video without anything on it |
+| Shape | Original | 9:16, 4:5, 1:1 or 16:9, either filled and cropped where you choose, or with everything shown |
+| Resolution | 720p | 720p, 1080p or 4K. A video is never enlarged; the app tells you when the recording is smaller |
+| Format | H.264 | H.264 plays everywhere, HEVC gives smaller files |
+| Include date and place | Off | Off, the file doesn't say when, where or with what phone it was filmed |
+
+Exports have at most 60 frames per second and standard colours, also when the recording is in HDR.
 
 ## How to
 
@@ -119,6 +147,25 @@ Points and hit factor are shown when every shot has a score.
 
 **Trim the video**: put the place under the white line and choose **Start the video here** or **End the video here** in
 the **⋯** menu. The original is kept whole.
+
+**Design the overlay**
+
+1. Tap **Overlay** under the times, then **Templates** to start from a design.
+2. Drag an element in the video to move it. It snaps to the middle and to other elements. Pinch to resize and turn it,
+   or use the round handle. Tap an element to change its look, timing and place.
+3. **Add** puts in more: shooter, division, stage, date, points, hit factor, free text or your own logo.
+4. To hide the scores of the shots, turn off **Show scores**. Totals, such as hits by zone, are hidden with their own eye.
+5. To use the design again, choose **Templates** and **Save this overlay as a template**.
+
+**Export and share**
+
+1. Tap **Export**, choose what the video is for, and tap **Export video**. The size is shown above the button.
+2. Tap **Share** for Messages and other apps, or **Save to Photos**.
+
+Keep the app open while it exports. If you leave it, the export starts over when you come back.
+
+**Get the shots as a table**: tap **Share the shots as a table (CSV)** at the bottom of **Export**. Numbers are written as in
+your phone's region.
 
 **Measure how accurate detection is** on your own recordings: see [Fixtures/Range/README.md](Fixtures/Range/README.md).
 

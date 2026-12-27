@@ -257,21 +257,57 @@ call, force-quitting while recording, and sound and picture in sync.
 
 ## Phase 5: Overlay and export
 
-- [ ] 5.1 Overlay model: elements, style, timing, relative positions, layout per aspect ratio
-- [ ] 5.2 `OverlayScene` with tests for every element
-- [ ] 5.3 `OverlayRenderer` with monospaced digits
-- [ ] 5.4 Compositor in the player, refreshing a paused frame after an edit
-- [ ] 5.5 Export: aspect ratio, fit, fill, crop, presets, no silent upscaling
-- [ ] 5.6 Test that a preview frame and an exported frame show the same overlay
-- [ ] 5.7 Five templates, and saving, duplicating and renaming your own
-- [ ] 5.8 Designer: move, resize, rotate, snapping, guides, safe areas, undo
-- [ ] 5.9 Animations, and Reduce Motion in the app's own interface
-- [ ] 5.10 Progress, cancel, estimated size, going to the background, disk full
-- [ ] 5.11 Metadata removal, save to Photos, share sheet, CSV with escaped cells
+- [x] 5.1 Overlay model: elements, style, timing, relative positions, layout per aspect ratio
+- [x] 5.2 `OverlayScene` with tests for every element
+- [x] 5.3 `OverlayRenderer` with monospaced digits
+- [x] 5.4 Compositor in the player, refreshing a paused frame after an edit
+- [x] 5.5 Export: aspect ratio, fit, fill, crop, presets, no silent upscaling
+- [x] 5.6 Test that a preview frame and an exported frame show the same overlay
+- [x] 5.7 Five templates, and saving, duplicating and renaming your own
+- [x] 5.8 Designer: move, resize, rotate, snapping, guides, safe areas, undo
+- [x] 5.9 Animations, and Reduce Motion in the app's own interface
+- [x] 5.10 Progress, cancel, estimated size, going to the background, disk full
+- [x] 5.11 Metadata removal, save to Photos, share sheet, CSV with escaped cells
 
 **Done when:** the UI test runs from import to export, and Johan has sent one export through Messages and one to
 Instagram and found the text readable. This is the first version that covers the original goal: splits in a
 video that can be shared.
+
+**Status:** built, and the UI test runs from import to export. The rest of "done when" needs an iPhone.
+
+**Found out**
+
+- The iOS 27 simulator's `AVPlayer` fails (-11800, -12784) with any video composition, also Apple's own
+  `videoComposition(withPropertiesOf:)`. The image generator and the export work there. In a player on a Mac the same
+  compositor plays at full speed and redraws a paused frame.
+- The safe areas come from advertising guides, not from Instagram or TikTok, and the guides disagree (20 to 40 % at the bottom).
+
+**Decisions**
+
+- Split list is the default overlay and Messaging the default export, since the goal is splits in a video sent to friends.
+- Each split has its score, controlled by one switch per overlay, on by default and kept in own templates. The switch also
+  hides "Last hit". Totals are elements of their own. A score whose colour can't be read on its box gets the colour of the text.
+- A template replaces the whole overlay, so choosing one that comes with the app turns the scores on again.
+- HDR recordings are exported in standard colours (BT.709), and at most 60 frames per second (30 for Messaging).
+- An export starts over if the app is left. Continuing in the background needs iOS 26 and may not get the GPU.
+- Undo in the designer covers what was done there. Export settings are saved but not undone.
+- Own templates are files outside the database. A session has its own copy, so changing a template changes no old video.
+- Logos that are no longer used are not deleted yet.
+
+**To check on an iPhone**
+
+- [ ] The overlay is visible in the editor, designer and export screen, follows playback smoothly, also with 4K and 60 fps
+- [ ] A change made while paused is seen at once
+- [ ] Move, pinch, turn and the round handle with fingers
+- [ ] Export of a 4K recording: how long it takes, heat, and that sound and picture stay together
+- [ ] An HDR recording looks right after export
+- [ ] Leave the app during an export and come back
+- [ ] Save to Photos, both allowed and not allowed
+- [ ] Send one export through Messages and one to Instagram: is the text readable, and clear of Instagram's buttons?
+- [ ] A logo with a transparent background
+- [ ] The shot table opened in Excel or Numbers, with å, ä and ö
+- [ ] VoiceOver in the designer
+- [ ] All of it on iOS 18, which couldn't be tested here
 
 ## Phase 6: Library and trends
 
