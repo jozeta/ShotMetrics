@@ -81,6 +81,19 @@ final class ImportAndResultsTests {
         #expect(times(model) == [50, 75, 160, 185])
     }
 
+    /// Without a beep there are no times, but the shots must not disappear from the screen.
+    @Test func shotsWithoutATimeAreStillListed() async throws {
+        let (_, model) = try await openedSample()
+        #expect(model.shotsWithoutTime.isEmpty)
+        let shots = model.document.markers.shots
+        #expect(ResultsModel.shotsWithoutTime(in: MarkerTrack(shots: shots)) == shots)
+
+        // A beep between the second and the third shot.
+        var track = MarkerTrack(shots: shots)
+        track.setBeep(at: try #require(model.document.audio?.position(atAssetSeconds: 3)))
+        #expect(ResultsModel.shotsWithoutTime(in: track) == Array(shots.prefix(2)))
+    }
+
     @Test func aMissingVideoIsReported() async throws {
         let session = try store.createSession()
         let model = ResultsModel(session: session, store: store, analyser: analyser)

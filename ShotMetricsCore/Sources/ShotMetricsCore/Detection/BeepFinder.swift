@@ -38,7 +38,21 @@ struct BeepFinder {
             }
             frame = last + 1
         }
-        return candidates.sorted { $0.confidence > $1.confidence }
+        return Self.ranked(candidates)
+    }
+
+    /// The most likely first. Of signals that are about equally clear, the earliest one started the run. A later one
+    /// is the par time, or the next shooter's start.
+    private static func ranked(_ candidates: [BeepCandidate]) -> [BeepCandidate] {
+        var ranked = candidates.sorted { $0.confidence > $1.confidence }
+        guard let clearest = ranked.first?.confidence else { return [] }
+        let start = ranked.indices
+            .filter { ranked[$0].confidence >= clearest - 0.15 }
+            .min { ranked[$0].position < ranked[$1].position }
+        if let start {
+            ranked.insert(ranked.remove(at: start), at: 0)
+        }
+        return ranked
     }
 
     private struct Tone {
@@ -48,8 +62,10 @@ struct BeepFinder {
 
     private func measureTones() -> [Tone] {
         // Tones up to about 1 kHz are included in the comparison, so that a voice doesn't look like a pure tone.
-        guard let compared = analyser.bins(from: 1_000, to: Self.tones.high),
-              let allowed = analyser.bins(from: Self.tones.low, to: Self.tones.high) else { return [] }
+        // Sound of low quality can't hold the highest tones, but most timers are below them.
+        let highest = min(Self.tones.high, Double(audio.timeline.sampleRate) / 2)
+        guard let compared = analyser.bins(from: 1_000, to: highest),
+              let allowed = analyser.bins(from: Self.tones.low, to: highest) else { return [] }
         var powers = [Float](repeating: 0, count: analyser.windowLength / 2)
         return stride(from: 0, to: audio.samples.count, by: step).map { start in
             analyser.powers(of: audio.samples, from: start, into: &powers)

@@ -114,6 +114,28 @@ struct SyntheticDetectionTests {
         #expect(result.otherBeeps.map { seconds($0.position).rounded() } == [1])
     }
 
+    /// A timer with a par time gives the same signal again at the end of the run.
+    @Test func theFirstOfTwoEqualBeepsStartsTheRun() {
+        var samples = SyntheticRun(seed: 62, beepSeconds: 1, shotSeconds: [2.5, 3, 5]).audio.samples
+        var random = SeededRandom(seed: 63)
+        for offset in 0..<19_200 {
+            // The first signal has a little more noise around it, so the second one is slightly purer.
+            samples[48_000 + offset] += .random(in: -0.03...0.03, using: &random)
+            samples[192_000 + offset] += 0.15 * Float(sin(2 * Double.pi * 2_300 * Double(offset) / 48_000))
+        }
+        let detector = SignalShotDetector()
+        let audio = MonoAudio(samples: samples, timeline: AudioTimeline(sampleRate: 48_000, trackStartSeconds: 0))
+        let result = detector.pickMarkers(from: detector.analyse(audio), settings: .init())
+        #expect(result.beep.map { seconds($0.position).rounded() } == 1)
+        #expect(result.otherBeeps.map { seconds($0.position).rounded() } == [4])
+    }
+
+    @Test func findsTheBeepInLowQualitySound() throws {
+        let run = SyntheticRun(seed: 64, sampleRate: 8_000, beepSeconds: 1, shotSeconds: [2.5, 3])
+        let beep = try #require(detect(run).beep)
+        #expect(abs(seconds(beep.position) - 1) < 0.01)
+    }
+
     @Test func choosingAnotherBeepChangesWhichShotsCount() throws {
         let run = SyntheticRun(seed: 71, beepSeconds: 3, shotSeconds: [1.5, 4.5, 4.8])
         let detector = SignalShotDetector()

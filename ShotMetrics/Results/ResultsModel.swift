@@ -62,6 +62,17 @@ final class ResultsModel {
         }
     }
 
+    /// Shots that can't be timed, because there is no beep or because they came before it.
+    var shotsWithoutTime: [Shot] {
+        Self.shotsWithoutTime(in: document.markers)
+    }
+
+    static func shotsWithoutTime(in track: MarkerTrack) -> [Shot] {
+        guard let timing = RunTiming(track) else { return track.shots }
+        let early = Set(timing.shotsBeforeBeep)
+        return track.shots.filter { early.contains($0.id) }
+    }
+
     // MARK: Changes
 
     func saveSettings() {

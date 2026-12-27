@@ -13,11 +13,10 @@ struct ResultsView: View {
             .background(Theme.background)
             .navigationTitle("Times")
             .navigationBarTitleDisplayMode(.inline)
-            .task {
-                await model.load()
-                if let video = model.video, player.currentItem == nil {
-                    player.replaceCurrentItem(with: AVPlayerItem(url: video))
-                }
+            .task { await model.load() }
+            // Also covers a video that was only found after trying again.
+            .onChange(of: model.video) { _, video in
+                player.replaceCurrentItem(with: video.map(AVPlayerItem.init(url:)))
             }
             .onDisappear { player.pause() }
             .alert(
@@ -63,7 +62,10 @@ struct ResultsView: View {
         List {
             Group {
                 summary
-                shots
+                if model.document.markers.beep != nil {
+                    shots
+                }
+                shotsWithoutTime
                 uncertainShots
                 settings
             }
@@ -111,6 +113,24 @@ struct ResultsView: View {
             Text("Shots: \(model.document.timing?.shots.count ?? 0)")
         } footer: {
             Text("Tap a shot to see it in the video. Swipe left to delete it.")
+        }
+    }
+
+    @ViewBuilder private var shotsWithoutTime: some View {
+        let shots = model.shotsWithoutTime
+        if !shots.isEmpty {
+            Section {
+                ForEach(shots) { shot in
+                    TimeButton(title: Text("Shot"), detail: clock(shot.marker.position)) { show(shot.marker.position) }
+                        .swipeActions {
+                            Button("Delete", role: .destructive) { model.removeShot(shot.id) }
+                        }
+                }
+            } header: {
+                Text("Shots without a time: \(shots.count)")
+            } footer: {
+                Text("Shown by where they are in the video.")
+            }
         }
     }
 

@@ -9,7 +9,7 @@ import AVFoundation
 /// it safe to mark the class as `@unchecked Sendable`.
 final class TestRecorder: NSObject, @unchecked Sendable {
     enum Problem: Error {
-        case noPermission, noCamera, cannotRecord
+        case noPermission, noCamera, cannotRecord, nothingRecorded
     }
 
     let session = AVCaptureSession()
@@ -20,7 +20,9 @@ final class TestRecorder: NSObject, @unchecked Sendable {
     private var videoInput: AVAssetWriterInput?
     private var audioInput: AVAssetWriterInput?
     private var hasStarted = false
-    private var droppedBuffers = 0
+    private var hasReportedFailure = false
+    /// Called once per recording if writing fails, for example when the storage is full.
+    private var onFailure: (@Sendable (String) -> Void)?
 
     static let folder = URL.documentsDirectory.appending(path: "TestRecordings")
 
@@ -32,16 +34,25 @@ final class TestRecorder: NSObject, @unchecked Sendable {
         return try await onQueue { try self.configure(usesMeasurementMode: usesMeasurementMode) }
     }
 
-    func start(named name: String) async throws {
-        try await onQueue { try self.startWriting(named: name) }
+    func start(named name: String, onFailure: @escaping @Sendable (String) -> Void) async throws {
+        try await onQueue {
+            try self.startWriting(named: name)
+            self.onFailure = onFailure
+        }
     }
 
     func stop() async throws -> URL {
         let finished = try await onQueue { () throws -> FinishedWriter in
-            guard let writer = self.writer, self.hasStarted else { throw Problem.cannotRecord }
+            guard let writer = self.writer else { throw Problem.cannotRecord }
+            // Cleared whatever happens, so that the next recording can start.
+            self.writer = nil
+            guard self.hasStarted else {
+                writer.cancelWriting()
+                throw Problem.nothingRecorded
+            }
+            guard writer.status == .writing else { throw writer.error ?? Problem.cannotRecord }
             self.videoInput?.markAsFinished()
             self.audioInput?.markAsFinished()
-            self.writer = nil
             return FinishedWriter(writer: writer)
         }
         await finished.writer.finishWriting()
@@ -80,6 +91,10 @@ final class TestRecorder: NSObject, @unchecked Sendable {
                 try audioSession.setPreferredInput(phoneMicrophone)
             }
             try audioSession.setActive(true)
+        } else {
+            // The capture session sets the category and the microphone, but nothing says that it resets the mode.
+            try audioSession.setCategory(.playAndRecord, mode: .default)
+            try audioSession.setPreferredInput(nil)
         }
 
         if session.inputs.isEmpty {
@@ -135,13 +150,20 @@ final class TestRecorder: NSObject, @unchecked Sendable {
         videoInput = video
         audioInput = audio
         hasStarted = false
-        droppedBuffers = 0
+        hasReportedFailure = false
     }
 }
 
 extension TestRecorder: AVCaptureVideoDataOutputSampleBufferDelegate, AVCaptureAudioDataOutputSampleBufferDelegate {
     func captureOutput(_ output: AVCaptureOutput, didOutput buffer: CMSampleBuffer, from connection: AVCaptureConnection) {
-        guard let writer, writer.status == .writing else { return }
+        guard let writer else { return }
+        guard writer.status == .writing else {
+            if !hasReportedFailure {
+                hasReportedFailure = true
+                onFailure?(writer.error?.localizedDescription ?? "unknown error")
+            }
+            return
+        }
         let isVideo = output === videoOutput
         if !hasStarted {
             // The first picture sets the start, so that the file doesn't open with a black screen.
@@ -150,8 +172,9 @@ extension TestRecorder: AVCaptureVideoDataOutputSampleBufferDelegate, AVCaptureA
             hasStarted = true
         }
         guard let input = isVideo ? videoInput : audioInput else { return }
-        if !input.isReadyForMoreMediaData || !input.append(buffer) {
-            droppedBuffers += 1
+        // A failed append changes the writer's status, which the next buffer reports.
+        if input.isReadyForMoreMediaData {
+            input.append(buffer)
         }
     }
 }

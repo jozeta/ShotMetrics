@@ -30,6 +30,25 @@ struct PickedVideo: Transferable {
 
     /// For the Files app, which gives access to its file only between these two calls.
     static func copyFromFiles(_ url: URL) async throws -> PickedVideo {
+        let coordinator = Coordinator()
+        return try await withTaskCancellationHandler {
+            try await withCheckedThrowingContinuation { continuation in
+                // Waiting for a download would otherwise block a thread that other tasks need.
+                DispatchQueue.global(qos: .userInitiated).async {
+                    continuation.resume(with: Result { try copy(url, with: coordinator.value) })
+                }
+            }
+        } onCancel: {
+            coordinator.value.cancel()
+        }
+    }
+
+    /// `cancel()` is documented as safe to call from any thread, and nothing else is shared.
+    private struct Coordinator: @unchecked Sendable {
+        let value = NSFileCoordinator()
+    }
+
+    private static func copy(_ url: URL, with coordinator: NSFileCoordinator) throws -> PickedVideo {
         let hasAccess = url.startAccessingSecurityScopedResource()
         defer {
             if hasAccess { url.stopAccessingSecurityScopedResource() }
@@ -37,7 +56,7 @@ struct PickedVideo: Transferable {
         // Coordinated reading downloads the file first if it is only in iCloud.
         var coordinationError: NSError?
         var result: Result<URL, any Error>?
-        NSFileCoordinator().coordinate(readingItemAt: url, error: &coordinationError) { readable in
+        coordinator.coordinate(readingItemAt: url, error: &coordinationError) { readable in
             result = Result { try copy(readable) }
         }
         if let coordinationError { throw coordinationError }

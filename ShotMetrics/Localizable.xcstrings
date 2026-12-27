@@ -221,6 +221,16 @@
         }
       }
     },
+    "Shot": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skott"
+          }
+        }
+      }
+    },
     "Shot %lld, %@ seconds, split %@": {
       "localizations": {
         "sv": {
@@ -231,12 +241,32 @@
         }
       }
     },
+    "Shots without a time: %lld": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skott utan tid: %lld"
+          }
+        }
+      }
+    },
     "Shots: %lld": {
       "localizations": {
         "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "Skott: %lld"
+          }
+        }
+      }
+    },
+    "Shown by where they are in the video.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visas efter var i videon de finns."
           }
         }
       }

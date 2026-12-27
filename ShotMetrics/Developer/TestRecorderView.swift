@@ -35,7 +35,12 @@ struct TestRecorderView: View {
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(isRecording)
         .task(id: usesMeasurementMode) { await prepare() }
-        .onDisappear { recorder.shutDown() }
+        // A phone on a tripod isn't touched, and locking would end the recording.
+        .onChange(of: isRecording) { UIApplication.shared.isIdleTimerDisabled = isRecording }
+        .onDisappear {
+            UIApplication.shared.isIdleTimerDisabled = false
+            recorder.shutDown()
+        }
     }
 
     private func prepare() async {
@@ -51,13 +56,16 @@ struct TestRecorderView: View {
 
     private func toggleRecording() async {
         isBusy = true
-        defer { isBusy = false }
+        defer {
+            isBusy = false
+            // Also after a failure, because the part that was written is kept.
+            listRecordings()
+        }
         do {
             if isRecording {
                 isRecording = false
                 let file = try await recorder.stop()
                 details = "Saved \(file.lastPathComponent)"
-                listRecordings()
             } else {
                 let style = Date.VerbatimFormatStyle(
                     format: """
@@ -68,7 +76,9 @@ struct TestRecorderView: View {
                 )
                 try await recorder.start(
                     named: "\(Date.now.formatted(style))-\(usesMeasurementMode ? "measurement" : "standard")"
-                )
+                ) { reason in
+                    Task { @MainActor in details = "RECORDING HAS STOPPED WORKING: \(reason). Tap Stop." }
+                }
                 isRecording = true
             }
         } catch {
