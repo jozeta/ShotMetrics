@@ -22,6 +22,8 @@ final class OverlayRenderer: Sendable {
         let style: OverlayStyle
         let height: Double
         let frame: CGSize
+        /// A part of the frame.
+        let widest: Double
     }
 
     private struct Drawing {
@@ -119,7 +121,9 @@ final class OverlayRenderer: Sendable {
         // Added when the pictures are put together.
         style.opacity = 1
         let height = item.placement.size * min(frame.width, frame.height)
-        let key = Key(content: item.content, style: style, height: height, frame: frame)
+        // Beside another run, a text must not reach into its half.
+        let widest = min(item.maximumWidth ?? 1, Self.largestPart)
+        let key = Key(content: item.content, style: style, height: height, frame: frame, widest: widest)
         if let known = cache.withLockUnchecked({ $0[key] }) { return known }
         guard let made = draw(key) else { return nil }
         cache.withLockUnchecked { cache in
@@ -136,7 +140,7 @@ final class OverlayRenderer: Sendable {
         case .text(let lines):
             let full = TextLayout(lines: lines, style: key.style, height: key.height)
             // A long name gets smaller instead of ending outside the picture.
-            let fit = min(1, key.frame.width * Self.largestPart / full.box.width, key.frame.height * Self.largestPart / full.box.height)
+            let fit = min(1, key.frame.width * key.widest / full.box.width, key.frame.height * Self.largestPart / full.box.height)
             let layout = fit < 1 ? TextLayout(lines: lines, style: key.style, height: key.height * fit) : full
             return draw(box: layout.box, filledHeight: layout.filledHeight, style: key.style, height: key.height * fit) { context, origin in
                 layout.draw(in: context, from: origin)
@@ -160,7 +164,7 @@ final class OverlayRenderer: Sendable {
         case .image(let id):
             guard let picture = logo(id), picture.width > 0, picture.height > 0 else { return nil }
             let ratio = Double(picture.width) / Double(picture.height)
-            let height = min(key.height, key.frame.height * Self.largestPart, key.frame.width * Self.largestPart / ratio)
+            let height = min(key.height, key.frame.height * Self.largestPart, key.frame.width * key.widest / ratio)
             let size = CGSize(width: height * ratio, height: height)
             return draw(box: size, style: key.style, height: height) { context, origin in
                 context.interpolationQuality = .high

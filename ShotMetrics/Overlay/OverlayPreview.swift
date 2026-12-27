@@ -32,7 +32,7 @@ private struct OverlayPreview: ViewModifier {
     }
 
     func body(content: Content) -> some View {
-        let shown = Shown(run: model.run, template: model.template, settings: settings, video: model.source?.asset.url)
+        let shown = Shown(run: model.run, template: model.template, settings: settings, video: model.source == nil ? nil : model.video)
         content.onChange(of: shown, initial: true) {
             playback.composition = model.preview(settings)
         }

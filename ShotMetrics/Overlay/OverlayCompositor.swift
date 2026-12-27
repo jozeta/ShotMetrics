@@ -4,12 +4,31 @@ import ShotMetricsCore
 
 /// An overlay ready to be drawn at any time in the recording.
 struct OverlayPainting: Sendable {
-    let run: OverlayRun
+    enum Subject: Sendable {
+        case run(OverlayRun)
+        case comparison(ComparedRuns)
+    }
+
+    let subject: Subject
     let template: OverlayTemplate
     let renderer: OverlayRenderer
 
+    init(run: OverlayRun, template: OverlayTemplate, renderer: OverlayRenderer) {
+        self.init(subject: .run(run), template: template, renderer: renderer)
+    }
+
+    init(subject: Subject, template: OverlayTemplate, renderer: OverlayRenderer) {
+        self.subject = subject
+        self.template = template
+        self.renderer = renderer
+    }
+
+    /// - Parameter seconds: where in the recording, or in the comparison.
     func scene(at seconds: Double, aspect: OverlayAspect) -> OverlayScene {
-        OverlayScene(at: seconds, run: run, template: template, aspect: aspect)
+        switch subject {
+        case .run(let run): OverlayScene(at: seconds, run: run, template: template, aspect: aspect)
+        case .comparison(let runs): OverlayScene(at: seconds, runs: runs, template: template, aspect: aspect)
+        }
     }
 }
 
@@ -25,36 +44,44 @@ final class OverlayInstruction: NSObject, AVVideoCompositionInstructionProtocol,
     let requiredSourceTrackIDs: [NSValue]?
     let passthroughTrackID = kCMPersistentTrackID_Invalid
 
-    let track: CMPersistentTrackID
+    let pictures: [VideoSource.Picture]
     let layout: FrameLayout
     let painting: OverlayPainting?
-    private let naturalSize: CGSize
-    private let transform: CGAffineTransform
 
     init(source: VideoSource, layout: FrameLayout, painting: OverlayPainting?) {
         timeRange = CMTimeRange(start: .zero, duration: CMTime(seconds: source.duration + 1, preferredTimescale: 600))
-        track = source.track
-        requiredSourceTrackIDs = [NSNumber(value: source.track)]
+        pictures = source.pictures
+        requiredSourceTrackIDs = source.pictures.map { NSNumber(value: $0.track) }
         self.layout = layout
         self.painting = painting
-        naturalSize = source.naturalSize
-        transform = source.transform
     }
 
     /// From the stored picture to its place in the frame, both with the origin at the bottom left.
-    func placement(from stored: CGSize, in frame: CGSize) -> CGAffineTransform {
+    func placement(of pane: FrameLayout.Pane, from stored: CGSize, in frame: CGSize) -> CGAffineTransform {
+        let naturalSize = pictures[pane.source].naturalSize, transform = pictures[pane.source].transform
         let shown = CGRect(origin: .zero, size: naturalSize).applying(transform)
         let scale = frame.width / Double(layout.width)
-        let picture = layout.picture
+        let picture = pane.picture, centre = CGPoint(x: picture.x + picture.width / 2, y: picture.y + picture.height / 2)
         // The file counts from the top, and Core Image from the bottom, so it is turned over on the way in and out.
         return CGAffineTransform(scaleX: naturalSize.width / stored.width, y: naturalSize.height / stored.height)
             .concatenating(CGAffineTransform(a: 1, b: 0, c: 0, d: -1, tx: 0, ty: naturalSize.height))
             .concatenating(transform)
             .concatenating(CGAffineTransform(translationX: -shown.minX, y: -shown.minY))
             .concatenating(CGAffineTransform(scaleX: picture.width / shown.width, y: picture.height / shown.height))
-            .concatenating(CGAffineTransform(translationX: picture.x, y: picture.y))
+            .concatenating(CGAffineTransform(translationX: -picture.width / 2, y: -picture.height / 2))
+            // Downwards is positive here, so this is clockwise.
+            .concatenating(CGAffineTransform(rotationAngle: pane.rotation * .pi / 180))
+            .concatenating(CGAffineTransform(translationX: centre.x, y: centre.y))
             .concatenating(CGAffineTransform(scaleX: scale, y: scale))
             .concatenating(CGAffineTransform(a: 1, b: 0, c: 0, d: -1, tx: 0, ty: frame.height))
+    }
+
+    /// The part of the frame that a recording is seen in, with the origin at the bottom left.
+    func area(of pane: FrameLayout.Pane, in frame: CGSize) -> CGRect {
+        let scale = frame.width / Double(layout.width), area = pane.area
+        return CGRect(
+            x: area.x * scale, y: frame.height - (area.y + area.height) * scale, width: area.width * scale, height: area.height * scale
+        )
     }
 }
 
@@ -78,6 +105,19 @@ final class OverlayCompositor: NSObject, AVVideoCompositing {
 
     func renderContextChanged(_ newRenderContext: AVVideoCompositionRenderContext) {}
 
+    private static func put(
+        _ picture: CIImage, _ pane: FrameLayout.Pane, area: CGRect, in frame: CGSize, over below: CIImage
+    ) -> CIImage {
+        var picture = picture.cropped(to: area)
+        if pane.opacity < 1 {
+            picture = picture.applyingFilter("CIColorMatrix", parameters: ["inputAVector": CIVector(x: 0, y: 0, z: 0, w: pane.opacity)])
+        }
+        guard pane.hasOutline else { return picture.composited(over: below) }
+        let line = max(1, min(frame.width, frame.height) * 0.003)
+        let edge = CIImage(color: .white).cropped(to: area.insetBy(dx: -line, dy: -line))
+        return picture.composited(over: edge.composited(over: below))
+    }
+
     /// Each frame is finished before this returns, so there is never one waiting to be cancelled.
     func startRequest(_ request: AVAsynchronousVideoCompositionRequest) {
         autoreleasepool {
@@ -90,12 +130,12 @@ final class OverlayCompositor: NSObject, AVVideoCompositing {
             let frame = CGSize(width: CVPixelBufferGetWidth(output), height: CVPixelBufferGetHeight(output))
             let bounds = CGRect(origin: .zero, size: frame)
             var image = CIImage(color: .black).cropped(to: bounds)
-            if let buffer = request.sourceFrame(byTrackID: instruction.track) {
+            for pane in instruction.layout.panes where instruction.pictures.indices.contains(pane.source) {
+                guard let buffer = request.sourceFrame(byTrackID: instruction.pictures[pane.source].track) else { continue }
                 let stored = CIImage(cvPixelBuffer: buffer)
-                let placement = instruction.placement(from: stored.extent.size, in: frame)
-                image = stored
-                    .transformed(by: placement, highQualityDownsample: request.renderContext.highQualityRendering)
-                    .composited(over: image)
+                let placement = instruction.placement(of: pane, from: stored.extent.size, in: frame)
+                let picture = stored.transformed(by: placement, highQualityDownsample: request.renderContext.highQualityRendering)
+                image = Self.put(picture, pane, area: instruction.area(of: pane, in: frame), in: frame, over: image)
             }
             if let painting = instruction.painting {
                 // The composition runs on the recording's own time.

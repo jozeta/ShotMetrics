@@ -121,7 +121,9 @@ struct VideoExporter: Sendable {
 
     private func picture(from reader: AVAssetReader, to writer: AVAssetWriter) async throws -> TrackCopy {
         let rate = settings.framesPerSecond(source: source.framesPerSecond)
-        let tracks = try await source.asset.loadTracks(withMediaType: .video).filter { $0.trackID == source.track }
+        let tracks = try await source.asset.loadTracks(withMediaType: .video).filter { track in
+            source.pictures.contains { $0.track == track.trackID }
+        }
         let output = AVAssetReaderVideoCompositionOutput(
             videoTracks: tracks, videoSettings: [kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA]
         )
@@ -143,13 +145,16 @@ struct VideoExporter: Sendable {
     }
 
     private func sound(from reader: AVAssetReader, to writer: AVAssetWriter) async throws -> TrackCopy? {
-        // The same track as the times come from.
-        guard let track = try await source.asset.loadTracks(withMediaType: .audio).first else { return nil }
-        let output = AVAssetReaderAudioMixOutput(audioTracks: [track], audioSettings: [
+        // The same track as the times come from. A comparison only has the ones that are to be heard.
+        let all = try await source.asset.loadTracks(withMediaType: .audio)
+        let tracks = source.pictures.count == 1 ? Array(all.prefix(1)) : all
+        guard !tracks.isEmpty else { return nil }
+        let output = AVAssetReaderAudioMixOutput(audioTracks: tracks, audioSettings: [
             AVFormatIDKey: kAudioFormatLinearPCM, AVNumberOfChannelsKey: 2, AVSampleRateKey: 48_000,
             AVLinearPCMBitDepthKey: 16, AVLinearPCMIsFloatKey: false, AVLinearPCMIsBigEndianKey: false,
             AVLinearPCMIsNonInterleaved: false
         ])
+        output.audioMix = source.audioMix
         let input = AVAssetWriterInput(mediaType: .audio, outputSettings: [
             AVFormatIDKey: kAudioFormatMPEG4AAC, AVNumberOfChannelsKey: 2, AVSampleRateKey: 48_000,
             AVEncoderBitRateKey: ExportSettings.soundBitsPerSecond
