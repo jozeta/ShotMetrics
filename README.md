@@ -1,8 +1,15 @@
 # ShotMetrics
 
-a ios app that tracks a shooting session for ipsc training session, it records a video and add an overlay with the time diffrences between the shoots. it is called ShotMetrics. i want to be able to record a person shooting a ipsc training session, the app should listen to the shooting and add an overlay with the time diffrences between the shoots. the app should listen to a start beep, then for the shoots, the user can then edit bot the start beep , the shoots, a wavefrom should be visible in the editor window so it is easy to change start and shoot markers. the overlay graphics should update accordingly. it should be possible to save sessions, play saved sessions,
+An iPhone app for IPSC training that puts your split times directly in the video.
 
-**Version:** 0.1.0 · **Status:** early development. Started 2026-12-27.
+Film a run, or import a video. ShotMetrics listens for the start beep and every shot, and draws the times on
+top of the picture. If something was heard wrong, you correct it on a waveform and the overlay follows. Then
+you share the video with your friends from Photos or Messages.
+
+It's for IPSC shooters who want to see what they did during each split, without matching a shot timer's list to
+the footage by hand.
+
+**Version:** 0.1.0 · **Status:** planning, there is no app to run yet. Started 2026-12-27.
 
 ## What's new
 
@@ -10,24 +17,42 @@ a ios app that tracks a shooting session for ipsc training session, it records a
 
 - Project created. Older versions are listed in [CHANGELOG.md](CHANGELOG.md).
 
+## Planned features
+
+- **Record or import** a run, with the original video always kept untouched
+- **Detect** the start beep and the shots, and show uncertain ones differently
+- **Edit** markers on a zoomable waveform, with undo
+- **Score** each shot, with hit factor and power factor
+- **Design the overlay** from templates or from scratch
+- **Export** for Photos, Messages, Instagram, TikTok and YouTube
+- **Library** of saved sessions, with trends over time
+- **Compare** two runs, side by side or as a ghost
+- **Slow motion and highlights**
+
+Everything is planned to run on the phone, with no account, server or tracking. The full requirements are in
+[docs/SPEC.md](docs/SPEC.md) and the build order is in [docs/PLAN.md](docs/PLAN.md).
+
 ## Installation
 
-```sh
-(add how to run the project here)
-```
+Not available yet. The app will need an iPhone with iOS 18 or later, and Xcode 27 to build from source.
 
 ## Configuration
 
-(Every setting, what it does and its default, once there are any.)
+No settings yet.
 
 ## How to
 
-(A short how-to for each main task, once the app does something.)
+How-tos are added as each feature is built.
 
 ## Tests
 
-(add how to test the project here)
+No tests yet. They arrive with the first phase of the plan.
+
+## Good to know
+
+Times will be meant for training, not certified match timing. Sound takes about 3 ms per metre to reach the
+phone, so results can shift slightly when the shooter moves nearer or farther away.
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+Copyright © 2026 Johan Zetterström. All rights reserved.

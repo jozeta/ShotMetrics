@@ -1,43 +1,104 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+Guidance for working in this repository. **Keep this file up to date** as the project takes shape.
 
 ## What this is
 
-a ios app that tracks a shooting session for ipsc training session, it records a video and add an overlay with the time diffrences between the shoots. it is called ShotMetrics. i want to be able to record a person shooting a ipsc training session, the app should listen to the shooting and add an overlay with the time diffrences between the shoots. the app should listen to a start beep, then for the shoots, the user can then edit bot the start beep , the shoots, a wavefrom should be visible in the editor window so it is easy to change start and shoot markers. the overlay graphics should update accordingly. it should be possible to save sessions, play saved sessions,
+ShotMetrics is a native iPhone app for IPSC training. It records or imports a video of a run, finds the start
+beep and every shot in the sound, and draws an editable overlay with times, splits and score. The main goal:
+see the split times directly in the video and share it with friends from Photos or Messages.
 
-Project type: Other. Created 2026-12-27. **Keep this file up to date** as the project takes shape:
-replace the starter sections below with the real commands, architecture and rules once they exist.
+- `docs/SPEC.md`: the full requirements, as Johan wrote them.
+- `docs/PLAN.md`: phases, tasks, verified facts and architecture decisions. Tick tasks off as they are done.
+
+**Status:** planning. There is no app code yet. Don't start a phase without Johan's go-ahead, and stop at the
+end of each one.
+
+## Core rules (don't break these)
+
+1. **The original video is never modified.** Edits are data, applied only in preview and export.
+2. **Audio is the time reference.** Markers are an audio sample index plus sample rate on the asset timeline,
+   never a frame number. Include the offset between the audio and video tracks.
+3. **One overlay renderer** for preview and export: the same `AVVideoCompositing` compositor. SwiftUI only
+   draws handles and guides on top.
+4. **The overlay is a pure function** of source time, session data and template.
+5. **Round once.** Shot times are rounded from the beep to whole hundredths, stored as integers. Displayed
+   splits are differences of those, so they always add up. Keep full precision in storage.
+6. **Speed changes go through `TimeMap`** (output time to source time). The overlay clock shows real time.
+7. **Manual edits are sacred.** Re-running detection never overwrites them without asking.
+8. **Never lose a recording and never fail silently.**
+
+## Technical baseline
+
+- Swift 6 with strict concurrency, SwiftUI, minimum iOS 18, iPhone only, portrait and landscape.
+- Apple frameworks only. Ask before adding any third-party dependency.
+- Everything runs on the device: no account, server, analytics or network calls (StoreKit excepted).
+- English and Swedish through a String Catalog; keep both in sync.
+- APIs newer than iOS 18 sit behind an availability check in one place. Check Apple's documentation or the SDK
+  headers instead of answering from memory.
+
+## Planned layout (created in phase 1)
+
+```
+ShotMetrics.xcodeproj
+ShotMetrics/            app: screens, capture, rendering, storage, purchase
+ShotMetricsCore/        local package, no UI imports; builds for iOS 18 and macOS 14
+  Sources/ShotMetricsCore/      time, markers, detection, scoring, comparison, overlay scene
+  Sources/shotmetrics-report/   detection report for synthetic and range recordings
+  Tests/
+ShotMetricsUITests/
+Fixtures/Range/         correct times as JSON; the media files are not committed
+docs/
+```
 
 ## Commands
 
+These are the planned commands. They work once phase 1 has created the project; replace this line when they
+have been run.
+
 ```sh
-(add how to run the project here)
+swift test --package-path ShotMetricsCore                              # logic tests, on the Mac
+swift run --package-path ShotMetricsCore shotmetrics-report            # detection accuracy (phase 2)
+xcodebuild build -project ShotMetrics.xcodeproj -scheme ShotMetrics \
+  -destination 'platform=iOS Simulator,name=iPhone 18 Pro'             # build the app
+xcodebuild test -project ShotMetrics.xcodeproj -scheme ShotMetrics \
+  -destination 'platform=iOS Simulator,name=iPhone 18 Pro'             # app and UI tests
+swiftlint lint --quiet
 ```
 
-Tests:
+## Conventions
 
-(add how to test the project here)
+- Clarity over cleverness: small types and functions with explicit names.
+- Inline comments explain the intent of each meaningful step.
+- Logic goes in `ShotMetricsCore` with a failing test first. The app target stays thin.
+- Never use a floating-point number for a displayed time; use whole hundredths.
+- IPSC values live in one data file, each with its rule reference. Don't change one without the rulebook.
+- Colour is never the only signal (markers, scores, leader in a comparison).
+- 24-hour clock in the interface, logs and docs.
+- Design: its own look (not Låda Glass), dark by default, high contrast for sunlight, large touch targets.
+- Tone: a sports instrument. No military styling, weapon graphics or people aiming weapons.
 
-## Layout
+## Testing honestly
 
-(describe the folder layout once it exists)
+- The simulator has no real camera and can't validate gunshot audio. List those checks for Johan.
+- Passing synthetic tests does not prove real-world accuracy. Say so in every detection report.
+- Never say something works without having run it.
 
 ## Working agreements
 
 - This repo follows the app standards in `~/Desktop/code/tools/standards/STANDARDS.md` (rule IDs,
   severities). `claude-check --repo .` checks it; decisions and reasoned waivers go in `.claude-standards`.
-- Plan before building: agree on goals, scope and tech choices first, then implement in small,
-  tested steps (failing test first).
-- Never commit secrets. `.env` files are gitignored; commit only `.env.example` with placeholders.
-- Untrusted data (network, files, URLs, storage, user input) is rendered with `textContent` or a
-  sanitizer, never `innerHTML`; no `eval`; no third-party requests (self-host libraries in `vendor/`).
+- This is a paid app: all rights reserved, no open source license, and the repo stays private.
+- Never commit secrets. `.env` files are gitignored; commit only `.env.example` with placeholders. The signing
+  team goes in `Local.xcconfig`, which is not committed.
+- Imported files and user text are untrusted: validate files, and escape CSV cells that start with `=`, `+`,
+  `-` or `@`.
+- Range recordings show real people. Never commit them.
 - Keep CI (`.github/workflows/ci.yml`) green; record user-visible changes under "Unreleased" in
   `CHANGELOG.md`.
-- Version 0.1.0 (in `VERSION`). Show it in the app (an About page, `--version` or a footer, read
-  from that file). Bump it on every push that changes the app (patch: fixes, minor: features, major:
-  breaking changes), and in the same commit move "Unreleased" under the new version and update the
-  README's version and "What's new".
-- The README stays detailed: what it is, installation, configuration and settings, how-tos, and
-  screenshots in a grid with a caption under each.
+- The version number is in `VERSION` and is shown on the app's About page. Bump it on every push that changes
+  the app (patch: fixes, minor: features, major: breaking changes), and in the same commit move "Unreleased"
+  under the new version and update the README's version and "What's new".
+- The README stays detailed: what it is, installation, configuration and settings, how-tos, and screenshots in
+  a grid with a caption under each.
 - There is no GitHub remote yet. Don't push or create repos unless asked.

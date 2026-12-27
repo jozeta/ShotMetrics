@@ -1,0 +1,261 @@
+# ShotMetrics: build plan
+
+Status: **waiting for approval** (written 2026-12-27). The requirements are in [SPEC.md](SPEC.md). This file
+says how and in what order they get built. If the two disagree, SPEC.md wins, except for the points under
+"Proposed changes to the spec" once they are approved.
+
+Work stops at the end of every phase until Johan says go. Each phase ends the same way:
+
+1. Build, lint and run all tests.
+2. Run `/code-review` and fix what is real.
+3. Update README, CLAUDE.md and CHANGELOG, and commit locally.
+4. Report what works, what does not, and what to test on a physical iPhone.
+
+Tasks are written test first. A task marked **[device]** can't be proven in the simulator.
+
+## Checked on 2026-12-27
+
+### Tools
+
+| Item | Found |
+|---|---|
+| Xcode / Swift | 27.3 (27C47) / 6.4.4 |
+| iOS SDK | 27.3 |
+| Simulator runtime | iOS 27.0 only. **No iOS 18 runtime**, so the minimum version is untested until one is installed |
+| Linters | SwiftLint and gitleaks installed |
+| Signing | An Apple Development identity is in the keychain |
+| Existing project | Scaffold only: no Xcode project, no app code |
+
+### Apple APIs
+
+| Question | Finding | Source |
+|---|---|---|
+| Can we keep our own audio session mode while recording? | Yes, as documented: with `automaticallyConfiguresApplicationAudioSession = false` the capture session "will not change any of its properties". It also stops choosing the microphone for us, so we must do that | `AVCaptureSession.h`, SDK 27.3 |
+| What does `.measurement` do? | "Minimize the effect of system-supplied signal processing" and "disables some dynamics processing". It does **not** promise that automatic gain is off. **[device]** | `AVAudioSessionTypes.h`, SDK 27.3 |
+| Movie fragments | Supported for QuickTime movies, off by default, must be set before writing starts | Apple docs, `movieFragmentInterval` |
+| One compositor for preview and export | `AVVideoCompositing` works with the player item, export session, image generator and asset reader output | Apple docs, `AVVideoCompositing` |
+| `AVMutableVideoComposition` | Deprecated from iOS 26 in favour of `AVVideoComposition.Configuration` (iOS 26+). With iOS 18 as minimum, both sit behind one small factory | Apple docs |
+| AAC start padding | Buffers can carry trim attachments. Use `CMSampleBufferGetOutputPresentationTimeStamp`, which includes the trim, never the buffer count | `CMSampleBuffer.h`, SDK 27.3 |
+| Export in the background | `BGContinuedProcessingTask` is iOS 26+. GPU use needs an entitlement and is not on all devices; developers report it missing on iPhone. Assume a GPU export can't continue in the background | `BGTaskRequest.h`, Apple forums |
+| Family Sharing | Supported for non-consumables. Can't be turned off again once enabled | Apple tech talk (2021), StoreKit docs |
+| Privacy file reasons | Disk space `E174.1` and `85F4.1`, UserDefaults `CA92.1`, file timestamps `C617.1` and `3B52.1`. Final list depends on the calls we end up using | Apple docs |
+
+Not verified yet: uncompressed PCM together with movie fragments in `.mov` (task 2.2).
+
+### IPSC rules
+
+ipsc.org refuses automated access, so these come from a copy of the *IPSC Handgun Competition Rules, January
+2026 Edition* (marked-up version, final 29 Dec 2025) on the Hungarian federation's site, mdlsz.com. **Johan
+should compare them once with the PDF on ipsc.org before release.**
+
+| Division | Major | Minor | Note |
+|---|---|---|---|
+| Open | 160 | 125 | Major needs a bullet of at least 120 grains |
+| Standard | 170 | 125 | |
+| Classic | 170 | 125 | |
+| Revolver | 170 | 125 | 7 rounds or more in the cylinder: Minor only |
+| Production | not available | 125 | |
+| Production Optics | not available | 125 | |
+| Optics | not available | 125 | Appendix D6 |
+
+- Power factor ignores all decimals: 124.9999 is not 125 (rule 5.6.3).
+- Steel 5, miss -10, no-shoot -10 (9.4, Appendix C). Stage minimum is zero (9.5.5).
+- Hit factor uses the time to two decimals (9.2.1.1).
+- One bullet can earn a score **and** a no-shoot penalty (9.5.3).
+- A 5, C 4 (Major) or 3 (Minor), D 2 (Major) or 1 (Minor) (Appendix B2). Same as SPEC.md.
+
+## Proposed changes to the spec
+
+1. **A small test recorder moves from phase 3 to phase 2.** The Camera app compresses and processes sound; our
+   recorder is meant not to. If detection is approved only on Camera app clips, it is approved on different
+   audio from what the app will record. Phase 2 gets a bare developer screen that records and shares a file.
+2. **Counters for misses and no-shoots without their own shot.** Scoring per shot can't express a target that
+   was never fired at (a miss with no shot), or one bullet that scores and also hits a no-shoot. The session gets
+   "additional misses" and "additional no-shoots" next to procedurals.
+3. **Range videos stay out of git.** They show and record real people. `Fixtures/Range/` commits only the JSON
+   files with correct times; media files are ignored.
+
+## Decided by Johan on 2026-12-27
+
+- No open source license; all rights reserved.
+- The app gets its own look instead of Låda Glass.
+- An iOS 18 simulator is installed for testing the minimum version.
+
+## Architecture decisions
+
+**Targets.** `ShotMetrics` (app), `ShotMetricsCore` (local package, iOS 18 and macOS 14, no UI imports),
+`shotmetrics-report` (command-line tool in the package) and the test targets. Building Core for macOS lets
+detection run on the Mac against real clips, without a simulator. The Xcode project uses folder-synchronised
+groups, so no project generator is needed.
+
+**Time.** `SamplePosition` holds an `Int64` sample index and a sample rate. The audio track's start offset is
+stored per asset, and asset time = track start + index / rate. Displayed times are whole hundredths stored as
+integers: a shot time is rounded once from the beep, half up, and splits are subtractions of those integers,
+so they always add up.
+
+**Markers.** Every marker has an ID, position, confidence and origin (detected, moved or added by the user).
+Deleted detections are remembered. Re-running detection keeps everything the user touched and asks before
+replacing it.
+
+**Detection.** Two steps behind a `ShotDetecting` protocol:
+
+1. *Analyse* (slow, cached): decode to mono float, high-pass filter, then short-time energy and spectral change.
+2. *Pick* (fast, runs again on every slider change): adaptive threshold, comparison with the loudness of the
+   run's own shots, echo suppression, confidence, then refinement to the exact onset.
+
+The live detector shares step 1's signal code but has its own simpler picker, and its result is thrown away
+after the full analysis.
+
+**Rendering.** `OverlayScene.make(sourceTime:session:template:)` in Core is a pure function that returns what
+to draw. `OverlayRenderer` in the app draws a scene with Core Text and Core Image. One compositor uses it for
+preview, export and thumbnails. Speed changes are a `TimeMap` between output and source time, designed in phase
+1 even though slow motion comes in phase 8.
+
+**Storage.** SwiftData holds searchable fields. Markers, scores and overlay are one versioned `Codable`
+document per session. Video lives in `Application Support/Sessions/<id>/`, caches in `Caches/`. The schema is
+versioned from the start.
+
+**File protection.** Files being recorded stay writable when the phone locks
+(`completeUntilFirstUserAuthentication`); finished files get stricter protection. **[device]**
+
+**Free export count.** Kept in the Keychain and counted only after an export succeeds, so a failed export costs
+nothing.
+
+## Phase 1: Foundation
+
+- [ ] 1.1 Xcode project, targets, Swift 6 strict concurrency, iOS 18, iPhone only, version read from `VERSION`
+- [ ] 1.2 Stack entries in `.gitignore`, `.swiftlint.yml`, CI for lint and Core tests, placeholder app icon
+- [ ] 1.3 `SamplePosition`, track offset and conversions
+- [ ] 1.4 Rounding, shot times and splits; test that random runs always add up
+- [ ] 1.5 Marker model: numbering, origin, add, move, delete; shots before the beep
+- [ ] 1.6 Division data file with rule references; power factor with truncation and m/s conversion
+- [ ] 1.7 Scoring: Major, Minor, Steel, Extra, penalties, counters, zero floor, incomplete state, hit factor
+- [ ] 1.8 `TimeMap`: identity, trim, speed ranges, mapping in both directions
+- [ ] 1.9 SwiftData models, versioned document, storage folders, recovery of leftover files at launch
+- [ ] 1.10 `Entitlements` type (all access open for now) and the String Catalog with English and Swedish
+- [ ] 1.11 Empty app shell with an About page showing the version
+
+**Done when:** Core tests pass, and the app starts in the simulator in portrait and landscape.
+
+## Phase 2: Detection
+
+- [ ] 2.1 Seeded synthetic audio generator: beeps, shots, echoes, clipping, wind, neighbours, 0.10 s splits
+- [ ] 2.2 Test recorder: `measurement` mode, HEVC, PCM, movie fragments. Includes a side-by-side recording
+      with and without `measurement` mode **[device]**
+- [ ] 2.3 Audio decoding with trim and track offset, tested with generated PCM and AAC files
+- [ ] 2.4 Analysis step and its cache
+- [ ] 2.5 Beep detection with ranked candidates
+- [ ] 2.6 Shot picking, echo suppression, confidence and onset refinement
+- [ ] 2.7 Sensitivity and echo-filter settings on cached analysis
+- [ ] 2.8 `shotmetrics-report`: precision, recall and timing error for synthetic and range sets
+- [ ] 2.9 `Fixtures/Range/` with the JSON format and instructions
+- [ ] 2.10 Import from Photos and Files with validation, variable frame rate, clear errors
+- [ ] 2.11 Simple results screen: beep, shots, splits, confidence, sliders
+
+**Done when:** the clean synthetic set has every beep and shot, no false shots and onsets within 5 ms; the noisy
+set is reported; **and Johan accepts the result on real range recordings.** Synthetic results do not prove
+real-world accuracy.
+
+**Needed from Johan:** 5 to 10 clips from the range, with the shot timer's times written down. At least one with
+fast splits, one with a neighbouring bay active, one indoors or near walls, and some from the test recorder.
+
+## Phase 3: Recording
+
+- [ ] 3.1 Permission, storage and heat checks, with a useful message for each refusal
+- [ ] 3.2 Capture pipeline: lens, resolution, frame rate, only combinations the phone supports
+- [ ] 3.3 Focus and exposure lock, level and grid
+- [ ] 3.4 Safe audio session setup with fallback, reusing what 2.2 taught us
+- [ ] 3.5 Live detection and on-screen clock, count and last split
+- [ ] 3.6 Interruptions: phone call, lock, background, low storage, overheating; always keep what was filmed
+- [ ] 3.7 Recovery at launch of a recording that was cut off
+- [ ] 3.8 Full analysis after stop, and automatic save as a session
+
+**Done when:** state handling is tested with a fake camera, and Johan has checked on a phone: all modes, a phone
+call, force-quitting while recording, and sound and picture in sync.
+
+## Phase 4: Editor
+
+- [ ] 4.1 Waveform peaks at several zoom levels, cached
+- [ ] 4.2 Timeline drawing, pinch zoom, scrolling, playhead synced with the player
+- [ ] 4.3 Beep and shot markers, uncertain ones shown differently in shape as well as colour
+- [ ] 4.4 Drag with magnifier and snapping; add, delete, nudge 1 and 10 ms
+- [ ] 4.5 Previous and next shot, loop, 0.25x and 0.5x, trim
+- [ ] 4.6 Undo and redo for every edit
+- [ ] 4.7 Shot list linked to the timeline
+- [ ] 4.8 Quick scoring with automatic step to the next shot, penalties, official time, power factor
+- [ ] 4.9 Placing a missing beep, choosing another beep, re-running detection without losing edits
+- [ ] 4.10 VoiceOver actions for markers, landscape layout
+
+**Done when:** a UI test imports a sample, moves a marker and sees the time change.
+
+## Phase 5: Overlay and export
+
+- [ ] 5.1 Overlay model: elements, style, timing, relative positions, layout per aspect ratio
+- [ ] 5.2 `OverlayScene` with tests for every element
+- [ ] 5.3 `OverlayRenderer` with monospaced digits
+- [ ] 5.4 Compositor in the player, refreshing a paused frame after an edit
+- [ ] 5.5 Export: aspect ratio, fit, fill, crop, presets, no silent upscaling
+- [ ] 5.6 Test that a preview frame and an exported frame show the same overlay
+- [ ] 5.7 Five templates, and saving, duplicating and renaming your own
+- [ ] 5.8 Designer: move, resize, rotate, snapping, guides, safe areas, undo
+- [ ] 5.9 Animations, and Reduce Motion in the app's own interface
+- [ ] 5.10 Progress, cancel, estimated size, going to the background, disk full
+- [ ] 5.11 Metadata removal, save to Photos, share sheet, CSV with escaped cells
+
+**Done when:** the UI test runs from import to export, and Johan has sent one export through Messages and one to
+Instagram and found the text readable. This is the first version that covers the original goal: splits in a
+video that can be shared.
+
+## Phase 6: Library and trends
+
+- [ ] 6.1 Library list with thumbnails, details and storage used
+- [ ] 6.2 Search, filter, sort, rename, duplicate, delete with confirmation
+- [ ] 6.3 Playback with overlay on or off
+- [ ] 6.4 Trend calculations in Core: same drill only, incomplete scores excluded and counted
+- [ ] 6.5 Charts with filters and tap to open
+
+**Done when:** the library stays smooth with 500 generated sessions.
+
+## Phase 7: Comparison
+
+- [ ] 7.1 Pairing in Core: by number, gaps, difference and lead, unpaired shots never given a difference
+- [ ] 7.2 Comparison project, sync on beep or any shot, fine offset, held last frame
+- [ ] 7.3 Compositor with two sources: side by side, stacked, picture in picture
+- [ ] 7.4 Ghost layout with opacity and manual alignment
+- [ ] 7.5 Table, summary and leader shown with symbols as well as colour
+- [ ] 7.6 Audio choice, overlay and export **[device]** for two 4K sources at once
+
+**Done when:** pairing tests cover different shot counts, and all four layouts export.
+
+## Phase 8: Slow motion and highlights
+
+- [ ] 8.1 Slow ranges and slow motion around shots, using 120 fps frames when available
+- [ ] 8.2 Muted or slowed audio
+- [ ] 8.3 Highlight reel with merged ranges
+- [ ] 8.4 The same tools on a comparison
+
+**Done when:** tests show the overlay clock following real time through every speed change.
+
+## Phase 9: Release
+
+- [ ] 9.1 StoreKit purchase, restore, Family Sharing, free export count, local StoreKit file
+- [ ] 9.2 First launch: safety note, permissions, timing disclaimer, sound delay
+- [ ] 9.3 Swedish text reviewed by Johan
+- [ ] 9.4 Accessibility review: Dynamic Type, VoiceOver, contrast, Reduce Motion
+- [ ] 9.5 Performance, memory and battery on a phone **[device]**
+- [ ] 9.6 Privacy file, purpose texts, security review of imported files
+- [ ] 9.7 Final icon and screenshots without people aiming weapons
+- [ ] 9.8 App Store checklist, division values confirmed against ipsc.org
+
+**Done when:** the checklist is complete. Uploading to App Store Connect is Johan's step.
+
+## Biggest risks
+
+| Risk | What we do about it |
+|---|---|
+| Real gunshots overload the microphone or iOS still processes the sound | Test recorder early in phase 2, on the range |
+| Echoes and fast splits look alike | Test down to 0.10 s, show uncertain shots, keep manual editing fast |
+| Neighbouring bays | Loudness compared with the run's own shots helps; full filtering is outside this version |
+| Preview and export drift apart | One renderer, and a test that compares frames |
+| Two 4K videos at once are too heavy | Measure early in phase 7, lower the preview resolution if needed |
+| Problems only on iOS 18 | Test with an iOS 18 simulator, and preferably a real phone, before release |
