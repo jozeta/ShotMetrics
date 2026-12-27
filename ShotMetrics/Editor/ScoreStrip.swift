@@ -8,11 +8,14 @@ struct ScoreStrip: View {
     var body: some View {
         HStack(spacing: 4) {
             ScoreButtons(model: model)
-            Button("Close scoring", systemImage: "xmark") { model.isScoring = false }
-                .labelStyle(.iconOnly)
-                .frame(width: 44, height: 44)
-                .contentShape(.rect)
-                .accessibilityIdentifier("score-close")
+            Button { model.isScoring = false } label: {
+                // The size belongs to the label, or only the cross itself can be tapped.
+                Label("Close scoring", systemImage: "xmark")
+                    .labelStyle(.iconOnly)
+                    .frame(width: 44, height: 44)
+                    .contentShape(.rect)
+            }
+            .accessibilityIdentifier("score-close")
         }
         .padding(4)
         .background(Theme.background.opacity(0.92))
@@ -49,6 +52,33 @@ private struct ScoreButtons: View {
     private var current: ShotScore? {
         guard case .shot(let id) = model.selection else { return nil }
         return model.shot(id)?.score
+    }
+}
+
+/// Filled with the score under the number once it is set, and a dashed outline until then.
+struct ScoreBadge: View {
+    /// `nil` for a shot without a time, which has no number.
+    let number: Int?
+    let score: ShotScore?
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Text(verbatim: number.map(String.init) ?? "–").font(.subheadline.weight(.bold)).monospacedDigit()
+            if let score { Text(score.shortName).font(.caption2.weight(.heavy)) }
+        }
+        .lineLimit(1)
+        .foregroundStyle(score == nil ? AnyShapeStyle(.secondary) : AnyShapeStyle(Theme.onAccent))
+        .padding(.horizontal, 4)
+        .frame(minWidth: 40, minHeight: 36)
+        .background {
+            if score == nil {
+                RoundedRectangle(cornerRadius: 8).strokeBorder(.secondary, style: StrokeStyle(lineWidth: 1, dash: [3]))
+            } else {
+                RoundedRectangle(cornerRadius: 8).fill(Theme.accent)
+            }
+        }
+        .frame(minWidth: 48, minHeight: 44)
+        .contentShape(.rect)
     }
 }
 

@@ -34,6 +34,15 @@ struct WaveformTimeline: View {
     static let flagHeight = 44.0
 
     var body: some View {
+        content
+            // The timeline is taken away, also in the middle of a drag or a pinch.
+            .onChange(of: model.isTrimming) {
+                endTouch()
+                zoomAtStart = nil
+            }
+    }
+
+    @ViewBuilder private var content: some View {
         if model.isTrimming {
             TrimStrip(model: model, playback: playback).background(Theme.surface)
         } else {

@@ -17,7 +17,8 @@ You are building **ShotMetrics**, a native iPhone app to be sold on the App Stor
 - Apple frameworks only: AVFoundation, Accelerate, Core Image, Core Text, Metal, SwiftData, Swift Charts, PhotosUI, StoreKit 2. Ask before adding any third-party dependency.
 - Everything runs on the device. No account, server, analytics or tracking.
 - Put the logic (detection, timing, scoring, comparison) in a local Swift package, `ShotMetricsCore`, with no UI imports so it can be tested quickly.
-- Interface in English and Swedish through a String Catalog.
+- Interface in English and Swedish through a String Catalog. (Changed 2026-12-27: English only for now, with the
+  decimal sign of the phone's region. The Swedish translations are kept.)
 
 ### Code style
 

@@ -5,7 +5,7 @@ All notable changes to ShotMetrics are listed here, newest first.
 ## Unreleased
 
 - Added the requirements (`docs/SPEC.md`) and the build plan (`docs/PLAN.md`).
-- Added the app itself: an empty library, an About page with the version, English and Swedish, and an app icon.
+- Added the app itself: an empty library, an About page with the version, and an app icon. The text is in English, and decimals follow the region.
 - Added the logic for shot times, splits, scoring, hit factor, power factor and playback speed, with tests.
 - Added safe storage: interrupted deletes are undone and lost recordings return to the library at launch.
 - Added detection of the start beep and the shots in the sound, with sliders for sensitivity and echoes.

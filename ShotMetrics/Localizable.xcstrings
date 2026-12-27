@@ -961,6 +961,16 @@
         }
       }
     },
+    "Score this shot": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poängsätt skottet"
+          }
+        }
+      }
+    },
     "Scored as Major.": {
       "localizations": {
         "sv": {

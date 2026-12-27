@@ -115,7 +115,7 @@ struct ShotList: View {
             HStack {
                 Text("Shots: \(model.document.timing?.shots.count ?? 0)")
                 Spacer()
-                Text("Scored: \(model.scoredShots) of \(model.document.markers.shots.count)")
+                Text("Scored: \(model.scoredShots) of \(model.document.timing?.shots.count ?? 0)")
                 Spacer()
                 if let total = model.document.timing?.total { Text("Total: \(total.localizedText)").monospacedDigit() }
             }
@@ -128,8 +128,8 @@ struct ShotList: View {
 
     /// Shots side by side, so that a run fits on the screen and each one is still easy to hit.
     private struct ShotsInRow: Identifiable {
+        let id: MarkerReference
         let shots: [RunTiming.TimedShot]
-        var id: MarkerReference? { shots.first.map { .shot($0.id) } }
     }
 
     private var shotsPerRow: Int { textSize.isAccessibilitySize ? 1 : 2 }
@@ -137,7 +137,7 @@ struct ShotList: View {
     private var shotRows: [ShotsInRow] {
         let shots = model.document.timing?.shots ?? []
         return stride(from: 0, to: shots.count, by: shotsPerRow).map {
-            ShotsInRow(shots: Array(shots[$0..<min($0 + shotsPerRow, shots.count)]))
+            ShotsInRow(id: .shot(shots[$0].id), shots: Array(shots[$0..<min($0 + shotsPerRow, shots.count)]))
         }
     }
 
@@ -160,7 +160,14 @@ struct ShotList: View {
         if !shots.isEmpty {
             Section {
                 ForEach(shots) { shot in
-                    TimeButton(title: Text("Shot"), detail: clock(shot.marker.position)) { model.select(.shot(shot.id)) }
+                    HStack(spacing: 4) {
+                        Button { model.startScoring(shot.id) } label: { ScoreBadge(number: nil, score: shot.score) }
+                            .accessibilityLabel("Score this shot")
+                            .accessibilityValue(shot.score.map { Text($0.fullName) } ?? Text("No score"))
+                            .accessibilityIdentifier("score-shot-untimed")
+                        TimeButton(title: Text("Shot"), detail: clock(shot.marker.position)) { model.select(.shot(shot.id)) }
+                    }
+                    .buttonStyle(.plain)
                         .id(MarkerReference.shot(shot.id))
                         .listRowBackground(background(of: .shot(shot.id)))
                         .swipeActions {
@@ -261,7 +268,7 @@ private struct ShotCell: View {
 
     var body: some View {
         HStack(spacing: 4) {
-            Button(action: startScoring) { badge.frame(minWidth: 48, minHeight: 44).contentShape(.rect) }
+            Button(action: startScoring) { ScoreBadge(number: shot.number, score: score) }
                 .accessibilityLabel("Score shot \(shot.number)")
                 .accessibilityValue(score.map { Text($0.fullName) } ?? Text("No score"))
                 .accessibilityIdentifier("score-shot-\(shot.number)")
@@ -283,25 +290,6 @@ private struct ShotCell: View {
         }
         // Two buttons in a list row only work apart from each other with a style of their own.
         .buttonStyle(.plain)
-    }
-
-    /// Filled with the score under the number once it is set, and a dashed outline until then.
-    private var badge: some View {
-        VStack(spacing: 0) {
-            Text(verbatim: "\(shot.number)").font(.subheadline.weight(.bold)).monospacedDigit()
-            if let score { Text(score.shortName).font(.caption2.weight(.heavy)) }
-        }
-        .lineLimit(1)
-        .foregroundStyle(score == nil ? AnyShapeStyle(.secondary) : AnyShapeStyle(Theme.onAccent))
-        .padding(.horizontal, 4)
-        .frame(minWidth: 40, minHeight: 36)
-        .background {
-            if score == nil {
-                RoundedRectangle(cornerRadius: 8).strokeBorder(.secondary, style: StrokeStyle(lineWidth: 1, dash: [3]))
-            } else {
-                RoundedRectangle(cornerRadius: 8).fill(Theme.accent)
-            }
-        }
     }
 }
 

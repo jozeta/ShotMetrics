@@ -24,6 +24,8 @@ struct EditorView: View {
             .background(Theme.background)
             .navigationTitle("Times")
             .navigationBarTitleDisplayMode(.inline)
+            // Swiping back from the edge would take over the drag of the start handle. Done leads back.
+            .navigationBarBackButtonHidden(model.isTrimming)
             .toolbar {
                 if case .ready = model.state { toolbar }
             }

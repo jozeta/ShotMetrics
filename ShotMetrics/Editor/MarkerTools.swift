@@ -22,15 +22,9 @@ struct PlaybackControls: View {
             button(playback.isPlaying ? "Pause" : "Play", playback.isPlaying ? "pause.fill" : "play.fill") { playback.toggle() }
                 .font(.title2)
             button("Next marker", "forward.end.fill") { step(forward: true) }
-            Toggle("Loop around the marker", systemImage: "repeat", isOn: $isLooping)
-                .toggleStyle(.button)
-                .labelStyle(.iconOnly)
-                .modifier(ToolSize())
+            toggle("Loop around the marker", "repeat", isOn: $isLooping)
                 .disabled(model.selection == nil && !isLooping)
-            Toggle("Trim", systemImage: "scissors", isOn: $model.isTrimming)
-                .toggleStyle(.button)
-                .labelStyle(.iconOnly)
-                .modifier(ToolSize())
+            toggle("Trim", "scissors", isOn: $model.isTrimming)
                 .onChange(of: model.isTrimming) { _, isTrimming in
                     // A loop would keep the video away from the ends.
                     if isTrimming { isLooping = false }
@@ -44,6 +38,18 @@ struct PlaybackControls: View {
         }
     }
 
+    /// Looks like the buttons beside it, and is filled while it is on.
+    private func toggle(_ title: LocalizedStringKey, _ image: String, isOn: Binding<Bool>) -> some View {
+        Toggle(isOn: isOn) {
+            Label(title, systemImage: image)
+                .labelStyle(.iconOnly)
+                .modifier(ToolSize())
+                .foregroundStyle(isOn.wrappedValue ? Theme.onAccent : Theme.accent)
+                .background(isOn.wrappedValue ? Theme.accent : .clear, in: .rect(cornerRadius: 8))
+        }
+        .toggleStyle(PlainToggle())
+    }
+
     private func step(forward: Bool) {
         playback.pause()
         if let marker = model.step(forward: forward, fromSeconds: playback.seconds) { model.select(marker) }
@@ -51,6 +57,15 @@ struct PlaybackControls: View {
 
     private static func text(_ speed: Float) -> String {
         "\(speed.formatted())×"
+    }
+}
+
+/// The whole label can be tapped. The system's button style only takes the part that it fills.
+private struct PlainToggle: ToggleStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        Button { configuration.isOn.toggle() } label: { configuration.label }
+            .buttonStyle(.plain)
+            .accessibilityAddTraits(configuration.isOn ? .isSelected : [])
     }
 }
 

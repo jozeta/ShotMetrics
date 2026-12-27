@@ -239,6 +239,18 @@ struct MarkerEditingTests {
         #expect(document.trim == nil)
     }
 
+    /// Half a second added to a dragged start is sometimes a hair less than half a second.
+    @Test func theShortestTrimIsAlwaysAccepted() {
+        for step in 0..<2000 {
+            var document = document
+            let start = Double(step) * 0.00137
+            document.setTrim(start...9, duration: 10)
+            let shortest = document.trimRange(moving: .end, to: 0, duration: 10)
+            document.setTrim(shortest, duration: 10)
+            #expect(document.trim == shortest)
+        }
+    }
+
     @Test func fitsTheTrimToTheRun() {
         var document = document
         // The beep is at 1 s and the last shot at 4 s.

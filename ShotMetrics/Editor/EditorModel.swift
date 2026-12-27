@@ -47,6 +47,8 @@ final class EditorModel {
     var isTrimming = false {
         didSet { if isTrimming { isScoring = false } }
     }
+    /// What is kept while a handle is being dragged. Stored as the trim when it is let go.
+    var draggedTrim: ClosedRange<Double>?
     /// The score buttons lie over the timeline.
     var isScoring = false
     /// Dragged markers jump to the start of a sound when they come close.
@@ -249,7 +251,8 @@ extension EditorModel {
 
     // MARK: Score, trim and settings
 
-    var scoredShots: Int { document.markers.shots.count { $0.score != nil } }
+    /// Of the shots with a time, as in the list.
+    var scoredShots: Int { document.timing?.shots.count { shot($0.id)?.score != nil } ?? 0 }
 
     func startScoring(_ id: Shot.ID) {
         guard shot(id) != nil else { return }

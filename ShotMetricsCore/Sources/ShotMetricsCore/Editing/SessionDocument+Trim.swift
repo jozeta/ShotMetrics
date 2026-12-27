@@ -49,7 +49,8 @@ extension SessionDocument {
     private mutating func setTrim(from start: Double, to end: Double, duration: Double) {
         guard start.isFinite, end.isFinite, duration >= Self.shortestTrim else { return }
         let start = max(0, start), end = min(end, duration)
-        guard end - start >= Self.shortestTrim else { return }
+        // Adding and taking away the shortest length can end up a hair below it.
+        guard end - start >= Self.shortestTrim - 0.000_001 else { return }
         // All of it is the same as no trim.
         trim = start == 0 && end == duration ? nil : start...end
     }

@@ -180,6 +180,24 @@ final class EditorModelTests {
         #expect(model.isScoring && model.scoredShots == 1)
     }
 
+    /// A shot before the beep has no number, and is not part of what the heading counts.
+    @Test func countsOnlyTimedShotsAsScored() async throws {
+        let (_, model) = try await opened()
+        let shots = model.document.markers.shots
+        // One that was moved by hand stays, also when the beep is put after it.
+        model.select(.shot(shots[0].id))
+        model.nudge(byMilliseconds: 1)
+        model.setBeep(atSeconds: model.seconds(of: shots[1].marker.position) + 0.2)
+        let early = try #require(model.shotsWithoutTime.first)
+        model.startScoring(early.id)
+        #expect(model.isScoring)
+        model.score(.alpha)
+        #expect(model.scoredShots == 0)
+        model.startScoring(shots[2].id)
+        model.score(.alpha)
+        #expect(model.scoredShots == 1)
+    }
+
     @Test func theScoreStripClosesWhenSomethingElseIsDone() async throws {
         let (_, model) = try await opened()
         let first = try #require(model.document.markers.shots.first?.id)

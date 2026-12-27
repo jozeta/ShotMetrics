@@ -39,10 +39,11 @@ final class AppShellTests: XCTestCase {
         attachScreenshot(named: "about")
     }
 
-    func testIsTranslatedToSwedish() {
-        let app = launch(language: "sv")
-        XCTAssertTrue(app.staticTexts["Inga pass ännu"].waitForExistence(timeout: 10))
-        attachScreenshot(named: "library-sv")
+    /// The words are English on every phone. Only the decimal sign follows the region.
+    func testIsInEnglishOnASwedishPhone() {
+        let app = openSample(language: "sv")
+        XCTAssertTrue(app.buttons["Shot 1, 1,50 seconds, split 1,50"].waitForExistence(timeout: 10))
+        attachScreenshot(named: "editor-sv")
     }
 
     func testShowsTheTimesOfAnImportedVideo() {
@@ -127,6 +128,50 @@ final class AppShellTests: XCTestCase {
         wait(for: [major], timeout: 5)
     }
 
+    func testTheListFollowsTheSelectedShot() {
+        let app = openSample()
+        XCUIDevice.shared.orientation = .landscapeLeft
+        defer { XCUIDevice.shared.orientation = .portrait }
+        for _ in 0..<4 { app.buttons["Next marker"].tap() }
+        let last = app.buttons["Shot 4, 2.85 seconds, split 0.25"]
+        XCTAssertTrue(last.waitForExistence(timeout: 5))
+        XCTAssertTrue(last.isHittable)
+    }
+
+    func testScoresAShotWithoutATime() {
+        let app = openSample()
+        // One that was moved by hand stays, also when the beep is put after it.
+        app.buttons["Shot 1, 1.50 seconds, split 1.50"].tap()
+        app.buttons["10 milliseconds later"].tap()
+        app.buttons["Shot 3, 2.60 seconds, split 0.85"].tap()
+        app.buttons["More"].tap()
+        app.buttons["Set beep here"].tap()
+        let badge = app.buttons.matching(identifier: "score-shot-untimed").firstMatch
+        scroll(app, to: badge)
+        badge.tap()
+        XCTAssertTrue(app.buttons["score-steel"].waitForExistence(timeout: 5))
+        // The whole square closes it, not only the cross.
+        let close = app.buttons["score-close"].coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        close.withOffset(CGVector(dx: 15, dy: 15)).tap()
+        XCTAssertTrue(app.buttons["score-steel"].waitForNonExistence(timeout: 5))
+    }
+
+    func testATrimHandleNeitherSlipsNorLeavesTheEditor() {
+        let app = openSample()
+        app.switches["Trim"].tap()
+        let start = app.otherElements["trim-start"]
+        XCTAssertTrue(start.waitForExistence(timeout: 5))
+        let full = start.value as? String
+        let grip = start.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        grip.press(forDuration: 0.05, thenDragTo: grip.withOffset(CGVector(dx: 3, dy: 0)))
+        XCTAssertEqual(start.value as? String, full)
+        // A quick swipe from the edge of the screen is also how one goes back.
+        let edge = start.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.5))
+        edge.press(forDuration: 0, thenDragTo: edge.withOffset(CGVector(dx: 150, dy: 0)), withVelocity: .fast, thenHoldForDuration: 0)
+        XCTAssertTrue(start.waitForExistence(timeout: 2))
+        XCTAssertNotEqual(start.value as? String, full)
+    }
+
     func testTrimsWithTheHandles() {
         let app = openSample()
         app.switches["Trim"].tap()
@@ -149,11 +194,11 @@ final class AppShellTests: XCTestCase {
     }
 
     func testTheEditorFitsSideways() {
-        let app = openSample(language: "sv")
+        let app = openSample()
         XCUIDevice.shared.orientation = .landscapeLeft
-        XCTAssertTrue(app.buttons["Lägg till skott här"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.buttons["Spela"].isHittable)
-        XCTAssertTrue(app.buttons["Ångra"].exists)
+        XCTAssertTrue(app.buttons["Add shot here"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Play"].isHittable)
+        XCTAssertTrue(app.buttons["Undo"].exists)
         attachScreenshot(named: "editor-landscape")
     }
 

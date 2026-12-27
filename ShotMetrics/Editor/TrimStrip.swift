@@ -11,7 +11,8 @@ struct TrimStrip: View {
         let handle: SessionDocument.TrimHandle
         /// How far beside the handle the finger landed, so that the handle doesn't jump.
         let grip: Double
-        var range: ClosedRange<Double>
+        /// A tap is never perfectly still, and must not change anything.
+        var hasMoved = false
     }
 
     @State private var moving: Moving?
@@ -36,13 +37,14 @@ struct TrimStrip: View {
             .contentShape(.rect)
             .gesture(drag(scale: scale))
             .onChange(of: isDragging) { _, isDragging in
-                if !isDragging { moving = nil }
+                if !isDragging { letGo() }
             }
+            .onDisappear { letGo() }
         }
     }
 
     private var range: ClosedRange<Double> {
-        moving?.range ?? model.document.trim ?? 0...max(model.duration, 0)
+        model.draggedTrim ?? model.document.trim ?? 0...max(model.duration, 0)
     }
 
     /// Leaves room at both sides for the handles.
@@ -97,22 +99,29 @@ struct TrimStrip: View {
             .onChanged { value in
                 playback.pause()
                 if moving == nil, value.translation == .zero || !isDragging { grab(at: value.startLocation.x, scale: scale) }
-                guard var current = moving else {
+                guard let current = moving else {
                     // Between the handles, the finger moves through the video.
                     playback.seek(to: min(max(scale.seconds(at: value.location.x), 0), model.duration))
                     return
                 }
-                current.range = model.document.trimRange(
+                guard current.hasMoved || abs(value.translation.width) > 6 else { return }
+                moving?.hasMoved = true
+                let range = model.document.trimRange(
                     moving: current.handle, to: scale.seconds(at: value.location.x - current.grip), duration: model.duration
                 )
-                moving = current
+                model.draggedTrim = range
                 // Shows the picture where the video will start or end.
-                playback.seek(to: current.handle == .start ? current.range.lowerBound : current.range.upperBound)
+                playback.seek(to: current.handle == .start ? range.lowerBound : range.upperBound)
             }
-            .onEnded { value in
-                if let moving, value.translation.width != 0 { model.setTrim(moving.range) }
-                moving = nil
+            .onEnded { _ in
+                if let range = model.draggedTrim { model.setTrim(range) }
+                letGo()
             }
+    }
+
+    private func letGo() {
+        moving = nil
+        model.draggedTrim = nil
     }
 
     /// A wide area around each handle, because they are used with cold or gloved hands.
@@ -121,8 +130,8 @@ struct TrimStrip: View {
         let toStart = abs(offset - (start - Self.handleWidth / 2)), toEnd = abs(offset - (end + Self.handleWidth / 2))
         guard min(toStart, toEnd) <= 30 else { return }
         moving = toStart <= toEnd
-            ? Moving(handle: .start, grip: offset - start, range: range)
-            : Moving(handle: .end, grip: offset - end, range: range)
+            ? Moving(handle: .start, grip: offset - start)
+            : Moving(handle: .end, grip: offset - end)
     }
 
     // MARK: Drawing
@@ -157,7 +166,7 @@ struct TrimTools: View {
     let model: EditorModel
 
     var body: some View {
-        let range = model.document.trim ?? 0...max(model.duration, 0)
+        let range = model.draggedTrim ?? model.document.trim ?? 0...max(model.duration, 0)
         VStack(spacing: 4) {
             Text("""
             \(model.clock(atSeconds: range.lowerBound)) to \(model.clock(atSeconds: range.upperBound)), \
