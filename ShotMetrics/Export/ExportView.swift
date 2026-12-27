@@ -34,11 +34,11 @@ struct ExportView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Close") { dismiss() }.disabled(model.isWorking)
+                    Button("Close") { dismiss() }.disabled(model.isBusy)
                 }
             }
         }
-        .interactiveDismissDisabled(model.isWorking)
+        .interactiveDismissDisabled(model.isBusy)
         .previews(model.editor, with: shownSettings, in: playback)
         .saveErrorAlert(model.editor)
         .onAppear(perform: open)
@@ -265,7 +265,7 @@ private struct ExportProgress: View {
         case .notSaved, .saving, .saved:
             EmptyView()
         }
-        Button("Change the settings") { model.cancel() }.frame(minHeight: 44)
+        Button("Change the settings") { model.cancel() }.frame(minHeight: 44).disabled(model.isBusy)
     }
 
     private func wide(_ title: LocalizedStringKey, _ image: String) -> some View {

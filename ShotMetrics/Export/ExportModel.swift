@@ -40,6 +40,7 @@ final class ExportModel {
     private let saveToPhotos: (URL) async throws -> Void
     private var job: Task<Void, Never>?
     /// Tells a cancelled export from the one that replaced it.
+    private var isCancelledAfterSaving = false
     private var jobNumber = 0
 
     init(
@@ -52,6 +53,9 @@ final class ExportModel {
         self.freeBytes = freeBytes
         self.saveToPhotos = saveToPhotos
     }
+
+    /// The screen has to stay until this is over.
+    var isBusy: Bool { isWorking || saving == .saving }
 
     var isWorking: Bool {
         switch state {
@@ -72,6 +76,7 @@ final class ExportModel {
     /// The only way to an exported video, and so the place to ask `Entitlements` before an export with an overlay and to
     /// count it afterwards.
     func start() {
+        guard saving != .saving else { return }
         cancel()
         guard let exporter else {
             state = .failed(.failed(CocoaError(.fileReadCorruptFile).localizedDescription))
@@ -111,6 +116,11 @@ final class ExportModel {
 
     /// Stops, and removes a finished video that isn't needed any more.
     func cancel() {
+        // Photos is still reading the file. It is removed as soon as that is done.
+        guard saving != .saving else {
+            isCancelledAfterSaving = true
+            return
+        }
         stop()
         // The user's own copies are in Photos or wherever they were shared.
         try? FileManager.default.removeItem(at: folder)
@@ -141,7 +151,6 @@ final class ExportModel {
 
     func save() async {
         guard case .finished(let file) = state, saving != .saving, saving != .saved else { return }
-        let number = jobNumber
         saving = .saving
         let result: Saving
         do {
@@ -152,7 +161,11 @@ final class ExportModel {
         } catch {
             result = .failed(error.localizedDescription)
         }
-        if number == jobNumber { saving = result }
+        saving = result
+        if isCancelledAfterSaving {
+            isCancelledAfterSaving = false
+            cancel()
+        }
     }
 
     func waitUntilDone() async {
@@ -160,9 +173,13 @@ final class ExportModel {
     }
 
     var fileName: String {
-        let names = editor.names, day = editor.session.createdAt.formatted(.iso8601.year().month().day())
+        let names = editor.names
+        // The day where the phone is, as in the overlay. ISO 8601 is otherwise in GMT.
+        let day = editor.session.createdAt.formatted(Date.ISO8601FormatStyle(timeZone: .current).year().month().day())
         // A date alone says nothing to the one who gets the file.
-        return ExportName.make(from: [names == RunNames() ? "ShotMetrics" : names.drill, names.shooter, day])
+        return ExportName.make(from: [
+            names == RunNames() ? "ShotMetrics" : names.drill, names.shooter, settings.keepsDateAndPlace ? day : ""
+        ])
     }
 
     nonisolated static func freeBytesOnPhone() -> Int64? {

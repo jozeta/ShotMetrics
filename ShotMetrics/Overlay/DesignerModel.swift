@@ -38,16 +38,21 @@ final class DesignerModel {
     private(set) var guides = Guides()
     var showsSafeArea = true
 
-    private let undoCountAtStart: Int
+    private let positionAtStart: Int
+    /// How far this screen has undone. Later steps in the history that can be redone were undone before it opened.
+    private var undoneHere = 0
     /// The place of the touched element when the fingers came down.
     private var placementAtStart: OverlayPlacement?
+    /// As they were before the touch, in case the first finger turns out to be a part of a pinch.
+    private var selectionBefore: OverlayElement.ID?
+    private var elementBefore: OverlayElement?
     private var hasPinched = false
     private var isTouching = false
     private var pendingSave: Task<Void, Never>?
 
     init(editor: EditorModel) {
         self.editor = editor
-        undoCountAtStart = editor.undoCount
+        positionAtStart = editor.historyPosition
     }
 
     // MARK: What is shown
@@ -107,11 +112,10 @@ final class DesignerModel {
 
     func touch(_ touch: Touch) {
         if !isTouching { begin(touch) }
+        if touch.isPinch, !hasPinched { beginPinch(touch) }
         guard let start = placementAtStart, let selected else { return }
         var place = selected.placement(for: aspect)
         if touch.isPinch {
-            hasPinched = true
-            guides = Guides()
             place.size = Self.size(start.size * (touch.magnification ?? 1))
             place.rotation = OverlaySnapping.angle(start.rotation + (touch.rotation ?? 0))
         } else if !hasPinched {
@@ -132,21 +136,29 @@ final class DesignerModel {
         savePending()
         isTouching = true
         hasPinched = false
-        // Two fingers rarely fit on the element itself, so they work on the selected one from anywhere.
-        let target = touch.isPinch ? selection ?? element(at: touch.start, seconds: touch.seconds)
-            : element(at: touch.start, seconds: touch.seconds)
-        guard let target else {
-            placementAtStart = nil
-            return
-        }
+        placementAtStart = nil
+        selectionBefore = selection
+        elementBefore = nil
+        guard !touch.isPinch, let target = element(at: touch.start, seconds: touch.seconds) else { return }
         selection = target
+        elementBefore = selected
         guard var place = selected?.placement(for: aspect) else { return }
         // Elements are kept inside the frame, so it can be shown somewhere else than where it was put.
-        if !touch.isPinch, let shown = boxes(at: touch.seconds)[target]?.centre {
+        if let shown = boxes(at: touch.seconds)[target]?.centre {
             place.x = shown.x / frame.width
             place.y = shown.y / frame.height
         }
         placementAtStart = place
+    }
+
+    /// The first finger is often down a moment before the second, and what it did then wasn't meant.
+    private func beginPinch(_ touch: Touch) {
+        hasPinched = true
+        guides = Guides()
+        if let elementBefore, elementBefore != selected { change(isFinal: false) { $0 = elementBefore } }
+        // Two fingers rarely fit on the element itself, so they work on the selected one from anywhere.
+        selection = selectionBefore ?? element(at: touch.start, seconds: touch.seconds)
+        placementAtStart = selected?.placement(for: aspect)
     }
 
     /// Also called when the system interrupts the touch.
@@ -240,22 +252,32 @@ final class DesignerModel {
         }
     }
 
+    /// The picture may arrive when something else has been selected.
+    func setLogo(_ imageID: UUID, for id: OverlayElement.ID) {
+        changeTemplate { template in
+            guard let index = template.elements.firstIndex(where: { $0.id == id }) else { return }
+            template.elements[index].imageID = imageID
+        }
+    }
+
     // MARK: Undo
 
     /// Only what was done here. Undoing a marker that isn't on screen would confuse.
-    var canUndo: Bool { pendingSave != nil || editor.undoCount > undoCountAtStart }
-    var canRedo: Bool { pendingSave == nil && editor.canRedo }
+    var canUndo: Bool { pendingSave != nil || (editor.canUndo && editor.historyPosition > positionAtStart) }
+    var canRedo: Bool { pendingSave == nil && undoneHere > 0 && editor.canRedo }
 
     func undo() {
         savePending()
         guard canUndo else { return }
         editor.undo()
+        undoneHere += 1
         if selected == nil { selection = nil }
     }
 
     func redo() {
         guard canRedo else { return }
         editor.redo()
+        undoneHere -= 1
         if selected == nil { selection = nil }
     }
 }

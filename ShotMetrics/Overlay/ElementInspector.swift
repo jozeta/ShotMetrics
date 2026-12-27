@@ -106,7 +106,7 @@ private struct LookPage: View {
             Section {
                 Button("Choose another picture") { isChoosingLogo = true }
             }
-            .modifier(LogoPicker(isPresented: $isChoosingLogo) { id in model.change { $0.imageID = id } })
+            .modifier(LogoPicker(isPresented: $isChoosingLogo) { id in model.setLogo(id, for: element.id) })
         default:
             EmptyView()
         }

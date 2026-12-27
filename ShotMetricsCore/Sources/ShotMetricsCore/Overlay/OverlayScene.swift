@@ -52,8 +52,8 @@ public struct OverlayScene: Hashable, Sendable {
     private static let animationSeconds = 0.18
 
     private static func look(of element: OverlayElement, at seconds: Double, run: OverlayRun) -> (opacity: Double, scale: Double)? {
-        let lastShot = run.fired(at: seconds).last?.seconds
-        let start: Double?, end: Double?
+        let fired = run.fired(at: seconds), lastShot = fired.last?.seconds
+        var start: Double?, end: Double?
         switch element.showing {
         case .always:
             (start, end) = (nil, nil)
@@ -63,6 +63,8 @@ public struct OverlayScene: Hashable, Sendable {
         case .afterShot(let duration):
             guard let lastShot, seconds < lastShot + duration else { return nil }
             (start, end) = (lastShot, lastShot + duration)
+            // Still there since the shot before, so it stays instead of coming in again.
+            if element.animation == .fade, let before = fired.dropLast().last?.seconds, before + duration > lastShot { start = nil }
         }
         func progress(since start: Double) -> Double {
             min(max((seconds - start) / animationSeconds, 0), 1)

@@ -10,7 +10,8 @@ public struct EditHistory<Value: Equatable> {
         self.limit = limit
     }
 
-    public var undoCount: Int { past.count }
+    /// How many steps from the start, also when the oldest ones have been forgotten.
+    public private(set) var position = 0
     public var canUndo: Bool { !past.isEmpty }
     public var canRedo: Bool { !future.isEmpty }
 
@@ -20,18 +21,21 @@ public struct EditHistory<Value: Equatable> {
         past.removeFirst(max(0, past.count - limit))
         current = value
         future = []
+        position += 1
     }
 
     public mutating func undo() {
         guard let previous = past.popLast() else { return }
         future.append(current)
         current = previous
+        position -= 1
     }
 
     public mutating func redo() {
         guard let next = future.popLast() else { return }
         past.append(current)
         current = next
+        position += 1
     }
 }
 

@@ -40,12 +40,12 @@ extension EditorModel {
     /// Enough pixels for the sharpest phone screen. Everything is relative to the frame, so the size changes nothing else.
     static let previewShortSide = 1_080
 
-    /// What the player shows: the same as an export with these settings.
+    /// What the player shows: the same as an export with these settings, but with every picture of the recording.
     func preview(_ settings: ExportSettings) -> AVVideoComposition? {
         guard let source else { return nil }
         return .overlay(
             on: source, layout: layout(for: settings, shortSide: Self.previewShortSide),
-            framesPerSecond: settings.framesPerSecond(source: source.framesPerSecond),
+            framesPerSecond: source.framesPerSecond,
             painting: settings.hasOverlay ? painting : nil
         )
     }

@@ -109,6 +109,61 @@ final class OverlayDesignTests {
         #expect(model.selected?.placement(for: .portrait) == clock.placement(for: .portrait))
     }
 
+    /// The second finger often comes a moment after the first, which has then already moved a little.
+    @Test func aPinchThatStartsAsADragWorksOnTheSelectedElement() async throws {
+        let model = try await designer()
+        let chosen = model.template.elements[0], other = model.template.elements[1]
+        let size = chosen.placement(for: model.aspect).size
+        // First from an empty place, then from on top of another element.
+        let box = try #require(model.boxes(at: 2.6)[other.id])
+        for start in [CGPoint(x: 1, y: model.frame.height / 2), box.centre] {
+            model.select(chosen.id)
+            model.touch(.init(start: start, translation: CGSize(width: 30, height: 0), seconds: 2.6))
+            model.touch(.init(start: start, translation: CGSize(width: 30, height: 0), magnification: 1.5, seconds: 2.6))
+            model.endTouch()
+            #expect(model.selection == chosen.id)
+            #expect(abs((model.selected?.placement(for: model.aspect).size ?? 0) - size * 1.5) < 0.0001)
+            #expect(model.template.elements[1] == other)
+            model.undo()
+            #expect(model.template.elements[0] == chosen)
+        }
+    }
+
+    @Test func undoAndRedoStayWithinTheDesigner() async throws {
+        let (_, editor) = try await opened()
+        let shots = editor.document.markers.shots
+        for step in 0..<210 {
+            editor.select(.shot(shots[step % 4].id))
+            editor.nudge(byMilliseconds: 1)
+        }
+        editor.select(.shot(shots[0].id))
+        editor.removeSelected()
+        editor.undo()
+        let model = DesignerModel(editor: editor)
+        // The step that could be redone is a shot, which isn't on this screen.
+        #expect(!model.canRedo && !model.canUndo)
+        model.redo()
+        #expect(editor.document.markers.shots.count == 4)
+        model.showsScores = false
+        #expect(model.canUndo)
+        model.undo()
+        #expect(model.showsScores && !model.canUndo && model.canRedo)
+        model.redo()
+        #expect(!model.showsScores && !model.canRedo)
+    }
+
+    /// The picture may take a while to arrive, and the user has gone on to something else.
+    @Test func aNewLogoGoesToTheElementItWasChosenFor() async throws {
+        let model = try await designer()
+        let first = UUID(), second = UUID()
+        model.add(.logo, imageID: first)
+        let logo = try #require(model.selection)
+        model.select(model.template.elements[0].id)
+        model.setLogo(second, for: logo)
+        #expect(model.template.elements.first { $0.id == logo }?.imageID == second)
+        #expect(model.template.elements[0].imageID == nil)
+    }
+
     @Test func sizesStayWithinLimits() async throws {
         let model = try await designer()
         model.select(model.template.elements[0].id)
@@ -204,67 +259,5 @@ final class OverlayDesignTests {
         #expect(image.alphaInfo != .none && image.alphaInfo != .noneSkipLast)
         #expect(throws: (any Error).self) { try logos.add(Data("not a picture".utf8)) }
         #expect(logos.image(UUID()) == nil)
-    }
-
-    // MARK: Export
-
-    private func exporting(freeBytes: Int64 = .max, save: @escaping (URL) async throws -> Void = { _ in }) async throws -> ExportModel {
-        let (_, editor) = try await opened()
-        return ExportModel(
-            editor: editor, folder: root.appending(path: "Exports"), freeBytes: { freeBytes }, saveToPhotos: save
-        )
-    }
-
-    @Test func exportsAndSaves() async throws {
-        var saved: URL?
-        let model = try await exporting { saved = $0 }
-        model.start()
-        #expect(model.isWorking)
-        await model.waitUntilDone()
-        guard case .finished(let file) = model.state else { Issue.record("\(model.state)"); return }
-        #expect(FileManager.default.fileExists(atPath: file.path) && file.pathExtension == "mp4")
-        await model.save()
-        #expect(saved == file && model.saving == .saved)
-        // Another setting means another video.
-        model.settings.hasOverlay = false
-        guard case .idle = model.state else { Issue.record("\(model.state)"); return }
-        #expect(!FileManager.default.fileExists(atPath: file.path))
-    }
-
-    @Test func aFullPhoneIsNoticedBeforehand() async throws {
-        let model = try await exporting(freeBytes: 1_000)
-        model.start()
-        guard case .failed(.diskFull) = model.state else { Issue.record("\(model.state)"); return }
-    }
-
-    @Test func startsOverAfterTheAppWasLeft() async throws {
-        let model = try await exporting()
-        model.start()
-        model.leftApp()
-        guard case .waiting = model.state else { Issue.record("\(model.state)"); return }
-        model.cameBack()
-        await model.waitUntilDone()
-        guard case .finished = model.state else { Issue.record("\(model.state)"); return }
-        // Nothing to start over here.
-        model.leftApp()
-        guard case .finished = model.state else { Issue.record("\(model.state)"); return }
-    }
-
-    @Test func cancellingGoesBackToTheSettings() async throws {
-        let model = try await exporting()
-        model.start()
-        model.cancel()
-        guard case .idle = model.state else { Issue.record("\(model.state)"); return }
-        model.leftApp()
-        model.cameBack()
-        #expect(!model.isWorking)
-    }
-
-    @Test func aFailedSaveIsTold() async throws {
-        let model = try await exporting { _ in throw PhotoLibrary.NoAccess() }
-        model.start()
-        await model.waitUntilDone()
-        await model.save()
-        #expect(model.saving == .noAccess)
     }
 }

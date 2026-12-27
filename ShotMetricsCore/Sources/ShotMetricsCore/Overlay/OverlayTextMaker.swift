@@ -14,6 +14,7 @@ struct OverlayTextMaker {
 
     func lines(for element: OverlayElement) -> [OverlayScene.Line]? {
         if element.kind == .splitList { return splitList(maximumLines: element.maximumLines) }
+        if element.kind == .text { return textLines(element.text) }
         return (runPieces(for: element.kind) ?? namePieces(for: element)).map { [OverlayScene.Line(pieces: $0)] }
     }
 
@@ -40,8 +41,17 @@ struct OverlayTextMaker {
         case .division: plain(run.division?.rawValue)
         case .drill: plain(run.names.drill)
         case .date: plain(run.names.date)
-        case .text: plain(element.text)
         default: nil
+        }
+    }
+
+    /// Written by the user, with line breaks where they want them.
+    private func textLines(_ text: String) -> [OverlayScene.Line]? {
+        let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return nil }
+        return text.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline).map { line in
+            // An empty line keeps its height.
+            OverlayScene.Line(pieces: [OverlayScene.Piece(text: line.isEmpty ? " " : String(line), colour: nil)])
         }
     }
 

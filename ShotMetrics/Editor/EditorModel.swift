@@ -280,7 +280,7 @@ extension EditorModel {
 
     // MARK: Undo
 
-    var undoCount: Int { history.undoCount }
+    var historyPosition: Int { history.position }
     var canUndo: Bool { history.canUndo }
     var canRedo: Bool { history.canRedo }
 
