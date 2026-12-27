@@ -236,18 +236,40 @@ struct ShotTableTests {
     @Test func listsEveryShot() {
         let csv = ShotTable.csv(for: makeRun())
         #expect(csv == """
-        Shooter,Stage or drill,Date,Division,Shot,Time,Split,Score\r
-        Kim,El Presidente,2026-12-27,Production,1,1.50,1.50,A\r
-        Kim,El Presidente,2026-12-27,Production,2,1.75,0.25,C\r
-        Kim,El Presidente,2026-12-27,Production,3,11.20,9.45,\r
+        "Shooter","Stage or drill","Date","Division","Shot","Time","Split","Score"\r
+        "Kim","El Presidente","2026-12-27","Production",1,1.50,1.50,"A"\r
+        "Kim","El Presidente","2026-12-27","Production",2,1.75,0.25,"C"\r
+        "Kim","El Presidente","2026-12-27","Production",3,11.20,9.45,""\r
 
         """)
     }
 
     /// A spreadsheet runs a cell that starts like a formula.
-    @Test(arguments: [("=1+1", "'=1+1"), ("+46", "'+46"), ("-2", "'-2"), ("@x", "'@x"), ("a,b", "\"a,b\""), ("a\"b", "\"a\"\"b\""),
-                      ("=a,b", "\"'=a,b\""), ("  =1", "'  =1"), ("\t=1", "'\t=1"), ("a\nb", "\"a\nb\""), ("Kim", "Kim")])
+    @Test(arguments: [
+        ("=1+1", "\"'=1+1\""), ("+46", "\"'+46\""), ("-2", "\"'-2\""), ("@x", "\"'@x\""),
+        ("a,b", "\"a,b\""), ("a\"b", "\"a\"\"b\""), ("  =1", "\"'  =1\""), ("a\nb", "\"a\nb\""), ("Kim", "\"Kim\""), ("", "\"\"")
+    ])
     func escapesWhatTheUserTyped(text: String, cell: String) {
-        #expect(ShotTable.cell(text) == cell)
+        #expect(scalars(ShotTable.cell(text)) == scalars(cell))
+    }
+
+    /// Swift counts a sign and a combining mark after it as one character, but a spreadsheet doesn't.
+    @Test(arguments: [
+        ("=\u{301}1", "\"'=\u{301}1\""), ("+\u{301}1", "\"'+\u{301}1\""), ("-\u{301}1", "\"'-\u{301}1\""), ("@\u{301}x", "\"'@\u{301}x\""),
+        ("a\"\u{301}b", "\"a\"\"\u{301}b\""), ("a,\u{301}b", "\"a,\u{301}b\""), ("a\n\u{301}b", "\"a\n\u{301}b\""),
+        ("a\r\n\u{301}b", "\"a\r\n\u{301}b\"")
+    ])
+    func combiningMarksHideNothing(text: String, cell: String) {
+        #expect(scalars(ShotTable.cell(text)) == scalars(cell))
+    }
+
+    @Test(arguments: ["\u{200B}", "\u{FEFF}", "\t", "\r\n", "\u{0}", "\u{A0}", "\u{202E}", " \u{200B}\t"])
+    func invisibleCharactersHideNoFormula(prefix: String) {
+        #expect(scalars(ShotTable.cell(prefix + "=1")) == scalars("\"'" + prefix + "=1\""))
+    }
+
+    /// Compared piece by piece, because equal strings can be written with different pieces.
+    private func scalars(_ text: String) -> [Unicode.Scalar] {
+        Array(text.unicodeScalars)
     }
 }
