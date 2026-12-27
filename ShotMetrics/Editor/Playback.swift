@@ -19,6 +19,11 @@ final class Playback {
     /// Playing stays inside this part.
     var trim: ClosedRange<Double>?
 
+    /// What is drawn on top of the video, and its shape. A new one also redraws a paused picture.
+    var composition: AVVideoComposition? {
+        didSet { player.currentItem?.videoComposition = composition }
+    }
+
     let player = AVPlayer()
     private var observer: Any?
     private var endWatcher: Task<Void, Never>?
@@ -27,6 +32,7 @@ final class Playback {
 
     func open(_ video: URL) {
         let item = AVPlayerItem(url: video)
+        item.videoComposition = composition
         player.replaceCurrentItem(with: item)
         // The time updates stop just before the end, so they can't tell that it was reached.
         endWatcher?.cancel()

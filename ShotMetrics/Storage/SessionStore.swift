@@ -87,9 +87,11 @@ final class SessionStore {
         try SessionDocument(data: session.documentData)
     }
 
-    /// Saves both in one step, so that undo can't leave one of them behind.
-    func save(_ document: SessionDocument, division: Division?, to session: Session) throws {
+    /// Saves everything in one step, so that undo can't leave a part of it behind.
+    func save(_ document: SessionDocument, division: Division?, names: RunNames, to session: Session) throws {
         session.division = division
+        session.shooter = names.shooter
+        session.drill = names.drill
         do {
             try save(document, to: session)
         } catch {

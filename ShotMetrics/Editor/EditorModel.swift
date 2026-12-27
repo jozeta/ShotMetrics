@@ -17,21 +17,27 @@ final class EditorModel {
     private struct Version: Equatable {
         var document: SessionDocument
         var division: Division?
+        var names = RunNames()
         /// What was selected just before and after the change that led here. Undo and redo go back to it, so that the
         /// next score lands on the shot the user is thinking of.
         var selectedBefore: MarkerReference?
         var selectedAfter: MarkerReference?
 
-        /// A selection alone is not a change.
+        /// A selection alone is not a change, and how the video is exported isn't something to undo.
         static func == (left: Version, right: Version) -> Bool {
-            left.document == right.document && left.division == right.division
+            var document = left.document
+            document.export = right.document.export
+            return document == right.document && left.division == right.division && left.names == right.names
         }
     }
 
     private(set) var state = State.analysing
     private(set) var document = SessionDocument()
     private(set) var division: Division?
+    private(set) var names = RunNames()
     private(set) var video: URL?
+    /// `nil` if the picture can't be read. The times can still be edited then.
+    private(set) var source: VideoSource?
     /// Length of the whole video in seconds.
     private(set) var duration = 0.0
     private(set) var peaks: WaveformPeaks?
@@ -49,7 +55,7 @@ final class EditorModel {
     /// The last change is on screen but could not be stored.
     var saveError: (any Error)?
 
-    private let session: Session
+    let session: Session
     private let store: SessionStore
     private let analyser: RecordingAnalyser
     private let detector = SignalShotDetector()
@@ -77,7 +83,8 @@ final class EditorModel {
             analysis = measurements.analysis
             peaks = measurements.peaks
             duration = length.isFinite ? length : 0
-            show(Version(document: loaded, division: session.division))
+            source = try? await VideoSource(video)
+            show(Version(document: loaded, division: session.division, names: RunNames(session)))
             if isFirstTime {
                 detect()
                 save(currentVersion)
@@ -254,6 +261,7 @@ extension EditorModel {
         edit {
             details.apply(to: &document)
             division = details.division
+            names = details.names.trimmed
         }
     }
 
@@ -267,6 +275,21 @@ extension EditorModel {
 
     func removeTrim() {
         edit { document.trim = nil }
+    }
+
+    /// - Parameter isFinal: false while the user is still dragging or typing. It is shown, but not yet saved.
+    func setOverlay(_ template: OverlayTemplate, isFinal: Bool = true) {
+        document.overlay = template
+        if isFinal { edit {} }
+    }
+
+    func setNames(_ new: RunNames) {
+        edit { names = new.trimmed }
+    }
+
+    func setExport(_ settings: ExportSettings) {
+        document.export = settings
+        save(currentVersion)
     }
 
     /// Stores what the sliders have changed.
@@ -290,6 +313,7 @@ extension EditorModel {
 
     // MARK: Undo
 
+    var undoCount: Int { history.undoCount }
     var canUndo: Bool { history.canUndo }
     var canRedo: Bool { history.canRedo }
 
@@ -308,17 +332,20 @@ extension EditorModel {
 
     private func restore(selecting marker: MarkerReference?) {
         selection = marker
-        show(history.current)
-        save(history.current)
+        var version = history.current
+        version.document.export = document.export
+        show(version)
+        save(version)
     }
 
     // MARK: Keeping it together
 
-    private var currentVersion: Version { Version(document: document, division: division) }
+    private var currentVersion: Version { Version(document: document, division: division, names: names) }
 
     private func show(_ version: Version) {
         document = version.document
         division = version.division
+        names = version.names
         isRestoring = true
         settings = version.document.detection ?? DetectionSettings()
         isRestoring = false
@@ -342,7 +369,7 @@ extension EditorModel {
 
     private func save(_ version: Version) {
         do {
-            try store.save(version.document, division: version.division, to: session)
+            try store.save(version.document, division: version.division, names: version.names, to: session)
         } catch {
             saveError = error
         }

@@ -1,7 +1,7 @@
 import ShotMetricsCore
 import SwiftUI
 
-/// Division, power factor, penalties and official time. Applied together, as one step to undo.
+/// Names, division, power factor, penalties and official time. Applied together, as one step to undo.
 struct RunDetailsView: View {
     let model: EditorModel
     @State private var details: RunDetails
@@ -9,13 +9,14 @@ struct RunDetailsView: View {
 
     init(model: EditorModel) {
         self.model = model
-        _details = State(initialValue: RunDetails(document: model.document, division: model.division))
+        _details = State(initialValue: RunDetails(document: model.document, division: model.division, names: model.names))
     }
 
     var body: some View {
         NavigationStack {
             Form {
                 Group {
+                    NameFields(names: $details.names)
                     power
                     penalties
                     time

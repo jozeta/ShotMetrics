@@ -6,6 +6,7 @@ struct RunDetails: Equatable {
     enum Power: Hashable { case major, minor, measured }
     enum VelocityUnit: Hashable { case feetPerSecond, metresPerSecond }
 
+    var names: RunNames
     var division: Division?
     var power = Power.minor
     var bulletWeight = ""
@@ -18,7 +19,8 @@ struct RunDetails: Equatable {
     /// Empty uses the last shot.
     var officialTime: String
 
-    init(document: SessionDocument, division: Division?) {
+    init(document: SessionDocument, division: Division?, names: RunNames = RunNames()) {
+        self.names = names
         self.division = division
         cylinderCapacity = document.cylinderCapacity
         procedurals = document.penalties.procedurals

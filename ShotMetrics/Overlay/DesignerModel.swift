@@ -1,0 +1,267 @@
+import Foundation
+import Observation
+import ShotMetricsCore
+
+/// What the user does to the overlay on the picture and in the panel below it.
+///
+/// Changes go through the editor, so that they are saved and undone like all others. Everything on the picture is in
+/// the pixels of the preview frame.
+@MainActor
+@Observable
+final class DesignerModel {
+    /// One or two fingers on the picture.
+    struct Touch: Equatable {
+        var start: CGPoint
+        var translation = CGSize.zero
+        /// Only with two fingers, or on the handle.
+        var magnification: Double?
+        /// Degrees clockwise.
+        var rotation: Double?
+        /// Where the video is, because elements come and go.
+        var seconds: Double
+
+        var isPinch: Bool { magnification != nil || rotation != nil }
+    }
+
+    struct Guides: Equatable {
+        var vertical: Double?
+        var horizontal: Double?
+    }
+
+    /// How close to a line an element has to be to jump to it, as a part of the frame.
+    private static let snapDistance = 0.015
+    /// Small texts can be hit from a little outside. A part of the frame's shorter side.
+    private static let reach = 0.035
+
+    let editor: EditorModel
+    private(set) var selection: OverlayElement.ID?
+    private(set) var guides = Guides()
+    var showsSafeArea = true
+
+    private let undoCountAtStart: Int
+    /// The place of the touched element when the fingers came down.
+    private var placementAtStart: OverlayPlacement?
+    private var hasPinched = false
+    private var isTouching = false
+    private var pendingSave: Task<Void, Never>?
+
+    init(editor: EditorModel) {
+        self.editor = editor
+        undoCountAtStart = editor.undoCount
+    }
+
+    // MARK: What is shown
+
+    var template: OverlayTemplate { editor.template }
+    var settings: ExportSettings {
+        get { editor.exportSettings }
+        set { editor.setExport(newValue) }
+    }
+    private var layout: FrameLayout { editor.layout(for: settings, shortSide: EditorModel.previewShortSide) }
+    var aspect: OverlayAspect { layout.overlayAspect }
+    var frame: CGSize { CGSize(width: layout.width, height: layout.height) }
+
+    var selected: OverlayElement? { template.elements.first { $0.id == selection } }
+
+    func boxes(at seconds: Double) -> [OverlayElement.ID: OverlayBox] {
+        let painting = editor.painting
+        return painting.renderer.boxes(of: painting.scene(at: seconds, aspect: aspect), in: frame)
+    }
+
+    /// The box of the selected element. One that isn't visible right now gets a small one where it will appear.
+    func selectedBox(at seconds: Double) -> OverlayBox? {
+        guard let selected else { return nil }
+        if let box = boxes(at: seconds)[selected.id] { return box }
+        let place = selected.placement(for: aspect)
+        let height = place.size * min(frame.width, frame.height)
+        return OverlayBox(
+            centre: CGPoint(x: place.x * frame.width, y: place.y * frame.height),
+            size: CGSize(width: height * 3, height: height * 1.4), rotation: place.rotation
+        )
+    }
+
+    func isVisible(_ id: OverlayElement.ID, at seconds: Double) -> Bool {
+        boxes(at: seconds)[id] != nil
+    }
+
+    // MARK: Selecting
+
+    func select(_ id: OverlayElement.ID?) {
+        savePending()
+        selection = id
+    }
+
+    func element(at point: CGPoint, seconds: Double) -> OverlayElement.ID? {
+        var boxes = boxes(at: seconds)
+        if let selection { boxes[selection] = selectedBox(at: seconds) }
+        let reach = Self.reach * min(frame.width, frame.height)
+        // The one on top is what the user sees and means.
+        return template.elements.last { boxes[$0.id]?.contains(point, reach: reach) ?? false }?.id
+    }
+
+    // MARK: Moving, resizing and turning
+
+    func touch(_ touch: Touch) {
+        if !isTouching { begin(touch) }
+        guard let start = placementAtStart, let selected else { return }
+        var place = selected.placement(for: aspect)
+        if touch.isPinch {
+            hasPinched = true
+            guides = Guides()
+            place.size = Self.size(start.size * (touch.magnification ?? 1))
+            place.rotation = OverlaySnapping.angle(start.rotation + (touch.rotation ?? 0))
+        } else if !hasPinched {
+            // After a pinch, the last finger to leave must not drag the element along.
+            let others = template.elements.filter { $0.id != selected.id && !$0.isHidden }.map { $0.placement(for: aspect) }
+            let snapped = OverlaySnapping.snap(
+                x: start.x + touch.translation.width / frame.width, y: start.y + touch.translation.height / frame.height,
+                to: others.map { .init(x: $0.x, y: $0.y) }, within: Self.snapDistance
+            )
+            place.x = snapped.x
+            place.y = snapped.y
+            guides = Guides(vertical: snapped.verticalGuide, horizontal: snapped.horizontalGuide)
+        }
+        if place != selected.placement(for: aspect) { change(isFinal: false) { $0.setPlacement(place, for: aspect) } }
+    }
+
+    private func begin(_ touch: Touch) {
+        savePending()
+        isTouching = true
+        hasPinched = false
+        // Two fingers rarely fit on the element itself, so they work on the selected one from anywhere.
+        let target = touch.isPinch ? selection ?? element(at: touch.start, seconds: touch.seconds)
+            : element(at: touch.start, seconds: touch.seconds)
+        guard let target else {
+            placementAtStart = nil
+            return
+        }
+        selection = target
+        guard var place = selected?.placement(for: aspect) else { return }
+        // Elements are kept inside the frame, so it can be shown somewhere else than where it was put.
+        if !touch.isPinch, let shown = boxes(at: touch.seconds)[target]?.centre {
+            place.x = shown.x / frame.width
+            place.y = shown.y / frame.height
+        }
+        placementAtStart = place
+    }
+
+    /// Also called when the system interrupts the touch.
+    func endTouch() {
+        isTouching = false
+        placementAtStart = nil
+        guides = Guides()
+        savePending()
+    }
+
+    private static func size(_ size: Double) -> Double {
+        guard size.isFinite else { return OverlayPlacement.sizes.lowerBound }
+        return min(max(size, OverlayPlacement.sizes.lowerBound), OverlayPlacement.sizes.upperBound)
+    }
+
+    // MARK: Changing
+
+    /// - Parameter isFinal: false for something that changes many times in a row, such as a slider. It becomes one step to
+    ///   undo when it has been still for a moment.
+    func change(isFinal: Bool = true, _ change: (inout OverlayElement) -> Void) {
+        changeTemplate(isFinal: isFinal) { template in
+            guard let index = template.elements.firstIndex(where: { $0.id == selection }) else { return }
+            change(&template.elements[index])
+        }
+    }
+
+    func changeTemplate(isFinal: Bool = true, _ change: (inout OverlayTemplate) -> Void) {
+        // Something else has started, so the last series is over.
+        if isFinal { savePending() }
+        var changed = template
+        change(&changed)
+        editor.setOverlay(changed, isFinal: isFinal)
+        guard !isFinal else { return }
+        pendingSave?.cancel()
+        pendingSave = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(0.8))
+            guard !Task.isCancelled, let self, !self.isTouching else { return }
+            self.savePending()
+        }
+    }
+
+    /// Call before leaving, too.
+    func savePending() {
+        guard let task = pendingSave else { return }
+        task.cancel()
+        pendingSave = nil
+        editor.setOverlay(template)
+    }
+
+    func use(_ template: OverlayTemplate) {
+        selection = nil
+        changeTemplate { $0 = template }
+    }
+
+    func add(_ kind: OverlayElement.Kind, imageID: UUID? = nil) {
+        var element = OverlayElement(kind: kind, placement: OverlayPlacement(x: 0.5, y: 0.5, size: kind == .logo ? 0.2 : 0.07))
+        element.imageID = imageID
+        if kind == .logo { element.style.background = .clear }
+        changeTemplate { $0.elements.append(element) }
+        selection = element.id
+    }
+
+    func duplicateSelected() {
+        guard let copy = selected?.duplicated() else { return }
+        changeTemplate { $0.elements.append(copy) }
+        selection = copy.id
+    }
+
+    func removeSelected() {
+        changeTemplate { template in template.elements.removeAll { $0.id == selection } }
+        selection = nil
+    }
+
+    func toggleHidden(_ id: OverlayElement.ID) {
+        changeTemplate { template in
+            guard let index = template.elements.firstIndex(where: { $0.id == id }) else { return }
+            template.elements[index].isHidden.toggle()
+        }
+    }
+
+    func canMoveSelected(forward: Bool) -> Bool {
+        selection != nil && selection != (forward ? template.elements.last?.id : template.elements.first?.id)
+    }
+
+    /// Forward is towards the viewer.
+    func moveSelected(forward: Bool) {
+        changeTemplate { template in
+            guard let index = template.elements.firstIndex(where: { $0.id == selection }) else { return }
+            let other = forward ? index + 1 : index - 1
+            if template.elements.indices.contains(other) { template.elements.swapAt(index, other) }
+        }
+    }
+
+    // MARK: Undo
+
+    /// Only what was done here. Undoing a marker that isn't on screen would confuse.
+    var canUndo: Bool { pendingSave != nil || editor.undoCount > undoCountAtStart }
+    var canRedo: Bool { pendingSave == nil && editor.canRedo }
+
+    func undo() {
+        savePending()
+        guard canUndo else { return }
+        editor.undo()
+        if selected == nil { selection = nil }
+    }
+
+    func redo() {
+        guard canRedo else { return }
+        editor.redo()
+        if selected == nil { selection = nil }
+    }
+}
+
+extension OverlayBox {
+    func contains(_ point: CGPoint, reach: Double) -> Bool {
+        let angle = -rotation * .pi / 180
+        let (across, down) = (point.x - centre.x, point.y - centre.y)
+        // Turned back, the box is upright.
+        let turned = CGPoint(x: across * cos(angle) - down * sin(angle), y: across * sin(angle) + down * cos(angle))
+        return abs(turned.x) <= size.width / 2 + reach && abs(turned.y) <= size.height / 2 + reach
+    }
+}
