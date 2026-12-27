@@ -122,6 +122,16 @@ struct SyntheticDetectionTests {
         #expect(detector.pickMarkers(from: analysis, settings: .init(), startingAt: early).shots.count == 3)
     }
 
+    @Test func aChosenBeepIsNotCountedAsAShotWhenItEnds() throws {
+        let run = SyntheticRun(seed: 72, beepSeconds: 1, shotSeconds: [3, 3.5])
+        let detector = SignalShotDetector()
+        let analysis = detector.analyse(run.audio)
+        let beep = try #require(analysis.beepCandidates.first).position
+        let settings = DetectionSettings(sensitivity: 1, echoFilter: 0)
+        let automatic = detector.pickMarkers(from: analysis, settings: settings)
+        #expect(detector.pickMarkers(from: analysis, settings: settings, startingAt: beep) == automatic)
+    }
+
     @Test func higherSensitivityNeverFindsFewerShots() {
         for seed in UInt64(1)...6 {
             let run = SyntheticRun.random(seed: seed, noisy: true)
@@ -174,6 +184,15 @@ struct DetectionMergeTests {
         #expect(track.shots.map(\.marker.position) == [at(2_010), at(2_500), at(4_000), at(5_000)])
         #expect(track.shots[1].score == .alpha)
         #expect(track.beep?.position == at(490))
+    }
+
+    /// The list on screen would flicker if every slider change made all shots new.
+    @Test func shotsFoundAgainKeepTheirIdentity() {
+        var track = MarkerTrack()
+        track.apply(result(beep: 500, shots: [2_000, 2_500], uncertain: [3_000]))
+        let shots = track.shots.map(\.id), suggestions = track.suggestions.map(\.id)
+        track.apply(result(beep: 500, shots: [2_000, 2_500, 3_000]))
+        #expect(track.shots.map(\.id) == shots + suggestions)
     }
 
     @Test func deletedShotsDoNotComeBack() {

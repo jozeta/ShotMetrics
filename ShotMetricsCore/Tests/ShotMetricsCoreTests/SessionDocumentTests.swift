@@ -23,6 +23,21 @@ struct SessionDocumentTests {
         #expect(try SessionDocument(data: document.encoded()) == document)
     }
 
+    /// The settings were added after the first version of the format.
+    @Test func readsASessionSavedWithoutDetectionSettings() throws {
+        // The same as today's format, without the parts that were added.
+        var file = try #require(try JSONSerialization.jsonObject(with: sample().encoded()) as? [String: Any])
+        var saved = try #require(file["document"] as? [String: Any])
+        var markers = try #require(saved["markers"] as? [String: Any])
+        markers["suggestions"] = nil
+        saved["markers"] = markers
+        saved["detection"] = nil
+        file["document"] = saved
+        let document = try SessionDocument(data: JSONSerialization.data(withJSONObject: file))
+        #expect(document.detection == nil)
+        #expect(document.markers.suggestions.isEmpty)
+    }
+
     @Test func refusesAFileFromANewerVersionOfTheApp() throws {
         var json = try #require(JSONSerialization.jsonObject(with: sample().encoded()) as? [String: Any])
         json["version"] = SessionDocument.currentVersion + 1

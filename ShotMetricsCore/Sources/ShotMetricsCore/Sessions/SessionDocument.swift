@@ -16,6 +16,8 @@ public struct SessionDocument: Hashable, Sendable, Codable {
     /// `nil` until the sound has been read.
     public var audio: AudioTimeline?
     public var markers = MarkerTrack()
+    /// The settings the user chose for this recording. `nil` uses the standard ones.
+    public var detection: DetectionSettings?
     public var power = PowerSelection.level(.minor)
     /// Rounds in the cylinder, for Revolver, where it decides if Major is possible.
     public var cylinderCapacity: Int?

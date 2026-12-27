@@ -35,13 +35,17 @@ final class AudioFileReaderTests {
 
     @Test func readsUncompressedSoundFromAMovieWrittenInFragments() async throws {
         let url = folder.appending(path: "recording.mov")
-        try await writeMovie(run.audio, to: url, startingAt: 0, fragmentSeconds: 1)
+        var movie = SyntheticMovie()
+        movie.fragmentSeconds = 1
+        try await movie.write(run.audio, to: url)
         try await expectShots(detectedSeconds(in: url), at: run.shotSeconds, within: 0.002)
     }
 
     @Test func countsFromTheAssetStartWhenTheSoundStartsLater() async throws {
         let url = folder.appending(path: "late.mov")
-        try await writeMovie(run.audio, to: url, startingAt: 0.5, fragmentSeconds: nil)
+        var movie = SyntheticMovie()
+        movie.soundStartsAt = 0.5
+        try await movie.write(run.audio, to: url)
         try await expectShots(detectedSeconds(in: url), at: run.shotSeconds.map { $0 + 0.5 }, within: 0.002)
     }
 
@@ -49,6 +53,16 @@ final class AudioFileReaderTests {
         let url = folder.appending(path: "compressed.m4a")
         try writeCompressed(run.audio, to: url)
         try await expectShots(detectedSeconds(in: url), at: run.shotSeconds, within: 0.004)
+    }
+
+    @Test func aRecordingThatWasCutOffIsReadableUpToItsLastFragment() async throws {
+        let cutOff = folder.appending(path: "cutoff.mov")
+        var movie = SyntheticMovie()
+        movie.fragmentSeconds = 0.5
+        try await movie.write(run.audio, to: folder.appending(path: "whole.mov"), cutOffCopy: cutOff)
+        let audio = try await AudioFileReader().readAudio(from: cutOff)
+        #expect(audio.durationSeconds > run.audio.durationSeconds - 1.5)
+        try await expectShots(detectedSeconds(in: cutOff), at: run.shotSeconds, within: 0.002)
     }
 
     @Test func reportsFilesItCannotUse() async throws {
@@ -61,7 +75,7 @@ final class AudioFileReaderTests {
 
     @Test func refusesRecordingsThatWouldFillTheMemory() async throws {
         let url = folder.appending(path: "long.mov")
-        try await writeMovie(run.audio, to: url, startingAt: 0, fragmentSeconds: nil)
+        try await SyntheticMovie().write(run.audio, to: url)
         await #expect(throws: AudioFileReader.ReadingError.tooLong(maximumSeconds: 2)) {
             try await AudioFileReader(maximumSeconds: 2).readAudio(from: url)
         }
@@ -84,53 +98,5 @@ final class AudioFileReaderTests {
             channel[index] = sample
         }
         try file.write(from: buffer)
-    }
-
-    private func writeMovie(
-        _ audio: MonoAudio, to url: URL, startingAt offset: Double, fragmentSeconds: Double?
-    ) async throws {
-        let rate = audio.timeline.sampleRate
-        let writer = try AVAssetWriter(outputURL: url, fileType: .mov)
-        if let fragmentSeconds {
-            writer.movieFragmentInterval = CMTime(seconds: fragmentSeconds, preferredTimescale: 600)
-        }
-        let input = AVAssetWriterInput(mediaType: .audio, outputSettings: [
-            AVFormatIDKey: kAudioFormatLinearPCM, AVSampleRateKey: rate, AVNumberOfChannelsKey: 1,
-            AVLinearPCMBitDepthKey: 16, AVLinearPCMIsFloatKey: false, AVLinearPCMIsBigEndianKey: false,
-            AVLinearPCMIsNonInterleaved: false
-        ])
-        writer.add(input)
-        #expect(writer.startWriting())
-        writer.startSession(atSourceTime: .zero)
-        var start = 0
-        while start < audio.samples.count {
-            guard input.isReadyForMoreMediaData else {
-                try await Task.sleep(for: .milliseconds(5))
-                continue
-            }
-            let end = min(start + 4_800, audio.samples.count)
-            let time = CMTime(value: CMTimeValue(start) + CMTimeValue(offset * Double(rate)), timescale: CMTimeScale(rate))
-            #expect(input.append(try sampleBuffer(Array(audio.samples[start..<end]), rate: rate, at: time)))
-            start = end
-        }
-        input.markAsFinished()
-        await writer.finishWriting()
-        #expect(writer.status == .completed)
-    }
-
-    private func sampleBuffer(_ samples: [Float], rate: Int, at time: CMTime) throws -> CMSampleBuffer {
-        let description = AudioStreamBasicDescription(
-            mSampleRate: Double(rate), mFormatID: kAudioFormatLinearPCM,
-            mFormatFlags: kAudioFormatFlagIsFloat | kAudioFormatFlagIsPacked, mBytesPerPacket: 4,
-            mFramesPerPacket: 1, mBytesPerFrame: 4, mChannelsPerFrame: 1, mBitsPerChannel: 32, mReserved: 0
-        )
-        let format = try CMFormatDescription(audioStreamBasicDescription: description)
-        let data = samples.withUnsafeBytes { Data($0) }
-        let block = try CMBlockBuffer(length: data.count)
-        try data.withUnsafeBytes { try block.replaceDataBytes(with: $0) }
-        return try CMSampleBuffer(
-            dataBuffer: block, formatDescription: format, numSamples: samples.count, presentationTimeStamp: time,
-            packetDescriptions: []
-        )
     }
 }

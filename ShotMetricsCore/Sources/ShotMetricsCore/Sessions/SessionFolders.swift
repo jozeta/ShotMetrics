@@ -29,6 +29,18 @@ public struct SessionFolders: Sendable {
         }
     }
 
+    /// Moves a video into a session's folder. The file must be complete, because a recording found here after a
+    /// crash is added to the library.
+    @discardableResult
+    public func moveIn(_ file: URL, for id: UUID) throws -> URL {
+        guard try originalVideo(for: id) == nil else { throw CocoaError(.fileWriteFileExists) }
+        let destination = try createFolder(for: id)
+            .appending(path: Self.originalVideoName)
+            .appendingPathExtension(file.pathExtension.lowercased())
+        try FileManager.default.moveItem(at: file, to: destination)
+        return destination
+    }
+
     /// Every session folder on disk, with or without a video. Used at launch to find recordings that never made
     /// it into the library, for example after a crash.
     public func sessionsOnDisk() throws -> Set<UUID> {

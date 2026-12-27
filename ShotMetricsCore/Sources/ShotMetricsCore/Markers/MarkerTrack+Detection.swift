@@ -21,8 +21,15 @@ extension MarkerTrack {
         func isNew(_ sound: DetectedSound) -> Bool {
             !taken.contains { $0.isWithin(Self.sameSoundSeconds, of: sound.position) }
         }
+        // A sound found before keeps its identity, so lists on screen don't jump.
+        let known = Dictionary(
+            (shots.map(\.marker) + suggestions).map { ($0.position, $0.id) }, uniquingKeysWith: { first, _ in first }
+        )
         func marker(for sound: DetectedSound) -> Marker {
-            Marker(position: sound.position, confidence: sound.confidence, origin: .detected)
+            Marker(
+                id: known[sound.position] ?? UUID(), position: sound.position, confidence: sound.confidence,
+                origin: .detected
+            )
         }
         replaceShots(kept + result.shots.filter(isNew).map { Shot(marker: marker(for: $0)) })
         suggestions = result.uncertainShots.filter(isNew).map(marker)

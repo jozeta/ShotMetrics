@@ -14,3 +14,7 @@ SWIFT_EMIT_LOC_STRINGS = YES
 // Your signing team, for running on a real iPhone. The file is not committed; create it with one line:
 // DEVELOPMENT_TEAM = ABCDE12345
 #include? "Local.xcconfig"
+
+// Why the app asks for the camera and the microphone. Translated in InfoPlist.xcstrings.
+INFOPLIST_KEY_NSCameraUsageDescription = ShotMetrics films your run.
+INFOPLIST_KEY_NSMicrophoneUsageDescription = ShotMetrics listens for the start beep and the shots.

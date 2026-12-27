@@ -12,7 +12,7 @@ struct RootView: View {
                 .background(Theme.background)
                 .task { model.openLibrary() }
         case .ready(let store):
-            LibraryView()
+            LibraryView(store: store)
                 .modelContainer(store.container)
                 .alert("Some recordings couldn't be repaired", isPresented: $model.hasRecoveryProblem) {
                     Button("OK") {}

@@ -21,6 +21,46 @@
         }
       }
     },
+    "Add": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lägg till"
+          }
+        }
+      }
+    },
+    "Cancel": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avbryt"
+          }
+        }
+      }
+    },
+    "Delete": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta bort"
+          }
+        }
+      }
+    },
+    "Detection": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avkänning"
+          }
+        }
+      }
+    },
     "Done": {
       "localizations": {
         "sv": {
@@ -31,12 +71,102 @@
         }
       }
     },
+    "Echo filter": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ekofilter"
+          }
+        }
+      }
+    },
+    "Finding the beep and the shots…": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Letar efter startsignalen och skotten…"
+          }
+        }
+      }
+    },
+    "From Files": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Från Filer"
+          }
+        }
+      }
+    },
+    "From Photos": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Från Bilder"
+          }
+        }
+      }
+    },
+    "Ignore": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ignorera"
+          }
+        }
+      }
+    },
+    "Import failed": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importen misslyckades"
+          }
+        }
+      }
+    },
+    "Import video": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importera video"
+          }
+        }
+      }
+    },
+    "Importing video…": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importerar video…"
+          }
+        }
+      }
+    },
     "No sessions yet": {
       "localizations": {
         "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "Inga pass ännu"
+          }
+        }
+      }
+    },
+    "No start beep found": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingen startsignal hittades"
           }
         }
       }
@@ -61,12 +191,52 @@
         }
       }
     },
+    "Possible shot": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Möjligt skott"
+          }
+        }
+      }
+    },
     "Recovered recording": {
       "localizations": {
         "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "Återställd inspelning"
+          }
+        }
+      }
+    },
+    "Sensitivity": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Känslighet"
+          }
+        }
+      }
+    },
+    "Shot %lld, %@ seconds, split %@": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skott %1$lld, %2$@ sekunder, split %3$@"
+          }
+        }
+      }
+    },
+    "Shots: %lld": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skott: %lld"
           }
         }
       }
@@ -91,12 +261,132 @@
         }
       }
     },
+    "Start beep": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Startsignal"
+          }
+        }
+      }
+    },
+    "Tap a shot to see it in the video. Swipe left to delete it.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tryck på ett skott för att se det i videon. Svep åt vänster för att ta bort det."
+          }
+        }
+      }
+    },
+    "The video couldn't be imported. Try again. (%@)": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Videon kunde inte importeras. Försök igen. (%@)"
+          }
+        }
+      }
+    },
+    "The video hasn't been changed.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Videon har inte ändrats."
+          }
+        }
+      }
+    },
+    "There isn't enough free storage on your phone. Free up some space and try again.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Det finns inte tillräckligt med ledigt utrymme på telefonen. Frigör utrymme och försök igen."
+          }
+        }
+      }
+    },
+    "These sounds may be shots. They don't count until you add them.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De här ljuden kan vara skott. De räknas inte förrän du lägger till dem."
+          }
+        }
+      }
+    },
     "They are still on your phone. The app tries again the next time it starts.": {
       "localizations": {
         "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "De finns kvar i telefonen. Appen försöker igen nästa gång den startar."
+          }
+        }
+      }
+    },
+    "This file isn't a video the app can read. It may be damaged or protected.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filen är inte en video som appen kan läsa. Den kan vara skadad eller skyddad."
+          }
+        }
+      }
+    },
+    "This recording couldn't be analysed": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inspelningen kunde inte analyseras"
+          }
+        }
+      }
+    },
+    "This video has no sound, so there are no shots to find.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Videon har inget ljud, så det finns inga skott att hitta."
+          }
+        }
+      }
+    },
+    "This video is too long. Trim it to under %lld minutes and try again.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Videon är för lång. Korta den till under %lld minuter och försök igen."
+          }
+        }
+      }
+    },
+    "Times": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tider"
+          }
+        }
+      }
+    },
+    "Times are counted from the beep, so none can be shown without it.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiderna räknas från startsignalen, så inga kan visas utan den."
           }
         }
       }
@@ -111,6 +401,16 @@
         }
       }
     },
+    "Total time": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Total tid"
+          }
+        }
+      }
+    },
     "Try again": {
       "localizations": {
         "sv": {
@@ -121,12 +421,42 @@
         }
       }
     },
+    "Uncertain": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Osäkra"
+          }
+        }
+      }
+    },
+    "Use another beep": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Använd en annan signal"
+          }
+        }
+      }
+    },
     "Version": {
       "localizations": {
         "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "Version"
+          }
+        }
+      }
+    },
+    "Your change couldn't be saved": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ändringen kunde inte sparas"
           }
         }
       }

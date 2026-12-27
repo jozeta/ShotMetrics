@@ -10,10 +10,12 @@ final class AppShellTests: XCTestCase {
         XCUIDevice.shared.orientation = .portrait
     }
 
-    private func launch(language: String) -> XCUIApplication {
+    private func launch(language: String, with arguments: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
         // The in-memory library keeps the tests apart from each other and from real sessions.
-        app.launchArguments = ["-AppleLanguages", "(\(language))", "--in-memory-library"]
+        // The region decides the decimal separator.
+        let region = language == "sv" ? "sv_SE" : "en_US"
+        app.launchArguments = ["-AppleLanguages", "(\(language))", "-AppleLocale", region, "--in-memory-library"] + arguments
         app.launch()
         return app
     }
@@ -41,6 +43,25 @@ final class AppShellTests: XCTestCase {
         let app = launch(language: "sv")
         XCTAssertTrue(app.staticTexts["Inga pass ännu"].waitForExistence(timeout: 10))
         attachScreenshot(named: "library-sv")
+    }
+
+    func testShowsTheTimesOfAnImportedVideo() {
+        let repository = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+        let sample = repository.appending(path: "Fixtures/Synthetic/sample.mov").path
+        let app = launch(language: "en", with: ["--sample-video", sample])
+        XCTAssertTrue(app.buttons["import"].waitForExistence(timeout: 10))
+        app.cells.firstMatch.tap()
+        XCTAssertTrue(app.buttons["Shot 1, 1.50 seconds, split 1.50"].waitForExistence(timeout: 20))
+        XCTAssertTrue(app.buttons["Shot 4, 2.85 seconds, split 0.25"].exists)
+        attachScreenshot(named: "results")
+
+        app.buttons["Shot 2, 1.75 seconds, split 0.25"].swipeLeft()
+        app.buttons["Delete"].tap()
+        XCTAssertTrue(app.buttons["Shot 2, 2.60 seconds, split 1.10"].waitForExistence(timeout: 5))
+
+        XCUIDevice.shared.orientation = .landscapeLeft
+        XCTAssertTrue(app.buttons["Shot 1, 1.50 seconds, split 1.50"].waitForExistence(timeout: 5))
+        attachScreenshot(named: "results-landscape")
     }
 
     private func attachScreenshot(named name: String) {

@@ -9,6 +9,7 @@ import SyntheticAudio
 //   shotmetrics-report <folder>            also the recordings in the folder that have a JSON file with times
 //   shotmetrics-report <folder> --draft    prints what is detected in every recording, without comparing
 //   ... --candidates                       with every measurement, for tuning
+//   shotmetrics-report --sample <file>     writes the small movie that the app's tests import
 
 /// The correct times for one recording. The format is described in Fixtures/Range/README.md.
 struct ReferenceTimes: Decodable {
@@ -22,6 +23,13 @@ struct ReferenceTimes: Decodable {
 }
 
 let arguments = CommandLine.arguments.dropFirst()
+if arguments.first == "--sample", let path = arguments.dropFirst().first {
+    var movie = SyntheticMovie()
+    movie.sound = .compressed
+    let run = SyntheticRun(seed: 2_026, beepSeconds: 1, shotSeconds: [2.5, 2.75, 3.6, 3.85])
+    try await movie.write(run.audio, to: URL(filePath: path))
+    exit(0)
+}
 let showsCandidates = arguments.contains("--candidates")
 let isDraft = arguments.contains("--draft")
 let folder = arguments.first { !$0.hasPrefix("--") }.map { URL(filePath: $0) }

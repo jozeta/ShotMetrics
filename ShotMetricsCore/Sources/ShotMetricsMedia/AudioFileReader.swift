@@ -11,9 +11,12 @@ public struct AudioFileReader: Sendable {
         case tooLong(maximumSeconds: Double)
     }
 
+    /// 20 minutes, far more than any run.
+    public static let defaultMaximumSeconds: Double = 20 * 60
+
     private let maximumSeconds: Double
 
-    public init(maximumSeconds: Double = 20 * 60) {
+    public init(maximumSeconds: Double = defaultMaximumSeconds) {
         self.maximumSeconds = maximumSeconds
     }
 

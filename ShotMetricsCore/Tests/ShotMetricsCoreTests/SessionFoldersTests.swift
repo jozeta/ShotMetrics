@@ -26,6 +26,26 @@ final class SessionFoldersTests {
         #expect(try folders.originalVideo(for: UUID()) == nil)
     }
 
+    @Test func takesInAVideoUnderAFixedName() throws {
+        let incoming = root.appending(path: "My run.MP4")
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        try Data("video".utf8).write(to: incoming)
+        let id = UUID()
+        let stored = try folders.moveIn(incoming, for: id)
+        #expect(stored.lastPathComponent == "original.mp4")
+        #expect(try folders.originalVideo(for: id)?.lastPathComponent == "original.mp4")
+        #expect(!FileManager.default.fileExists(atPath: incoming.path))
+    }
+
+    @Test func neverReplacesAVideoThatIsAlreadyThere() throws {
+        let id = UUID()
+        try addVideo(to: id)
+        let incoming = root.appending(path: "other.mp4")
+        try Data("other".utf8).write(to: incoming)
+        #expect(throws: (any Error).self) { try self.folders.moveIn(incoming, for: id) }
+        #expect(FileManager.default.fileExists(atPath: incoming.path))
+    }
+
     @Test func listsOnlySessionFolders() throws {
         let kept = UUID()
         try addVideo(to: kept)

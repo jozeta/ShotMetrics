@@ -8,9 +8,7 @@ struct ShotPicker {
 
     func pick(startingAt chosenBeep: AudioPosition?) -> DetectionResult {
         let found = analysis.beepCandidates.map { DetectedSound(position: $0.position, confidence: $0.confidence) }
-        let runStart = chosenBeep.map { Self.move($0, bySeconds: 0.1) }
-            // The beep's own start and end are sudden sounds too.
-            ?? analysis.beepCandidates.first.map { Self.move($0.position, bySeconds: $0.durationSeconds + 0.03) }
+        let runStart = startOfRun(after: chosenBeep)
 
         let candidates = analysis.shotCandidates.filter { candidate in
             runStart.map { candidate.position > $0 } ?? true
@@ -24,6 +22,18 @@ struct ShotPicker {
             shots: judged.filter { $0.confidence >= limit },
             uncertainShots: judged.filter { $0.confidence < limit && $0.confidence >= limit * 0.3 }
         )
+    }
+
+    /// The beep's own start and end are sudden sounds too, so the run starts when the beep has ended.
+    private func startOfRun(after chosenBeep: AudioPosition?) -> AudioPosition? {
+        let beep = chosenBeep.map { chosen in
+            analysis.beepCandidates.first { $0.position.isWithin(0.05, of: chosen) }
+        } ?? analysis.beepCandidates.first
+        if let beep {
+            return Self.move(beep.position, bySeconds: beep.durationSeconds + 0.03)
+        }
+        // Placed by hand where no tone was found, so its length is unknown.
+        return chosenBeep.map { Self.move($0, bySeconds: 0.1) }
     }
 
     private func judge(_ candidates: [ShotCandidate]) -> [DetectedSound] {

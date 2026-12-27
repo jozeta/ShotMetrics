@@ -34,12 +34,26 @@ final class AppModel {
                 log.error("Recovery failed: \(error.localizedDescription)")
                 hasRecoveryProblem = true
             }
+            #if DEBUG
+            try Self.addSampleIfAsked(to: store)
+            #endif
             library = .ready(store)
         } catch {
             log.error("The library could not be opened: \(error.localizedDescription)")
             library = .failed(error)
         }
     }
+
+    #if DEBUG
+    /// UI tests can't operate the system's video pickers, so they name a video to start with.
+    private static func addSampleIfAsked(to store: SessionStore) throws {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard let flag = arguments.firstIndex(of: "--sample-video"), flag + 1 < arguments.count else { return }
+        let copy = FileManager.default.temporaryDirectory.appending(path: "\(UUID()).mov")
+        try FileManager.default.copyItem(at: URL(filePath: arguments[flag + 1]), to: copy)
+        _ = try store.addVideo(copy, filmedAt: nil)
+    }
+    #endif
 
     private static func makeStore() throws -> SessionStore {
         #if DEBUG

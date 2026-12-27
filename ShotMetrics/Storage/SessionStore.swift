@@ -38,6 +38,25 @@ final class SessionStore {
         return session
     }
 
+    /// Adds a complete video to the library by moving it there.
+    func addVideo(_ file: URL, filmedAt: Date?) throws -> Session {
+        let id = UUID()
+        try folders.moveIn(file, for: id)
+        do {
+            return try createSession(id: id, createdAt: filmedAt ?? .now)
+        } catch {
+            // The user is told that it failed, so it must not turn up by itself at the next launch.
+            if (try? folders.moveToTrash(id)) == true {
+                try? folders.removeFromTrash(id)
+            }
+            throw error
+        }
+    }
+
+    func originalVideo(of session: Session) throws -> URL? {
+        try folders.originalVideo(for: session.id)
+    }
+
     func document(of session: Session) throws -> SessionDocument {
         try SessionDocument(data: session.documentData)
     }
