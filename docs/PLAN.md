@@ -40,7 +40,8 @@ Tasks are written test first. A task marked **[device]** can't be proven in the 
 | Family Sharing | Supported for non-consumables. Can't be turned off again once enabled | Apple tech talk (2021), StoreKit docs |
 | Privacy file reasons | Disk space `E174.1` and `85F4.1`, UserDefaults `CA92.1`, file timestamps `C617.1` and `3B52.1`. Final list depends on the calls we end up using | Apple docs |
 
-Not verified yet: uncompressed PCM together with movie fragments in `.mov` (task 2.2).
+Uncompressed PCM with movie fragments in `.mov`: a file copied before it was finished is readable up to its last
+fragment (tested on macOS by `AudioFileReaderTests`). Not verified on an iPhone yet (task 2.2).
 
 ### IPSC rules
 
@@ -84,12 +85,12 @@ should compare them once with the PDF on ipsc.org before release.**
 
 ## Architecture decisions
 
-**Targets.** `ShotMetrics` (app), `ShotMetricsCore` (local package, iOS 18 and macOS 14, no UI imports),
+**Targets.** `ShotMetrics` (app), `ShotMetricsCore` (local package, iOS 18 and macOS 15, no UI imports),
 `shotmetrics-report` (command-line tool in the package) and the test targets. Building Core for macOS lets
 detection run on the Mac against real clips, without a simulator. The Xcode project uses folder-synchronised
 groups, so no project generator is needed.
 
-**Time.** `SamplePosition` holds an `Int64` sample index and a sample rate. The audio track's start offset is
+**Time.** `AudioPosition` holds an `Int64` sample index and a sample rate. The audio track's start offset is
 stored per asset, and asset time = track start + index / rate. Displayed times are whole hundredths stored as
 integers: a shot time is rounded once from the beep, half up, and splits are subtractions of those integers,
 so they always add up.
@@ -140,22 +141,28 @@ nothing.
 
 ## Phase 2: Detection
 
-- [ ] 2.1 Seeded synthetic audio generator: beeps, shots, echoes, clipping, wind, neighbours, 0.10 s splits
-- [ ] 2.2 Test recorder: `measurement` mode, HEVC, PCM, movie fragments. Includes a side-by-side recording
+- [x] 2.1 Seeded synthetic audio generator: beeps, shots, echoes, clipping, wind, neighbours, 0.10 s splits
+- [ ] 2.2 Test recorder (built, not yet tried on a phone): `measurement` mode, HEVC, PCM, movie fragments. Includes a side-by-side recording
       with and without `measurement` mode **[device]**
-- [ ] 2.3 Audio decoding with trim and track offset, tested with generated PCM and AAC files
-- [ ] 2.4 Analysis step and its cache
-- [ ] 2.5 Beep detection with ranked candidates
-- [ ] 2.6 Shot picking, echo suppression, confidence and onset refinement
-- [ ] 2.7 Sensitivity and echo-filter settings on cached analysis
-- [ ] 2.8 `shotmetrics-report`: precision, recall and timing error for synthetic and range sets
-- [ ] 2.9 `Fixtures/Range/` with the JSON format and instructions
-- [ ] 2.10 Import from Photos and Files with validation, variable frame rate, clear errors
-- [ ] 2.11 Simple results screen: beep, shots, splits, confidence, sliders
+- [x] 2.3 Audio decoding with trim and track offset, tested with generated PCM and AAC files
+- [x] 2.4 Analysis step and its cache
+- [x] 2.5 Beep detection with ranked candidates
+- [x] 2.6 Shot picking, echo suppression, confidence and onset refinement
+- [x] 2.7 Sensitivity and echo-filter settings on cached analysis
+- [x] 2.8 `shotmetrics-report`: precision, recall and timing error for synthetic and range sets
+- [x] 2.9 `Fixtures/Range/` with the JSON format and instructions
+- [x] 2.10 Import from Photos and Files with validation, variable frame rate, clear errors
+- [x] 2.11 Simple results screen: beep, shots, splits, confidence, sliders
 
 **Done when:** the clean synthetic set has every beep and shot, no false shots and onsets within 5 ms; the noisy
 set is reported; **and Johan accepts the result on real range recordings.** Synthetic results do not prove
 real-world accuracy.
+
+**Measured on 2026-12-27.** Synthetic, 40 recordings each: clean 100 % precision and recall; noisy 100 % precision and
+99.8 % recall. Range recordings, against draft times that no one has confirmed: three phone clips 67 of 67 shots
+and no false ones; one head camera clip 27 of 29 shots and 12 false ones. The settings were tuned on these same
+four clips, so new clips can do worse. Loudness says little in the head camera clips, because the camera evens it
+out.
 
 **Received on 2026-12-27:** 13 clips of 22 to 52 seconds in `~/Desktop/shooting/`, H.264 with AAC sound. They come
 without correct times, so those have to be established and confirmed by Johan. Copies used for tests go in

@@ -11,7 +11,7 @@ see the split times directly in the video and share it with friends from Photos 
 - `docs/SPEC.md`: the full requirements, as Johan wrote them.
 - `docs/PLAN.md`: phases, tasks, verified facts and architecture decisions. Tick tasks off as they are done.
 
-**Status:** phase 1 (foundation) is built. Don't start a phase without Johan's go-ahead, and stop at the end of
+**Status:** phase 1 (foundation) is done. Phase 2 (detection) is built and waits for Johan's verdict on real recordings. Don't start a phase without Johan's go-ahead, and stop at the end of
 each one.
 
 ## Core rules (don't break these)
@@ -43,14 +43,18 @@ each one.
 ShotMetrics.xcodeproj
 Config/Shared.xcconfig  build settings; Config/Local.xcconfig (not committed) holds the signing team
 Design/AppIcon.svg      icon source; the 1024 px PNG in Assets.xcassets is made from it
-ShotMetrics/            app: App, Library, About, Design (colours), Storage (SwiftData)
-ShotMetricsCore/        local package, no UI imports; builds for iOS 18 and macOS 14
-  Sources/ShotMetricsCore/      Timing, Markers, Scoring, Sessions, Purchase
-  Sources/shotmetrics-report/   (phase 2) detection report for synthetic and range recordings
+ShotMetrics/            app: App, Library, Import, Results, About, Design (colours), Storage (SwiftData),
+                        Developer (test recorder, debug builds only)
+ShotMetricsCore/        local package, no UI imports; builds for iOS 18 and macOS 15
+  Sources/ShotMetricsCore/      Timing, Markers, Detection, Scoring, Sessions, Purchase
+  Sources/ShotMetricsMedia/     reads sound from files, checks imports, caches the analysis
+  Sources/SyntheticAudio/       made-up runs and movies with known times, for tests only
+  Sources/shotmetrics-report/   detection report for synthetic and range recordings
   Tests/
 ShotMetricsTests/       storage and version tests, run inside the app
 ShotMetricsUITests/     start with --in-memory-library to get an empty library
-Fixtures/Range/         (phase 2) correct times as JSON; the media files are not committed
+Fixtures/Range/         correct times as JSON; the media files are not committed
+Fixtures/Synthetic/     small made-up movie for the app's tests (`shotmetrics-report --sample`)
 docs/
 ```
 
@@ -63,6 +67,8 @@ xcodebuild build -project ShotMetrics.xcodeproj -scheme ShotMetrics \
 xcodebuild test -project ShotMetrics.xcodeproj -scheme ShotMetrics \
   -destination 'platform=iOS Simulator,name=iPhone 18 Pro'             # app and UI tests
 swiftlint lint --quiet
+# How accurate detection is. Run it before and after every change to detection.
+swift run --package-path ShotMetricsCore -c release shotmetrics-report Fixtures/Range
 ```
 
 ## Conventions

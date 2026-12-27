@@ -9,7 +9,7 @@ you share the video with your friends from Photos or Messages.
 It's for IPSC shooters who want to see what they did during each split, without matching a shot timer's list to
 the footage by hand.
 
-**Version:** 0.1.0 · **Status:** early development. The app starts, but it can't record or import yet. Started 2026-12-27.
+**Version:** 0.1.0 · **Status:** early development. It imports videos and lists the times, but it can't record or draw on the video yet. Started 2026-12-27.
 
 ## What's new
 
@@ -23,13 +23,13 @@ the footage by hand.
   <tr>
     <td align="center"><img src="docs/screenshots/library.png" alt="Empty library" width="260"><br>The library before the first session</td>
     <td align="center"><img src="docs/screenshots/about.png" alt="About page" width="260"><br>About: the version and how to read the times</td>
+    <td align="center"><img src="docs/screenshots/results.png" alt="Times and splits of a run" width="260"><br>A run's times, with splits on the right (test video)</td>
   </tr>
 </table>
 
 ## Planned features
 
-- **Record or import** a run, with the original video always kept untouched
-- **Detect** the start beep and the shots, and show uncertain ones differently
+- **Record** a run, or import one (import works today), with the original video always kept untouched
 - **Edit** markers on a zoomable waveform, with undo
 - **Score** each shot, with hit factor and power factor
 - **Design the overlay** from templates or from scratch
@@ -52,11 +52,25 @@ or the simulator:
 
 ## Configuration
 
-No settings yet.
+Each recording has its own detection settings, at the bottom of its Times screen:
+
+| Setting | Default | What it does |
+|---|---|---|
+| Sensitivity | 50 % | Higher finds more shots, but also more sounds that aren't shots |
+| Echo filter | 50 % | Higher removes more of the duller sounds that closely follow a shot |
+
+Changing them never undoes what you have corrected yourself.
 
 ## How to
 
-How-tos are added as each feature is built.
+**Get the times of a run**
+
+1. Tap **+** and choose a video from Photos or Files. The original is copied and never changed.
+2. The start beep, every shot and the splits are listed. Tap one to see that moment in the video.
+3. Swipe left on a sound that wasn't a shot to delete it. Under **Uncertain**, add the sounds that were shots.
+4. If the wrong tone was used as the start, choose **Use another beep**.
+
+**Measure how accurate detection is** on your own recordings: see [Fixtures/Range/README.md](Fixtures/Range/README.md).
 
 ## Tests
 
@@ -68,6 +82,9 @@ swiftlint lint --strict                        # code style
 ```
 
 ## Good to know
+
+Videos from a phone work best. Action cameras even out the volume, which makes shots harder to tell from reloads
+and other sharp sounds, so expect to delete some.
 
 Times are meant for training, not certified match timing. Sound takes about 3 ms per metre to reach the
 phone, so results can shift slightly when the shooter moves nearer or farther away.
