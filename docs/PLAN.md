@@ -1,8 +1,8 @@
 # ShotMetrics: build plan
 
-Status: **waiting for approval** (written 2026-12-27). The requirements are in [SPEC.md](SPEC.md). This file
+Status: **approved by Johan on 2026-12-27, phase 1 built.** The requirements are in [SPEC.md](SPEC.md). This file
 says how and in what order they get built. If the two disagree, SPEC.md wins, except for the points under
-"Proposed changes to the spec" once they are approved.
+"Changes to the spec".
 
 Work stops at the end of every phase until Johan says go. Each phase ends the same way:
 
@@ -64,7 +64,7 @@ should compare them once with the PDF on ipsc.org before release.**
 - One bullet can earn a score **and** a no-shoot penalty (9.5.3).
 - A 5, C 4 (Major) or 3 (Minor), D 2 (Major) or 1 (Minor) (Appendix B2). Same as SPEC.md.
 
-## Proposed changes to the spec
+## Changes to the spec, approved by Johan on 2026-12-27
 
 1. **A small test recorder moves from phase 3 to phase 2.** The Camera app compresses and processes sound; our
    recorder is meant not to. If detection is approved only on Camera app clips, it is approved on different
@@ -79,7 +79,8 @@ should compare them once with the PDF on ipsc.org before release.**
 
 - No open source license; all rights reserved.
 - The app gets its own look instead of Låda Glass.
-- An iOS 18 simulator is installed for testing the minimum version.
+- An iOS 18 simulator for testing the minimum version. Xcode 27.3 offered none of the versions tried (18.0,
+  18.1, 18.2, 18.3.1, 18.4, 18.5, 18.6), so this is **still open** and must be solved before release.
 
 ## Architecture decisions
 
@@ -123,17 +124,17 @@ nothing.
 
 ## Phase 1: Foundation
 
-- [ ] 1.1 Xcode project, targets, Swift 6 strict concurrency, iOS 18, iPhone only, version read from `VERSION`
-- [ ] 1.2 Stack entries in `.gitignore`, `.swiftlint.yml`, CI for lint and Core tests, placeholder app icon
-- [ ] 1.3 `SamplePosition`, track offset and conversions
-- [ ] 1.4 Rounding, shot times and splits; test that random runs always add up
-- [ ] 1.5 Marker model: numbering, origin, add, move, delete; shots before the beep
-- [ ] 1.6 Division data file with rule references; power factor with truncation and m/s conversion
-- [ ] 1.7 Scoring: Major, Minor, Steel, Extra, penalties, counters, zero floor, incomplete state, hit factor
-- [ ] 1.8 `TimeMap`: identity, trim, speed ranges, mapping in both directions
-- [ ] 1.9 SwiftData models, versioned document, storage folders, recovery of leftover files at launch
-- [ ] 1.10 `Entitlements` type (all access open for now) and the String Catalog with English and Swedish
-- [ ] 1.11 Empty app shell with an About page showing the version
+- [x] 1.1 Xcode project, targets, Swift 6 strict concurrency, iOS 18, iPhone only, version read from `VERSION`
+- [x] 1.2 Stack entries in `.gitignore`, `.swiftlint.yml`, CI for lint and Core tests, placeholder app icon
+- [x] 1.3 `SamplePosition`, track offset and conversions
+- [x] 1.4 Rounding, shot times and splits; test that random runs always add up
+- [x] 1.5 Marker model: numbering, origin, add, move, delete; shots before the beep
+- [x] 1.6 Division data file with rule references; power factor with truncation and m/s conversion
+- [x] 1.7 Scoring: Major, Minor, Steel, Extra, penalties, counters, zero floor, incomplete state, hit factor
+- [x] 1.8 `TimeMap`: identity, trim, speed ranges, mapping in both directions
+- [x] 1.9 SwiftData models, versioned document, storage folders, recovery of leftover files at launch
+- [x] 1.10 `Entitlements` type (all access open for now) and the String Catalog with English and Swedish
+- [x] 1.11 Empty app shell with an About page showing the version
 
 **Done when:** Core tests pass, and the app starts in the simulator in portrait and landscape.
 
@@ -156,7 +157,11 @@ nothing.
 set is reported; **and Johan accepts the result on real range recordings.** Synthetic results do not prove
 real-world accuracy.
 
-**Needed from Johan:** 5 to 10 clips from the range, with the shot timer's times written down. At least one with
+**Received on 2026-12-27:** 13 clips of 22 to 52 seconds in `~/Desktop/shooting/`, H.264 with AAC sound. They come
+without correct times, so those have to be established and confirmed by Johan. Copies used for tests go in
+`Fixtures/Range/`, never the originals.
+
+**Still needed from Johan:** the shot timer's times for some of the clips if they exist, and more clips from the range, with the shot timer's times written down. At least one with
 fast splits, one with a neighbouring bay active, one indoors or near walls, and some from the test recorder.
 
 ## Phase 3: Recording

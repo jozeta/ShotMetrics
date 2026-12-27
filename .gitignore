@@ -38,3 +38,16 @@ PRODUCT_RESEARCH_AND_FEATURE_ROADMAP.md
 # Logs
 *.log
 logs/
+# Swift / Xcode
+.build/
+.swiftpm/
+DerivedData/
+build/
+xcuserdata/
+*.xcuserstate
+*.xcresult
+Local.xcconfig
+# Range recordings show real people: only the JSON files with correct times are committed
+Fixtures/Range/*
+!Fixtures/Range/*.json
+!Fixtures/Range/README.md

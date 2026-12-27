@@ -18,16 +18,23 @@ Only the latest version on the `main` branch receives security fixes.
 
 ### Assets
 
-Whatever this project stores or produces.
+The user's videos, which show and record real people, and the library with their results. Everything stays on the
+phone.
 
 ### Untrusted input
 
-Everything it reads from outside: files, arguments, network.
+Imported video files, saved session documents (which can be damaged or come from a newer version), and text the
+user types that later ends up in a CSV file.
 
 ### Trust boundaries
 
-Outside input → the project's own code.
+Files picked by the user → the app's parsers. The app's storage → the editor. User text → exported files.
 
 ### Top risks
 
-Untrusted input handled as trusted: validate it where it comes in.
+- A crafted or damaged file crashes the app: values are checked when they are read, and times and counts can't
+  overflow.
+- A recording is lost: deletes go through a trash folder, saves roll back on failure, and leftovers are recovered
+  at launch.
+- A shared video or file reveals more than intended: location and device data are to be removed on export, and CSV
+  cells escaped (both arrive with export).

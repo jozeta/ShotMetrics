@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- Two shots on a waveform, with the split time between them as a bracket. -->
+  <rect width="1024" height="1024" fill="#0E1113"/>
+  <g fill="#3E4A52">
+    <rect x="120" y="560" width="56" height="104" rx="28"/>
+    <rect x="216" y="520" width="56" height="184" rx="28"/>
+    <rect x="408" y="500" width="56" height="224" rx="28"/>
+    <rect x="504" y="560" width="56" height="104" rx="28"/>
+    <rect x="600" y="530" width="56" height="164" rx="28"/>
+    <rect x="792" y="510" width="56" height="204" rx="28"/>
+    <rect x="888" y="560" width="56" height="104" rx="28"/>
+  </g>
+  <g fill="#C8F135">
+    <rect x="304" y="360" width="72" height="504" rx="36"/>
+    <rect x="688" y="360" width="72" height="504" rx="36"/>
+    <path d="M304 280v-60q0-40 40-40h376q40 0 40 40v60h-72v-28H376v28z"/>
+  </g>
+</svg>

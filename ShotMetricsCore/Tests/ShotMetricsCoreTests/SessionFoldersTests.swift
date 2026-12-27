@@ -1,0 +1,73 @@
+import Foundation
+import Testing
+@testable import ShotMetricsCore
+
+/// Each test gets its own folder on disk, removed afterwards.
+final class SessionFoldersTests {
+    private let root = FileManager.default.temporaryDirectory.appending(path: "SessionFoldersTests-\(UUID())")
+    private lazy var folders = SessionFolders(root: root)
+
+    deinit {
+        try? FileManager.default.removeItem(at: root)
+    }
+
+    private func addVideo(to id: UUID, named name: String = "original.mov") throws {
+        try Data("video".utf8).write(to: folders.createFolder(for: id).appending(path: name))
+    }
+
+    @Test func findsTheOriginalWhateverItsFileType() throws {
+        let recorded = UUID(), imported = UUID(), empty = UUID()
+        try addVideo(to: recorded)
+        try addVideo(to: imported, named: "original.mp4")
+        try folders.createFolder(for: empty)
+        #expect(try folders.originalVideo(for: recorded)?.lastPathComponent == "original.mov")
+        #expect(try folders.originalVideo(for: imported)?.lastPathComponent == "original.mp4")
+        #expect(try folders.originalVideo(for: empty) == nil)
+        #expect(try folders.originalVideo(for: UUID()) == nil)
+    }
+
+    @Test func listsOnlySessionFolders() throws {
+        let kept = UUID()
+        try addVideo(to: kept)
+        try FileManager.default.createDirectory(at: root.appending(path: "Not a session"), withIntermediateDirectories: true)
+        #expect(try folders.sessionsOnDisk() == [kept])
+    }
+
+    @Test func aMissingRootMeansNoSessions() throws {
+        #expect(try folders.sessionsOnDisk().isEmpty)
+    }
+
+    @Test func trashedSessionsAreHiddenAndCanBeRestored() throws {
+        let id = UUID()
+        try addVideo(to: id)
+        try folders.moveToTrash(id)
+        #expect(try folders.sessionsOnDisk().isEmpty)
+        try folders.restoreFromTrash(id)
+        #expect(try folders.sessionsOnDisk() == [id])
+    }
+
+    @Test func removingFromTheTrashTouchesOnlyThatSession() throws {
+        let deleted = UUID(), kept = UUID()
+        try addVideo(to: deleted)
+        try addVideo(to: kept)
+        try folders.moveToTrash(deleted)
+        try folders.moveToTrash(kept)
+        try folders.removeFromTrash(deleted)
+        #expect(throws: (any Error).self) { try folders.restoreFromTrash(deleted) }
+        try folders.restoreFromTrash(kept)
+        #expect(try folders.sessionsOnDisk() == [kept])
+    }
+
+    @Test func trashingASessionWithoutAFolderIsNotAnError() throws {
+        #expect(try folders.moveToTrash(UUID()) == false)
+        try folders.removeFromTrash(UUID())
+    }
+
+    @Test func listsWhatIsInTheTrash() throws {
+        let id = UUID()
+        #expect(try folders.trashedSessions().isEmpty)
+        try addVideo(to: id)
+        try folders.moveToTrash(id)
+        #expect(try folders.trashedSessions() == [id])
+    }
+}

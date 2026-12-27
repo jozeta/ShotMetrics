@@ -1,0 +1,9 @@
+# SwiftLint (brew install swiftlint)
+excluded:
+  - .build
+  - "*/.build"
+  - DerivedData
+  - .claude
+disabled_rules:
+  - trailing_comma
+line_length: 140

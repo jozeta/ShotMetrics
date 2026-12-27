@@ -9,13 +9,22 @@ you share the video with your friends from Photos or Messages.
 It's for IPSC shooters who want to see what they did during each split, without matching a shot timer's list to
 the footage by hand.
 
-**Version:** 0.1.0 · **Status:** planning, there is no app to run yet. Started 2026-12-27.
+**Version:** 0.1.0 · **Status:** early development. The app starts, but it can't record or import yet. Started 2026-12-27.
 
 ## What's new
 
 ### 0.1.0
 
 - Project created. Older versions are listed in [CHANGELOG.md](CHANGELOG.md).
+
+## Screenshots
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/library.png" alt="Empty library" width="260"><br>The library before the first session</td>
+    <td align="center"><img src="docs/screenshots/about.png" alt="About page" width="260"><br>About: the version and how to read the times</td>
+  </tr>
+</table>
 
 ## Planned features
 
@@ -34,7 +43,12 @@ Everything is planned to run on the phone, with no account, server or tracking. 
 
 ## Installation
 
-Not available yet. The app will need an iPhone with iOS 18 or later, and Xcode 27 to build from source.
+Not on the App Store yet. To run it from source you need a Mac with Xcode 27 and an iPhone with iOS 18 or later,
+or the simulator:
+
+1. Open `ShotMetrics.xcodeproj`.
+2. For a real iPhone, create `Config/Local.xcconfig` with the line `DEVELOPMENT_TEAM = <your team ID>`.
+3. Choose a device and press Run.
 
 ## Configuration
 
@@ -46,11 +60,16 @@ How-tos are added as each feature is built.
 
 ## Tests
 
-No tests yet. They arrive with the first phase of the plan.
+```sh
+swift test --package-path ShotMetricsCore      # timing, scoring and storage logic, on the Mac
+xcodebuild test -project ShotMetrics.xcodeproj -scheme ShotMetrics \
+  -destination 'platform=iOS Simulator,name=iPhone 18 Pro'      # the app and its interface
+swiftlint lint --strict                        # code style
+```
 
 ## Good to know
 
-Times will be meant for training, not certified match timing. Sound takes about 3 ms per metre to reach the
+Times are meant for training, not certified match timing. Sound takes about 3 ms per metre to reach the
 phone, so results can shift slightly when the shooter moves nearer or farther away.
 
 ## License

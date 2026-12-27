@@ -1,0 +1,86 @@
+import Foundation
+
+/// One shot in a run, with its score once the user has given it one.
+public struct Shot: Hashable, Sendable, Codable, Identifiable {
+    public fileprivate(set) var marker: Marker
+    /// `nil` means not scored yet, which is a valid state.
+    public fileprivate(set) var score: ShotScore?
+
+    public var id: UUID { marker.id }
+
+    public init(marker: Marker, score: ShotScore? = nil) {
+        self.marker = marker
+        self.score = score
+    }
+}
+
+/// All markers of a run. Shots are always in time order, so a shot's number follows from its place.
+public struct MarkerTrack: Hashable, Sendable, Codable {
+    public private(set) var beep: Marker?
+    public private(set) var shots: [Shot]
+    /// Where the user deleted shots that the analysis had found. A new analysis must not bring them back unasked.
+    public private(set) var dismissedDetections: [AudioPosition]
+
+    public init(beep: Marker? = nil, shots: [Shot] = []) {
+        self.beep = beep
+        self.shots = shots.sorted { $0.marker.position < $1.marker.position }
+        dismissedDetections = []
+    }
+
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        // Going through the normal initialiser restores the time order whatever the file says.
+        self.init(
+            beep: try container.decodeIfPresent(Marker.self, forKey: .beep),
+            shots: try container.decode([Shot].self, forKey: .shots)
+        )
+        dismissedDetections = try container.decode([AudioPosition].self, forKey: .dismissedDetections)
+    }
+
+    public mutating func setBeep(at position: AudioPosition) {
+        if beep == nil {
+            beep = Marker(position: position, origin: .added)
+        } else {
+            beep?.move(to: position)
+        }
+    }
+
+    @discardableResult
+    public mutating func addShot(at position: AudioPosition) -> Shot.ID {
+        let shot = Shot(marker: Marker(position: position, origin: .added))
+        shots.append(shot)
+        sortShots()
+        return shot.id
+    }
+
+    public mutating func moveShot(_ id: Shot.ID, to position: AudioPosition) {
+        guard let index = index(of: id) else { return }
+        shots[index].marker.move(to: position)
+        sortShots()
+    }
+
+    public mutating func removeShot(_ id: Shot.ID) {
+        guard let index = index(of: id) else { return }
+        if let detected = shots[index].marker.detectedPosition {
+            dismissedDetections.append(detected)
+        }
+        shots.remove(at: index)
+    }
+
+    public mutating func setScore(_ score: ShotScore?, for id: Shot.ID) {
+        guard let index = index(of: id) else { return }
+        shots[index].score = score
+    }
+
+    private func index(of id: Shot.ID) -> Int? {
+        shots.firstIndex { $0.id == id }
+    }
+
+    private mutating func sortShots() {
+        shots.sort { $0.marker.position < $1.marker.position }
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case beep, shots, dismissedDetections
+    }
+}

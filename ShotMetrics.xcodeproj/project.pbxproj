@@ -1,0 +1,153 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 77;
+	objects = {
+		48EB8C553476C8AB4D0B9395 /* ShotMetricsCore in Frameworks */ = {isa = PBXBuildFile; productRef = 07832926F152AE48184E0960 /* ShotMetricsCore */; };
+		F7AFA1E032C74BC5E7EBDE0B /* ShotMetricsCore in Frameworks */ = {isa = PBXBuildFile; productRef = D32A8E954A451F1A36CE9AAE /* ShotMetricsCore */; };
+		36A7D4EB1FFDCA7587CFA3D9 /* PBXContainerItemProxy */ = {isa = PBXContainerItemProxy; containerPortal = 46F86FAA6BBF9AC94A7E4595; proxyType = 1; remoteGlobalIDString = 50B2949CC4091493BA0064B3; remoteInfo = ShotMetrics; };
+		D340B6AD4D26F1B3101CF7BD /* PBXTargetDependency */ = {isa = PBXTargetDependency; target = 50B2949CC4091493BA0064B3 /* ShotMetrics */; targetProxy = 36A7D4EB1FFDCA7587CFA3D9; };
+		F481D5A9DB28E9D68BFC0980 /* PBXContainerItemProxy */ = {isa = PBXContainerItemProxy; containerPortal = 46F86FAA6BBF9AC94A7E4595; proxyType = 1; remoteGlobalIDString = 50B2949CC4091493BA0064B3; remoteInfo = ShotMetrics; };
+		DD02FE58E8E49A4E2F3E4885 /* PBXTargetDependency */ = {isa = PBXTargetDependency; target = 50B2949CC4091493BA0064B3 /* ShotMetrics */; targetProxy = F481D5A9DB28E9D68BFC0980; };
+		7FAE14971CC408747437A24E /* ShotMetrics.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ShotMetrics.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		22F0611D2393FCE3EC565AD7 /* ShotMetrics */ = {isa = PBXFileSystemSynchronizedRootGroup; path = ShotMetrics; sourceTree = "<group>"; };
+		22863DFF1EB6462D87FE8BBA /* ShotMetricsTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ShotMetricsTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		843B5547E31257EA606E845D /* ShotMetricsTests */ = {isa = PBXFileSystemSynchronizedRootGroup; path = ShotMetricsTests; sourceTree = "<group>"; };
+		3804FB59DB97D7CF8DA1D657 /* ShotMetricsUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ShotMetricsUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		ED5DCCC07F07C6A99CE316DF /* ShotMetricsUITests */ = {isa = PBXFileSystemSynchronizedRootGroup; path = ShotMetricsUITests; sourceTree = "<group>"; };
+		06CF9B5775BCF621072FED01 /* Shared.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config/Shared.xcconfig; sourceTree = "<group>"; };
+		707E3FDF1262434B9A2B42B4 /* ShotMetricsCore */ = {isa = PBXFileReference; lastKnownFileType = wrapper; path = ShotMetricsCore; sourceTree = "<group>"; };
+		FAD58DE7366495DB4650CFEF /*  */ = {isa = PBXGroup; children = (22F0611D2393FCE3EC565AD7, 843B5547E31257EA606E845D, ED5DCCC07F07C6A99CE316DF, 707E3FDF1262434B9A2B42B4, 06CF9B5775BCF621072FED01, 86024CAD1E83101D97359D73, ); sourceTree = "<group>"; };
+		86024CAD1E83101D97359D73 /* Products */ = {isa = PBXGroup; children = (7FAE14971CC408747437A24E, 22863DFF1EB6462D87FE8BBA, 3804FB59DB97D7CF8DA1D657, ); name = Products; sourceTree = "<group>"; };
+		9CCE4B4616CDA6D5036434BB /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		EAFF3A544B52DADABE275528 /* Frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (48EB8C553476C8AB4D0B9395, ); runOnlyForDeploymentPostprocessing = 0; };
+		F6B91A9CA19877CFE1FCED53 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		50B2949CC4091493BA0064B3 /* ShotMetrics */ = {isa = PBXNativeTarget; buildConfigurationList = 399D18D54DECA7E440B25D5A; buildPhases = (9CCE4B4616CDA6D5036434BB, EAFF3A544B52DADABE275528, F6B91A9CA19877CFE1FCED53, ); buildRules = (); dependencies = (); fileSystemSynchronizedGroups = (22F0611D2393FCE3EC565AD7, ); name = ShotMetrics; packageProductDependencies = (07832926F152AE48184E0960, ); productName = ShotMetrics; productReference = 7FAE14971CC408747437A24E /* ShotMetrics.app */; productType = "com.apple.product-type.application"; };
+		B449EAFBD3B6090474ADB60D /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		C3369D0AB91BCBD3FCD75B64 /* Frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (F7AFA1E032C74BC5E7EBDE0B, ); runOnlyForDeploymentPostprocessing = 0; };
+		22CA5EB0EAB7F249EE7870B5 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		8337936F730FA53219619CBC /* ShotMetricsTests */ = {isa = PBXNativeTarget; buildConfigurationList = D966518BC2D82571C7973A59; buildPhases = (B449EAFBD3B6090474ADB60D, C3369D0AB91BCBD3FCD75B64, 22CA5EB0EAB7F249EE7870B5, ); buildRules = (); dependencies = (D340B6AD4D26F1B3101CF7BD, ); fileSystemSynchronizedGroups = (843B5547E31257EA606E845D, ); name = ShotMetricsTests; packageProductDependencies = (D32A8E954A451F1A36CE9AAE, ); productName = ShotMetricsTests; productReference = 22863DFF1EB6462D87FE8BBA /* ShotMetricsTests.xctest */; productType = "com.apple.product-type.bundle.unit-test"; };
+		CC3C7F66A395ECA931EA3A7F /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		75105418A965C4273356C608 /* Frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		C50043E593C64FA8E59F4CE7 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		1004FA8818B1783128BCB295 /* ShotMetricsUITests */ = {isa = PBXNativeTarget; buildConfigurationList = EEB3B9558BF3AF842932CF9A; buildPhases = (CC3C7F66A395ECA931EA3A7F, 75105418A965C4273356C608, C50043E593C64FA8E59F4CE7, ); buildRules = (); dependencies = (DD02FE58E8E49A4E2F3E4885, ); fileSystemSynchronizedGroups = (ED5DCCC07F07C6A99CE316DF, ); name = ShotMetricsUITests; productName = ShotMetricsUITests; productReference = 3804FB59DB97D7CF8DA1D657 /* ShotMetricsUITests.xctest */; productType = "com.apple.product-type.bundle.ui-testing"; };
+		46F86FAA6BBF9AC94A7E4595 /* Project object */ = {isa = PBXProject; attributes = { BuildIndependentTargetsInParallel = 1; LastUpgradeCheck = 2730; TargetAttributes = { 50B2949CC4091493BA0064B3 = { CreatedOnToolsVersion = 27.3; }; 8337936F730FA53219619CBC = { CreatedOnToolsVersion = 27.3; TestTargetID = 50B2949CC4091493BA0064B3; }; 1004FA8818B1783128BCB295 = { CreatedOnToolsVersion = 27.3; TestTargetID = 50B2949CC4091493BA0064B3; }; }; }; buildConfigurationList = 2929D8BC0CA11EC77EAF5AA0; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, sv, Base, ); mainGroup = FAD58DE7366495DB4650CFEF; minimizedProjectReferenceProxies = 1; packageReferences = (00399ED3B3FA2FCA129B1CCE, ); preferredProjectObjectVersion = 77; productRefGroup = 86024CAD1E83101D97359D73; projectDirPath = ""; projectRoot = ""; targets = (50B2949CC4091493BA0064B3, 8337936F730FA53219619CBC, 1004FA8818B1783128BCB295, ); };
+		00399ED3B3FA2FCA129B1CCE /* XCLocalSwiftPackageReference "ShotMetricsCore" */ = {isa = XCLocalSwiftPackageReference; relativePath = ShotMetricsCore; };
+		07832926F152AE48184E0960 /* ShotMetricsCore */ = {isa = XCSwiftPackageProductDependency; productName = ShotMetricsCore; };
+		D32A8E954A451F1A36CE9AAE /* ShotMetricsCore */ = {isa = XCSwiftPackageProductDependency; productName = ShotMetricsCore; };
+		436E18EB5046E43CD055BC12 /* Debug */ = {
+			isa = XCBuildConfiguration; baseConfigurationReference = 06CF9B5775BCF621072FED01 /* Shared.xcconfig */; name = Debug;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_TREAT_WARNINGS_AS_ERRORS = YES;
+			};
+		};
+		26BB7247BF4F892127082FEE /* Release */ = {
+			isa = XCBuildConfiguration; baseConfigurationReference = 06CF9B5775BCF621072FED01 /* Shared.xcconfig */; name = Release;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_TREAT_WARNINGS_AS_ERRORS = YES;
+				VALIDATE_PRODUCT = YES;
+			};
+		};
+		2929D8BC0CA11EC77EAF5AA0 /* Build configuration list */ = {isa = XCConfigurationList; buildConfigurations = (436E18EB5046E43CD055BC12, 26BB7247BF4F892127082FEE, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		BA792B9DD9B652B5ECF5F858 /* Debug */ = {
+			isa = XCBuildConfiguration; name = Debug;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ENABLE_PREVIEWS = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = ShotMetrics;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.sports";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = app.shotmetrics;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+		};
+		44B2D3232872586DB11DFED5 /* Release */ = {
+			isa = XCBuildConfiguration; name = Release;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ENABLE_PREVIEWS = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = ShotMetrics;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.sports";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = app.shotmetrics;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+		};
+		399D18D54DECA7E440B25D5A /* Build configuration list */ = {isa = XCConfigurationList; buildConfigurations = (BA792B9DD9B652B5ECF5F858, 44B2D3232872586DB11DFED5, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		FA036CE28975A741B9644463 /* Debug */ = {
+			isa = XCBuildConfiguration; name = Debug;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				PRODUCT_BUNDLE_IDENTIFIER = app.shotmetrics.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/ShotMetrics.app/ShotMetrics";
+			};
+		};
+		D0AB128B1E804E707D6C2179 /* Release */ = {
+			isa = XCBuildConfiguration; name = Release;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				PRODUCT_BUNDLE_IDENTIFIER = app.shotmetrics.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/ShotMetrics.app/ShotMetrics";
+			};
+		};
+		D966518BC2D82571C7973A59 /* Build configuration list */ = {isa = XCConfigurationList; buildConfigurations = (FA036CE28975A741B9644463, D0AB128B1E804E707D6C2179, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		7ADCA2FC70219AF0AE822922 /* Debug */ = {
+			isa = XCBuildConfiguration; name = Debug;
+			buildSettings = {
+				PRODUCT_BUNDLE_IDENTIFIER = app.shotmetrics.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_TARGET_NAME = ShotMetrics;
+			};
+		};
+		A5B619A8E70DE1B87144878A /* Release */ = {
+			isa = XCBuildConfiguration; name = Release;
+			buildSettings = {
+				PRODUCT_BUNDLE_IDENTIFIER = app.shotmetrics.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_TARGET_NAME = ShotMetrics;
+			};
+		};
+		EEB3B9558BF3AF842932CF9A /* Build configuration list */ = {isa = XCConfigurationList; buildConfigurations = (7ADCA2FC70219AF0AE822922, A5B619A8E70DE1B87144878A, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+	};
+	rootObject = 46F86FAA6BBF9AC94A7E4595 /* Project object */;
+}

@@ -10,9 +10,17 @@ permissions:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
+    runs-on: macos-15
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - name: Validate JSON
-        run: for f in $(git ls-files '*.json'); do python3 -m json.tool "$f" > /dev/null || exit 1; done
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: swift --version
+      - name: Lint
+        run: |
+          command -v swiftlint >/dev/null || brew install swiftlint
+          swiftlint lint --strict
+      - name: Validate JSON and translations
+        run: for f in $(git ls-files '*.json' '*.xcstrings'); do python3 -m json.tool "$f" > /dev/null || exit 1; done
+      # The app and its UI tests need an iPhone simulator and are run on the developer's Mac.
+      - name: Logic tests
+        run: swift test --package-path ShotMetricsCore

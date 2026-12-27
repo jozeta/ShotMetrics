@@ -11,8 +11,8 @@ see the split times directly in the video and share it with friends from Photos 
 - `docs/SPEC.md`: the full requirements, as Johan wrote them.
 - `docs/PLAN.md`: phases, tasks, verified facts and architecture decisions. Tick tasks off as they are done.
 
-**Status:** planning. There is no app code yet. Don't start a phase without Johan's go-ahead, and stop at the
-end of each one.
+**Status:** phase 1 (foundation) is built. Don't start a phase without Johan's go-ahead, and stop at the end of
+each one.
 
 ## Core rules (don't break these)
 
@@ -37,28 +37,27 @@ end of each one.
 - APIs newer than iOS 18 sit behind an availability check in one place. Check Apple's documentation or the SDK
   headers instead of answering from memory.
 
-## Planned layout (created in phase 1)
+## Layout
 
 ```
 ShotMetrics.xcodeproj
-ShotMetrics/            app: screens, capture, rendering, storage, purchase
+Config/Shared.xcconfig  build settings; Config/Local.xcconfig (not committed) holds the signing team
+Design/AppIcon.svg      icon source; the 1024 px PNG in Assets.xcassets is made from it
+ShotMetrics/            app: App, Library, About, Design (colours), Storage (SwiftData)
 ShotMetricsCore/        local package, no UI imports; builds for iOS 18 and macOS 14
-  Sources/ShotMetricsCore/      time, markers, detection, scoring, comparison, overlay scene
-  Sources/shotmetrics-report/   detection report for synthetic and range recordings
+  Sources/ShotMetricsCore/      Timing, Markers, Scoring, Sessions, Purchase
+  Sources/shotmetrics-report/   (phase 2) detection report for synthetic and range recordings
   Tests/
-ShotMetricsUITests/
-Fixtures/Range/         correct times as JSON; the media files are not committed
+ShotMetricsTests/       storage and version tests, run inside the app
+ShotMetricsUITests/     start with --in-memory-library to get an empty library
+Fixtures/Range/         (phase 2) correct times as JSON; the media files are not committed
 docs/
 ```
 
 ## Commands
 
-These are the planned commands. They work once phase 1 has created the project; replace this line when they
-have been run.
-
 ```sh
 swift test --package-path ShotMetricsCore                              # logic tests, on the Mac
-swift run --package-path ShotMetricsCore shotmetrics-report            # detection accuracy (phase 2)
 xcodebuild build -project ShotMetrics.xcodeproj -scheme ShotMetrics \
   -destination 'platform=iOS Simulator,name=iPhone 18 Pro'             # build the app
 xcodebuild test -project ShotMetrics.xcodeproj -scheme ShotMetrics \
@@ -77,6 +76,14 @@ swiftlint lint --quiet
 - 24-hour clock in the interface, logs and docs.
 - Design: its own look (not Låda Glass), dark by default, high contrast for sunlight, large touch targets.
 - Tone: a sports instrument. No military styling, weapon graphics or people aiming weapons.
+
+## Storage
+
+- `SessionStore` is the only code that changes sessions. It saves explicitly and rolls back on failure.
+- Searchable fields are SwiftData properties; everything edited in the editor is in `SessionDocument`, which has
+  a version number. Raise it when the format changes and convert older versions.
+- Deleting goes through a trash folder, and every launch repairs half-finished deletes and lost recordings.
+- The Xcode project uses synchronised folders: a new file in a target's folder is included automatically.
 
 ## Testing honestly
 

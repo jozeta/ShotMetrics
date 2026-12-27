@@ -1,0 +1,156 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "About": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Om"
+          }
+        }
+      }
+    },
+    "About the times": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Om tiderna"
+          }
+        }
+      }
+    },
+    "Done": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klar"
+          }
+        }
+      }
+    },
+    "No sessions yet": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inga pass ännu"
+          }
+        }
+      }
+    },
+    "Nothing has been deleted. Free up some storage if the phone is full, then try again.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inget har raderats. Frigör lagringsutrymme om telefonen är full och försök sedan igen."
+          }
+        }
+      }
+    },
+    "OK": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        }
+      }
+    },
+    "Recovered recording": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Återställd inspelning"
+          }
+        }
+      }
+    },
+    "Some recordings couldn't be repaired": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vissa inspelningar kunde inte repareras"
+          }
+        }
+      }
+    },
+    "Sound takes about 3 ms per metre to reach the phone, so times can shift slightly when the shooter moves nearer or farther away.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ljudet behöver ungefär 3 ms per meter för att nå telefonen, så tiderna kan ändras något när skytten rör sig närmare eller längre bort."
+          }
+        }
+      }
+    },
+    "They are still on your phone. The app tries again the next time it starts.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De finns kvar i telefonen. Appen försöker igen nästa gång den startar."
+          }
+        }
+      }
+    },
+    "Times are for training and are not certified match timing.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiderna är till för träning och är inte certifierad tävlingstidtagning."
+          }
+        }
+      }
+    },
+    "Try again": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Försök igen"
+          }
+        }
+      }
+    },
+    "Version": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version"
+          }
+        }
+      }
+    },
+    "Your library couldn't be opened": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ditt bibliotek kunde inte öppnas"
+          }
+        }
+      }
+    },
+    "Your recorded and imported runs will show up here.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dina inspelade och importerade körningar visas här."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}
