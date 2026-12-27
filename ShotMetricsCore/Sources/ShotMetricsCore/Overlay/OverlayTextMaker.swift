@@ -105,8 +105,8 @@ struct OverlayTextMaker {
     private var points: String? {
         guard hasScores else { return nil }
         // Penalties without a shot belong to no moment, so they are taken off at the end.
-        if isOver { return "\(run.summary.totalPoints)" }
-        return "\(max(0, fired.compactMap { $0.score?.points(at: run.powerLevel) }.reduce(0, +)))"
+        if isOver { return "\(run.summary.totalPoints) p" }
+        return "\(max(0, fired.compactMap { $0.score?.points(at: run.powerLevel) }.reduce(0, +))) p"
     }
 
     private var hitCounts: [OverlayScene.Piece]? {

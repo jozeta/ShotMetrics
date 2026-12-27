@@ -115,6 +115,21 @@ final class OverlayRenderingTests {
         #expect(box.centre.x + box.size.width / 2 * cos(.pi / 6) <= 1_081)
     }
 
+    @Test(arguments: BuiltInTemplate.allCases, OverlayAspect.allCases)
+    func theTemplatesHaveRoomForEverything(template: BuiltInTemplate, aspect: OverlayAspect) {
+        let painting = Self.painting(template.template)
+        let frame = CGSize(width: 1_000 * max(1, aspect.ratio), height: 1_000 * max(1, 1 / aspect.ratio))
+        // Right after the last shot everything is visible.
+        let boxes = painting.renderer.boxes(of: painting.scene(at: 4, aspect: aspect), in: frame)
+        #expect(boxes.count == template.template.elements.count - (template == .socialVertical ? 1 : 0), "Only the drill has no name here.")
+        let areas = boxes.values.map {
+            CGRect(x: $0.centre.x - $0.size.width / 2, y: $0.centre.y - $0.size.height / 2, width: $0.size.width, height: $0.size.height)
+        }
+        for (index, area) in areas.enumerated() {
+            #expect(areas.dropFirst(index + 1).allSatisfy { !$0.intersects(area) })
+        }
+    }
+
     // MARK: Preview and export
 
     @Test(arguments: BuiltInTemplate.allCases)

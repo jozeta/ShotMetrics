@@ -13,56 +13,47 @@ public enum BuiltInTemplate: Int, Sendable, CaseIterable {
 
     public var template: OverlayTemplate {
         var elements: [OverlayElement] = []
-        func add(_ kind: OverlayElement.Kind, _ x: Double, _ y: Double, _ size: Double, wide: (Double, Double)? = nil,
-                 _ change: (inout OverlayElement) -> Void = { _ in }) {
+        func add(_ kind: OverlayElement.Kind, _ spot: Spot, _ size: Double, _ change: (inout OverlayElement) -> Void = { _ in }) {
             var element = OverlayElement(
-                id: Self.id(rawValue, elements.count + 1), kind: kind, placement: OverlayPlacement(x: x, y: y, size: size)
+                id: Self.id(rawValue, elements.count + 1), kind: kind, placement: spot.placement(for: .tall, size: size)
             )
-            if let wide { element.setPlacement(OverlayPlacement(x: wide.0, y: wide.1, size: size), for: .wide) }
+            for aspect in OverlayAspect.allCases { element.setPlacement(spot.placement(for: aspect, size: size), for: aspect) }
             change(&element)
             elements.append(element)
         }
 
         switch self {
         case .minimal:
-            add(.clock, 0.5, 0.08, 0.1)
-            add(.split, 0.5, 0.165, 0.065) {
-                $0.style.textColour = .lime
-                $0.showing = .afterShot(seconds: 1.5)
-                $0.animation = .pop
-            }
+            add(.clock, Spot(.middle, 0, .top, 0.13), 0.11)
+            add(.split, Spot(.middle, 0, .top, 0.28), 0.075, Self.briefly)
         case .broadcast:
-            add(.shooter, 0.24, 0.9, 0.045, wide: (0.12, 0.92)) { $0.style.alignment = .leading }
-            add(.division, 0.24, 0.94, 0.03, wide: (0.12, 0.985)) { $0.style.weight = .regular }
-            add(.shotNumber, 0.58, 0.915, 0.075, wide: (0.72, 0.92)) { $0.style.textColour = .lime }
-            add(.clock, 0.8, 0.915, 0.085, wide: (0.88, 0.92))
-            add(.split, 0.8, 0.85, 0.055, wide: (0.88, 0.8)) {
-                $0.style.textColour = .lime
-                $0.showing = .afterShot(seconds: 1.5)
-                $0.animation = .fade
-            }
+            add(.shooter, Spot(.leading, 0.22, .bottom, 0.17), 0.05)
+            add(.division, Spot(.leading, 0.22, .bottom, 0.09), 0.035) { $0.style.weight = .regular }
+            add(.shotNumber, Spot(.trailing, 0.42, .bottom, 0.13), 0.085) { $0.style.textColour = .lime }
+            add(.clock, Spot(.trailing, 0.2, .bottom, 0.13), 0.085)
+            add(.split, Spot(.trailing, 0.2, .bottom, 0.25), 0.06, Self.briefly)
         case .splitList:
-            add(.clock, 0.5, 0.07, 0.09)
-            add(.splitList, 0.2, 0.3, 0.045, wide: (0.1, 0.5)) {
+            add(.clock, Spot(.middle, 0, .top, 0.12), 0.1)
+            add(.splitList, Spot(.leading, 0.2, .top, 0.5), 0.05) {
                 $0.style.alignment = .leading
                 $0.showing = .fromBeep
                 $0.animation = .fade
             }
         case .scoreFocus:
-            add(.lastScore, 0.5, 0.2, 0.18) {
+            add(.split, Spot(.middle, 0, .top, 0.12), 0.08) { $0.style.textColour = .lime }
+            add(.lastScore, Spot(.middle, 0, .top, 0.34), 0.18) {
                 $0.showing = .afterShot(seconds: 1)
                 $0.animation = .pop
             }
-            add(.split, 0.5, 0.075, 0.07) { $0.style.textColour = .lime }
-            add(.hitCounts, 0.5, 0.88, 0.05)
-            add(.points, 0.25, 0.94, 0.05)
-            add(.hitFactor, 0.7, 0.94, 0.05)
+            add(.hitCounts, Spot(.middle, 0, .bottom, 0.21), 0.055)
+            add(.points, Spot(.middle, -0.2, .bottom, 0.1), 0.055)
+            add(.hitFactor, Spot(.middle, 0.13, .bottom, 0.1), 0.055)
         case .socialVertical:
             // Inside what the social apps leave free of their own buttons and texts.
-            add(.drill, 0.45, 0.15, 0.04)
-            add(.clock, 0.45, 0.215, 0.14) { $0.style.font = .technical }
-            add(.shotNumber, 0.2, 0.32, 0.07)
-            add(.split, 0.5, 0.32, 0.1) {
+            add(.drill, Spot(.middle, -0.04, .top, 0.29), 0.045)
+            add(.clock, Spot(.middle, -0.04, .top, 0.44), 0.14) { $0.style.font = .technical }
+            add(.shotNumber, Spot(.middle, -0.26, .top, 0.64), 0.09)
+            add(.split, Spot(.middle, 0.03, .top, 0.64), 0.11) {
                 $0.style.textColour = .black
                 $0.style.background = .lime
                 $0.animation = .pop
@@ -70,4 +61,39 @@ public enum BuiltInTemplate: Int, Sendable, CaseIterable {
         }
         return OverlayTemplate(id: id, name: "\(self)", elements: elements)
     }
+
+    private static func briefly(_ element: inout OverlayElement) {
+        element.style.textColour = .lime
+        element.showing = .afterShot(seconds: 1.5)
+        element.animation = .fade
+    }
 }
+
+/// A place measured from an edge in shorter sides of the frame, like the sizes. That keeps the elements equally far
+/// apart in every shape.
+private struct Spot {
+    let column: Column
+    let across: Double
+    let row: Row
+    let down: Double
+
+    init(_ column: Column, _ across: Double, _ row: Row, _ down: Double) {
+        self.column = column
+        self.across = across
+        self.row = row
+        self.down = down
+    }
+
+    func placement(for aspect: OverlayAspect, size: Double) -> OverlayPlacement {
+        let across = across / max(1, aspect.ratio), down = down / max(1, 1 / aspect.ratio)
+        let x = switch column {
+        case .leading: across
+        case .middle: 0.5 + across
+        case .trailing: 1 - across
+        }
+        return OverlayPlacement(x: x, y: row == .top ? down : 1 - down, size: size)
+    }
+}
+
+private enum Column { case leading, middle, trailing }
+private enum Row { case top, bottom }

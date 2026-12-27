@@ -86,7 +86,7 @@ public struct OverlayStyle: Hashable, Sendable, Codable {
     public var font = Font.system
     public var weight = Weight.bold
     public var textColour = OverlayColour.white
-    public var background = OverlayColour(red: 0, green: 0, blue: 0, opacity: 0.55)
+    public var background = OverlayColour(red: 0, green: 0, blue: 0, opacity: 0.6)
     /// For the whole element.
     public var opacity = 1.0
     // These follow the size of the text, where 1 is its full height.

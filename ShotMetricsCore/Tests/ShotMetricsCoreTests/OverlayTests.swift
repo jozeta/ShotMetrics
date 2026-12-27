@@ -70,8 +70,8 @@ struct OverlaySceneTests {
     @Test func scoresFollowTheShots() {
         #expect(text(.lastScore, at: 2.6) == "A")
         #expect(text(.lastScore, at: 20) == nil)
-        #expect(text(.points, at: 2.6) == "5")
-        #expect(text(.points, at: 3) == "8")
+        #expect(text(.points, at: 2.6) == "5 p")
+        #expect(text(.points, at: 3) == "8 p")
         #expect(text(.hitCounts, at: 3) == "A 1  C 1  D 0  M 0")
         // Not before the run is over, and never for an unfinished score.
         #expect(text(.hitFactor, at: 20) == nil)
