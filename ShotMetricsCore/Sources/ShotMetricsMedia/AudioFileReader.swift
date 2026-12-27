@@ -14,6 +14,9 @@ public struct AudioFileReader: Sendable {
     /// 20 minutes, far more than any run.
     public static let defaultMaximumSeconds: Double = 20 * 60
 
+    /// Shots are found below 12.5 kHz, so a higher rate would only take up memory.
+    private static let highestSampleRate = 48_000
+
     private let maximumSeconds: Double
 
     public init(maximumSeconds: Double = defaultMaximumSeconds) {
@@ -47,7 +50,7 @@ public struct AudioFileReader: Sendable {
             throw ReadingError.unreadable
         }
         return try decode(
-            track, of: asset, sampleRate: Int(format.mSampleRate), channels: Int(format.mChannelsPerFrame)
+            track, of: asset, sampleRate: min(Int(format.mSampleRate), Self.highestSampleRate), channels: Int(format.mChannelsPerFrame)
         )
     }
 
@@ -69,15 +72,12 @@ public struct AudioFileReader: Sendable {
             try Task.checkCancellation()
             // The output time already accounts for padding that the compression added at the start.
             let time = buffer.outputPresentationTimeStamp.seconds
-            guard buffer.numSamples > 0, time.isFinite else { continue }
+            guard buffer.numSamples > 0 else { continue }
             let start = trackStart ?? time
             trackStart = start
 
             // A gap in the sound becomes silence and an overlap is dropped, so later sounds stay in place.
-            let expected = Int(((time - start) * Double(sampleRate)).rounded())
-            guard expected <= Int(maximumSeconds * Double(sampleRate)) else {
-                throw ReadingError.tooLong(maximumSeconds: maximumSeconds)
-            }
+            let expected = try sampleOffset(of: time, from: start, sampleRate: sampleRate)
             if expected > samples.count {
                 samples.append(contentsOf: repeatElement(0, count: expected - samples.count))
             }
@@ -89,6 +89,14 @@ public struct AudioFileReader: Sendable {
         return MonoAudio(
             samples: samples, timeline: AudioTimeline(sampleRate: sampleRate, trackStartSeconds: trackStart)
         )
+    }
+
+    /// Where a piece of sound belongs, counted in samples from the start of the track.
+    func sampleOffset(of time: Double, from start: Double, sampleRate: Int) throws -> Int {
+        // No recording has a time beyond a day, and converting a huge number to an integer would crash.
+        guard abs(time) <= 86_400, abs(start) <= 86_400 else { throw ReadingError.unreadable }
+        guard time - start <= maximumSeconds else { throw ReadingError.tooLong(maximumSeconds: maximumSeconds) }
+        return Int(((time - start) * Double(sampleRate)).rounded())
     }
 
     private static func mixToMono(_ buffer: CMSampleBuffer, channels: Int) throws -> [Float] {

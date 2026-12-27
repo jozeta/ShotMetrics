@@ -81,13 +81,47 @@ final class AudioFileReaderTests {
         }
     }
 
+    /// Times come from the file, and converting an absurd one to a whole number would crash.
+    @Test func refusesAbsurdTimes() {
+        let reader = AudioFileReader()
+        for time in [Double.nan, .infinity, 1e19, -1e19] {
+            #expect(throws: AudioFileReader.ReadingError.unreadable) {
+                try reader.sampleOffset(of: time, from: 0, sampleRate: 48_000)
+            }
+        }
+        #expect(throws: AudioFileReader.ReadingError.tooLong(maximumSeconds: 1_200)) {
+            try reader.sampleOffset(of: 1_300, from: 0, sampleRate: 48_000)
+        }
+    }
+
+    /// Twenty minutes at the highest rates would not fit in a phone's memory.
+    @Test func highSampleRatesAreReducedWithoutMovingTheShots() async throws {
+        let fast = SyntheticRun(seed: 3, sampleRate: 96_000, shotSeconds: [2, 2.2, 3.5])
+        let url = folder.appending(path: "fast.wav")
+        try writeUncompressed(fast.audio, to: url)
+        let audio = try await AudioFileReader().readAudio(from: url)
+        #expect(audio.timeline.sampleRate == 48_000)
+        try await expectShots(detectedSeconds(in: url), at: fast.shotSeconds, within: 0.002)
+    }
+
     // MARK: Writing test files
 
-    private func writeCompressed(_ audio: MonoAudio, to url: URL) throws {
-        let rate = Double(audio.timeline.sampleRate)
-        let file = try AVAudioFile(forWriting: url, settings: [
-            AVFormatIDKey: kAudioFormatMPEG4AAC, AVSampleRateKey: rate, AVNumberOfChannelsKey: 1
+    private func writeUncompressed(_ audio: MonoAudio, to url: URL) throws {
+        try write(audio, to: url, settings: [
+            AVFormatIDKey: kAudioFormatLinearPCM, AVSampleRateKey: audio.timeline.sampleRate,
+            AVNumberOfChannelsKey: 1, AVLinearPCMBitDepthKey: 16
         ])
+    }
+
+    private func writeCompressed(_ audio: MonoAudio, to url: URL) throws {
+        try write(audio, to: url, settings: [
+            AVFormatIDKey: kAudioFormatMPEG4AAC, AVSampleRateKey: audio.timeline.sampleRate, AVNumberOfChannelsKey: 1
+        ])
+    }
+
+    private func write(_ audio: MonoAudio, to url: URL, settings: [String: Any]) throws {
+        let rate = Double(audio.timeline.sampleRate)
+        let file = try AVAudioFile(forWriting: url, settings: settings)
         let format = try #require(AVAudioFormat(standardFormatWithSampleRate: rate, channels: 1))
         let buffer = try #require(AVAudioPCMBuffer(
             pcmFormat: format, frameCapacity: AVAudioFrameCount(audio.samples.count)
