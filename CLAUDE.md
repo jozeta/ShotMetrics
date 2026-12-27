@@ -35,7 +35,8 @@ one.
 - Swift 6 with strict concurrency, SwiftUI, minimum iOS 18, iPhone only, portrait and landscape.
 - Apple frameworks only. Ask before adding any third-party dependency.
 - Everything runs on the device: no account, server, analytics or network calls (StoreKit excepted).
-- English and Swedish through a String Catalog; keep both in sync.
+- The app is in English only, also on Swedish phones; the decimal sign follows the phone's region. The String Catalogs
+  keep their Swedish translations, which are left out of the build (`BUILD_ONLY_KNOWN_LOCALIZATIONS`). Keep them in sync.
 - APIs newer than iOS 18 sit behind an availability check in one place. Check Apple's documentation or the SDK
   headers instead of answering from memory.
 

@@ -41,9 +41,22 @@ final class EditorModel {
     /// Length of the whole video in seconds.
     private(set) var duration = 0.0
     private(set) var peaks: WaveformPeaks?
-    private(set) var selection: MarkerReference?
+    private(set) var selection: MarkerReference? {
+        didSet {
+            // Only shots have a score.
+            guard case .shot = selection else { return isScoring = false }
+        }
+    }
     /// Counts up with every selection, so that choosing the same marker again also brings the video back to it.
     private(set) var focusRequests = 0
+    /// The timeline shows the whole video with a handle at each end.
+    var isTrimming = false {
+        didSet { if isTrimming { isScoring = false } }
+    }
+    /// What is kept while a handle is being dragged. Stored as the trim when it is let go.
+    var draggedTrim: ClosedRange<Double>?
+    /// The score buttons lie over the timeline.
+    var isScoring = false
     /// Dragged markers jump to the start of a sound when they come close.
     var snaps = true
     /// Follows the sliders. The shots change at once; `saveSettings` stores them.
@@ -59,7 +72,7 @@ final class EditorModel {
     private let store: SessionStore
     private let analyser: RecordingAnalyser
     private let detector = SignalShotDetector()
-    private var analysis: SoundAnalysis?
+    private(set) var analysis: SoundAnalysis?
     private var history = EditHistory(Version(document: SessionDocument()))
     /// The settings come from a saved version, whose shots are already right.
     private var isRestoring = false
@@ -98,73 +111,6 @@ final class EditorModel {
         } catch {
             state = .failed(error)
         }
-    }
-
-}
-
-// MARK: - What is shown
-
-extension EditorModel {
-    /// Shots that can't be timed, because there is no beep or because they came before it.
-    var shotsWithoutTime: [Shot] {
-        Self.shotsWithoutTime(in: document.markers)
-    }
-
-    static func shotsWithoutTime(in track: MarkerTrack) -> [Shot] {
-        guard let timing = RunTiming(track) else { return track.shots }
-        let early = Set(timing.shotsBeforeBeep)
-        return track.shots.filter { early.contains($0.id) }
-    }
-
-    /// Other tones that could be the start signal.
-    var otherBeeps: [BeepCandidate] {
-        analysis?.beepCandidates.filter { $0.position != document.markers.beep?.position } ?? []
-    }
-
-    var scoreSummary: ScoreSummary { document.score(in: division) }
-
-    var selectedSeconds: Double? {
-        selection.flatMap(document.markers.position(of:)).map(seconds(of:))
-    }
-
-    func shot(_ id: Shot.ID) -> Shot? {
-        document.markers.shots.first { $0.id == id }
-    }
-
-    /// Seconds into the video.
-    func seconds(of position: AudioPosition) -> Double {
-        document.audio?.assetSeconds(of: position) ?? 0
-    }
-
-    func position(atSeconds seconds: Double) -> AudioPosition? {
-        document.audio.map { insideVideo($0.position(atAssetSeconds: seconds)) }
-    }
-
-    private func insideVideo(_ position: AudioPosition) -> AudioPosition {
-        // The picture can start before the sound does.
-        let start = AudioPosition(sampleIndex: 0, sampleRate: position.sampleRate)
-        guard duration > 0, let end = document.audio?.position(atAssetSeconds: duration) else { return max(position, start) }
-        return max(min(position, end), start)
-    }
-
-    /// The next or previous marker, seen from the playhead.
-    func step(forward: Bool, fromSeconds playhead: Double) -> MarkerReference? {
-        // The player doesn't stop exactly where it was told to, so close to the selected marker counts as on it.
-        let isOnSelection = selectedSeconds.map { abs($0 - playhead) < 0.02 } ?? false
-        let start = isOnSelection ? selection.flatMap(document.markers.position(of:)) : position(atSeconds: playhead)
-        guard let start else { return nil }
-        return forward ? document.markers.marker(after: start) : document.markers.marker(before: start)
-    }
-
-    /// Where a marker lands when it is let go.
-    func target(for marker: MarkerReference, near position: AudioPosition, within seconds: Double) -> AudioPosition {
-        guard snaps, let analysis else { return position }
-        // A sound that already is another shot can't be this one too.
-        let sounds = marker == .beep ? analysis.beepCandidates.map(\.position) : analysis.shotCandidates.map(\.position).filter {
-            guard let taken = document.markers.shot(at: $0) else { return true }
-            return marker == .shot(taken)
-        }
-        return position.snapped(to: sounds, within: seconds)
     }
 
 }
@@ -245,14 +191,27 @@ extension EditorModel {
 
     // MARK: Score, trim and settings
 
+    /// Of the shots with a time, as in the list.
+    var scoredShots: Int { document.timing?.shots.count { shot($0.id)?.score != nil } ?? 0 }
+
+    func startScoring(_ id: Shot.ID) {
+        guard shot(id) != nil else { return }
+        isTrimming = false
+        select(.shot(id))
+        isScoring = true
+    }
+
     /// Scores the selected shot and goes on to the next one. The same score again takes it away.
     func score(_ score: ShotScore) {
         guard case .shot(let id) = selection, let shot = shot(id) else { return }
         let isRemoving = shot.score == score
         edit {
             document.markers.setScore(isRemoving ? nil : score, for: id)
-            if !isRemoving, case .shot(let next) = document.markers.marker(after: shot.marker.position) {
-                selection = .shot(next)
+            guard !isRemoving else { return }
+            if let next = document.markers.shots.first(where: { $0.marker.position > shot.marker.position }) {
+                selection = .shot(next.id)
+            } else {
+                isScoring = false
             }
         }
     }
@@ -271,6 +230,14 @@ extension EditorModel {
 
     func trimEnd(atSeconds seconds: Double) {
         edit { document.trimEnd(at: seconds, duration: duration) }
+    }
+
+    func setTrim(_ range: ClosedRange<Double>) {
+        edit { document.setTrim(range, duration: duration) }
+    }
+
+    func trimToRun() {
+        if let range = document.runRange(duration: duration) { setTrim(range) }
     }
 
     func removeTrim() {

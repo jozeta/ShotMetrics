@@ -343,7 +343,7 @@ video that can be shared.
 
 - [ ] 9.1 StoreKit purchase, restore, Family Sharing, free export count, local StoreKit file
 - [ ] 9.2 First launch: safety note, permissions, timing disclaimer, sound delay
-- [ ] 9.3 Swedish text reviewed by Johan
+- [ ] 9.3 Decide whether Swedish comes back (left out of the build 2026-12-27), and if so have the text reviewed by Johan
 - [ ] 9.4 Accessibility review: Dynamic Type, VoiceOver, contrast, Reduce Motion
 - [ ] 9.5 Performance, memory and battery on a phone **[device]**
 - [ ] 9.6 Privacy file, purpose texts, security review of imported files

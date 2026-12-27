@@ -224,6 +224,44 @@ struct MarkerEditingTests {
         #expect(document.timing == before)
     }
 
+    /// A dragged handle stops at the other one, instead of pushing it away.
+    @Test func aTrimHandleStopsAtTheOtherOne() {
+        var document = document
+        #expect(document.trimRange(moving: .start, to: 2, duration: 10) == 2...10)
+        document.setTrim(2...6, duration: 10)
+        #expect(document.trimRange(moving: .start, to: 9, duration: 10) == 5.5...6)
+        #expect(document.trimRange(moving: .end, to: 1, duration: 10) == 2...2.5)
+        #expect(document.trimRange(moving: .start, to: -4, duration: 10) == 0...6)
+        #expect(document.trimRange(moving: .end, to: 40, duration: 10) == 2...10)
+        #expect(document.trimRange(moving: .end, to: .nan, duration: 10) == 2...6)
+        #expect(SessionDocument().trimRange(moving: .start, to: 0.2, duration: 0.3) == 0...0.3)
+        document.setTrim(0...10, duration: 10)
+        #expect(document.trim == nil)
+    }
+
+    /// Half a second added to a dragged start is sometimes a hair less than half a second.
+    @Test func theShortestTrimIsAlwaysAccepted() {
+        for step in 0..<2000 {
+            var document = document
+            let start = Double(step) * 0.00137
+            document.setTrim(start...9, duration: 10)
+            let shortest = document.trimRange(moving: .end, to: 0, duration: 10)
+            document.setTrim(shortest, duration: 10)
+            #expect(document.trim == shortest)
+        }
+    }
+
+    @Test func fitsTheTrimToTheRun() {
+        var document = document
+        // The beep is at 1 s and the last shot at 4 s.
+        #expect(document.runRange(duration: 10) == 0...6)
+        document.markers.setBeep(at: at(1.5))
+        document.markers.move(.beep, to: at(3.5))
+        #expect(document.runRange(duration: 10) == 1.5...6)
+        #expect(document.runRange(duration: 5) == 1.5...5)
+        #expect(SessionDocument().runRange(duration: 10) == nil)
+    }
+
     @Test func aTrimAlwaysLeavesSomethingToSee() throws {
         var document = document
         document.trimEnd(at: 6, duration: 10)

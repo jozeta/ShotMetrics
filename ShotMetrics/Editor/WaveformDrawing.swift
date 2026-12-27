@@ -130,7 +130,7 @@ struct FlagHead: View {
     }
 }
 
-private enum Waveform {
+enum Waveform {
     /// The same height above and below the middle.
     static func path(_ heights: [Float], in rect: CGRect) -> Path {
         let column = rect.width / Double(max(heights.count, 1))

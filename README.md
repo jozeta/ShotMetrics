@@ -123,7 +123,7 @@ app, or the phone gets full or too hot, the recording ends and what was filmed i
 
 1. Record a run, or tap **+** and choose a video from Photos or Files. The original is copied and never changed.
 2. The start beep, every shot and the splits are listed. Tap one to see that moment in the video.
-3. Swipe left on a sound that wasn't a shot to delete it. Under **Uncertain**, add the sounds that were shots.
+3. Hold a sound that wasn't a shot and choose **Delete shot** with its number. Under **Uncertain**, add the sounds that were shots.
    Sounds less than 0.13 s after a shot always end up there.
 4. If the wrong tone was used as the start, choose **Use another beep**.
 
@@ -139,14 +139,22 @@ Listen closely with the speed menu (0.25× and 0.5×) and the loop button, which
 
 **Score a run**
 
-1. Tap the first shot, then A, C, D, Steel, M (miss), NS (no-shoot) or Extra. The next shot is selected by itself. Extra
-   is a make-up shot, worth nothing. Tap the same score again to remove it.
+1. Tap a shot's number in the list. The score buttons open over the timeline: A, C, D, Steel, M (miss), NS (no-shoot)
+   and Extra, a make-up shot worth nothing. The next shot is selected by itself. Tap the same score again to remove it.
+   A dashed number has no score yet; a filled one shows its score.
 2. Tap **Score** in the list to set division, power factor, penalties and official time.
 
 Points and hit factor are shown when every shot has a score.
 
-**Trim the video**: put the place under the white line and choose **Start the video here** or **End the video here** in
-the **⋯** menu. The original is kept whole.
+**Trim the video**
+
+1. Tap the scissors. The whole video is shown with a handle at each end.
+2. Drag the handles. The picture shows where the video will start or end. **Fit to the run** keeps 2 seconds before the
+   beep and 2 seconds after the last shot, and **Whole video** removes the trim.
+3. Tap **Done**. The original is kept whole, and the times don't change.
+
+For an exact place, put it under the white line and choose **Start the video here** or **End the video here** in the
+**⋯** menu.
 
 **Design the overlay**
 

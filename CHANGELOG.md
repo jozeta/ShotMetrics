@@ -5,7 +5,7 @@ All notable changes to ShotMetrics are listed here, newest first.
 ## Unreleased
 
 - Added the requirements (`docs/SPEC.md`) and the build plan (`docs/PLAN.md`).
-- Added the app itself: an empty library, an About page with the version, English and Swedish, and an app icon.
+- Added the app itself: an empty library, an About page with the version, and an app icon. The text is in English, and decimals follow the region.
 - Added the logic for shot times, splits, scoring, hit factor, power factor and playback speed, with tests.
 - Added safe storage: interrupted deletes are undone and lost recordings return to the library at launch.
 - Added detection of the start beep and the shots in the sound, with sliders for sensitivity and echoes.
@@ -17,6 +17,8 @@ All notable changes to ShotMetrics are listed here, newest first.
   add uncertain sounds that were shots.
 - Added an editor: a waveform you can zoom, markers you can drag or nudge by milliseconds, looping, slow playback, trimming,
   and undo for every change.
+- Added a trim strip with a handle at each end of the video, and a button that fits the video to the run.
+- The list shows two shots per row. Tap a number to score that shot; a filled number has a score.
 - Added scoring of each shot, with points, hit factor, power factor, penalties and official time.
 - Added the overlay: time, splits, scores and names drawn in the video, with five templates and your own, and a designer where
   you move, resize, turn and style each element. **Show scores** decides whether each split has its score.

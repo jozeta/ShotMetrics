@@ -65,15 +65,15 @@ final class OverlayAndExportTests: XCTestCase {
         attachScreenshot(named: "exported")
     }
 
-    func testTheScreensFitSidewaysInSwedish() {
-        let app = openSample(language: "sv")
+    func testTheScreensFitSideways() {
+        let app = openSample()
         XCUIDevice.shared.orientation = .landscapeLeft
         XCTAssertTrue(app.buttons["design-overlay"].waitForExistence(timeout: 5))
         app.buttons["design-overlay"].tap()
-        XCTAssertTrue(app.buttons["Klar"].waitForExistence(timeout: 10))
-        XCTAssertTrue(app.buttons["Mallar"].isHittable)
+        XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["Templates"].isHittable)
         attachScreenshot(named: "designer-landscape")
-        app.buttons["Klar"].tap()
+        app.buttons["Done"].tap()
         app.buttons["export"].tap()
         XCTAssertTrue(app.buttons["export-video"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.buttons["export-video"].isHittable)

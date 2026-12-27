@@ -1,0 +1,71 @@
+import AVFoundation
+import Foundation
+import Observation
+import ShotMetricsCore
+
+// MARK: - What is shown
+
+extension EditorModel {
+    /// Shots that can't be timed, because there is no beep or because they came before it.
+    var shotsWithoutTime: [Shot] {
+        Self.shotsWithoutTime(in: document.markers)
+    }
+
+    static func shotsWithoutTime(in track: MarkerTrack) -> [Shot] {
+        guard let timing = RunTiming(track) else { return track.shots }
+        let early = Set(timing.shotsBeforeBeep)
+        return track.shots.filter { early.contains($0.id) }
+    }
+
+    /// Other tones that could be the start signal.
+    var otherBeeps: [BeepCandidate] {
+        analysis?.beepCandidates.filter { $0.position != document.markers.beep?.position } ?? []
+    }
+
+    var scoreSummary: ScoreSummary { document.score(in: division) }
+
+    var selectedSeconds: Double? {
+        selection.flatMap(document.markers.position(of:)).map(seconds(of:))
+    }
+
+    func shot(_ id: Shot.ID) -> Shot? {
+        document.markers.shots.first { $0.id == id }
+    }
+
+    /// Seconds into the video.
+    func seconds(of position: AudioPosition) -> Double {
+        document.audio?.assetSeconds(of: position) ?? 0
+    }
+
+    func position(atSeconds seconds: Double) -> AudioPosition? {
+        document.audio.map { insideVideo($0.position(atAssetSeconds: seconds)) }
+    }
+
+    func insideVideo(_ position: AudioPosition) -> AudioPosition {
+        // The picture can start before the sound does.
+        let start = AudioPosition(sampleIndex: 0, sampleRate: position.sampleRate)
+        guard duration > 0, let end = document.audio?.position(atAssetSeconds: duration) else { return max(position, start) }
+        return max(min(position, end), start)
+    }
+
+    /// The next or previous marker, seen from the playhead.
+    func step(forward: Bool, fromSeconds playhead: Double) -> MarkerReference? {
+        // The player doesn't stop exactly where it was told to, so close to the selected marker counts as on it.
+        let isOnSelection = selectedSeconds.map { abs($0 - playhead) < 0.02 } ?? false
+        let start = isOnSelection ? selection.flatMap(document.markers.position(of:)) : position(atSeconds: playhead)
+        guard let start else { return nil }
+        return forward ? document.markers.marker(after: start) : document.markers.marker(before: start)
+    }
+
+    /// Where a marker lands when it is let go.
+    func target(for marker: MarkerReference, near position: AudioPosition, within seconds: Double) -> AudioPosition {
+        guard snaps, let analysis else { return position }
+        // A sound that already is another shot can't be this one too.
+        let sounds = marker == .beep ? analysis.beepCandidates.map(\.position) : analysis.shotCandidates.map(\.position).filter {
+            guard let taken = document.markers.shot(at: $0) else { return true }
+            return marker == .shot(taken)
+        }
+        return position.snapped(to: sounds, within: seconds)
+    }
+
+}

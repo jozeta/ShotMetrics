@@ -1,6 +1,16 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "%@ to %@, %@ seconds": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ till %2$@, %3$@ sekunder"
+          }
+        }
+      }
+    },
     "%@, about %@": {
       "localizations": {
         "sv": {
@@ -371,6 +381,16 @@
         }
       }
     },
+    "Close scoring": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stäng poängsättningen"
+          }
+        }
+      }
+    },
     "Colour for A": {
       "localizations": {
         "sv": {
@@ -461,6 +481,16 @@
         }
       }
     },
+    "Delete shot %lld": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta bort skott %lld"
+          }
+        }
+      }
+    },
     "Detection": {
       "localizations": {
         "sv": {
@@ -527,6 +557,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ekofilter"
+          }
+        }
+      }
+    },
+    "End of the video": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Videons slut"
           }
         }
       }
@@ -667,6 +707,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Första skottet"
+          }
+        }
+      }
+    },
+    "Fit to the run": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anpassa till passet"
           }
         }
       }
@@ -1187,6 +1237,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nästa markör"
+          }
+        }
+      }
+    },
+    "No score": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingen poäng"
           }
         }
       }
@@ -1741,6 +1801,26 @@
         }
       }
     },
+    "Score shot %lld": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poängsätt skott %lld"
+          }
+        }
+      }
+    },
+    "Score this shot": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poängsätt skottet"
+          }
+        }
+      }
+    },
     "Scored as Major.": {
       "localizations": {
         "sv": {
@@ -1757,6 +1837,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Räknas som Minor."
+          }
+        }
+      }
+    },
+    "Scored: %lld of %lld": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poängsatta: %1$lld av %2$lld"
           }
         }
       }
@@ -2181,6 +2271,16 @@
         }
       }
     },
+    "Start of the video": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Videons början"
+          }
+        }
+      }
+    },
     "Start recording": {
       "localizations": {
         "sv": {
@@ -2241,12 +2341,12 @@
         }
       }
     },
-    "Tap a shot to see it in the video. Swipe left to delete it.": {
+    "Tap a number to score the shot. Hold a shot to delete it.": {
       "localizations": {
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tryck på ett skott för att se det i videon. Svep åt vänster för att ta bort det."
+            "value": "Tryck på en siffra för att poängsätta skottet. Håll på ett skott för att ta bort det."
           }
         }
       }
@@ -2691,6 +2791,16 @@
         }
       }
     },
+    "Trim": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trimma"
+          }
+        }
+      }
+    },
     "Try again": {
       "localizations": {
         "sv": {
@@ -2827,6 +2937,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tjocklek"
+          }
+        }
+      }
+    },
+    "Whole video": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hela videon"
           }
         }
       }

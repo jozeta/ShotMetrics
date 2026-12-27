@@ -6,6 +6,7 @@ struct ShotList: View {
     @Bindable var model: EditorModel
     @Binding var isShowingDetails: Bool
     @Environment(\.accessibilityReduceMotion) private var reducesMotion
+    @Environment(\.dynamicTypeSize) private var textSize
 
     var body: some View {
         ScrollViewReader { scroller in
@@ -29,7 +30,8 @@ struct ShotList: View {
             .accessibilityIdentifier("shot-list")
             .contentMargins(.top, 4, for: .scrollContent)
             .onChange(of: model.selection) { _, marker in
-                if let marker { withAnimation(reducesMotion ? nil : .default) { scroller.scrollTo(marker, anchor: .center) } }
+                guard let marker else { return }
+                withAnimation(reducesMotion ? nil : .default) { scroller.scrollTo(row(of: marker), anchor: .center) }
             }
         }
     }
@@ -96,25 +98,63 @@ struct ShotList: View {
 
     private var shots: some View {
         Section {
-            ForEach(model.document.timing?.shots ?? []) { shot in
-                ShotRow(shot: shot, isUncertain: model.shot(shot.id)?.marker.isInDoubt ?? false, score: model.shot(shot.id)?.score) {
-                    model.select(.shot(shot.id))
+            ForEach(shotRows) { row in
+                HStack(spacing: 8) {
+                    ForEach(row.shots) { shot in cell(shot) }
+                    // Keeps a shot that is alone on the last row as wide as the others.
+                    if row.shots.count < shotsPerRow { Color.clear }
                 }
-                .id(MarkerReference.shot(shot.id))
-                .listRowBackground(background(of: .shot(shot.id)))
-                    .swipeActions {
-                        Button("Delete", role: .destructive) { model.removeShot(shot.id) }
+                // A list row has one menu, whichever shot is held, so each choice says which shot it is about.
+                .contextMenu {
+                    ForEach(row.shots) { shot in
+                        Button("Delete shot \(shot.number)", systemImage: "trash", role: .destructive) { model.removeShot(shot.id) }
                     }
+                }
+                .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 4))
+                .listRowSeparator(.hidden)
             }
         } header: {
             HStack {
                 Text("Shots: \(model.document.timing?.shots.count ?? 0)")
                 Spacer()
+                Text("Scored: \(model.scoredShots) of \(model.document.timing?.shots.count ?? 0)")
+                Spacer()
                 if let total = model.document.timing?.total { Text("Total: \(total.localizedText)").monospacedDigit() }
             }
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
         } footer: {
-            Text("Tap a shot to see it in the video. Swipe left to delete it.")
+            Text("Tap a number to score the shot. Hold a shot to delete it.")
         }
+    }
+
+    /// Shots side by side, so that a run fits on the screen and each one is still easy to hit.
+    private struct ShotsInRow: Identifiable {
+        let id: MarkerReference
+        let shots: [RunTiming.TimedShot]
+    }
+
+    private var shotsPerRow: Int { textSize.isAccessibilitySize ? 1 : 2 }
+
+    private var shotRows: [ShotsInRow] {
+        let shots = model.document.timing?.shots ?? []
+        return stride(from: 0, to: shots.count, by: shotsPerRow).map {
+            ShotsInRow(id: .shot(shots[$0].id), shots: Array(shots[$0..<min($0 + shotsPerRow, shots.count)]))
+        }
+    }
+
+    /// The row a marker is on. Shots share theirs.
+    private func row(of marker: MarkerReference) -> MarkerReference {
+        shotRows.first { $0.shots.contains { .shot($0.id) == marker } }?.id ?? marker
+    }
+
+    private func cell(_ shot: RunTiming.TimedShot) -> some View {
+        let details = model.shot(shot.id)
+        return ShotCell(
+            shot: shot, isUncertain: details?.marker.isInDoubt ?? false, score: details?.score,
+            select: { model.select(.shot(shot.id)) }, startScoring: { model.startScoring(shot.id) }
+        )
+        .background(background(of: .shot(shot.id)), in: .rect(cornerRadius: 8))
     }
 
     @ViewBuilder private var shotsWithoutTime: some View {
@@ -122,7 +162,14 @@ struct ShotList: View {
         if !shots.isEmpty {
             Section {
                 ForEach(shots) { shot in
-                    TimeButton(title: Text("Shot"), detail: clock(shot.marker.position)) { model.select(.shot(shot.id)) }
+                    HStack(spacing: 4) {
+                        Button { model.startScoring(shot.id) } label: { ScoreBadge(number: nil, score: shot.score) }
+                            .accessibilityLabel("Score this shot")
+                            .accessibilityValue(shot.score.map { Text($0.fullName) } ?? Text("No score"))
+                            .accessibilityIdentifier("score-shot-untimed")
+                        TimeButton(title: Text("Shot"), detail: clock(shot.marker.position)) { model.select(.shot(shot.id)) }
+                    }
+                    .buttonStyle(.plain)
                         .id(MarkerReference.shot(shot.id))
                         .listRowBackground(background(of: .shot(shot.id)))
                         .swipeActions {
@@ -213,33 +260,38 @@ private struct TimeButton: View {
     }
 }
 
-private struct ShotRow: View {
+/// The number opens the score buttons, the rest shows the shot in the video.
+private struct ShotCell: View {
     let shot: RunTiming.TimedShot
     let isUncertain: Bool
     let score: ShotScore?
-    let action: () -> Void
+    let select: () -> Void
+    let startScoring: () -> Void
 
     var body: some View {
-        Button(action: action) {
-            HStack(spacing: 12) {
-                Text(verbatim: "\(shot.number)")
-                    .foregroundStyle(.secondary)
-                    .frame(minWidth: 28, alignment: .leading)
-                TimeText(shot.time).font(.title3.weight(.semibold))
-                if isUncertain {
-                    Image(systemName: "questionmark.circle")
-                        .foregroundStyle(.secondary)
+        HStack(spacing: 4) {
+            Button(action: startScoring) { ScoreBadge(number: shot.number, score: score) }
+                .accessibilityLabel("Score shot \(shot.number)")
+                .accessibilityValue(score.map { Text($0.fullName) } ?? Text("No score"))
+                .accessibilityIdentifier("score-shot-\(shot.number)")
+            Button(action: select) {
+                HStack(spacing: 4) {
+                    TimeText(shot.time).font(.headline)
+                    if isUncertain { Image(systemName: "questionmark.circle").foregroundStyle(.secondary) }
+                    Spacer(minLength: 0)
+                    TimeText(shot.split).foregroundStyle(Theme.accent)
                 }
-                Spacer()
-                if let score { Text(score.shortName).font(.headline) }
-                TimeText(shot.split).foregroundStyle(Theme.accent).frame(minWidth: 56, alignment: .trailing)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .padding(.trailing, 8)
+                .frame(minHeight: 44)
+                .contentShape(.rect)
             }
-            .frame(minHeight: 44)
-            .contentShape(.rect)
+            .accessibilityLabel("Shot \(shot.number), \(shot.time.localizedText) seconds, split \(shot.split.localizedText)")
+            .accessibilityValue(isUncertain ? Text("Uncertain") : Text(verbatim: ""))
         }
-        .foregroundStyle(.primary)
-        .accessibilityLabel("Shot \(shot.number), \(shot.time.localizedText) seconds, split \(shot.split.localizedText)")
-        .accessibilityValue(isUncertain ? Text("Uncertain") : score.map { Text($0.fullName) } ?? Text(verbatim: ""))
+        // Two buttons in a list row only work apart from each other with a style of their own.
+        .buttonStyle(.plain)
     }
 }
 

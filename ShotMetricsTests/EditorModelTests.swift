@@ -145,6 +145,76 @@ final class EditorModelTests {
         #expect(model.document.markers.shots.map(\.score) == [.alpha, nil, nil, nil])
     }
 
+    @Test func trimmingIsOneStepToUndoAndIsSaved() async throws {
+        let (session, model) = try await opened()
+        let timesBefore = times(model)
+        model.setTrim(0.5...3)
+        #expect(model.document.trim == 0.5...3)
+        #expect(try store.document(of: session).trim == 0.5...3)
+        // The beep is at 1 s and the last shot 2.85 s later, so all of this short video is near the run.
+        model.trimToRun()
+        #expect(model.document.trim == nil)
+        model.undo()
+        #expect(model.document.trim == 0.5...3)
+        model.undo()
+        #expect(model.document.trim == nil && !model.canUndo)
+        #expect(times(model) == timesBefore)
+    }
+
+    /// Opened from the number in the list, and gone when there is nothing left to score.
+    @Test func theScoreStripFollowsTheShots() async throws {
+        let (_, model) = try await opened()
+        let ids = model.document.markers.shots.map(\.id)
+        model.select(.shot(ids[0]))
+        #expect(!model.isScoring)
+        model.startScoring(ids[2])
+        #expect(model.isScoring && model.selection == .shot(ids[2]))
+        model.score(.steel)
+        #expect(model.isScoring && model.selection == .shot(ids[3]))
+        #expect(model.scoredShots == 1)
+        model.score(.alpha)
+        #expect(!model.isScoring && model.scoredShots == 2)
+        // Taking a score away keeps it open, to choose another one.
+        model.startScoring(ids[3])
+        model.score(.alpha)
+        #expect(model.isScoring && model.scoredShots == 1)
+    }
+
+    /// A shot before the beep has no number, and is not part of what the heading counts.
+    @Test func countsOnlyTimedShotsAsScored() async throws {
+        let (_, model) = try await opened()
+        let shots = model.document.markers.shots
+        // One that was moved by hand stays, also when the beep is put after it.
+        model.select(.shot(shots[0].id))
+        model.nudge(byMilliseconds: 1)
+        model.setBeep(atSeconds: model.seconds(of: shots[1].marker.position) + 0.2)
+        let early = try #require(model.shotsWithoutTime.first)
+        model.startScoring(early.id)
+        #expect(model.isScoring)
+        model.score(.alpha)
+        #expect(model.scoredShots == 0)
+        model.startScoring(shots[2].id)
+        model.score(.alpha)
+        #expect(model.scoredShots == 1)
+    }
+
+    @Test func theScoreStripClosesWhenSomethingElseIsDone() async throws {
+        let (_, model) = try await opened()
+        let first = try #require(model.document.markers.shots.first?.id)
+        model.startScoring(first)
+        model.select(.beep)
+        #expect(!model.isScoring)
+        model.startScoring(first)
+        model.isTrimming = true
+        #expect(!model.isScoring)
+        model.startScoring(first)
+        #expect(model.isScoring && !model.isTrimming)
+        model.removeSelected()
+        #expect(!model.isScoring)
+        model.startScoring(UUID())
+        #expect(!model.isScoring)
+    }
+
     @Test func addingWhereAShotIsSelectsIt() async throws {
         let (_, model) = try await opened()
         let marker = shot(1, of: model)

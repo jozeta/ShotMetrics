@@ -3,7 +3,7 @@ import SwiftUI
 
 /// Play, step, loop and speed.
 struct PlaybackControls: View {
-    let model: EditorModel
+    @Bindable var model: EditorModel
     @Bindable var playback: Playback
     @Binding var isLooping: Bool
 
@@ -22,11 +22,13 @@ struct PlaybackControls: View {
             button(playback.isPlaying ? "Pause" : "Play", playback.isPlaying ? "pause.fill" : "play.fill") { playback.toggle() }
                 .font(.title2)
             button("Next marker", "forward.end.fill") { step(forward: true) }
-            Toggle("Loop around the marker", systemImage: "repeat", isOn: $isLooping)
-                .toggleStyle(.button)
-                .labelStyle(.iconOnly)
-                .modifier(ToolSize())
+            toggle("Loop around the marker", "repeat", isOn: $isLooping)
                 .disabled(model.selection == nil && !isLooping)
+            toggle("Trim", "scissors", isOn: $model.isTrimming)
+                .onChange(of: model.isTrimming) { _, isTrimming in
+                    // A loop would keep the video away from the ends.
+                    if isTrimming { isLooping = false }
+                }
         }
     }
 
@@ -34,6 +36,18 @@ struct PlaybackControls: View {
         Button(action: action) {
             Label(title, systemImage: image).labelStyle(.iconOnly).modifier(ToolSize())
         }
+    }
+
+    /// Looks like the buttons beside it, and is filled while it is on.
+    private func toggle(_ title: LocalizedStringKey, _ image: String, isOn: Binding<Bool>) -> some View {
+        Toggle(isOn: isOn) {
+            Label(title, systemImage: image)
+                .labelStyle(.iconOnly)
+                .modifier(ToolSize())
+                .foregroundStyle(isOn.wrappedValue ? Theme.onAccent : Theme.accent)
+                .background(isOn.wrappedValue ? Theme.accent : .clear, in: .rect(cornerRadius: 8))
+        }
+        .toggleStyle(PlainToggle())
     }
 
     private func step(forward: Bool) {
@@ -46,6 +60,15 @@ struct PlaybackControls: View {
     }
 }
 
+/// The whole label can be tapped. The system's button style only takes the part that it fills.
+private struct PlainToggle: ToggleStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        Button { configuration.isOn.toggle() } label: { configuration.label }
+            .buttonStyle(.plain)
+            .accessibilityAddTraits(configuration.isOn ? .isSelected : [])
+    }
+}
+
 /// What can be done with the selected marker, or at the playhead when none is selected.
 struct MarkerTools: View {
     let model: EditorModel
@@ -54,6 +77,8 @@ struct MarkerTools: View {
     var body: some View {
         VStack(spacing: 4) {
             switch model.selection {
+            case _ where model.isTrimming:
+                TrimTools(model: model)
             case nil:
                 HStack {
                     wide("Add shot here", "plus") { model.addShot(atSeconds: playback.seconds) }
@@ -61,11 +86,8 @@ struct MarkerTools: View {
                         wide("Set beep here", "bell") { model.setBeep(atSeconds: playback.seconds) }
                     }
                 }
-            case .beep:
+            case .beep, .shot:
                 nudges
-            case .shot:
-                nudges
-                ScoreButtons(model: model)
             case .suggestion(let id):
                 HStack {
                     wide("Count as a shot", "plus.circle") { model.acceptSuggestion(id) }
@@ -123,66 +145,8 @@ struct MarkerTools: View {
     }
 }
 
-/// One tap per shot. The next shot is selected by itself.
-private struct ScoreButtons: View {
-    let model: EditorModel
-
-    var body: some View {
-        HStack(spacing: 4) {
-            ForEach(ShotScore.allCases, id: \.self) { score in
-                let isChosen = current == score
-                Button { model.score(score) } label: {
-                    Text(score.shortName)
-                        .font(.subheadline.weight(.bold))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                        .foregroundStyle(isChosen ? Theme.onAccent : .white)
-                        .background(isChosen ? AnyShapeStyle(Theme.accent) : AnyShapeStyle(Theme.surface), in: .rect(cornerRadius: 8))
-                }
-                .accessibilityLabel(score.fullName)
-                .accessibilityAddTraits(isChosen ? .isSelected : [])
-                .accessibilityIdentifier("score-\(score.rawValue)")
-            }
-        }
-        .buttonStyle(.plain)
-    }
-
-    private var current: ShotScore? {
-        guard case .shot(let id) = model.selection else { return nil }
-        return model.shot(id)?.score
-    }
-}
-
 struct ToolSize: ViewModifier {
     func body(content: Content) -> some View {
         content.frame(minWidth: 44, maxWidth: .infinity, minHeight: 44).contentShape(.rect)
-    }
-}
-
-extension ShotScore {
-    /// Letters as on the target and the score sheet.
-    var shortName: LocalizedStringKey {
-        switch self {
-        case .alpha: "A"
-        case .charlie: "C"
-        case .delta: "D"
-        case .miss: "M"
-        case .noShoot: "NS"
-        case .steel: "Steel"
-        case .extra: "Extra"
-        }
-    }
-
-    var fullName: LocalizedStringKey {
-        switch self {
-        case .alpha: "A hit"
-        case .charlie: "C hit"
-        case .delta: "D hit"
-        case .miss: "Miss"
-        case .noShoot: "No-shoot"
-        case .steel: "Steel hit"
-        case .extra: "Extra shot, no points"
-        }
     }
 }
