@@ -7,6 +7,7 @@ extension OverlayElement.Kind {
         case .countdown: "Countdown to the beep"
         case .clock: "Clock"
         case .facts: "Run facts"
+        case .summary: "Summary at the end"
         case .shotNumber: "Number of shots"
         case .split: "Split"
         case .firstShot: "First shot"
@@ -27,12 +28,34 @@ extension OverlayElement.Kind {
         case .drill: "Stage or drill"
         case .date: "Date"
         case .icon: "Icon"
+        case .tag: "Tag"
         case .logo: "Own picture or logo"
         default: "Text"
         }
     }
+}
 
-    var showsScores: Bool { [.split, .splitList, .lastScore, .hitCounts].contains(self) }
+extension OverlayListColumn {
+    var title: LocalizedStringKey {
+        switch self {
+        case .shot: "Shot number"
+        case .time: "Time"
+        case .split: "Split"
+        }
+    }
+}
+
+extension OverlayFact {
+    var title: LocalizedStringKey {
+        switch self {
+        case .total: "Total"
+        case .shots: "Number of shots"
+        case .bestSplit: "Best split"
+        case .averageSplit: "Average split"
+        case .slowestSplit: "Slowest split"
+        case .firstShot: "First shot"
+        }
+    }
 }
 
 extension OverlayIcon {
@@ -64,6 +87,12 @@ extension BuiltInTemplate {
         case .corner: "Corner"
         case .countdown: "Countdown"
         case .everything: "Everything"
+        case .latestFour: "Latest four"
+        case .bottomLine: "Bottom line"
+        case .bigSplit: "Big split"
+        case .light: "Light"
+        case .clockOnly: "Clock only"
+        case .result: "Result at the end"
         }
     }
 
@@ -79,6 +108,12 @@ extension BuiltInTemplate {
         case .corner: String(localized: "Corner")
         case .countdown: String(localized: "Countdown")
         case .everything: String(localized: "Everything")
+        case .latestFour: String(localized: "Latest four")
+        case .bottomLine: String(localized: "Bottom line")
+        case .bigSplit: String(localized: "Big split")
+        case .light: String(localized: "Light")
+        case .clockOnly: String(localized: "Clock only")
+        case .result: String(localized: "Result at the end")
         }
     }
 }
@@ -111,6 +146,11 @@ extension OverlayElement.Animation {
         case .none: "None"
         case .fade: "Fade"
         case .pop: "Pop"
+        case .grow: "Grow"
+        case .pushLeft: "Push from the left"
+        case .pushRight: "Push from the right"
+        case .pushTop: "Push from the top"
+        case .pushBottom: "Push from the bottom"
         }
     }
 }

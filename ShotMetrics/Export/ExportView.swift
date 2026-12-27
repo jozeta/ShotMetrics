@@ -9,6 +9,7 @@ struct ExportView: View {
     @State private var playback = Playback()
     /// Follows the crop slider. Saved when it is let go.
     @State private var position = 0.5
+    @State private var isShowingResult = false
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.openURL) private var openURL
@@ -41,6 +42,7 @@ struct ExportView: View {
         .interactiveDismissDisabled(model.isBusy)
         .previews(model.editor, with: shownSettings, in: playback)
         .saveErrorAlert(model.editor)
+        .sheet(isPresented: $isShowingResult) { ResultPictureView(editor: model.editor, name: model.fileName) }
         .onAppear(perform: open)
         .onDisappear {
             model.cancel()
@@ -106,13 +108,6 @@ struct ExportView: View {
                         Text("YouTube").tag(ExportSettings.Preset.youTube)
                     }
                     Toggle("Overlay", isOn: $model.settings.hasOverlay)
-                    if model.settings.hasOverlay {
-                        Toggle("Show scoring", isOn: Binding { model.editor.template.showsScores } set: { isOn in
-                            var template = model.editor.template
-                            template.showsScores = isOn
-                            model.editor.setOverlay(template)
-                        })
-                    }
                 }
                 shape
                 quality
@@ -126,6 +121,12 @@ struct ExportView: View {
                     }
                 }
                 Section {
+                    Button("Share the result as a picture", systemImage: "photo") {
+                        playback.pause()
+                        isShowingResult = true
+                    }
+                    .disabled(model.editor.run.isEmpty)
+                    .accessibilityIdentifier("result")
                     ShareLink(item: ShotTableFile(run: model.editor.run, name: model.fileName), preview: SharePreview(model.fileName)) {
                         Label("Share the shots as a table (CSV)", systemImage: "tablecells")
                     }

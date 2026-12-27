@@ -24,9 +24,11 @@ func makeRun(
 
 /// Scoring is off until it is turned on.
 func scored(_ elements: [OverlayElement]) -> OverlayTemplate {
-    var template = OverlayTemplate(name: "", elements: elements)
-    template.showsScores = true
-    return template
+    OverlayTemplate(name: "", elements: elements.map { element in
+        var element = element
+        element.hasScore = true
+        return element
+    })
 }
 
 private func text(
@@ -34,8 +36,8 @@ private func text(
 ) -> String? {
     var element = OverlayElement(kind: kind, placement: .init(x: 0.5, y: 0.5, size: 0.1))
     element.text = "Hello"
-    var template = OverlayTemplate(name: "", elements: [element])
-    template.showsScores = showsScores
+    element.hasScore = showsScores
+    let template = OverlayTemplate(name: "", elements: [element])
     let scene = OverlayScene(at: seconds, run: run, template: template, aspect: .tall)
     guard case .text(let lines)? = scene.items.first?.content else { return nil }
     // What only takes up room is written as underscores.
@@ -105,12 +107,10 @@ struct OverlaySceneTests {
         // Nor is there any room left for them.
         #expect(text(.splitList, at: 0, showsScores: false) == "_______\n_______\n_______")
         #expect(text(.splitList, at: 20, showsScores: false) == "1  1,50\n2  0,25\n3  9,45")
-        #expect(text(.lastScore, at: 2.6, showsScores: false) == nil)
-        // Nor any totals: one switch for everything about the score.
+        // What is nothing but scoring is hidden or removed like any other element.
         let scored = makeRun(scores: [.alpha, .charlie, .miss])
-        for kind in [OverlayElement.Kind.points, .hitCounts, .hitFactor] {
-            #expect(text(kind, at: 20, in: scored) != nil)
-            #expect(text(kind, at: 20, in: scored, showsScores: false) == nil)
+        for kind in [OverlayElement.Kind.lastScore, .points, .hitCounts, .hitFactor] {
+            #expect(text(kind, at: 20, in: scored, showsScores: false) != nil)
         }
     }
 
@@ -182,6 +182,43 @@ struct OverlaySceneTests {
         #expect(item(.always, .pop, at: 2.5)?.scale == 1)
     }
 
+    @Test func thereAreMoreMomentsToShowAt() {
+        // The beep is at 1 s and the last shot at 12.2 s.
+        #expect(item(.untilBeep, .none, at: 0.99)?.opacity == 1 && item(.untilBeep, .none, at: 1) == nil)
+        #expect(item(.afterLastShot, .none, at: 12.19) == nil && item(.afterLastShot, .none, at: 12.2)?.opacity == 1)
+        #expect((item(.untilBeep, .fade, at: 0.95)?.opacity ?? 1) < 0.5)
+    }
+
+    @Test func growingAndPushingEndInPlace() throws {
+        #expect(try #require(item(.fromBeep, .grow, at: 1.02)).scale < 0.6)
+        #expect(item(.fromBeep, .grow, at: 1.5)?.scale == 1)
+        let slide = try #require(item(.fromBeep, .pushLeft, at: 1.02)?.slide)
+        #expect(slide.edge == .left && slide.amount > 0.5)
+        #expect(item(.fromBeep, .pushLeft, at: 1.5)?.slide == nil)
+        // It leaves the same way.
+        #expect((item(.afterShot(seconds: 1), .pushTop, at: 3.74)?.slide?.amount ?? 0) > 0.5)
+    }
+
+    /// Which is what gives something that is always there any movement.
+    @Test func anAnimationCanRunWithEveryShot() {
+        func opacity(repeats: Bool, at seconds: Double) -> Double? {
+            var element = OverlayElement(kind: .clock, placement: .init(x: 0.5, y: 0.5, size: 0.1))
+            element.animation = .fade
+            element.runsWithEveryShot = repeats
+            let template = OverlayTemplate(name: "", elements: [element])
+            return OverlayScene(at: seconds, run: makeRun(), template: template, aspect: .tall).items.first?.opacity
+        }
+        #expect(opacity(repeats: false, at: 2.76) == 1)
+        #expect((opacity(repeats: true, at: 2.76) ?? 1) < 0.5 && opacity(repeats: true, at: 3.2) == 1)
+        // Before the first shot nothing has happened.
+        #expect(opacity(repeats: true, at: 1.5) == 1)
+        // A pop did so before it could be chosen.
+        var split = OverlayElement(kind: .split, placement: .init(x: 0.5, y: 0.5, size: 0.1))
+        #expect(!split.runsWithEveryShot)
+        split.animation = .pop
+        #expect(split.runsWithEveryShot)
+    }
+
     /// Fast shots would otherwise hide the split just when it changes.
     @Test func whatIsAlreadyShownDoesNotFadeInAgain() {
         // The shots are at 2.5 and 2.75 s.
@@ -233,13 +270,10 @@ struct OverlaySceneTests {
         #expect(Set(made.elements.map(\.id)).count == made.elements.count)
         for aspect in OverlayAspect.allCases {
             let scene = OverlayScene(at: 3, run: makeRun(), template: made, aspect: aspect)
-            #expect(scene.items.count >= 2)
+            #expect(!scene.items.isEmpty || template == .result)
             let places = made.elements.map { $0.placement(for: aspect) }
             #expect(places.allSatisfy { (0...1).contains($0.x) && (0...1).contains($0.y) })
         }
-        // Splits in the video are what the app is for.
-        #expect(made.elements.contains { $0.kind == .split || $0.kind == .splitList })
-        #expect(try JSONDecoder().decode(OverlayTemplate.self, from: JSONEncoder().encode(made)) == made)
     }
 
     @Test func snapsToTheMiddleAndToOthers() {
@@ -280,7 +314,7 @@ extension OverlaySceneTests {
         var document = SessionDocument()
         document.overlay = BuiltInTemplate.broadcast.template
         #expect(document.overlay?.showsScores == false)
-        document.overlay?.showsScores = true
+        document.overlay?.elements[0].hasScore = true
         document.export = ExportSettings(preset: .social)
         #expect(try SessionDocument(data: document.encoded()) == document)
     }

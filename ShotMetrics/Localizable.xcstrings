@@ -121,6 +121,16 @@
         }
       }
     },
+    "After the last shot": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Efter sista skottet"
+          }
+        }
+      }
+    },
     "Alignment": {
       "localizations": {
         "sv": {
@@ -171,6 +181,16 @@
         }
       }
     },
+    "Animate with every shot": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Animera vid varje skott"
+          }
+        }
+      }
+    },
     "Animation": {
       "localizations": {
         "sv": {
@@ -181,12 +201,12 @@
         }
       }
     },
-    "Animations are part of the video.": {
+    "Average split": {
       "localizations": {
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Animationerna är en del av videon."
+            "value": "Genomsnittlig split"
           }
         }
       }
@@ -211,6 +231,26 @@
         }
       }
     },
+    "Best split": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bästa split"
+          }
+        }
+      }
+    },
+    "Big split": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stor split"
+          }
+        }
+      }
+    },
     "Bold": {
       "localizations": {
         "sv": {
@@ -221,22 +261,22 @@
         }
       }
     },
+    "Bottom line": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nederst"
+          }
+        }
+      }
+    },
     "Briefly after each shot": {
       "localizations": {
         "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "Kort efter varje skott"
-          }
-        }
-      }
-    },
-    "Bring forward": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Flytta framåt"
           }
         }
       }
@@ -367,6 +407,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Klocka"
+          }
+        }
+      }
+    },
+    "Clock only": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bara klockan"
           }
         }
       }
@@ -891,6 +941,16 @@
         }
       }
     },
+    "Grow": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Väx"
+          }
+        }
+      }
+    },
     "H.264, plays everywhere": {
       "localizations": {
         "sv": {
@@ -1021,6 +1081,16 @@
         }
       }
     },
+    "It is always there, so it only moves if it is animated with every shot.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Det är alltid framme, så det rör sig bara om det animeras vid varje skott."
+          }
+        }
+      }
+    },
     "It isn't visible at this moment in the video.": {
       "localizations": {
         "sv": {
@@ -1037,6 +1107,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Det visas efter sista skottet, när alla skott har fått poäng."
+          }
+        }
+      }
+    },
+    "It shows after the last shot.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Det visas efter sista skottet."
           }
         }
       }
@@ -1101,6 +1181,16 @@
         }
       }
     },
+    "Latest four": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fyra senaste"
+          }
+        }
+      }
+    },
     "Leave empty to use the last shot.": {
       "localizations": {
         "sv": {
@@ -1127,6 +1217,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Objektiv"
+          }
+        }
+      }
+    },
+    "Light": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lätt"
           }
         }
       }
@@ -1341,12 +1441,12 @@
         }
       }
     },
-    "Newest shot first, with its time": {
+    "Newest shot first": {
       "localizations": {
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Senaste skottet först, med sin tid"
+            "value": "Senaste skottet först"
           }
         }
       }
@@ -1741,6 +1841,46 @@
         }
       }
     },
+    "Push from the bottom": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In nerifrån"
+          }
+        }
+      }
+    },
+    "Push from the left": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In från vänster"
+          }
+        }
+      }
+    },
+    "Push from the right": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In från höger"
+          }
+        }
+      }
+    },
+    "Push from the top": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In uppifrån"
+          }
+        }
+      }
+    },
     "Record a run": {
       "localizations": {
         "sv": {
@@ -1807,6 +1947,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Upplösning"
+          }
+        }
+      }
+    },
+    "Result": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resultat"
+          }
+        }
+      }
+    },
+    "Result at the end": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resultat på slutet"
           }
         }
       }
@@ -2011,16 +2171,6 @@
         }
       }
     },
-    "Send backward": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Flytta bakåt"
-          }
-        }
-      }
-    },
     "Sensitivity": {
       "localizations": {
         "sv": {
@@ -2091,6 +2241,16 @@
         }
       }
     },
+    "Share the result as a picture": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dela resultatet som bild"
+          }
+        }
+      }
+    },
     "Share the shots as a table (CSV)": {
       "localizations": {
         "sv": {
@@ -2137,6 +2297,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Skott %1$lld, %2$@ sekunder, split %3$@"
+          }
+        }
+      }
+    },
+    "Shot number": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skottnummer"
           }
         }
       }
@@ -2281,12 +2451,32 @@
         }
       }
     },
+    "Shows": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visar"
+          }
+        }
+      }
+    },
     "Size": {
       "localizations": {
         "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "Storlek"
+          }
+        }
+      }
+    },
+    "Slowest split": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Långsammaste split"
           }
         }
       }
@@ -2511,22 +2701,32 @@
         }
       }
     },
+    "Summary at the end": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sammanfattning på slutet"
+          }
+        }
+      }
+    },
+    "Tag": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Märke"
+          }
+        }
+      }
+    },
     "Tap a number to score the shot. Hold a shot to delete it.": {
       "localizations": {
         "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "Tryck på en siffra för att poängsätta skottet. Håll på ett skott för att ta bort det."
-          }
-        }
-      }
-    },
-    "Tap an element here or in the video. Drag to move it, and pinch to resize and turn it.": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tryck på ett element här eller i videon. Dra för att flytta det och nyp för att ändra storlek och vrida det."
           }
         }
       }
@@ -2621,6 +2821,16 @@
         }
       }
     },
+    "The one at the top of the list is in front. Drag the lines to the right of a name to change the order. In the video, drag an element to move it, and pinch to resize and turn it.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Det översta i listan ligger främst. Dra i strecken till höger om ett namn för att ändra ordningen. I videon drar du ett element för att flytta det, och nyper för att ändra storlek och vrida."
+          }
+        }
+      }
+    },
     "The overlay shows the date in the picture, whatever is chosen here.": {
       "localizations": {
         "sv": {
@@ -2667,6 +2877,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bilden kunde inte läggas till"
+          }
+        }
+      }
+    },
+    "The picture couldn't be made. Try without the video behind.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilden kunde inte göras. Prova utan videon bakom."
           }
         }
       }
@@ -2941,6 +3161,16 @@
         }
       }
     },
+    "Time": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tid"
+          }
+        }
+      }
+    },
     "Times": {
       "localizations": {
         "sv": {
@@ -2991,6 +3221,16 @@
         }
       }
     },
+    "Total": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Totalt"
+          }
+        }
+      }
+    },
     "Total: %@": {
       "localizations": {
         "sv": {
@@ -3037,16 +3277,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Prova en annan bild, eller frigör utrymme om telefonen är full."
-          }
-        }
-      }
-    },
-    "Turn on “Show scoring” among all elements to see it.": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Slå på ”Visa poängsättning” bland alla element för att se det."
           }
         }
       }
@@ -3111,6 +3341,16 @@
         }
       }
     },
+    "Until the beep": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fram till pipet"
+          }
+        }
+      }
+    },
     "Use another beep": {
       "localizations": {
         "sv": {
@@ -3151,12 +3391,32 @@
         }
       }
     },
+    "Video behind": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Videon bakom"
+          }
+        }
+      }
+    },
     "Weight": {
       "localizations": {
         "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "Tjocklek"
+          }
+        }
+      }
+    },
+    "When": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "När"
           }
         }
       }

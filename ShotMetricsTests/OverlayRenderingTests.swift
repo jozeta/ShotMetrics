@@ -15,7 +15,7 @@ final class OverlayRenderingTests {
     init() throws { try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true) }
     deinit { try? FileManager.default.removeItem(at: root) }
 
-    private static func painting(
+    static func painting(
         _ template: OverlayTemplate, lastScore: ShotScore = .miss, names: OverlayRun.Names = .init(shooter: "Kim")
     ) -> OverlayPainting {
         let audio = AudioTimeline(sampleRate: 48_000, trackStartSeconds: 0)
@@ -77,7 +77,7 @@ final class OverlayRenderingTests {
     }
 
     /// Four bytes for each pixel, row by row from the top.
-    private func pixels(_ image: CGImage) throws -> [UInt8] {
+    func pixels(_ image: CGImage) throws -> [UInt8] {
         var bytes = [UInt8](repeating: 0, count: image.width * image.height * 4)
         let context = try #require(CGContext(
             data: &bytes, width: image.width, height: image.height, bitsPerComponent: 8, bytesPerRow: image.width * 4,
@@ -121,7 +121,7 @@ final class OverlayRenderingTests {
     func theTemplatesHaveRoomForEverything(template: BuiltInTemplate, aspect: OverlayAspect) {
         // The widest score there is.
         var design = template.template
-        design.showsScores = true
+        for index in design.elements.indices { design.elements[index].hasScore = true }
         let names = OverlayRun.Names(shooter: "Kim", drill: "Stage 4, Swedish Open Championship 2026", date: "27 December 2026")
         let painting = Self.painting(design, lastScore: .noShoot, names: names)
         let frame = CGSize(width: 1_000 * max(1, aspect.ratio), height: 1_000 * max(1, 1 / aspect.ratio))
@@ -140,7 +140,8 @@ final class OverlayRenderingTests {
 
     // MARK: Preview and export
 
-    @Test(arguments: BuiltInTemplate.allCases)
+    /// One at a time, as in the app: many exports at once wait for each other's threads.
+    @Test(.serialized, arguments: BuiltInTemplate.allCases)
     func previewAndExportShowTheSameOverlay(template: BuiltInTemplate) async throws {
         let source = try await VideoSource(makeMovie(width: 1_280, height: 720))
         var settings = ExportSettings(preset: .messaging)
@@ -285,112 +286,5 @@ final class OverlayRenderingTests {
         #expect(VideoExporter.problem(outer) as? VideoExporter.Problem == .diskFull)
         #expect(VideoExporter.problem(AVError(.diskFull)) as? VideoExporter.Problem == .diskFull)
         #expect(VideoExporter.problem(AVError(.unknown)) as? VideoExporter.Problem != .diskFull)
-    }
-}
-
-extension OverlayRenderingTests {
-    /// An empty box over the picture says nothing.
-    @Test func aBoxOnlyReachesAsFarAsItsText() throws {
-        var element = OverlayElement(kind: .splitList, placement: .init(x: 0.5, y: 0.5, size: 0.05))
-        element.isFeed = true
-        element.style.background = .black
-        let painting = Self.painting(OverlayTemplate(name: "", elements: [element]))
-        let frame = CGSize(width: 1_000, height: 1_000)
-        func covered(at seconds: Double) throws -> [Bool] {
-            let scene = painting.scene(at: seconds, aspect: .square)
-            let box = try #require(painting.renderer.boxes(of: scene, in: frame)[element.id])
-            guard let image = painting.renderer.image(of: scene, in: frame) else { return [] }
-            let white = CIImage(color: .white).cropped(to: CGRect(origin: .zero, size: frame))
-            let picture = try #require(CIContext().createCGImage(image.composited(over: white), from: white.extent))
-            let bytes = try pixels(picture)
-            return (0..<4).map { row in
-                // Just inside the right edge, where there is no text.
-                let down = Int(box.centre.y - box.size.height / 2 + box.size.height * (Double(row) + 0.5) / 4)
-                return bytes[(down * 1_000 + Int(box.centre.x + box.size.width / 2 - 4)) * 4] < 60
-            }
-        }
-        #expect(try covered(at: 2) == [false, false, false, false])
-        #expect(try covered(at: 2.8) == [true, true, false, false])
-        #expect(try covered(at: 4) == [true, true, true, true])
-    }
-
-    /// So that columns of text stay lined up while their numbers grow.
-    @Test func anElementCanKeepItsEdge() throws {
-        let frame = CGSize(width: 1_000, height: 1_000)
-        for (anchor, side) in [(OverlayStyle.Alignment.leading, -0.5), (.trailing, 0.5)] {
-            var element = OverlayElement(kind: .text, placement: .init(x: 0.4, y: 0.5, size: 0.05))
-            element.anchor = anchor
-            for text in ["1", "A longer text"] {
-                element.text = text
-                let painting = Self.painting(OverlayTemplate(name: "", elements: [element]))
-                let box = try #require(painting.renderer.boxes(of: painting.scene(at: 3, aspect: .square), in: frame)[element.id])
-                #expect(abs(box.centre.x + box.size.width * side - 400) < 0.5)
-            }
-        }
-    }
-
-    /// Where there is ink on a row of its own, from the left edge of the box.
-    private func inkStart(of lines: [OverlayScene.Line], _ style: OverlayStyle) throws -> Int {
-        let layout = TextLayout(lines: lines, style: style, height: 100)
-        let width = Int(layout.box.width) + 1, height = Int(layout.box.height) + 1
-        let context = try #require(CGContext(
-            data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 4,
-            space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
-        ))
-        layout.draw(in: context, from: .zero)
-        let bytes = try pixels(try #require(context.makeImage()))
-        return try #require((0..<width).first { column in (0..<height).contains { bytes[($0 * width + column) * 4] > 128 } })
-    }
-
-    /// The clock keeps room for more digits, which must not show as an indent.
-    @Test func hiddenDigitsDoNotIndentALine() throws {
-        var style = OverlayStyle()
-        style.alignment = .leading
-        let digits = OverlayScene.Piece(text: "4.30", colour: nil), room = OverlayScene.Piece(text: "0", colour: nil, isHidden: true)
-        let plain = try inkStart(of: [.init(pieces: [digits])], style)
-        #expect(try inkStart(of: [.init(pieces: [room, digits])], style) == plain)
-        // In a table the columns are what matters.
-        #expect(try inkStart(of: [.init(pieces: [room, digits]), .init(pieces: [room, digits])], style) > plain + 20)
-    }
-
-    /// Rows from 10 on have no hidden digit, and still belong in the same columns.
-    @Test func aCentredTableKeepsItsColumns() throws {
-        var style = OverlayStyle()
-        style.alignment = .center
-        func row(_ number: String, hidden: Bool, shown: Bool) -> OverlayScene.Line {
-            .init(pieces: [
-                .init(text: number, colour: nil, isHidden: true), .init(text: "0", colour: nil, isHidden: hidden),
-                .init(text: "4.30", colour: nil, isHidden: !shown)
-            ])
-        }
-        // Only the time of one row is drawn, once with a hidden digit before it and once without.
-        let blank = row("1", hidden: true, shown: false)
-        let single = try inkStart(of: [row("1", hidden: true, shown: true), blank], style)
-        let left = OverlayStyle.Alignment.leading
-        style.alignment = left
-        #expect(try inkStart(of: [row("1", hidden: true, shown: true), blank], style) == single)
-    }
-
-    /// The standard overlay is what most videos get, also those for Instagram.
-    @Test func theStandardOverlayStaysClearOfTheAppsButtons() {
-        var design = BuiltInTemplate.splitList.template
-        design.showsScores = true
-        let painting = Self.painting(design), area = SafeArea(for: .tall)
-        let boxes = painting.renderer.boxes(of: painting.scene(at: 4, aspect: .tall), in: CGSize(width: 1_080, height: 1_920))
-        #expect(boxes.count == 3)
-        for box in boxes.values {
-            #expect(box.centre.x - box.size.width / 2 >= 1_080 * area.leading)
-            #expect(box.centre.x + box.size.width / 2 <= 1_080 * (1 - area.trailing))
-            #expect(box.centre.y - box.size.height / 2 >= 1_920 * area.top)
-            #expect(box.centre.y + box.size.height / 2 <= 1_920 * (1 - area.bottom))
-        }
-    }
-
-    @Test func scoreTagsAreAsWideAsEachOther() {
-        let widths = [ShotScore.alpha, .noShoot, .steel].map { score in
-            let piece = OverlayScene.Piece(text: score.letters, colour: .white, role: .score)
-            return TextLayout(lines: [.init(pieces: [piece])], style: OverlayStyle(), height: 100).box.width
-        }
-        #expect(Set(widths).count == 1)
     }
 }

@@ -60,6 +60,7 @@ final class OverlayRenderer: Sendable {
                     .concatenating(CGAffineTransform(rotationAngle: -box.rotation * .pi / 180))
                     .concatenating(CGAffineTransform(translationX: box.centre.x, y: frame.height - box.centre.y)))
             }
+            if let slide = item.slide { image = image.transformed(by: Self.move(image.extent, slide, in: frame)) }
             if item.opacity < 1 {
                 image = image.applyingFilter("CIColorMatrix", parameters: [
                     "inputAVector": CIVector(x: 0, y: 0, z: 0, w: item.opacity)
@@ -69,6 +70,18 @@ final class OverlayRenderer: Sendable {
         }
     }
 
+    /// All the way out is just outside the picture, whatever the size of the element is.
+    private static func move(_ extent: CGRect, _ slide: OverlaySlide, in frame: CGSize) -> CGAffineTransform {
+        switch slide.edge {
+        case .left: CGAffineTransform(translationX: -extent.maxX * slide.amount, y: 0)
+        case .right: CGAffineTransform(translationX: (frame.width - extent.minX) * slide.amount, y: 0)
+        // Upwards is positive here.
+        case .top: CGAffineTransform(translationX: 0, y: (frame.height - extent.minY) * slide.amount)
+        case .bottom: CGAffineTransform(translationX: 0, y: -extent.maxY * slide.amount)
+        }
+    }
+
+    /// Where the elements belong, also while they are on their way.
     func boxes(of scene: OverlayScene, in frame: CGSize) -> [UUID: OverlayBox] {
         var boxes: [UUID: OverlayBox] = [:]
         for item in scene.items {

@@ -169,12 +169,12 @@ final class OverlayDesignTests {
         #expect(!model.canRedo && !model.canUndo)
         model.redo()
         #expect(editor.document.markers.shots.count == 4)
-        model.showsScores = true
+        model.add(.countdown)
         #expect(model.canUndo)
         model.undo()
-        #expect(!model.showsScores && !model.canUndo && model.canRedo)
+        #expect(!model.template.elements.contains { $0.kind == .countdown } && !model.canUndo && model.canRedo)
         model.redo()
-        #expect(model.showsScores && !model.canRedo)
+        #expect(model.template.elements.contains { $0.kind == .countdown } && !model.canRedo)
     }
 
     /// The picture may take a while to arrive, and the user has gone on to something else.
@@ -202,13 +202,15 @@ final class OverlayDesignTests {
 
     @Test func layersCanBeReordered() async throws {
         let model = try await designer(.scoreFocus)
-        let ids = model.template.elements.map(\.id)
-        model.select(ids[0])
-        model.moveSelected(forward: true)
-        #expect(model.template.elements.prefix(2).map(\.id) == [ids[1], ids[0]])
-        model.moveSelected(forward: false)
-        model.moveSelected(forward: false)
-        #expect(model.template.elements.map(\.id) == ids)
+        // The list starts with what is in front, which is drawn last.
+        let listed = Array(model.template.elements.map(\.id).reversed())
+        model.moveInList(from: [0], to: 2)
+        #expect(model.template.elements.map(\.id).reversed() == [listed[1], listed[0]] + listed.dropFirst(2))
+        model.moveInList(from: [listed.count - 1], to: 0)
+        #expect(model.template.elements.last?.id == listed.last)
+        model.undo()
+        model.undo()
+        #expect(model.template.elements.map(\.id).reversed() == listed)
     }
 
     @Test func addingDuplicatingAndRemoving() async throws {
@@ -244,14 +246,15 @@ final class OverlayDesignTests {
 
     @Test func hidingTheScoresIsUndoneAndKeptInOwnTemplates() async throws {
         let model = try await designer()
-        #expect(!model.showsScores)
-        model.showsScores = true
+        model.select(model.template.elements.first { $0.kind == .split }?.id)
+        #expect(!model.template.showsScores)
+        model.change { $0.hasScore = true }
         #expect(model.editor.template.showsScores)
         let folder = root.appending(path: "Templates")
         try TemplateStore(folder: folder).save(model.template, name: "Plain")
         #expect(TemplateStore(folder: folder).templates.first?.showsScores == true)
         model.undo()
-        #expect(!model.showsScores)
+        #expect(!model.template.showsScores)
         #expect(!model.canUndo)
     }
 
@@ -342,16 +345,4 @@ extension OverlayDesignTests {
         #expect(try #require(model.selectedBox(at: 5)).size.width <= model.frame.width)
     }
 
-    @Test func theCountdownIsASwitch() async throws {
-        let model = try await designer()
-        let count = model.template.elements.count
-        #expect(!model.showsCountdown)
-        model.showsCountdown = true
-        #expect(model.showsCountdown && model.template.elements.count == count + 1 && model.selection == nil)
-        // Turned off it is only hidden, so that its look is kept.
-        model.showsCountdown = false
-        #expect(!model.showsCountdown && model.template.elements.count == count + 1)
-        model.showsCountdown = true
-        #expect(model.showsCountdown && model.template.elements.count == count + 1)
-    }
 }

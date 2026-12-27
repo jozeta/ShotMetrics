@@ -86,7 +86,7 @@ struct OverlayLookTests {
             let hasTotals = template.template.elements.contains { [.points, .hitFactor].contains($0.kind) }
             #expect(template.template.showsScores == hasTotals)
         }
-        #expect(BuiltInTemplate.allCases.count == 9)
+        #expect(BuiltInTemplate.allCases.count == 15)
         let standard = BuiltInTemplate.splitList.template.elements
         #expect(standard.map(\.kind) == [.facts, .clock, .splitList])
         #expect(standard.map(\.style.background) == [.slate, .clear, .slate])
@@ -117,6 +117,92 @@ struct OverlayLookTests {
         #expect(!template.showsDate)
     }
 
+    /// Splits of the made-up run: 0.25 and 9.45.
+    @Test func theFactsCanBeChosen() {
+        var element = OverlayElement(kind: .facts, placement: .init(x: 0.5, y: 0.5, size: 0.1))
+        #expect(element.facts == [.total, .shots, .bestSplit, .firstShot])
+        element.facts = [.slowestSplit, .averageSplit]
+        // Always in the same order, however they were chosen.
+        #expect(texts(lines(scene(element, at: 20))) == ["Average split: 4,85", "Slowest split: 9,45"])
+        #expect(texts(lines(scene(element, at: 2.6))) == ["Average split: 0,00", "Slowest split: 0,00"])
+        #expect(element.duplicated().facts == element.facts)
+        element.facts = []
+        #expect(scene(element, at: 20) == nil)
+    }
+
+    @Test func theSummaryComesAfterTheLastShot() {
+        var element = OverlayElement.new(.summary)
+        element.animation = .none
+        #expect(scene(element, at: 12.19) == nil)
+        #expect(texts(lines(scene(element, at: 12.2))) == [
+            "Total: 11,20", "Best split: 0,25", "Average split: 4,85", "Slowest split: 9,45", "First shot: 1,50"
+        ])
+        #expect(scene(element, at: 60) != nil)
+        // It has a time of its own.
+        element.showing = .afterShot(seconds: 1)
+        #expect(scene(element, at: 60) != nil)
+        // One shot has no splits to sum up.
+        let one = OverlayScene(at: 60, run: makeRun(scores: [nil]), template: scored([element]), aspect: .tall).items.first
+        #expect(texts(lines(one)) == ["Total: 1,50", "First shot: 1,50"])
+    }
+
+    @Test func theColumnsOfTheListCanBeChosen() {
+        var element = OverlayElement(kind: .splitList, placement: .init(x: 0.5, y: 0.5, size: 0.1))
+        func first(_ columns: [OverlayListColumn], score: Bool = false) -> String? {
+            element.columns = columns
+            element.hasScore = score
+            let template = OverlayTemplate(name: "", elements: [element])
+            let item = OverlayScene(at: 2.8, run: makeRun(), template: template, aspect: .tall).items.first
+            return texts(lines(item)).first?.trimmingCharacters(in: .whitespaces)
+        }
+        #expect(element.columns == [.shot, .split])
+        element.isFeed = true
+        #expect(element.columns == [.shot, .time, .split])
+        #expect(first([.split, .time, .shot]) == "Shot 2  1,75  +0,25")
+        #expect(first([.time]) == "1,75")
+        #expect(first([.split]) == "+0,25")
+        #expect(first([.shot, .split]) == "Shot 2  +0,25")
+        #expect(first([], score: true) == "C")
+        #expect(first([]) == nil)
+        #expect(element.duplicated().columns.isEmpty)
+        element.isFeed = false
+        #expect(first([.shot, .time]) == "1  1,50")
+    }
+
+    /// There used to be one switch for the whole overlay. What was shown then is shown now.
+    @Test(arguments: [true, false])
+    func theOldScoringSwitchIsKept(wasOn: Bool) throws {
+        let kinds: [OverlayElement.Kind] = [.split, .splitList, .clock, .points]
+        let template = OverlayTemplate(name: "", elements: kinds.map { .init(kind: $0, placement: .init(x: 0.5, y: 0.5, size: 0.1)) })
+        var saved = try #require(JSONSerialization.jsonObject(with: JSONEncoder().encode(template)) as? [String: Any])
+        #expect(saved["showsScores"] == nil)
+        saved["showsScores"] = wasOn
+        let old = try JSONDecoder().decode(OverlayTemplate.self, from: JSONSerialization.data(withJSONObject: saved))
+        #expect(old.elements.map(\.hasScore) == [wasOn, wasOn, false, false])
+        #expect(old.elements.map(\.isHidden) == [false, false, false, !wasOn])
+        // And stays so when it is saved in the new way.
+        #expect(try JSONDecoder().decode(OverlayTemplate.self, from: JSONEncoder().encode(old)) == old)
+    }
+
+    @Test func aTagHasItsOwnText() {
+        var element = OverlayElement.new(.tag)
+        #expect(texts(lines(scene(element, at: 0))) == ["Run 1"])
+        #expect(element.style.background == .lime && element.style.textColour == .black)
+        element.text = "Stage 4"
+        #expect(texts(lines(scene(element, at: 0))) == ["Stage 4"])
+    }
+
+    @Test func theResultsPictureHasEveryShot() {
+        let run = makeRun()
+        for showsScores in [true, false] {
+            let template = OverlayTemplate.results(of: run, showsScores: showsScores)
+            let items = OverlayScene(at: run.end, run: run, template: template, aspect: .portrait).items
+            #expect(template.showsScores == showsScores && !template.showsDate)
+            let list = items.first { item in template.elements.contains { $0.id == item.elementID && $0.kind == .splitList } }
+            #expect(lines(list).filter { !$0.isHidden }.count == 3)
+        }
+    }
+
     @Test func anIconIsDrawnInItsColour() {
         var element = OverlayElement.new(.icon)
         #expect(scene(element, at: 0)?.content == .icon(.stopwatch))
@@ -130,7 +216,11 @@ struct OverlayLookTests {
         let made = BuiltInTemplate.splitList.template
         #expect(made.elements.contains { $0.isFeed && $0.anchor == .trailing })
         var text = try #require(String(data: JSONEncoder().encode(made), encoding: .utf8))
-        text = text.replacing(/"(newestIsFirst|edge|countdownLength|labelIsShown)":[^,}]*,?/, with: "").replacing(",}", with: "}")
+        let added = [
+            "newestIsFirst", "edge", "repeats", "chosenColumns", "scoreIsShown", "chosenFacts", "countdownLength", "labelIsShown"
+        ].joined(separator: "|")
+        let fields = try Regex(#""(\#(added))":(\[[^\]]*\]|[^,}]*),?"#)
+        text = text.replacing(fields, with: "").replacing(",}", with: "}")
         let old = try JSONDecoder().decode(OverlayTemplate.self, from: Data(text.utf8))
         #expect(old.elements.allSatisfy { !$0.isFeed && $0.anchor == .center && $0.countdownSeconds == 3 })
     }

@@ -8,6 +8,17 @@ public enum OverlayPieceRole: Hashable, Sendable {
     case score
 }
 
+/// How far an element is from its place, towards a side of the picture.
+public struct OverlaySlide: Hashable, Sendable {
+    public enum Edge: Hashable, Sendable {
+        case left, right, top, bottom
+    }
+
+    public let edge: Edge
+    /// 0 in its place, and 1 just outside the picture.
+    public let amount: Double
+}
+
 /// Everything to draw on one frame. A pure function of the time in the recording, the run and the template, which is
 /// why the preview and the exported video can't differ.
 public struct OverlayScene: Hashable, Sendable {
@@ -43,6 +54,8 @@ public struct OverlayScene: Hashable, Sendable {
         public let opacity: Double
         /// Grows and shrinks around the middle during an animation.
         public let scale: Double
+        /// On its way in or out. `nil` when it is in its place.
+        public var slide: OverlaySlide?
     }
 
     /// Later ones are on top.
@@ -58,57 +71,83 @@ public struct OverlayScene: Hashable, Sendable {
             return Item(
                 elementID: element.id, content: content, placement: element.placement(for: aspect),
                 anchor: element.anchor, style: element.style,
-                opacity: look.opacity * element.style.opacity, scale: look.scale
+                opacity: look.opacity * element.style.opacity, scale: look.scale, slide: look.slide
             )
         }
     }
 
     // MARK: When
 
-    private static let animationSeconds = 0.18
-
-    private static func look(of element: OverlayElement, at seconds: Double, run: OverlayRun) -> (opacity: Double, scale: Double)? {
-        let fired = run.fired(at: seconds), lastShot = fired.last?.seconds
-        if element.kind == .countdown {
-            guard let beep = run.beepSeconds,
-                  let number = OverlayTextMaker.countdown(to: beep, from: seconds, length: element.countdownSeconds)
-            else { return nil }
-            // Each number is a new event.
-            return animated(element, at: seconds, start: beep - Double(number), end: nil, event: beep - Double(number))
-        }
-        var start: Double?, end: Double?
-        switch element.showing {
-        case .always:
-            (start, end) = (nil, nil)
-        case .fromBeep:
-            guard let beep = run.beepSeconds, seconds >= beep else { return nil }
-            (start, end) = (beep, nil)
-        case .afterShot(let duration):
-            guard let lastShot, seconds < lastShot + duration else { return nil }
-            (start, end) = (lastShot, lastShot + duration)
-            // Still there since the shot before, so it stays instead of coming in again.
-            if element.animation == .fade, let before = fired.dropLast().last?.seconds, before + duration > lastShot { start = nil }
-        }
-        // Something that changes with every shot pops with every shot, also when it is always visible.
-        let event = element.kind.changesWithShots ? lastShot ?? start : start
-        return animated(element, at: seconds, start: start, end: end, event: event)
+    private struct Look {
+        var opacity = 1.0
+        var scale = 1.0
+        var slide: OverlaySlide?
     }
 
-    private static func animated(
-        _ element: OverlayElement, at seconds: Double, start: Double?, end: Double?, event: Double?
-    ) -> (opacity: Double, scale: Double) {
-        func progress(since start: Double) -> Double {
-            min(max((seconds - start) / animationSeconds, 0), 1)
+    /// `nil` when the element isn't there.
+    private static func look(of element: OverlayElement, at seconds: Double, run: OverlayRun) -> Look? {
+        guard let (start, end) = time(of: element, at: seconds, run: run) else { return nil }
+        let event = element.runsWithEveryShot && element.kind != .countdown ? run.fired(at: seconds).last?.seconds ?? start : start
+        return animated(element.animation, at: seconds, start: event, end: end)
+    }
+
+    /// When the element came and when it goes. `nil` for those when it was there from the start or stays to the end.
+    private static func time(of element: OverlayElement, at seconds: Double, run: OverlayRun) -> (start: Double?, end: Double?)? {
+        let fired = run.fired(at: seconds)
+        if element.kind == .countdown { return countdownTime(of: element, at: seconds, run: run) }
+        switch element.kind == .summary ? .afterLastShot : element.showing {
+        case .always:
+            return (nil, nil)
+        case .untilBeep:
+            guard let beep = run.beepSeconds else { return (nil, nil) }
+            return seconds < beep ? (nil, beep) : nil
+        case .fromBeep:
+            guard let beep = run.beepSeconds, seconds >= beep else { return nil }
+            return (beep, nil)
+        case .afterLastShot:
+            guard let last = run.shots.last?.seconds, fired.count == run.shots.count else { return nil }
+            return (last, nil)
+        case .afterShot(let duration):
+            guard let last = fired.last?.seconds, seconds < last + duration else { return nil }
+            // Still there since the shot before, so it stays instead of coming in again. A pop doesn't take it away.
+            let stays = fired.dropLast().last.map { $0.seconds + duration > last } ?? false
+            return (stays && element.animation != .pop ? nil : last, last + duration)
         }
-        switch element.animation {
-        case .none:
-            return (1, 1)
-        case .fade:
-            let fadeIn = start.map(progress) ?? 1
-            let fadeOut = end.map { min(max(($0 - seconds) / animationSeconds, 0), 1) } ?? 1
-            return (min(fadeIn, fadeOut), 1)
+    }
+
+    /// Each number is a new event.
+    private static func countdownTime(
+        of element: OverlayElement, at seconds: Double, run: OverlayRun
+    ) -> (start: Double?, end: Double?)? {
+        guard let beep = run.beepSeconds else { return nil }
+        let number = OverlayTextMaker.countdown(to: beep, from: seconds, length: element.countdownSeconds)
+        return number.map { (beep - Double($0), nil) }
+    }
+
+    private static func animated(_ animation: OverlayElement.Animation, at seconds: Double, start: Double?, end: Double?) -> Look {
+        /// From 0 when it is away to 1 when it is in its place.
+        func progress(over length: Double) -> Double {
+            let coming = start.map { min(max((seconds - $0) / length, 0), 1) } ?? 1
+            let going = end.map { min(max(($0 - seconds) / length, 0), 1) } ?? 1
+            return min(coming, going)
+        }
+        /// Fast at first and slower towards its place.
+        func distance() -> Double { pow(1 - progress(over: 0.3), 3) }
+        func pushed(from edge: OverlaySlide.Edge) -> Look {
+            let amount = distance()
+            return Look(slide: amount > 0 ? OverlaySlide(edge: edge, amount: amount) : nil)
+        }
+        switch animation {
+        case .none: return Look()
+        case .fade: return Look(opacity: progress(over: 0.18))
         case .pop:
-            return (1, event.map { 1 + 0.3 * (1 - progress(since: $0)) } ?? 1)
+            // Only when it comes: something that swells before it goes would draw the eye to nothing.
+            return Look(scale: start.map { 1 + 0.3 * (1 - min(max((seconds - $0) / 0.18, 0), 1)) } ?? 1)
+        case .grow: return Look(scale: max(0.02, 1 - distance()))
+        case .pushLeft: return pushed(from: .left)
+        case .pushRight: return pushed(from: .right)
+        case .pushTop: return pushed(from: .top)
+        case .pushBottom: return pushed(from: .bottom)
         }
     }
 
@@ -120,7 +159,7 @@ public struct OverlayScene: Hashable, Sendable {
         if element.kind == .icon { return .icon(element.icon) }
         if element.kind == .logo { return element.imageID.map(Content.image) }
         let maker = OverlayTextMaker(
-            run: run, seconds: seconds, colours: template.scoreColours, showsScores: template.showsScores,
+            run: run, seconds: seconds, colours: template.scoreColours, showsScores: element.hasScore,
             background: element.style.background
         )
         return maker.lines(for: element).map(Content.text)
@@ -130,9 +169,9 @@ public struct OverlayScene: Hashable, Sendable {
 extension OverlayElement.Kind {
     var changesWithShots: Bool {
         switch self {
-        case .facts, .shotNumber, .split, .splitList, .lastScore, .points, .hitCounts: true
+        case .facts, .summary, .shotNumber, .split, .splitList, .lastScore, .points, .hitCounts: true
         case .countdown, .clock, .firstShot, .hitFactor: false
-        case .powerFactor, .shooter, .division, .drill, .date, .text, .icon, .logo: false
+        case .powerFactor, .shooter, .division, .drill, .date, .text, .tag, .icon, .logo: false
         }
     }
 }

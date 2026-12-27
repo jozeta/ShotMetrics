@@ -1,6 +1,7 @@
 import Foundation
 import Observation
 import ShotMetricsCore
+import SwiftUI
 
 /// What the user does to the overlay on the picture and in the panel below it.
 ///
@@ -75,10 +76,6 @@ final class DesignerModel {
     var settings: ExportSettings {
         get { editor.exportSettings }
         set { editor.setExport(newValue) }
-    }
-    var showsScores: Bool {
-        get { template.showsScores }
-        set { changeTemplate { $0.showsScores = newValue } }
     }
     private var layout: FrameLayout { editor.layout(for: settings, shortSide: EditorModel.previewShortSide) }
     var aspect: OverlayAspect { layout.overlayAspect }
@@ -270,29 +267,12 @@ final class DesignerModel {
         }
     }
 
-    func canMoveSelected(forward: Bool) -> Bool {
-        selection != nil && selection != (forward ? template.elements.last?.id : template.elements.first?.id)
-    }
-
-    /// Forward is towards the viewer.
-    func moveSelected(forward: Bool) {
+    /// The list starts with what is in front, which is drawn last.
+    func moveInList(from rows: IndexSet, to row: Int) {
         changeTemplate { template in
-            guard let index = template.elements.firstIndex(where: { $0.id == selection }) else { return }
-            let other = forward ? index + 1 : index - 1
-            if template.elements.indices.contains(other) { template.elements.swapAt(index, other) }
-        }
-    }
-
-    var showsCountdown: Bool {
-        get { template.elements.contains { $0.kind == .countdown && !$0.isHidden } }
-        set {
-            changeTemplate { template in
-                // Hidden rather than removed, so that its look is kept.
-                for index in template.elements.indices where template.elements[index].kind == .countdown {
-                    template.elements[index].isHidden = !newValue
-                }
-                if newValue, !template.elements.contains(where: { $0.kind == .countdown }) { template.elements.append(.new(.countdown)) }
-            }
+            var listed = Array(template.elements.reversed())
+            listed.move(fromOffsets: rows, toOffset: row)
+            template.elements = listed.reversed()
         }
     }
 

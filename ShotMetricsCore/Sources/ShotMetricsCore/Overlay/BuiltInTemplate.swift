@@ -3,6 +3,7 @@ import Foundation
 /// The designs that come with the app.
 public enum BuiltInTemplate: Int, Sendable, CaseIterable {
     case minimal = 1, broadcast, splitList, scoreFocus, socialVertical, shotTimer, corner, countdown, everything
+    case latestFour, bottomLine, bigSplit, light, clockOnly, result
 
     /// Fixed, so that a session remembers which one it started from.
     public var id: UUID { Self.id(rawValue, 0) }
@@ -58,7 +59,10 @@ public enum BuiltInTemplate: Int, Sendable, CaseIterable {
                 $0.maximumLines = 5
             }
         case .scoreFocus:
-            add(.split, Spot(.middle, 0, .top, 0.12), 0.08) { $0.style.textColour = .lime }
+            add(.split, Spot(.middle, 0, .top, 0.12), 0.08) {
+                $0.style.textColour = .lime
+                $0.hasScore = true
+            }
             add(.lastScore, Spot(.middle, 0, .top, 0.34), 0.18) {
                 $0.showing = .afterShot(seconds: 1)
                 $0.animation = .pop
@@ -106,14 +110,44 @@ public enum BuiltInTemplate: Int, Sendable, CaseIterable {
             pin(.facts, .leading, .bottom, 0.17, 0.04) { $0.style.useBox() }
             pin(.clock, .trailing, .bottom, 0.4, 0.11)
             pin(.splitList, .trailing, .bottom, 0.19, 0.04) {
+                $0.hasScore = true
                 $0.isFeed = true
                 $0.style.useBox()
                 $0.maximumLines = 5
             }
+        case .latestFour:
+            pin(.clock, .leading, .top, 0.12, 0.12, staysClear: true)
+            pin(.splitList, .leading, .top, 0.31, 0.045, staysClear: true) {
+                $0.isFeed = true
+                $0.maximumLines = 4
+            }
+        case .bottomLine:
+            pin(.shotNumber, .leading, .bottom, 0.08, 0.05) { $0.hasLabel = true }
+            add(.split, Spot(.middle, 0, .bottom, 0.08), 0.06) { $0.style.textColour = .lime }
+            pin(.clock, .trailing, .bottom, 0.08, 0.08)
+        case .bigSplit:
+            add(.split, Spot(.middle, 0, .bottom, 0.3), 0.2) {
+                $0.animation = .pop
+                $0.style.textColour = .lime
+            }
+            add(.clock, Spot(.middle, 0, .bottom, 0.09), 0.1) { $0.style.weight = .regular }
+        case .light:
+            add(.clock, Spot(.middle, 0, .bottom, 0.2), 0.13) { $0.style.weight = .regular }
+            add(.shotNumber, Spot(.middle, 0, .bottom, 0.09), 0.042) {
+                $0.hasLabel = true
+                $0.style.weight = .regular
+            }
+        case .clockOnly:
+            pin(.clock, .trailing, .bottom, 0.12, 0.13)
+        case .result:
+            add(.clock, Spot(.middle, 0, .bottom, 0.12), 0.11)
+            add(.summary, Spot(.middle, 0, .bottom, 0.45), 0.055) {
+                $0.style.useBox()
+                $0.style.alignment = .leading
+                $0.animation = .fade
+            }
         }
-        var template = OverlayTemplate(id: id, name: "\(self)", elements: elements)
-        template.showsScores = [.scoreFocus, .everything].contains(self)
-        return template
+        return OverlayTemplate(id: id, name: "\(self)", elements: elements)
     }
 
     private static func briefly(_ element: inout OverlayElement) {

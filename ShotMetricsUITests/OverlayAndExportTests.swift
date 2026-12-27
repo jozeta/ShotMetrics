@@ -27,6 +27,23 @@ final class OverlayAndExportTests: XCTestCase {
         add(attachment)
     }
 
+    private func chooseMinimal(in app: XCUIApplication) {
+        app.buttons["Templates"].tap()
+        XCTAssertTrue(app.buttons["Minimal"].waitForExistence(timeout: 5))
+        attachScreenshot(named: "templates")
+        app.buttons["Minimal"].tap()
+    }
+
+    private func looksAtTheResult(in app: XCUIApplication) {
+        let result = app.buttons["result"]
+        for _ in 0..<4 where !result.isHittable { app.collectionViews.firstMatch.swipeUp() }
+        result.tap()
+        XCTAssertTrue(app.images["result-picture"].waitForExistence(timeout: 15))
+        XCTAssertTrue(app.buttons["share-result"].isHittable)
+        attachScreenshot(named: "result")
+        app.navigationBars["Result"].buttons["Close"].tap()
+    }
+
     func testDesignsAnOverlayAndExportsTheVideo() {
         let app = openSample()
         app.buttons["design-overlay"].tap()
@@ -34,29 +51,25 @@ final class OverlayAndExportTests: XCTestCase {
         XCTAssertTrue(canvas.waitForExistence(timeout: 10))
         attachScreenshot(named: "designer")
 
-        XCTAssertEqual(app.switches["show-scores"].firstMatch.value as? String, "0")
-        let countdown = app.switches["show-countdown"].firstMatch
-        countdown.switches.firstMatch.tap()
-        XCTAssertEqual(countdown.value as? String, "1")
+        // Scoring belongs to the elements that can show it.
+        app.buttons["Split list"].tap()
+        let scoring = app.switches["show-scores"].firstMatch
+        for _ in 0..<3 where !scoring.isHittable { app.collectionViews.firstMatch.swipeUp() }
+        XCTAssertEqual(scoring.value as? String, "0")
+        attachScreenshot(named: "designer-list")
+        app.buttons["All elements"].tap()
 
-        app.buttons["Add Icon"].tap()
+        app.buttons["add-element"].tap()
+        app.buttons["Icon"].tap()
         XCTAssertTrue(app.buttons["Trophy"].waitForExistence(timeout: 5))
         app.buttons["Trophy"].tap()
         XCTAssertTrue(app.buttons["Trophy"].isSelected)
         attachScreenshot(named: "designer-icon")
         app.buttons["All elements"].tap()
-        app.buttons["Add Text"].tap()
-        XCTAssertTrue(app.buttons["All elements"].waitForExistence(timeout: 5))
-        app.buttons["All elements"].tap()
-
-        app.buttons["Templates"].tap()
-        XCTAssertTrue(app.buttons["Minimal"].waitForExistence(timeout: 5))
-        attachScreenshot(named: "templates")
-        app.buttons["Minimal"].tap()
+        chooseMinimal(in: app)
 
         // The clock is at the top. Dragged to the middle, it jumps to the guides.
         let clock = app.buttons["Clock"]
-        app.descendants(matching: .any)["element-list"].firstMatch.swipeUp()
         XCTAssertTrue(clock.waitForExistence(timeout: 5))
         clock.tap()
         XCTAssertTrue(app.buttons["Look"].waitForExistence(timeout: 5))
@@ -74,6 +87,7 @@ final class OverlayAndExportTests: XCTestCase {
         app.buttons["export"].tap()
         XCTAssertTrue(app.buttons["export-video"].waitForExistence(timeout: 10))
         attachScreenshot(named: "export")
+        looksAtTheResult(in: app)
         app.buttons["export-video"].tap()
         XCTAssertTrue(app.buttons["share-video"].waitForExistence(timeout: 60))
         XCTAssertTrue(app.buttons["save-video"].isHittable)

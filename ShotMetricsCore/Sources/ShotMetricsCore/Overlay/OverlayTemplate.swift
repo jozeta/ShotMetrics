@@ -128,139 +128,6 @@ public struct OverlayStyle: Hashable, Sendable, Codable {
     public init() {}
 }
 
-/// One thing drawn on top of the video.
-public struct OverlayElement: Hashable, Sendable, Codable, Identifiable {
-    public enum Kind: String, Hashable, Sendable, Codable, CaseIterable {
-        case icon, countdown, clock, facts, shotNumber, split, firstShot, splitList, lastScore, points, hitCounts, hitFactor, powerFactor
-        case shooter, division, drill, date, text, logo
-    }
-
-    public enum Showing: Hashable, Sendable, Codable {
-        case always, fromBeep
-        case afterShot(seconds: Double)
-    }
-
-    public enum Animation: String, Hashable, Sendable, Codable, CaseIterable {
-        case none, fade, pop
-    }
-
-    public let id: UUID
-    public let kind: Kind
-    private var standardPlacement: OverlayPlacement
-    /// Only for the shapes where the user has moved something.
-    private var ownPlacements: [OverlayAspect: OverlayPlacement] = [:]
-    public var style = OverlayStyle()
-    public var showing = Showing.always
-    public var animation = Animation.none
-    public var isHidden = false
-    /// Only for `text`.
-    public var text = ""
-    /// Only for `logo`: which saved picture to show.
-    public var imageID: UUID?
-    /// Only for `splitList`.
-    public var maximumLines = 8
-    /// Not in designs that were saved before it existed.
-    private var symbol: OverlayIcon?
-    /// Only for `icon`.
-    public var icon: OverlayIcon {
-        get { symbol ?? .stopwatch }
-        set { symbol = newValue }
-    }
-    /// Not in designs that were saved before it existed.
-    private var newestIsFirst: Bool?
-    /// Only for `splitList`: the newest shot on top with its time and split, and older ones fading below it.
-    public var isFeed: Bool {
-        get { newestIsFirst ?? false }
-        set { newestIsFirst = newValue }
-    }
-    /// Not in designs that were saved before it existed.
-    private var edge: OverlayStyle.Alignment?
-    /// What the place across is measured to: the middle, or an edge that stays where it is when the text gets longer.
-    public var anchor: OverlayStyle.Alignment {
-        get { edge ?? .center }
-        set { edge = newValue }
-    }
-    /// Not in designs that were saved before it existed.
-    private var countdownLength: Int?
-    /// Only for `countdown`: how long before the beep it starts.
-    public var countdownSeconds: Int {
-        get { countdownLength ?? 3 }
-        set { countdownLength = newValue }
-    }
-
-    /// Not in designs that were saved before it existed.
-    private var labelIsShown: Bool?
-    /// Writes what a number is in front of it.
-    public var hasLabel: Bool {
-        get { labelIsShown ?? false }
-        set { labelIsShown = newValue }
-    }
-
-    public init(id: UUID = UUID(), kind: Kind, placement: OverlayPlacement) {
-        self.id = id
-        self.kind = kind
-        standardPlacement = placement
-    }
-
-    /// As it looks when it has just been added.
-    public static func new(_ kind: Kind) -> OverlayElement {
-        let size = switch kind {
-        case .countdown: 0.4
-        case .logo: 0.2
-        default: 0.07
-        }
-        var element = OverlayElement(kind: kind, placement: OverlayPlacement(x: 0.5, y: 0.5, size: size))
-        switch kind {
-        case .countdown:
-            element.animation = .pop
-        case .logo: element.style.hasShadow = false
-        case .firstShot, .shotNumber: element.hasLabel = true
-        case .icon: element.style.textColour = .lime
-        case .facts:
-            element.style.useBox()
-            element.style.alignment = .leading
-        case .splitList:
-            element.isFeed = true
-            element.style.useBox()
-            element.style.alignment = .trailing
-        default: break
-        }
-        return element
-    }
-
-    public func placement(for aspect: OverlayAspect) -> OverlayPlacement {
-        ownPlacements[aspect] ?? standardPlacement
-    }
-
-    public mutating func setPlacement(_ placement: OverlayPlacement, for aspect: OverlayAspect) {
-        ownPlacements[aspect] = placement
-    }
-
-    /// The same element once more, a little beside.
-    public func duplicated() -> OverlayElement {
-        var copy = OverlayElement(kind: kind, placement: standardPlacement.beside)
-        copy.ownPlacements = ownPlacements.mapValues(\.beside)
-        copy.style = style
-        copy.showing = showing
-        copy.animation = animation
-        copy.text = text
-        copy.imageID = imageID
-        copy.maximumLines = maximumLines
-        copy.countdownLength = countdownLength
-        copy.labelIsShown = labelIsShown
-        copy.newestIsFirst = newestIsFirst
-        copy.edge = edge
-        copy.symbol = symbol
-        return copy
-    }
-}
-
-extension OverlayPlacement {
-    fileprivate var beside: OverlayPlacement {
-        OverlayPlacement(x: min(x + 0.05, 1), y: min(y + 0.05, 1), size: size, rotation: rotation)
-    }
-}
-
 /// A complete design. A session has its own copy, so changing a saved template later changes no old video.
 public struct OverlayTemplate: Hashable, Sendable, Codable, Identifiable {
     /// Colours for hits, wherever a score is shown.
@@ -289,8 +156,6 @@ public struct OverlayTemplate: Hashable, Sendable, Codable, Identifiable {
     /// Later ones are drawn on top.
     public var elements: [OverlayElement]
     public var scoreColours = ScoreColours()
-    /// Everything about the score: with each split, and the totals.
-    public var showsScores = false
     /// Whether the picture tells when it was filmed.
     public var showsDate: Bool { elements.contains { $0.kind == .date && !$0.isHidden } }
 
@@ -299,9 +164,40 @@ public struct OverlayTemplate: Hashable, Sendable, Codable, Identifiable {
         self.name = name
         self.elements = elements
     }
+
+    /// Whether anything about the score is in the picture.
+    public var showsScores: Bool {
+        elements.contains { !$0.isHidden && ($0.hasScore || $0.kind.isScoring) }
+    }
+
+    // MARK: Older designs
+
+    private enum CodingKeys: String, CodingKey {
+        case id, name, elements, scoreColours
+    }
+
+    private enum OldKeys: String, CodingKey {
+        case showsScores
+    }
+
+    public init(from decoder: any Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        id = try values.decode(UUID.self, forKey: .id)
+        name = try values.decode(String.self, forKey: .name)
+        elements = try values.decode([OverlayElement].self, forKey: .elements)
+        scoreColours = try values.decode(ScoreColours.self, forKey: .scoreColours)
+        // There used to be one switch for all of the scoring. It moves to each element, so that the picture stays the same.
+        guard let showed = try decoder.container(keyedBy: OldKeys.self).decodeIfPresent(Bool.self, forKey: .showsScores) else { return }
+        for index in elements.indices {
+            if elements[index].kind.canHaveScore { elements[index].hasScore = showed }
+            if elements[index].kind.isScoring, !showed { elements[index].isHidden = true }
+        }
+    }
 }
 
-/// Ready-made pictures, drawn by the app in any size and colour.
-public enum OverlayIcon: String, CaseIterable, Codable, Hashable, Sendable {
-    case stopwatch, target, trophy, star, flag, tick, bolt, pin, person, calendar
+extension OverlayElement.Kind {
+    /// Where the score of a shot can follow its time.
+    public var canHaveScore: Bool { [.split, .splitList].contains(self) }
+    /// Says nothing but the score.
+    public var isScoring: Bool { [.lastScore, .points, .hitCounts, .hitFactor].contains(self) }
 }

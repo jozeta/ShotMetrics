@@ -41,9 +41,8 @@ struct ElementInspector: View {
     /// Says why there is nothing to see, instead of leaving the user to wonder.
     private var hiddenReason: LocalizedStringKey {
         switch element.kind {
-        case .lastScore where !model.showsScores, .points where !model.showsScores, .hitCounts where !model.showsScores,
-             .hitFactor where !model.showsScores: "Turn on “Show scoring” among all elements to see it."
-        case .shooter, .drill, .text: "It shows once there is a text."
+        case .shooter, .drill, .text, .tag: "It shows once there is a text."
+        case .summary: "It shows after the last shot."
         case .division: "It shows once a division is chosen."
         case .lastScore, .points, .hitCounts: "It shows once the shots are scored."
         case .hitFactor: "It shows after the last shot, once every shot is scored."
@@ -91,9 +90,17 @@ private struct LookPage: View {
 
     @ViewBuilder private var content: some View {
         switch element.kind {
-        case .text:
+        case .text, .tag:
             Section {
                 TextField("Text", text: quick(\.text), axis: .vertical).lineLimit(1...4)
+            }
+        case .facts, .summary:
+            Section("Shows") {
+                ForEach(OverlayFact.allCases, id: \.self) { fact in
+                    Toggle(fact.title, isOn: Binding { element.facts.contains(fact) } set: { isOn in
+                        model.change { $0.facts = isOn ? $0.facts + [fact] : $0.facts.filter { $0 != fact } }
+                    })
+                }
             }
         case .shooter, .drill:
             NameEditor(model: model.editor)
@@ -102,7 +109,15 @@ private struct LookPage: View {
                 Stepper(value: model.binding(element, \.maximumLines), in: 1...20) {
                     LabeledContent("Rows") { Text(verbatim: "\(element.maximumLines)").monospacedDigit() }
                 }
-                Toggle("Newest shot first, with its time", isOn: model.binding(element, \.isFeed))
+                Toggle("Newest shot first", isOn: model.binding(element, \.isFeed))
+            }
+            Section("Shows") {
+                ForEach(OverlayListColumn.allCases, id: \.self) { column in
+                    Toggle(column.title, isOn: Binding { element.columns.contains(column) } set: { isOn in
+                        model.change { $0.columns = isOn ? $0.columns + [column] : $0.columns.filter { $0 != column } }
+                    })
+                }
+                scoring
             }
         case .icon:
             IconChoice(icon: model.binding(element, \.icon))
@@ -121,9 +136,16 @@ private struct LookPage: View {
             }
         default:
             if element.kind.label != nil {
-                Section { Toggle("Label", isOn: model.binding(element, \.hasLabel)) }
+                Section {
+                    Toggle("Label", isOn: model.binding(element, \.hasLabel))
+                    if element.kind.canHaveScore { scoring }
+                }
             }
         }
+    }
+
+    private var scoring: some View {
+        Toggle("Show scoring", isOn: model.binding(element, \.hasScore)).accessibilityIdentifier("show-scores")
     }
 
     private var letters: some View {
@@ -146,7 +168,7 @@ private struct LookPage: View {
         Section {
             if element.kind != .logo { colour(element.kind == .icon ? "Colour" : "Text colour", quick(\.style.textColour)) }
             colour("Background", quick(\.style.background))
-            if element.kind.showsScores {
+            if element.hasScore || [.lastScore, .hitCounts].contains(element.kind) {
                 // The same everywhere in the video, so that a colour always means the same thing.
                 colour("Colour for A", scoreColour(\.alpha))
                 colour("Colour for C", scoreColour(\.charlie))
@@ -185,63 +207,6 @@ private struct LookPage: View {
     }
 }
 
-private struct TimingPage: View {
-    enum Showing { case always, fromBeep, afterShot }
-
-    let model: DesignerModel
-    let element: OverlayElement
-
-    var body: some View {
-        // The countdown has a time of its own.
-        if element.kind != .countdown { when }
-        Section {
-            Picker("Animation", selection: model.binding(element, \.animation)) {
-                ForEach(OverlayElement.Animation.allCases, id: \.self) { Text($0.title).tag($0) }
-            }
-        } footer: {
-            Text("Animations are part of the video.")
-        }
-    }
-
-    private var when: some View {
-        Section {
-            Picker("Show", selection: showing) {
-                Text("Always").tag(Showing.always)
-                Text("From the beep").tag(Showing.fromBeep)
-                Text("Briefly after each shot").tag(Showing.afterShot)
-            }
-            if case .afterShot(let seconds) = element.showing {
-                VStack(alignment: .leading) {
-                    LabeledContent("Seconds") {
-                        Text(seconds, format: .number.precision(.fractionLength(1))).monospacedDigit()
-                    }
-                    Slider(value: Binding { seconds } set: { new in
-                        model.change(isFinal: false) { $0.showing = .afterShot(seconds: new) }
-                    }, in: 0.3...5, step: 0.1) { Text("Seconds") }
-                }
-            }
-        }
-    }
-
-    private var showing: Binding<Showing> {
-        Binding {
-            switch element.showing {
-            case .always: .always
-            case .fromBeep: .fromBeep
-            case .afterShot: .afterShot
-            }
-        } set: { new in
-            model.change { element in
-                element.showing = switch new {
-                case .always: .always
-                case .fromBeep: .fromBeep
-                case .afterShot: .afterShot(seconds: 1.5)
-                }
-            }
-        }
-    }
-}
-
 /// The same as dragging and pinching, for exact values and for VoiceOver.
 private struct PlacePage: View {
     let model: DesignerModel
@@ -260,12 +225,6 @@ private struct PlacePage: View {
             }
         } footer: {
             Text("Each shape of video has its own layout.")
-        }
-        Section {
-            Button("Bring forward", systemImage: "square.3.layers.3d.top.filled") { model.moveSelected(forward: true) }
-                .disabled(!model.canMoveSelected(forward: true))
-            Button("Send backward", systemImage: "square.3.layers.3d.bottom.filled") { model.moveSelected(forward: false) }
-                .disabled(!model.canMoveSelected(forward: false))
         }
     }
 
