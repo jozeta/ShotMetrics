@@ -67,6 +67,7 @@ struct FrameLayoutTests {
         let social = ExportSettings(preset: .social), messaging = ExportSettings(preset: .messaging)
         #expect(social.aspect == .tall && social.resolution == .fullHD && social.codec == .h264)
         #expect(ExportSettings(preset: .youTube).resolution == .ultraHD)
+        #expect(messaging.resolution == .fullHD)
         // Half a minute has to be small enough to send.
         let layout = layout(1_920, 1_080, .original, shortSide: messaging.resolution.shortSide)
         let bytes = messaging.estimatedBytes(seconds: 30, layout: layout, framesPerSecond: 60)

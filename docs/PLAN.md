@@ -285,6 +285,7 @@ video that can be shared.
 **Decisions**
 
 - Split list is the default overlay and Messaging the default export, since the goal is splits in a video sent to friends.
+  Messaging is 1080p, as Johan asked (720p at first).
 - Each split has its score, controlled by one switch per overlay, on by default and kept in own templates. The switch also
   hides "Last hit". Totals are elements of their own. A score whose colour can't be read on its box gets the colour of the text.
 - A template replaces the whole overlay, so choosing one that comes with the app turns the scores on again.

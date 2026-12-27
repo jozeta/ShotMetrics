@@ -93,10 +93,10 @@ The export is also set per video, under **Export**:
 
 | Setting | Default | What it does |
 |---|---|---|
-| Made for | Messaging | Messaging: 720p, at most 30 frames per second. Instagram and TikTok: 9:16, 1080p. YouTube: 4K in HEVC. Each can be changed below |
+| Made for | Messaging | Messaging: 1080p, at most 30 frames per second. Instagram and TikTok: 9:16, 1080p. YouTube: 4K in HEVC. Each can be changed below |
 | Overlay | On | Off exports the video without anything on it |
 | Shape | Original | 9:16, 4:5, 1:1 or 16:9, either filled and cropped where you choose, or with everything shown |
-| Resolution | 720p | 720p, 1080p or 4K. A video is never enlarged; the app tells you when the recording is smaller |
+| Resolution | 1080p | 720p, 1080p or 4K. A video is never enlarged; the app tells you when the recording is smaller |
 | Format | H.264 | H.264 plays everywhere, HEVC gives smaller files |
 | Include date and place | Off | Off, the file doesn't say when, where or with what phone it was filmed |
 

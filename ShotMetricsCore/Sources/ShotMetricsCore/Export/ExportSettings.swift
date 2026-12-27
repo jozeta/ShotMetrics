@@ -58,7 +58,7 @@ public struct ExportSettings: Hashable, Sendable, Codable {
         switch preset {
         case .social: (aspect, fills, resolution, codec) = (.tall, true, .fullHD, .h264)
         case .youTube: (aspect, fills, resolution, codec) = (.original, true, .ultraHD, .hevc)
-        case .messaging: (aspect, fills, resolution, codec) = (.original, true, .hd720, .h264)
+        case .messaging: (aspect, fills, resolution, codec) = (.original, true, .fullHD, .h264)
         }
     }
 
