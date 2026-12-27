@@ -9,6 +9,9 @@ struct EditorView: View {
     @State private var visibleSeconds = 6.0
     @State private var isLooping = false
     @State private var isShowingDetails = false
+    @State private var isDesigning = false
+    @State private var isExporting = false
+    @AppStorage("showsOverlayInEditor") private var showsOverlay = true
     @Environment(\.verticalSizeClass) private var heightClass
 
     /// Where the selected marker is. The playhead follows when either changes.
@@ -50,13 +53,18 @@ struct EditorView: View {
             .onChange(of: model.document.trim, initial: true) { _, trim in playback.trim = trim }
             .onDisappear { playback.close() }
             .sheet(isPresented: $isShowingDetails) { RunDetailsView(model: model) }
-            .alert(
-                "Your change couldn't be saved",
-                isPresented: Binding { model.saveError != nil } set: { if !$0 { model.saveError = nil } },
-                presenting: model.saveError
-            ) { _ in
-                Button("OK") {}
-            } message: { Text(verbatim: $0.localizedDescription) }
+            .previews(model, with: previewSettings, in: playback)
+            .fullScreenCover(isPresented: $isDesigning) { DesignerView(model: DesignerModel(editor: model)) }
+            .fullScreenCover(isPresented: $isExporting) { ExportView(model: ExportModel(editor: model)) }
+            .saveErrorAlert(model)
+    }
+
+    /// All of the picture, whatever the export will show of it.
+    private var previewSettings: ExportSettings {
+        var settings = model.exportSettings
+        settings.aspect = .original
+        settings.hasOverlay = showsOverlay
+        return settings
     }
 
     /// Half a second on each side, enough to hear the sounds around it.
@@ -110,7 +118,7 @@ struct EditorView: View {
     }
 
     private var picture: some View {
-        PlayerPicture(player: playback.player)
+        VideoPicture(playback: playback)
             .onTapGesture { playback.toggle() }
             .accessibilityElement()
             .accessibilityLabel("Video")
@@ -130,7 +138,30 @@ struct EditorView: View {
             .zIndex(1)
     }
 
+    /// The next steps, once the times are right.
+    @ViewBuilder private var nextSteps: some View {
+        Button("Overlay", systemImage: "textformat.123") {
+            playback.pause()
+            isDesigning = true
+        }
+        .disabled(model.source == nil)
+        .accessibilityIdentifier("design-overlay")
+        Button("Export", systemImage: "square.and.arrow.up") {
+            playback.pause()
+            isExporting = true
+        }
+        .disabled(model.source == nil)
+        .accessibilityIdentifier("export")
+    }
+
     @ToolbarContentBuilder private var toolbar: some ToolbarContent {
+        if heightClass == .compact {
+            ToolbarItemGroup(placement: .topBarTrailing) { nextSteps }
+        } else {
+            ToolbarItemGroup(placement: .bottomBar) {
+                nextSteps.labelStyle(.titleAndIcon)
+            }
+        }
         ToolbarItemGroup(placement: .topBarTrailing) {
             Button("Undo", systemImage: "arrow.uturn.backward") { model.undo() }.disabled(!model.canUndo)
             Button("Redo", systemImage: "arrow.uturn.forward") { model.redo() }.disabled(!model.canRedo)
@@ -139,6 +170,7 @@ struct EditorView: View {
                     Button("Add shot here", systemImage: "plus") { model.addShot(atSeconds: playback.seconds) }
                     Button("Set beep here", systemImage: "bell") { model.setBeep(atSeconds: playback.seconds) }
                     Toggle("Snap to sounds", isOn: $model.snaps)
+                    Toggle("Show the overlay", isOn: $showsOverlay)
                 }
                 Section {
                     Button("Start the video here") { model.trimStart(atSeconds: playback.seconds) }

@@ -1,4 +1,5 @@
 import AVFoundation
+import Combine
 import Observation
 import SwiftUI
 
@@ -21,18 +22,25 @@ final class Playback {
 
     /// What is drawn on top of the video, and its shape. A new one also redraws a paused picture.
     var composition: AVVideoComposition? {
-        didSet { player.currentItem?.videoComposition = composition }
+        didSet { player.currentItem.map(applyComposition) }
     }
+    /// Why there is no picture.
+    private(set) var problem: (any Error)?
 
     let player = AVPlayer()
     private var observer: Any?
     private var endWatcher: Task<Void, Never>?
+    private var statusWatcher: AnyCancellable?
     private var isSeeking = false
     private var target = 0.0
 
     func open(_ video: URL) {
         let item = AVPlayerItem(url: video)
-        item.videoComposition = composition
+        applyComposition(to: item)
+        problem = nil
+        statusWatcher = item.publisher(for: \.status).receive(on: DispatchQueue.main).sink { [weak self, weak item] status in
+            MainActor.assumeIsolated { if status == .failed { self?.problem = item?.error } }
+        }
         player.replaceCurrentItem(with: item)
         // The time updates stop just before the end, so they can't tell that it was reached.
         endWatcher?.cancel()
@@ -57,6 +65,14 @@ final class Playback {
         observer = nil
         endWatcher?.cancel()
         endWatcher = nil
+        statusWatcher = nil
+    }
+
+    private func applyComposition(to item: AVPlayerItem) {
+        // The simulator's player fails with any composition, also the system's own. `VideoPicture` helps out there.
+        #if !targetEnvironment(simulator)
+        item.videoComposition = composition
+        #endif
     }
 
     func toggle() {
@@ -121,23 +137,4 @@ final class Playback {
             isPlaying = false
         }
     }
-}
-
-/// The picture only. The controls are the editor's own.
-struct PlayerPicture: UIViewRepresentable {
-    let player: AVPlayer
-
-    final class PictureView: UIView {
-        override static var layerClass: AnyClass { AVPlayerLayer.self }
-        var playerLayer: AVPlayerLayer? { layer as? AVPlayerLayer }
-    }
-
-    func makeUIView(context: Context) -> PictureView {
-        let view = PictureView()
-        view.backgroundColor = .black
-        view.playerLayer?.player = player
-        return view
-    }
-
-    func updateUIView(_ view: PictureView, context: Context) {}
 }

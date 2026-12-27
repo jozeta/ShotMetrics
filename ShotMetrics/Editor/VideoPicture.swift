@@ -1,0 +1,73 @@
+import AVFoundation
+import SwiftUI
+
+/// The picture only. The controls are the app's own.
+struct VideoPicture: View {
+    let playback: Playback
+
+    var body: some View {
+        PlayerPicture(player: playback.player)
+            #if targetEnvironment(simulator)
+            .overlay { SimulatorPicture(playback: playback) }
+            #endif
+            .overlay {
+                if let problem = playback.problem {
+                    Text("The video can't be shown: \(problem.localizedDescription)")
+                        .font(.footnote)
+                        .multilineTextAlignment(.center)
+                        .padding()
+                }
+            }
+    }
+}
+
+private struct PlayerPicture: UIViewRepresentable {
+    let player: AVPlayer
+
+    final class PictureView: UIView {
+        override static var layerClass: AnyClass { AVPlayerLayer.self }
+        var playerLayer: AVPlayerLayer? { layer as? AVPlayerLayer }
+    }
+
+    func makeUIView(context: Context) -> PictureView {
+        let view = PictureView()
+        view.backgroundColor = .black
+        view.playerLayer?.player = player
+        return view
+    }
+
+    func updateUIView(_ view: PictureView, context: Context) {}
+}
+
+#if targetEnvironment(simulator)
+/// Still pictures from the same compositor, because the simulator's player can't show a composition.
+private struct SimulatorPicture: View {
+    let playback: Playback
+    @State private var image: CGImage?
+
+    var body: some View {
+        ZStack {
+            if let image { Image(decorative: image, scale: 1).resizable().scaledToFit() }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(.black, ignoresSafeAreaEdges: [])
+        .task { await follow() }
+    }
+
+    private func follow() async {
+        var shown: (composition: AVVideoComposition?, seconds: Double) = (nil, -1)
+        while !Task.isCancelled {
+            if let asset = playback.player.currentItem?.asset, let composition = playback.composition,
+               shown.composition !== composition || shown.seconds != playback.seconds {
+                shown = (composition, playback.seconds)
+                let grabber = AVAssetImageGenerator(asset: asset)
+                grabber.videoComposition = composition
+                grabber.requestedTimeToleranceBefore = .zero
+                grabber.requestedTimeToleranceAfter = .zero
+                image = try? await grabber.image(at: CMTime(seconds: shown.seconds, preferredTimescale: 48_000)).image
+            }
+            try? await Task.sleep(for: .milliseconds(30))
+        }
+    }
+}
+#endif

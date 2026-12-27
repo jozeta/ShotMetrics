@@ -17,7 +17,8 @@ struct OverlayPainting: Sendable {
 ///
 /// Unchecked because `NSValue` isn't marked as sendable. Nothing here changes after it is made.
 final class OverlayInstruction: NSObject, AVVideoCompositionInstructionProtocol, @unchecked Sendable {
-    let timeRange = CMTimeRange(start: .zero, duration: .positiveInfinity)
+    /// All of the recording, and a little more for rounding.
+    let timeRange: CMTimeRange
     let enablePostProcessing = false
     /// The clock moves also when the picture doesn't.
     let containsTweening = true
@@ -31,6 +32,7 @@ final class OverlayInstruction: NSObject, AVVideoCompositionInstructionProtocol,
     private let transform: CGAffineTransform
 
     init(source: VideoSource, layout: FrameLayout, painting: OverlayPainting?) {
+        timeRange = CMTimeRange(start: .zero, duration: CMTime(seconds: source.duration + 1, preferredTimescale: 600))
         track = source.track
         requiredSourceTrackIDs = [NSNumber(value: source.track)]
         self.layout = layout

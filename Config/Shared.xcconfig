@@ -15,6 +15,7 @@ SWIFT_EMIT_LOC_STRINGS = YES
 // DEVELOPMENT_TEAM = ABCDE12345
 #include? "Local.xcconfig"
 
-// Why the app asks for the camera and the microphone. Translated in InfoPlist.xcstrings.
+// Why the app asks for the camera, the microphone and to add to Photos. Translated in InfoPlist.xcstrings.
 INFOPLIST_KEY_NSCameraUsageDescription = ShotMetrics films your run.
 INFOPLIST_KEY_NSMicrophoneUsageDescription = ShotMetrics listens for the start beep and the shots.
+INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = ShotMetrics saves your exported videos in Photos.

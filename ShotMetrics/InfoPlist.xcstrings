@@ -32,6 +32,22 @@
           }
         }
       }
+    },
+    "NSPhotoLibraryAddUsageDescription": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ShotMetrics saves your exported videos in Photos."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ShotMetrics sparar dina exporterade videor i Bilder."
+          }
+        }
+      }
     }
   },
   "version": "1.0"
