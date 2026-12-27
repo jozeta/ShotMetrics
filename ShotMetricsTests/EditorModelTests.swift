@@ -161,6 +161,42 @@ final class EditorModelTests {
         #expect(times(model) == timesBefore)
     }
 
+    /// Opened from the number in the list, and gone when there is nothing left to score.
+    @Test func theScoreStripFollowsTheShots() async throws {
+        let (_, model) = try await opened()
+        let ids = model.document.markers.shots.map(\.id)
+        model.select(.shot(ids[0]))
+        #expect(!model.isScoring)
+        model.startScoring(ids[2])
+        #expect(model.isScoring && model.selection == .shot(ids[2]))
+        model.score(.steel)
+        #expect(model.isScoring && model.selection == .shot(ids[3]))
+        #expect(model.scoredShots == 1)
+        model.score(.alpha)
+        #expect(!model.isScoring && model.scoredShots == 2)
+        // Taking a score away keeps it open, to choose another one.
+        model.startScoring(ids[3])
+        model.score(.alpha)
+        #expect(model.isScoring && model.scoredShots == 1)
+    }
+
+    @Test func theScoreStripClosesWhenSomethingElseIsDone() async throws {
+        let (_, model) = try await opened()
+        let first = try #require(model.document.markers.shots.first?.id)
+        model.startScoring(first)
+        model.select(.beep)
+        #expect(!model.isScoring)
+        model.startScoring(first)
+        model.isTrimming = true
+        #expect(!model.isScoring)
+        model.startScoring(first)
+        #expect(model.isScoring && !model.isTrimming)
+        model.removeSelected()
+        #expect(!model.isScoring)
+        model.startScoring(UUID())
+        #expect(!model.isScoring)
+    }
+
     @Test func addingWhereAShotIsSelectsIt() async throws {
         let (_, model) = try await opened()
         let marker = shot(1, of: model)

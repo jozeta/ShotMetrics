@@ -37,7 +37,9 @@ struct WaveformTimeline: View {
         if model.isTrimming {
             TrimStrip(model: model, playback: playback).background(Theme.surface)
         } else {
-            timeline
+            timeline.overlay(alignment: .bottom) {
+                if model.isScoring { ScoreStrip(model: model) }
+            }
         }
     }
 

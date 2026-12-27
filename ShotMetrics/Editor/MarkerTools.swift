@@ -71,11 +71,8 @@ struct MarkerTools: View {
                         wide("Set beep here", "bell") { model.setBeep(atSeconds: playback.seconds) }
                     }
                 }
-            case .beep:
+            case .beep, .shot:
                 nudges
-            case .shot:
-                nudges
-                ScoreButtons(model: model)
             case .suggestion(let id):
                 HStack {
                     wide("Count as a shot", "plus.circle") { model.acceptSuggestion(id) }
@@ -133,66 +130,8 @@ struct MarkerTools: View {
     }
 }
 
-/// One tap per shot. The next shot is selected by itself.
-private struct ScoreButtons: View {
-    let model: EditorModel
-
-    var body: some View {
-        HStack(spacing: 4) {
-            ForEach(ShotScore.allCases, id: \.self) { score in
-                let isChosen = current == score
-                Button { model.score(score) } label: {
-                    Text(score.shortName)
-                        .font(.subheadline.weight(.bold))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                        .foregroundStyle(isChosen ? Theme.onAccent : .white)
-                        .background(isChosen ? AnyShapeStyle(Theme.accent) : AnyShapeStyle(Theme.surface), in: .rect(cornerRadius: 8))
-                }
-                .accessibilityLabel(score.fullName)
-                .accessibilityAddTraits(isChosen ? .isSelected : [])
-                .accessibilityIdentifier("score-\(score.rawValue)")
-            }
-        }
-        .buttonStyle(.plain)
-    }
-
-    private var current: ShotScore? {
-        guard case .shot(let id) = model.selection else { return nil }
-        return model.shot(id)?.score
-    }
-}
-
 struct ToolSize: ViewModifier {
     func body(content: Content) -> some View {
         content.frame(minWidth: 44, maxWidth: .infinity, minHeight: 44).contentShape(.rect)
-    }
-}
-
-extension ShotScore {
-    /// Letters as on the target and the score sheet.
-    var shortName: LocalizedStringKey {
-        switch self {
-        case .alpha: "A"
-        case .charlie: "C"
-        case .delta: "D"
-        case .miss: "M"
-        case .noShoot: "NS"
-        case .steel: "Steel"
-        case .extra: "Extra"
-        }
-    }
-
-    var fullName: LocalizedStringKey {
-        switch self {
-        case .alpha: "A hit"
-        case .charlie: "C hit"
-        case .delta: "D hit"
-        case .miss: "Miss"
-        case .noShoot: "No-shoot"
-        case .steel: "Steel hit"
-        case .extra: "Extra shot, no points"
-        }
     }
 }

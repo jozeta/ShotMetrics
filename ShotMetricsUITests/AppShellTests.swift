@@ -55,9 +55,11 @@ final class AppShellTests: XCTestCase {
         attachScreenshot(named: "results")
         scroll(app, to: app.buttons["Shot 4, 2.85 seconds, split 0.25"])
 
-        app.buttons["Shot 3, 2.60 seconds, split 0.85"].swipeLeft()
-        app.buttons["Delete"].tap()
-        XCTAssertTrue(app.buttons["Shot 3, 2.85 seconds, split 1.10"].waitForExistence(timeout: 5))
+        // Shots share a row, so the menu has to say which one goes.
+        app.buttons["Shot 2, 1.75 seconds, split 0.25"].press(forDuration: 1)
+        app.buttons["Delete shot 2"].tap()
+        XCTAssertTrue(app.buttons["Shot 2, 2.60 seconds, split 1.10"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Shot 1, 1.50 seconds, split 1.50"].exists)
     }
 
     private func openSample(language: String = "en") -> XCUIApplication {
@@ -103,7 +105,13 @@ final class AppShellTests: XCTestCase {
     func testScoresARunAndOpensTheDetails() {
         let app = openSample()
         app.buttons["Shot 1, 1.50 seconds, split 1.50"].tap()
-        for score in ["alpha", "charlie", "alpha", "alpha"] { app.buttons["score-\(score)"].tap() }
+        XCTAssertFalse(app.buttons["score-alpha"].exists)
+        app.buttons["score-shot-1"].tap()
+        for score in ["alpha", "charlie"] { app.buttons["score-\(score)"].tap() }
+        attachScreenshot(named: "scoring")
+        for score in ["alpha", "alpha"] { app.buttons["score-\(score)"].tap() }
+        XCTAssertFalse(app.buttons["score-alpha"].exists)
+        XCTAssertEqual(app.buttons["score-shot-2"].value as? String, "C hit")
         attachScreenshot(named: "scored")
         // 5 + 3 + 5 + 5 points in 2.85 s, as Minor.
         let score = app.buttons["score-details"]

@@ -201,6 +201,16 @@
         }
       }
     },
+    "Close scoring": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stäng poängsättningen"
+          }
+        }
+      }
+    },
     "Count as a shot": {
       "localizations": {
         "sv": {
@@ -237,6 +247,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ta bort"
+          }
+        }
+      }
+    },
+    "Delete shot %lld": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta bort skott %lld"
           }
         }
       }
@@ -611,6 +631,16 @@
         }
       }
     },
+    "No score": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingen poäng"
+          }
+        }
+      }
+    },
     "No sessions yet": {
       "localizations": {
         "sv": {
@@ -921,6 +951,16 @@
         }
       }
     },
+    "Score shot %lld": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poängsätt skott %lld"
+          }
+        }
+      }
+    },
     "Scored as Major.": {
       "localizations": {
         "sv": {
@@ -937,6 +977,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Räknas som Minor."
+          }
+        }
+      }
+    },
+    "Scored: %lld of %lld": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poängsatta: %1$lld av %2$lld"
           }
         }
       }
@@ -1201,12 +1251,12 @@
         }
       }
     },
-    "Tap a shot to see it in the video. Swipe left to delete it.": {
+    "Tap a number to score the shot. Hold a shot to delete it.": {
       "localizations": {
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tryck på ett skott för att se det i videon. Svep åt vänster för att ta bort det."
+            "value": "Tryck på en siffra för att poängsätta skottet. Håll på ett skott för att ta bort det."
           }
         }
       }

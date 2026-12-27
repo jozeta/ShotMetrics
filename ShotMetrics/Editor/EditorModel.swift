@@ -35,11 +35,20 @@ final class EditorModel {
     /// Length of the whole video in seconds.
     private(set) var duration = 0.0
     private(set) var peaks: WaveformPeaks?
-    private(set) var selection: MarkerReference?
+    private(set) var selection: MarkerReference? {
+        didSet {
+            // Only shots have a score.
+            guard case .shot = selection else { return isScoring = false }
+        }
+    }
     /// Counts up with every selection, so that choosing the same marker again also brings the video back to it.
     private(set) var focusRequests = 0
     /// The timeline shows the whole video with a handle at each end.
-    var isTrimming = false
+    var isTrimming = false {
+        didSet { if isTrimming { isScoring = false } }
+    }
+    /// The score buttons lie over the timeline.
+    var isScoring = false
     /// Dragged markers jump to the start of a sound when they come close.
     var snaps = true
     /// Follows the sliders. The shots change at once; `saveSettings` stores them.
@@ -240,14 +249,26 @@ extension EditorModel {
 
     // MARK: Score, trim and settings
 
+    var scoredShots: Int { document.markers.shots.count { $0.score != nil } }
+
+    func startScoring(_ id: Shot.ID) {
+        guard shot(id) != nil else { return }
+        isTrimming = false
+        select(.shot(id))
+        isScoring = true
+    }
+
     /// Scores the selected shot and goes on to the next one. The same score again takes it away.
     func score(_ score: ShotScore) {
         guard case .shot(let id) = selection, let shot = shot(id) else { return }
         let isRemoving = shot.score == score
         edit {
             document.markers.setScore(isRemoving ? nil : score, for: id)
-            if !isRemoving, case .shot(let next) = document.markers.marker(after: shot.marker.position) {
-                selection = .shot(next)
+            guard !isRemoving else { return }
+            if let next = document.markers.shots.first(where: { $0.marker.position > shot.marker.position }) {
+                selection = .shot(next.id)
+            } else {
+                isScoring = false
             }
         }
     }
