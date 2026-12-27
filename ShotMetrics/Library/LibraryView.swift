@@ -38,7 +38,7 @@ struct LibraryView: View {
             .background(Theme.background)
             .navigationTitle(Text(verbatim: "ShotMetrics"))
             .navigationDestination(for: Session.self) { session in
-                ResultsView(model: ResultsModel(session: session, store: store))
+                EditorView(model: EditorModel(session: session, store: store))
             }
             .modifier(VideoImport(model: importModel) { path = [$0] })
             .safeAreaInset(edge: .bottom) {

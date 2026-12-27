@@ -1,0 +1,177 @@
+import Foundation
+import ShotMetricsCore
+import ShotMetricsMedia
+import Testing
+@testable import ShotMetrics
+
+/// Edits the made-up recording with a beep at 1 s and shots at 1.50, 1.75, 2.60 and 2.85 s after it.
+@MainActor
+final class EditorModelTests {
+    private let root = FileManager.default.temporaryDirectory.appending(path: "EditorModelTests-\(UUID())")
+    private let store: SessionStore
+    private let analyser: RecordingAnalyser
+
+    init() throws {
+        store = try SessionStore(
+            container: SessionStore.makeContainer(inMemory: true), folders: SessionFolders(root: root.appending(path: "Sessions"))
+        )
+        analyser = RecordingAnalyser(cache: AnalysisCache(folder: root.appending(path: "Analysis")))
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+    }
+
+    deinit { try? FileManager.default.removeItem(at: root) }
+
+    private func opened() async throws -> (Session, EditorModel) {
+        let repository = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+        let copy = root.appending(path: "\(UUID()).mov")
+        try FileManager.default.copyItem(at: repository.appending(path: "Fixtures/Synthetic/sample.mov"), to: copy)
+        let session = try store.addVideo(copy, filmedAt: nil)
+        let model = EditorModel(session: session, store: store, analyser: analyser)
+        await model.load()
+        return (session, model)
+    }
+
+    private func times(_ model: EditorModel) -> [Int] {
+        model.document.timing?.shots.map(\.time.hundredths) ?? []
+    }
+
+    private func shot(_ index: Int, of model: EditorModel) -> MarkerReference {
+        .shot(model.document.markers.shots[index].id)
+    }
+
+    @Test func aNudgeMovesTheSelectedShotAndIsSaved() async throws {
+        let (session, model) = try await opened()
+        #expect(model.duration > 4)
+        #expect(model.peaks?.heights(from: 0, to: model.duration, columns: 100).max() ?? 0 > 0.5)
+        model.selection = shot(1, of: model)
+        model.nudge(byMilliseconds: 10)
+        #expect(times(model) == [150, 176, 260, 285])
+        #expect(try store.document(of: session) == model.document)
+    }
+
+    @Test func everyKindOfEditCanBeUndoneAndRedone() async throws {
+        let (session, model) = try await opened()
+        #expect(!model.canUndo)
+        var versions = [model.document]
+        func edited() { versions.append(model.document) }
+
+        model.selection = shot(0, of: model)
+        model.nudge(byMilliseconds: 10); edited()
+        model.score(.alpha); edited()
+        model.addShot(atSeconds: 3.2); edited()
+        model.removeSelected(); edited()
+        model.setBeep(atSeconds: 1.2); edited()
+        model.trimStart(atSeconds: 0.5); edited()
+        model.settings.sensitivity = 0.9
+        model.saveSettings(); edited()
+        var details = RunDetails(document: model.document, division: nil)
+        details.division = .open
+        details.procedurals = 1
+        model.apply(details); edited()
+        #expect(session.division == .open)
+
+        for version in versions.dropLast().reversed() {
+            model.undo()
+            #expect(model.document == version)
+        }
+        #expect(!model.canUndo)
+        #expect(session.division == nil)
+        #expect(model.settings == DetectionSettings())
+        #expect(try store.document(of: session) == versions[0])
+        for version in versions.dropFirst() {
+            model.redo()
+            #expect(model.document == version)
+        }
+        #expect(session.division == .open)
+        #expect(model.settings.sensitivity == 0.9)
+    }
+
+    @Test func scoringStepsToTheNextShot() async throws {
+        let (_, model) = try await opened()
+        model.selection = shot(0, of: model)
+        for score in [ShotScore.alpha, .charlie, .alpha, .miss] { model.score(score) }
+        #expect(model.document.markers.shots.map(\.score) == [.alpha, .charlie, .alpha, .miss])
+        #expect(model.selection == shot(3, of: model))
+        #expect(model.scoreSummary.isComplete)
+        // The same score again takes it away.
+        model.score(.miss)
+        #expect(model.document.markers.shots[3].score == nil)
+        #expect(model.selection == shot(3, of: model))
+    }
+
+    @Test func theSelectionNeverPointsAtSomethingThatIsGone() async throws {
+        let (_, model) = try await opened()
+        model.addShot(atSeconds: 3.2)
+        #expect(model.selection == shot(2, of: model))
+        #expect(times(model) == [150, 175, 220, 260, 285])
+        model.undo()
+        #expect(model.selection == nil)
+        model.removeSelected()
+        model.nudge(byMilliseconds: 1)
+        #expect(!model.canUndo)
+    }
+
+    @Test func snapsToASoundOnlyWhenAsked() async throws {
+        let (_, model) = try await opened()
+        let marker = shot(1, of: model)
+        let start = try #require(model.document.markers.position(of: marker))
+        let near = start.moved(byMilliseconds: 8)
+        #expect(model.target(for: marker, near: near, within: 0.02) == start)
+        model.snaps = false
+        #expect(model.target(for: marker, near: near, within: 0.02) == near)
+    }
+
+    @Test func stepsFromThePlayhead() async throws {
+        let (_, model) = try await opened()
+        #expect(model.step(forward: true, fromSeconds: 0) == .beep)
+        model.selection = .beep
+        // The player stops a little beside the marker.
+        #expect(model.step(forward: true, fromSeconds: model.selectedSeconds! - 0.002) == shot(0, of: model))
+        #expect(model.step(forward: false, fromSeconds: 0.2) == nil)
+    }
+
+    @Test func opensFromTheCacheWithTheSameResult() async throws {
+        let (session, model) = try await opened()
+        let again = EditorModel(session: session, store: store, analyser: analyser)
+        await again.load()
+        #expect(again.peaks == model.peaks)
+        #expect(again.document == model.document)
+    }
+}
+
+struct RunDetailsTests {
+    @Test func readsWhatWasTyped() throws {
+        var details = RunDetails(document: SessionDocument(), division: .standard)
+        details.power = .measured
+        details.bulletWeight = "180"
+        details.velocity = "288,5"
+        details.velocityUnit = .metresPerSecond
+        details.officialTime = "5,87"
+        #expect(details.isValid)
+        var document = SessionDocument()
+        details.apply(to: &document)
+        #expect(document.power.powerFactor?.value == 170)
+        #expect(document.officialTime?.hundredths == 587)
+        #expect(document.power.level(in: .standard) == .major)
+        // Opening the form again shows the same.
+        #expect(RunDetails(document: document, division: .standard).officialTime == DisplayTime(hundredths: 587).localizedText)
+    }
+
+    @Test(arguments: ["", "abc", "12x", "-5", "1e9", "0"])
+    func refusesALoadThatMakesNoSense(weight: String) {
+        var details = RunDetails(document: SessionDocument(), division: nil)
+        details.power = .measured
+        details.bulletWeight = weight
+        details.velocity = "1000"
+        #expect(!details.isValid)
+    }
+
+    @Test func refusesAnOddTimeButNotAnEmptyOne() {
+        var details = RunDetails(document: SessionDocument(), division: nil)
+        #expect(details.isValid)
+        details.officialTime = "5.8.7"
+        #expect(!details.isValid)
+        details.officialTime = "0"
+        #expect(!details.isValid)
+    }
+}

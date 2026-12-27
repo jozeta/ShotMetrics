@@ -3,8 +3,8 @@ import ShotMetricsCore
 import SwiftUI
 
 /// The video with the times found in it. A simple list for now; the waveform editor comes in a later phase.
-struct ResultsView: View {
-    @State var model: ResultsModel
+struct EditorView: View {
+    @State var model: EditorModel
     @State private var player = AVPlayer()
 
     var body: some View {

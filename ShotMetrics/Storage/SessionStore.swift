@@ -87,6 +87,17 @@ final class SessionStore {
         try SessionDocument(data: session.documentData)
     }
 
+    /// Saves both in one step, so that undo can't leave one of them behind.
+    func save(_ document: SessionDocument, division: Division?, to session: Session) throws {
+        session.division = division
+        do {
+            try save(document, to: session)
+        } catch {
+            context.rollback()
+            throw error
+        }
+    }
+
     func save(_ document: SessionDocument, to session: Session) throws {
         do {
             _ = try self.document(of: session)

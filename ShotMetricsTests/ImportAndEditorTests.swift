@@ -6,8 +6,8 @@ import Testing
 
 /// Imports a small made-up recording with a beep at 1 s and shots at 2.5, 2.75, 3.6 and 3.85 s.
 @MainActor
-final class ImportAndResultsTests {
-    private let root = FileManager.default.temporaryDirectory.appending(path: "ImportAndResultsTests-\(UUID())")
+final class ImportAndEditorTests {
+    private let root = FileManager.default.temporaryDirectory.appending(path: "ImportAndEditorTests-\(UUID())")
     private let folders: SessionFolders
     private let store: SessionStore
     private let analyser: RecordingAnalyser
@@ -30,9 +30,9 @@ final class ImportAndResultsTests {
         return copy
     }
 
-    private func openedSample() async throws -> (Session, ResultsModel) {
+    private func openedSample() async throws -> (Session, EditorModel) {
         let session = try await VideoImporter(store: store).importVideo(at: sampleCopy())
-        let model = ResultsModel(session: session, store: store, analyser: analyser)
+        let model = EditorModel(session: session, store: store, analyser: analyser)
         await model.load()
         return (session, model)
     }
@@ -79,7 +79,7 @@ final class ImportAndResultsTests {
         #expect(try store.sessions().count == 2)
     }
 
-    private func times(_ model: ResultsModel) -> [Int] {
+    private func times(_ model: EditorModel) -> [Int] {
         model.document.timing?.shots.map(\.time.hundredths) ?? []
     }
 
@@ -110,7 +110,7 @@ final class ImportAndResultsTests {
         model.saveSettings()
         #expect(!times(model).contains(175))
 
-        let reopened = ResultsModel(session: session, store: store, analyser: analyser)
+        let reopened = EditorModel(session: session, store: store, analyser: analyser)
         await reopened.load()
         #expect(reopened.document == model.document)
         #expect(reopened.settings.sensitivity == 0.9)
@@ -128,17 +128,17 @@ final class ImportAndResultsTests {
         let (_, model) = try await openedSample()
         #expect(model.shotsWithoutTime.isEmpty)
         let shots = model.document.markers.shots
-        #expect(ResultsModel.shotsWithoutTime(in: MarkerTrack(shots: shots)) == shots)
+        #expect(EditorModel.shotsWithoutTime(in: MarkerTrack(shots: shots)) == shots)
 
         // A beep between the second and the third shot.
         var track = MarkerTrack(shots: shots)
         track.setBeep(at: try #require(model.document.audio?.position(atAssetSeconds: 3)))
-        #expect(ResultsModel.shotsWithoutTime(in: track) == Array(shots.prefix(2)))
+        #expect(EditorModel.shotsWithoutTime(in: track) == Array(shots.prefix(2)))
     }
 
     @Test func aMissingVideoIsReported() async throws {
         let session = try store.createSession()
-        let model = ResultsModel(session: session, store: store, analyser: analyser)
+        let model = EditorModel(session: session, store: store, analyser: analyser)
         await model.load()
         guard case .failed = model.state else {
             Issue.record("Expected a failure, got \(model.state)")

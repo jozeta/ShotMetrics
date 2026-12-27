@@ -1,3 +1,5 @@
+import Foundation
+
 /// A time as it is shown: a whole number of hundredths of a second.
 ///
 /// Times are rounded once, from the beep, and splits are subtractions of rounded times. That is why the
@@ -31,6 +33,19 @@ public struct DisplayTime: Hashable, Sendable, Codable {
         let magnitude = hundredths.magnitude
         let decimals = magnitude % 100
         return "\(sign)\(magnitude / 100)\(decimalSeparator)\(decimals < 10 ? "0" : "")\(decimals)"
+    }
+
+    /// Reads a time the user typed, with a point or a comma. `nil` unless it is a plain time with at most two decimals.
+    public init?(text: String) {
+        let parts = text.trimmingCharacters(in: .whitespaces).replacing(",", with: ".")
+            .split(separator: ".", omittingEmptySubsequences: false)
+        let digits = parts.joined()
+        guard (1...2).contains(parts.count), !digits.isEmpty, digits.allSatisfy({ $0.isASCII && $0.isNumber }),
+              let whole = parts[0].isEmpty ? 0 : Int(parts[0]), whole < 100_000 else { return nil }
+        let decimals = parts.count == 2 ? parts[1] : ""
+        guard decimals.count <= 2 else { return nil }
+        // "5.8" is 80 hundredths, not 8.
+        hundredths = whole * 100 + (Int(decimals.padding(toLength: 2, withPad: "0", startingAt: 0)) ?? 0)
     }
 
     /// Swift's `/` rounds towards zero, which would round negative times the wrong way.

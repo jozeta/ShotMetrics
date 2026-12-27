@@ -32,7 +32,27 @@ public struct AnalysisCache: Sendable {
         try JSONEncoder().encode(Entry(version: Self.version, analysis: analysis)).write(to: file(for: id), options: .atomic)
     }
 
-    private func file(for id: UUID) -> URL {
-        folder.appending(path: "\(id.uuidString).json")
+    private struct PeaksEntry: Codable {
+        let version: Int
+        let peaks: WaveformPeaks
+    }
+
+    public func peaks(for id: UUID) -> WaveformPeaks? {
+        guard let data = try? Data(contentsOf: file(for: id, type: "peaks")),
+              let entry = try? PropertyListDecoder().decode(PeaksEntry.self, from: data),
+              entry.version == Self.version else { return nil }
+        return entry.peaks
+    }
+
+    public func save(_ peaks: WaveformPeaks, for id: UUID) throws {
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        // Binary, because text would make the waveform several times larger.
+        let encoder = PropertyListEncoder()
+        encoder.outputFormat = .binary
+        try encoder.encode(PeaksEntry(version: Self.version, peaks: peaks)).write(to: file(for: id, type: "peaks"), options: .atomic)
+    }
+
+    private func file(for id: UUID, type: String = "json") -> URL {
+        folder.appending(path: "\(id.uuidString).\(type)")
     }
 }
