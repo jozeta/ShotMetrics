@@ -22,7 +22,7 @@ struct RecorderView: View {
         .task { await model.prepare() }
         .onChange(of: scenePhase) { _, phase in
             switch phase {
-            case .background: finishInBackground()
+            case .background: Task { await model.stopForBackground() }
             // The user may have changed a permission in Settings.
             case .active: if model.state != .ready { Task { await model.prepare() } }
             default: break
@@ -104,8 +104,8 @@ struct RecorderView: View {
             if showsGrid {
                 GridLines().stroke(.white.opacity(0.35), lineWidth: 1).ignoresSafeArea().accessibilityHidden(true)
             }
-            if let tilt = level.tilt, model.state == .ready {
-                LevelLine(tilt: tilt)
+            if model.state == .ready {
+                LevelLine(level: level)
             }
             VStack {
                 topBar
@@ -118,7 +118,7 @@ struct RecorderView: View {
 
     @ViewBuilder private var topBar: some View {
         if model.state == .recording {
-            LiveNumbers(beepTime: model.beepTime, run: model.run)
+            LiveNumbers(beepTime: model.beepTime, run: model.run, isSilent: model.isSilent)
         } else {
             HStack {
                 Button("Close", systemImage: "xmark") { dismiss() }
@@ -195,21 +195,6 @@ struct RecorderView: View {
         .accessibilityLabel(model.state == .recording ? "Stop recording" : "Start recording")
         .accessibilityIdentifier("record")
     }
-
-    /// The system gives an app a few seconds after it has left the screen, which is enough to finish the file.
-    private func finishInBackground() {
-        guard model.state == .recording else { return }
-        var task = UIBackgroundTaskIdentifier.invalid
-        func end() {
-            UIApplication.shared.endBackgroundTask(task)
-            task = .invalid
-        }
-        task = UIApplication.shared.beginBackgroundTask { end() }
-        Task {
-            await model.stopForBackground()
-            end()
-        }
-    }
 }
 
 // MARK: - Parts
@@ -228,9 +213,13 @@ private struct RoundControl: ViewModifier {
 private struct LiveNumbers: View {
     let beepTime: Date?
     let run: LiveRun?
+    let isSilent: Bool
 
     var body: some View {
         VStack(spacing: 4) {
+            if isSilent {
+                Label("No sound from the microphone", systemImage: "mic.slash").font(.headline)
+            }
             if let beepTime {
                 TimelineView(.periodic(from: beepTime, by: 0.1)) { context in
                     // Tenths only: the clock is provisional, and hundredths would claim more than it knows.
@@ -275,12 +264,17 @@ private struct GridLines: Shape {
 }
 
 private struct LevelLine: View {
-    /// Degrees away from level.
-    let tilt: Double
+    /// Read only here: it changes ten times a second, and the rest of the screen needn't be drawn again for it.
+    let level: LevelModel
 
     var body: some View {
+        if let tilt = level.tilt { line(tilt) }
+    }
+
+    /// - Parameter tilt: degrees away from level.
+    private func line(_ tilt: Double) -> some View {
         let isLevel = abs(tilt) < 1
-        Capsule()
+        return Capsule()
             .fill(isLevel ? Theme.accent : .white)
             // Thicker when level, so that the state doesn't depend on colour.
             .frame(width: 120, height: isLevel ? 5 : 2)

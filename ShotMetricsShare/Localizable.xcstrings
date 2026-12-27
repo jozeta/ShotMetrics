@@ -1,6 +1,16 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "%lld of %lld videos were sent. Open ShotMetrics to see their times, and import the rest there.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld av %2$lld videor skickades. Öppna ShotMetrics för att se deras tider och importera resten där."
+          }
+        }
+      }
+    },
     "Cancel": {
       "localizations": {
         "sv": {

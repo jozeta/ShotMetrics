@@ -53,6 +53,32 @@ final class ImportAndResultsTests {
         #expect(try inbox.waiting().isEmpty)
     }
 
+    private func finish(_ model: ImportModel) async throws {
+        for _ in 0..<200 where model.isImporting { try await Task.sleep(for: .milliseconds(20)) }
+        #expect(!model.isImporting)
+    }
+
+    @Test func cancellingAlsoForgetsTheSharedVideosThatWait() async throws {
+        let inbox = SharedInbox(folder: root.appending(path: "Inbox"))
+        for _ in 0..<3 { try inbox.add(try sampleCopy()) }
+        let model = ImportModel(importer: VideoImporter(store: store))
+        model.importShared(from: inbox) { _ in }
+        model.cancel()
+        try await finish(model)
+        #expect(try inbox.waiting().isEmpty)
+        #expect(model.failure == nil)
+    }
+
+    @Test func alsoImportsWhatIsSharedMeanwhile() async throws {
+        let inbox = SharedInbox(folder: root.appending(path: "Inbox"))
+        try inbox.add(try sampleCopy())
+        let model = ImportModel(importer: VideoImporter(store: store))
+        model.importShared(from: inbox) { _ in }
+        try inbox.add(try sampleCopy())
+        try await finish(model)
+        #expect(try store.sessions().count == 2)
+    }
+
     private func times(_ model: ResultsModel) -> [Int] {
         model.document.timing?.shots.map(\.time.hundredths) ?? []
     }

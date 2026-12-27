@@ -251,6 +251,16 @@
         }
       }
     },
+    "No sound from the microphone": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inget ljud från mikrofonen"
+          }
+        }
+      }
+    },
     "No start beep found": {
       "localizations": {
         "sv": {
@@ -571,12 +581,32 @@
         }
       }
     },
+    "The phone is too hot to film. Let it cool down in the shade and try again.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefonen är för varm för att filma. Låt den svalna i skuggan och försök igen."
+          }
+        }
+      }
+    },
     "The recording couldn't start. Try again.": {
       "localizations": {
         "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "Inspelningen kunde inte starta. Försök igen."
+          }
+        }
+      }
+    },
+    "The recording ended because longer videos can't be analysed. What was filmed is saved.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inspelningen avslutades eftersom längre videor inte kan analyseras. Det som filmades är sparat."
           }
         }
       }

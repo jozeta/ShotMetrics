@@ -32,6 +32,15 @@ final class PhoneCamera: NSObject, Camera, @unchecked Sendable {
         let sound: AsyncStream<SoundPiece>.Continuation
         var hasStarted = false
         var hasFailed = false
+        /// Sound that the file isn't ready for yet. It must not be lost, because the shots are in it.
+        var waitingSound: [CMSampleBuffer] = []
+        var lostPictures = 0
+
+        mutating func writeWaitingSound() {
+            while audio.isReadyForMoreMediaData, writer.status == .writing, !waitingSound.isEmpty {
+                audio.append(waitingSound.removeFirst())
+            }
+        }
     }
 
     override init() {
@@ -83,7 +92,7 @@ final class PhoneCamera: NSObject, Camera, @unchecked Sendable {
 
     func stopRecording() async throws {
         let finished = try await onQueue { () throws -> FinishedWriter in
-            guard let recording = self.recording else { throw CameraError.cannotRecord }
+            guard var recording = self.recording else { throw CameraError.cannotRecord }
             // Cleared whatever happens, so that the next recording can start.
             self.recording = nil
             recording.sound.finish()
@@ -95,24 +104,47 @@ final class PhoneCamera: NSObject, Camera, @unchecked Sendable {
                 throw recording.writer.error ?? CameraError.cannotRecord
             }
             recording.video.markAsFinished()
+            // Gives a slow phone a moment to take the last sound.
+            let deadline = Date.now.addingTimeInterval(2)
+            recording.writeWaitingSound()
+            while !recording.waitingSound.isEmpty, recording.writer.status == .writing, Date.now < deadline {
+                Thread.sleep(forTimeInterval: 0.01)
+                recording.writeWaitingSound()
+            }
+            if recording.lostPictures > 0 { self.log.error("Pictures lost: \(recording.lostPictures)") }
+            guard recording.waitingSound.isEmpty else {
+                self.log.error("Sound lost at the end: \(recording.waitingSound.count) pieces")
+                recording.audio.markAsFinished()
+                return FinishedWriter(writer: recording.writer, lostSound: true)
+            }
             recording.audio.markAsFinished()
-            return FinishedWriter(writer: recording.writer)
+            return FinishedWriter(writer: recording.writer, lostSound: false)
         }
         await finished.writer.finishWriting()
         guard finished.writer.status == .completed else { throw finished.writer.error ?? CameraError.cannotRecord }
+        // The recorder tells the user that the end is missing.
+        if finished.lostSound { throw CameraError.cannotRecord }
     }
 
     func turnOff() async {
         try? await onQueue {
             self.session.stopRunning()
             // Lets music that was playing go on.
-            try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+            let audio = AVAudioSession.sharedInstance()
+            try? audio.setActive(false, options: .notifyOthersOnDeactivation)
+            // The setup for filming would play the video through the earpiece.
+            do {
+                try audio.setCategory(.playback, mode: .default)
+            } catch {
+                self.log.error("The sound could not be set up for playback: \(error.localizedDescription)")
+            }
         }
     }
 
     /// Handed over once, after the queue has let go of it.
     private struct FinishedWriter: @unchecked Sendable {
         let writer: AVAssetWriter
+        let lostSound: Bool
     }
 
     private func onQueue<Value: Sendable>(_ work: @escaping @Sendable () throws -> Value) async throws -> Value {
@@ -171,6 +203,9 @@ final class PhoneCamera: NSObject, Camera, @unchecked Sendable {
             let frame = CMTime(value: 1, timescale: CMTimeScale(settings.framesPerSecond))
             device.activeVideoMinFrameDuration = frame
             device.activeVideoMaxFrameDuration = frame
+            // A lock stays on the camera itself, also after the screen has closed.
+            if device.isFocusModeSupported(.continuousAutoFocus) { device.focusMode = .continuousAutoFocus }
+            if device.isExposureModeSupported(.continuousAutoExposure) { device.exposureMode = .continuousAutoExposure }
         }
         if !session.isRunning { session.startRunning() }
         guard session.isRunning else { throw CameraError.notAvailable }
@@ -225,6 +260,8 @@ final class PhoneCamera: NSObject, Camera, @unchecked Sendable {
     }
 
     private func startWriting(to file: URL) throws -> AsyncStream<SoundPiece> {
+        // A phone call turns our sound off, and it doesn't come back by itself.
+        configureAudioSession()
         // The system may have stopped the camera since the screen opened.
         if !session.isRunning { session.startRunning() }
         guard recording == nil, session.isRunning else { throw CameraError.cannotRecord }
@@ -292,10 +329,14 @@ extension PhoneCamera: AVCaptureVideoDataOutputSampleBufferDelegate, AVCaptureAu
             current.writer.startSession(atSourceTime: buffer.presentationTimeStamp)
             recording?.hasStarted = true
         }
-        let input = isVideo ? current.video : current.audio
         // A failed append changes the writer's status, which the next buffer reports.
-        if input.isReadyForMoreMediaData {
-            input.append(buffer)
+        if !isVideo {
+            recording?.waitingSound.append(buffer)
+            recording?.writeWaitingSound()
+        } else if current.video.isReadyForMoreMediaData {
+            current.video.append(buffer)
+        } else {
+            recording?.lostPictures += 1
         }
         if !isVideo, let piece = Self.soundPiece(from: buffer) {
             current.sound.yield(piece)

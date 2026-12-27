@@ -10,6 +10,7 @@ final class FakeCamera: Camera, @unchecked Sendable {
     let causeProblem: AsyncStream<CameraProblem>.Continuation
 
     var access = CameraAccess.granted
+    var startError: (any Error)?
     var stopError: (any Error)?
     /// How long the camera takes to answer.
     var delay = Duration.zero
@@ -47,6 +48,7 @@ final class FakeCamera: Camera, @unchecked Sendable {
 
     func startRecording(to file: URL) async throws -> AsyncStream<SoundPiece> {
         try await Task.sleep(for: delay)
+        if let startError { throw startError }
         self.file = file
         let (stream, continuation) = AsyncStream.makeStream(of: SoundPiece.self)
         let video = video

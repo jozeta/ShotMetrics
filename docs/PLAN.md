@@ -200,6 +200,18 @@ fast splits, one with a neighbouring bay active, one indoors or near walls, and 
 **Built, but not run on an iPhone.** The simulator has no camera, so `PhoneCamera` has only been compiled. The state
 handling around it is tested with `FakeCamera`. Sharing was run from Photos in the simulator.
 
+**To check on an iPhone:**
+
+1. Film with each lens, resolution and frame rate. Is the picture the right way up, in portrait and landscape?
+2. Are sound and picture in sync, at the start and the end of a recording of a few minutes?
+3. Does the clock start at the beep, and does the shot count follow?
+4. Take a phone call while filming, and film again after a call with the recording screen still open. Is there sound?
+5. Lock the phone while filming, and leave the app while filming. Is the recording in the library?
+6. Force-quit the app while filming. Does the recording come back at the next start, and how much is missing?
+7. After filming, does the video play through the loudspeaker?
+8. Lock focus and exposure, then close and open the recording screen. Is it unlocked?
+9. Send one video and several videos from Photos.
+
 **Live detection** runs the normal detector on the last 3 seconds of sound, five times a second. On the 13 range clips
 it ended with 313 shots where the full analysis has 321, never with more in any clip, and took about 1.3% of real time
 on the Mac. The full analysis replaces it when the recording is opened.

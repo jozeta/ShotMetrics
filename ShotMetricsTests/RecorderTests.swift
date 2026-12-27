@@ -75,6 +75,15 @@ final class RecorderTests {
         #expect(try folders.sessionsOnDisk().isEmpty)
     }
 
+    @Test func doesNotStartWhenThePhoneIsTooHot() async throws {
+        phone.isTooHot = { true }
+        let recorder = await readyRecorder()
+        await recorder.start()
+        #expect(recorder.state == .ready)
+        #expect(recorder.notice != nil)
+        #expect(try folders.sessionsOnDisk().isEmpty)
+    }
+
     @Test(arguments: [CameraProblem.interrupted, .overheated, .writingFailed])
     func whatWasFilmedIsKeptWhenSomethingInterferes(problem: CameraProblem) async throws {
         let recorder = await readyRecorder()
@@ -160,6 +169,40 @@ final class RecorderTests {
         await recorder.stop()
         let notice = try #require(recorder.notice)
         #expect(notice.key == "The recording was damaged and may not be playable. The file is kept in the library.")
+    }
+
+    /// The full analysis has a limit, so a longer recording would never get any times.
+    @Test func endsBeforeTheRecordingIsTooLongToAnalyse() async throws {
+        let recorder = RecorderModel(camera: camera, store: store, phone: phone, defaults: defaults, maximumSeconds: 1)
+        await recorder.prepare()
+        await recorder.start()
+        try await wait { recorder.finishedSession != nil }
+        #expect(recorder.notice != nil)
+    }
+
+    @Test func warnsWhenTheMicrophoneGivesNothing() async throws {
+        camera.video = nil
+        let recorder = await readyRecorder()
+        await recorder.start()
+        #expect(!recorder.isSilent)
+        try await wait { recorder.isSilent }
+        await recorder.stop()
+        #expect(!recorder.isSilent)
+    }
+
+    /// The system may suspend the app as soon as the user leaves it, whatever ends the recording.
+    @Test(arguments: [false, true])
+    func asksForTimeToFinishUntilTheRecordingIsSaved(cannotStart: Bool) async throws {
+        final class Work { var begun = 0, ended = 0 }
+        let work = Work()
+        phone.beginWork = { work.begun += 1; return { work.ended += 1 } }
+        if cannotStart { camera.startError = CameraError.cannotRecord }
+        let recorder = await readyRecorder()
+        await recorder.start()
+        #expect(work.begun == 1)
+        #expect(work.ended == (cannotStart ? 1 : 0))
+        await recorder.stop()
+        #expect(work.ended == 1)
     }
 
     @Test func stoppingTwiceSavesOnce() async throws {

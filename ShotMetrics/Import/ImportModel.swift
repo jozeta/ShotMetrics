@@ -17,6 +17,7 @@ final class ImportModel {
 
     private let importer: VideoImporter
     private var task: Task<Void, Never>?
+    private var triedShared: Set<URL> = []
 
     init(importer: VideoImporter) {
         self.importer = importer
@@ -37,12 +38,14 @@ final class ImportModel {
 
     /// Imports what was sent from another app's share menu. The last one is opened.
     func importShared(from inbox: SharedInbox, whenDone: @escaping (Session) -> Void) {
-        guard !isImporting, let videos = try? inbox.waiting(), !videos.isEmpty else { return }
+        guard !isImporting, nextShared(in: inbox) != nil else { return }
         isImporting = true
         task = Task {
             defer { isImporting = false }
             var last: Session?
-            for video in videos where !Task.isCancelled {
+            // Asks again each time, because more can be shared meanwhile.
+            while !Task.isCancelled, let video = nextShared(in: inbox) {
+                triedShared.insert(video)
                 do {
                     last = try await importer.importVideo(at: video)
                 } catch where Task.isCancelled || error is CancellationError {
@@ -52,8 +55,17 @@ final class ImportModel {
                     failure = Self.explanation(of: error)
                 }
             }
+            if Task.isCancelled {
+                // Copies only. Left here, they would be imported the next time the app is opened.
+                for video in (try? inbox.waiting()) ?? [] { try? FileManager.default.removeItem(at: video) }
+            }
             if let last { whenDone(last) }
         }
+    }
+
+    /// Skips what has been tried, so that a file that can't be removed isn't imported for ever.
+    private func nextShared(in inbox: SharedInbox) -> URL? {
+        (try? inbox.waiting())?.first { !triedShared.contains($0) }
     }
 
     func cancel() {

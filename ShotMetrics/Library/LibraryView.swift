@@ -50,7 +50,12 @@ struct LibraryView: View {
                 .buttonStyle(.borderedProminent)
                 .foregroundStyle(Theme.onAccent)
                 .padding()
+                // Its progress and errors would be hidden behind the camera.
+                .disabled(importModel.isImporting)
                 .accessibilityIdentifier("record-run")
+            }
+            .onChange(of: isRecording) { _, isRecording in
+                if !isRecording { importShared(opensResult: path.isEmpty) }
             }
             .fullScreenCover(isPresented: $isRecording) {
                 RecorderView(model: RecorderModel(camera: Self.makeCamera(), store: store)) { session in
@@ -59,8 +64,11 @@ struct LibraryView: View {
                 }
             }
             .onChange(of: scenePhase, initial: true) { _, phase in
-                guard phase == .active, let inbox = Self.inbox else { return }
-                importModel.importShared(from: inbox) { path = [$0] }
+                if phase == .active { importShared(opensResult: true) }
+            }
+            // Something may have been shared while another import was running.
+            .onChange(of: importModel.isImporting) { _, isImporting in
+                if !isImporting { importShared(opensResult: false) }
             }
             .toolbar {
                 ImportMenu(model: importModel)
@@ -76,6 +84,15 @@ struct LibraryView: View {
                     .accessibilityIdentifier("about")
             }
             .sheet(isPresented: $isShowingAbout) { AboutView() }
+        }
+    }
+
+    /// - Parameter opensResult: false when the user is looking at something else that just opened.
+    private func importShared(opensResult: Bool) {
+        // Waits until the camera is closed, because its screen hides progress and errors.
+        guard !isRecording, let inbox = Self.inbox else { return }
+        importModel.importShared(from: inbox) { session in
+            if opensResult { path = [session] }
         }
     }
 

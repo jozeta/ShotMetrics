@@ -11,7 +11,13 @@ final class ShareViewController: UIViewController {
         super.viewDidLoad()
         overrideUserInterfaceStyle = .dark
         let screen = UIHostingController(rootView: ShareView(model: model) { [weak self] in
-            self?.extensionContext?.completeRequest(returningItems: nil)
+            guard let self else { return }
+            if model.state == .saving {
+                model.cancel()
+                extensionContext?.cancelRequest(withError: CocoaError(.userCancelled))
+            } else {
+                extensionContext?.completeRequest(returningItems: nil)
+            }
         })
         addChild(screen)
         screen.view.frame = view.bounds
@@ -27,11 +33,17 @@ final class ShareViewController: UIViewController {
 @MainActor
 @Observable
 final class ShareModel {
-    enum State { case saving, saved, failed }
+    enum State: Equatable {
+        case saving, saved, failed
+        /// Some of the videos couldn't be sent.
+        case partlySaved(Int, total: Int)
+    }
 
     private(set) var state = State.saving
     private var remaining = 0
-    private var hasFailed = false
+    private var copies: [URL] = []
+    private var loading: [Progress] = []
+    private var isCancelled = false
 
     func save(_ attachments: [NSItemProvider]) {
         let videos = attachments.filter { $0.hasItemConformingToTypeIdentifier(UTType.movie.identifier) }
@@ -39,20 +51,34 @@ final class ShareModel {
             state = .failed
             return
         }
-        remaining = videos.count
+        let total = videos.count
+        remaining = total
         for video in videos {
-            _ = video.loadFileRepresentation(forTypeIdentifier: UTType.movie.identifier) { [weak self] file, _ in
+            let progress = video.loadFileRepresentation(forTypeIdentifier: UTType.movie.identifier) { [weak self] file, _ in
                 // The system removes its file when this block ends, so the copy is made here.
-                let isSaved = file.map { (try? inbox.add($0)) != nil } ?? false
-                Task { @MainActor in self?.finishedOne(isSaved: isSaved) }
+                let copy = file.flatMap { try? inbox.add($0) }
+                Task { @MainActor in self?.finishedOne(copy, of: total) }
             }
+            loading.append(progress)
         }
     }
 
-    private func finishedOne(isSaved: Bool) {
+    func cancel() {
+        isCancelled = true
+        loading.forEach { $0.cancel() }
+        copies.forEach { try? FileManager.default.removeItem(at: $0) }
+    }
+
+    private func finishedOne(_ copy: URL?, of total: Int) {
+        if isCancelled {
+            // Finished just as the user cancelled.
+            if let copy { try? FileManager.default.removeItem(at: copy) }
+            return
+        }
+        if let copy { copies.append(copy) }
         remaining -= 1
-        hasFailed = hasFailed || !isSaved
-        if remaining == 0 { state = hasFailed ? .failed : .saved }
+        guard remaining == 0 else { return }
+        state = copies.isEmpty ? .failed : copies.count == total ? .saved : .partlySaved(copies.count, total: total)
     }
 }
 
@@ -67,6 +93,11 @@ private struct ShareView: View {
                 ProgressView("Sending to ShotMetrics…").controlSize(.large)
             case .saved:
                 Label("Open ShotMetrics to see the times.", systemImage: "checkmark.circle")
+            case .partlySaved(let count, let total):
+                Label(
+                    "\(count) of \(total) videos were sent. Open ShotMetrics to see their times, and import the rest there.",
+                    systemImage: "exclamationmark.triangle"
+                )
             case .failed:
                 Label(
                     "The video couldn't be sent. Open ShotMetrics and import it from there.",

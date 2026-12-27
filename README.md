@@ -84,8 +84,8 @@ Changing them never undoes what you have corrected yourself.
    These numbers are provisional and are not part of the video.
 3. Tap the button again to stop. The recording is saved, and its times are shown.
 
-If a call comes in, you leave the app, or the phone gets full or too hot, the recording ends and what was filmed is
-saved. If the app closes while filming, the recording is back in the library at the next start.
+A recording can be up to 19 minutes and 30 seconds, the longest the app can analyse. If a call comes in, you leave the
+app, or the phone gets full or too hot, the recording ends and what was filmed is saved. If the app closes while filming, the recording is back in the library at the next start.
 
 **Send a video from Photos**
 

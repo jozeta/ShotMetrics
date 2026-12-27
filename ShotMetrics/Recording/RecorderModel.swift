@@ -3,12 +3,15 @@ import Observation
 import os
 import ShotMetricsCore
 import ShotMetricsMedia
+import UIKit
 
 /// What can force a recording to end. Replaced in tests.
 struct PhoneConditions: Sendable {
     /// `nil` when the system doesn't say.
     var freeBytes: @MainActor () -> Int64?
     var isTooHot: @MainActor () -> Bool
+    /// Asks the system for time to finish if the user leaves the app. Returns what ends that request.
+    var beginWork: @MainActor () -> @MainActor () -> Void = { {} }
 
     static let current = PhoneConditions(
         freeBytes: {
@@ -17,7 +20,18 @@ struct PhoneConditions: Sendable {
                 .resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey])
                 .volumeAvailableCapacityForImportantUsage
         },
-        isTooHot: { ProcessInfo.processInfo.thermalState == .critical }
+        isTooHot: { ProcessInfo.processInfo.thermalState == .critical },
+        beginWork: {
+            var task = UIBackgroundTaskIdentifier.invalid
+            func end() {
+                guard task != .invalid else { return }
+                UIApplication.shared.endBackgroundTask(task)
+                task = .invalid
+            }
+            // The system ends an app that doesn't give the time back.
+            task = UIApplication.shared.beginBackgroundTask { end() }
+            return { end() }
+        }
     )
 }
 
@@ -42,6 +56,8 @@ final class RecorderModel {
     private(set) var run: LiveRun?
     /// When the beep sounded, for the clock on screen.
     private(set) var beepTime: Date?
+    /// Nothing comes from the microphone, so no shots can be found.
+    private(set) var isSilent = false
     /// Why a recording ended, or didn't start, unless the user ended it.
     var notice: LocalizedStringResource?
     private(set) var finishedSession: Session?
@@ -50,9 +66,14 @@ final class RecorderModel {
     private let store: SessionStore
     private let phone: PhoneConditions
     private let defaults: UserDefaults
+    /// Longer recordings can't be analysed.
+    private let maximumSeconds: Double
     private let log = Logger(subsystem: "app.shotmetrics", category: "recording")
     private var recordingID: UUID?
     private var isPreparing = false
+    private var endWork: (@MainActor () -> Void)?
+    private var started = Date.distantPast
+    private var lastSound = Date.distantPast
     /// Something ended the recording before the camera had started it.
     private var endedWhileStarting = false
     private var reasonWhileStarting: LocalizedStringResource?
@@ -62,21 +83,25 @@ final class RecorderModel {
     private static let settingsKey = "captureSettings"
 
     init(
-        camera: any Camera, store: SessionStore, phone: PhoneConditions = .current, defaults: UserDefaults = .standard
+        camera: any Camera, store: SessionStore, phone: PhoneConditions = .current, defaults: UserDefaults = .standard,
+        maximumSeconds: Double = AudioFileReader.defaultMaximumSeconds - 30
     ) {
         self.camera = camera
         self.store = store
         self.phone = phone
         self.defaults = defaults
+        self.maximumSeconds = maximumSeconds
         let saved = defaults.data(forKey: Self.settingsKey)
         settings = saved.flatMap { try? JSONDecoder().decode(CaptureSettings.self, from: $0) } ?? .standard
     }
 
     var previewSession: AVCaptureSession? { camera.previewSession }
 
-    /// Minutes and seconds that fit on the phone, or `nil` when the system doesn't say.
-    var secondsLeft: Double? {
-        phone.freeBytes().map { StorageLimit(settings: settings).secondsLeft(freeBytes: $0) }
+    /// How much can be filmed, or `nil` when the system doesn't say. Stored, because asking the system is slow.
+    private(set) var secondsLeft: Double?
+
+    private func updateSecondsLeft() {
+        secondsLeft = phone.freeBytes().map { StorageLimit(settings: settings).secondsLeft(freeBytes: $0) }
     }
 
     // MARK: Getting ready
@@ -100,6 +125,9 @@ final class RecorderModel {
         do {
             try await camera.configure(possible)
             settings = possible
+            // Setting up the camera also unlocks it.
+            isFocusLocked = false
+            updateSecondsLeft()
             state = .ready
         } catch {
             log.error("The camera could not be started: \(error.localizedDescription)")
@@ -114,6 +142,7 @@ final class RecorderModel {
             try await camera.configure(possible)
             settings = possible
             isFocusLocked = false
+            updateSecondsLeft()
             defaults.set(try JSONEncoder().encode(possible), forKey: Self.settingsKey)
         } catch {
             log.error("The camera settings could not be changed: \(error.localizedDescription)")
@@ -138,26 +167,41 @@ final class RecorderModel {
             notice = "There isn't enough free storage to film a run. Free up some space and try again."
             return
         }
+        if phone.isTooHot() {
+            notice = "The phone is too hot to film. Let it cool down in the shade and try again."
+            return
+        }
         // Set before the first pause, so that a second tap does nothing.
         state = .recording
         run = nil
         beepTime = nil
         endedWhileStarting = false
         reasonWhileStarting = nil
+        // Held all the way until the recording is saved, because leaving the app also stops the camera, and either can
+        // be noticed first.
+        endWork = phone.beginWork()
         let id = UUID()
         do {
             // Filmed straight into its final place. After a crash, the next launch finds it there.
             let file = try store.newRecording(id: id)
             let sound = try await camera.startRecording(to: file)
             recordingID = id
+            started = .now
+            lastSound = .now
             watchers = [listen(to: sound), watchPhone()]
         } catch {
             log.error("The recording could not start: \(error.localizedDescription)")
             store.discardEmptyRecording(id: id)
+            finishWork()
             state = .ready
             notice = "The recording couldn't start. Try again."
         }
         if endedWhileStarting { await stop(because: reasonWhileStarting) }
+    }
+
+    private func finishWork() {
+        endWork?()
+        endWork = nil
     }
 
     func stop() async {
@@ -187,6 +231,7 @@ final class RecorderModel {
         recordingID = nil
         watchers.forEach { $0.cancel() }
         watchers = []
+        isSilent = false
         notice = reason
 
         do {
@@ -220,11 +265,16 @@ final class RecorderModel {
             log.error("The recording could not be added to the library: \(error.localizedDescription)")
             notice = "The recording is on your phone, but couldn't be added to the library. The app tries again the next time it starts."
         }
+        updateSecondsLeft()
+        finishWork()
         state = .ready
     }
 
-    // MARK: While recording
+}
 
+// MARK: - While recording
+
+extension RecorderModel {
     private func listen(to sound: AsyncStream<SoundPiece>) -> Task<Void, Never> {
         // Away from the main actor, so that the picture and the buttons stay smooth.
         Task.detached(priority: .userInitiated) { [weak self] in
@@ -236,12 +286,19 @@ final class RecorderModel {
                 let update = current.append(piece.samples)
                 detector = current
                 heard += Int64(piece.samples.count)
+                // A working microphone always has some noise.
+                if piece.samples.contains(where: { $0 != 0 }) { await self?.heardSomething() }
                 if let update {
                     let sinceBeep = update.beep.map { Double(heard - $0.sampleIndex) / Double(piece.sampleRate) }
                     await self?.show(update, secondsSinceBeep: sinceBeep)
                 }
             }
         }
+    }
+
+    private func heardSomething() {
+        lastSound = .now
+        if isSilent { isSilent = false }
     }
 
     private func show(_ update: LiveRun, secondsSinceBeep: Double?) {
@@ -267,7 +324,10 @@ final class RecorderModel {
             endEarly("The recording ended because the phone is almost full. What was filmed is saved.")
         } else if phone.isTooHot() {
             endEarly(Self.tooHot)
+        } else if -started.timeIntervalSinceNow >= maximumSeconds {
+            endEarly("The recording ended because longer videos can't be analysed. What was filmed is saved.")
         }
+        isSilent = -lastSound.timeIntervalSinceNow > 2
     }
 
     private static let tooHot: LocalizedStringResource =

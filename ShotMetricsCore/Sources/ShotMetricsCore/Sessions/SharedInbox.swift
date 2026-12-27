@@ -23,7 +23,9 @@ public struct SharedInbox: Sendable {
             .map { SharedInbox(folder: $0.appending(path: "Inbox")) }
     }
 
-    public func add(_ video: URL) throws {
+    /// - Returns: the copy, for the case that the user changes their mind.
+    @discardableResult
+    public func add(_ video: URL) throws -> URL {
         let files = FileManager.default
         try files.createDirectory(at: folder, withIntermediateDirectories: true)
         // The time comes first in the name, so that the names sort in the order the videos were shared.
@@ -32,7 +34,9 @@ public struct SharedInbox: Sendable {
         do {
             try files.copyItem(at: video, to: copy)
             // Renamed when complete, so that the app never picks up half a video.
-            try files.moveItem(at: copy, to: folder.appending(path: "\(name).\(video.plainVideoExtension)"))
+            let complete = folder.appending(path: "\(name).\(video.plainVideoExtension)")
+            try files.moveItem(at: copy, to: complete)
+            return complete
         } catch {
             try? files.removeItem(at: copy)
             throw error
