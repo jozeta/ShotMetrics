@@ -20,6 +20,18 @@ final class DesignerModel {
         /// Where the video is, because elements come and go.
         var seconds: Double
 
+        /// The handle follows the finger when only its distance to the middle counts.
+        static func resizing(from: CGPoint, end: CGPoint, around centre: CGPoint, seconds: Double) -> Touch {
+            let before = hypot(from.x - centre.x, from.y - centre.y), now = hypot(end.x - centre.x, end.y - centre.y)
+            return Touch(start: from, magnification: now / max(before, 1), seconds: seconds)
+        }
+
+        /// Only the direction from the middle counts.
+        static func turning(from: CGPoint, end: CGPoint, around centre: CGPoint, seconds: Double) -> Touch {
+            let before = atan2(from.y - centre.y, from.x - centre.x), now = atan2(end.y - centre.y, end.x - centre.x)
+            return Touch(start: from, rotation: (now - before) * 180 / .pi, seconds: seconds)
+        }
+
         var isPinch: Bool { magnification != nil || rotation != nil }
     }
 
@@ -116,8 +128,8 @@ final class DesignerModel {
         guard let start = placementAtStart, let selected else { return }
         var place = selected.placement(for: aspect)
         if touch.isPinch {
-            place.size = Self.size(start.size * (touch.magnification ?? 1))
-            place.rotation = OverlaySnapping.angle(start.rotation + (touch.rotation ?? 0))
+            place.size = touch.magnification.map { Self.size(start.size * $0) } ?? start.size
+            place.rotation = touch.rotation.map { OverlaySnapping.angle(start.rotation + $0) } ?? start.rotation
         } else if !hasPinched {
             // After a pinch, the last finger to leave must not drag the element along.
             let others = template.elements.filter { $0.id != selected.id && !$0.isHidden }.map { $0.placement(for: aspect) }

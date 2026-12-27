@@ -300,7 +300,7 @@ video that can be shared.
 - [ ] The overlay is visible in the editor, designer and export screen, follows playback smoothly, also with 4K and 60 fps
 - [ ] A 120 or 240 fps recording plays smoothly in the editor, at 1x and 0.25x: the preview draws every recorded picture
 - [ ] A change made while paused is seen at once
-- [ ] Move, pinch, turn and the round handle with fingers
+- [ ] Move and pinch with fingers, and drag the resize and the rotate handle, also on a small element
 - [ ] Export of a 4K recording: how long it takes, heat, and that sound and picture stay together
 - [ ] An HDR recording looks right after export
 - [ ] Leave the app during an export and come back

@@ -77,42 +77,43 @@ struct DesignerCanvas: View {
 
     private func selection(_ box: OverlayBox, _ scale: Double) -> some View {
         let size = CGSize(width: box.size.width * scale + 8, height: box.size.height * scale + 8)
+        // In the corners, but never so close together that a finger covers both.
+        let outside = max(22, (92 - size.width) / 2)
         return Rectangle()
             .strokeBorder(Theme.beep, style: StrokeStyle(lineWidth: 2, dash: [6, 4]))
             .allowsHitTesting(false)
+            .overlay(alignment: .bottomLeading) {
+                handle("arrow.triangle.2.circlepath", box, scale, DesignerModel.Touch.turning).offset(x: -outside, y: 22)
+            }
             .overlay(alignment: .bottomTrailing) {
-                Image(systemName: "arrow.up.left.and.arrow.down.right")
-                    .font(.caption.weight(.bold))
-                    .foregroundStyle(Theme.background)
-                    .frame(width: 26, height: 26)
-                    .background(Theme.beep, in: .circle)
-                    // Larger to touch than to look at.
-                    .frame(width: 44, height: 44)
-                    .contentShape(.circle)
-                    .gesture(resizing(box, scale))
-                    .offset(x: 22, y: 22)
+                handle("arrow.up.left.and.arrow.down.right", box, scale, DesignerModel.Touch.resizing).offset(x: outside, y: 22)
             }
             .frame(width: size.width, height: size.height)
             .rotationEffect(.degrees(box.rotation))
             .position(x: box.centre.x * scale, y: box.centre.y * scale)
     }
 
-    /// Resizes and turns with one finger.
-    private func resizing(_ box: OverlayBox, _ scale: Double) -> some Gesture {
-        DragGesture(minimumDistance: 1, coordinateSpace: .named("canvas"))
-            .updating($isTouching) { _, isTouching, _ in isTouching = true }
-            .onChanged { value in
-                let centre = handleCentre ?? box.centre.scaled(by: scale)
-                handleCentre = centre
-                let from = CGVector(dx: value.startLocation.x - centre.x, dy: value.startLocation.y - centre.y)
-                let now = CGVector(dx: value.location.x - centre.x, dy: value.location.y - centre.y)
-                follow(DesignerModel.Touch(
-                    start: value.startLocation.scaled(by: 1 / scale),
-                    magnification: hypot(now.dx, now.dy) / max(hypot(from.dx, from.dy), 1),
-                    rotation: (atan2(now.dy, now.dx) - atan2(from.dy, from.dx)) * 180 / .pi, seconds: playback.seconds
-                ))
-            }
-            .onEnded { _ in finish() }
+    private typealias HandleTouch = (_ from: CGPoint, _ end: CGPoint, _ centre: CGPoint, _ seconds: Double) -> DesignerModel.Touch
+
+    private func handle(_ image: String, _ box: OverlayBox, _ scale: Double, _ touch: @escaping HandleTouch) -> some View {
+        Image(systemName: image)
+            .font(.caption.weight(.bold))
+            .foregroundStyle(Theme.background)
+            .frame(width: 26, height: 26)
+            .background(Theme.beep, in: .circle)
+            // Larger to touch than to look at.
+            .frame(width: 44, height: 44)
+            .contentShape(.circle)
+            .gesture(
+                DragGesture(minimumDistance: 1, coordinateSpace: .named("canvas"))
+                    .updating($isTouching) { _, isTouching, _ in isTouching = true }
+                    .onChanged { value in
+                        let centre = handleCentre ?? box.centre.scaled(by: scale)
+                        handleCentre = centre
+                        follow(touch(value.startLocation, value.location, centre, playback.seconds))
+                    }
+                    .onEnded { _ in finish() }
+            )
     }
 }
 

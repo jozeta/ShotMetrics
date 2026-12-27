@@ -109,6 +109,31 @@ final class OverlayDesignTests {
         #expect(model.selected?.placement(for: .portrait) == clock.placement(for: .portrait))
     }
 
+    /// One handle for each, and neither does the other's work.
+    @Test func theHandlesOnlyDoTheirOwnThing() async throws {
+        let model = try await designer()
+        model.select(model.template.elements[0].id)
+        // So little that it would be made straight if it were being turned.
+        model.change { element in
+            var place = element.placement(for: model.aspect)
+            place.rotation = 2
+            element.setPlacement(place, for: model.aspect)
+        }
+        let before = try #require(model.selected?.placement(for: model.aspect))
+        let centre = CGPoint(x: 100, y: 100)
+        // Twice as far from the middle, and a quarter of a turn.
+        let (from, end) = (CGPoint(x: 110, y: 100), CGPoint(x: 100, y: 120))
+        model.touch(.resizing(from: from, end: end, around: centre, seconds: 2))
+        model.endTouch()
+        let resized = try #require(model.selected?.placement(for: model.aspect))
+        #expect(abs(resized.size - before.size * 2) < 0.0001)
+        #expect(resized.rotation == 2 && resized.x == before.x && resized.y == before.y)
+        model.touch(.turning(from: from, end: end, around: centre, seconds: 2))
+        model.endTouch()
+        let turned = try #require(model.selected?.placement(for: model.aspect))
+        #expect(turned.rotation == 90 && turned.size == resized.size && turned.x == before.x && turned.y == before.y)
+    }
+
     /// The second finger often comes a moment after the first, which has then already moved a little.
     @Test func aPinchThatStartsAsADragWorksOnTheSelectedElement() async throws {
         let model = try await designer()

@@ -160,7 +160,7 @@ For an exact place, put it under the white line and choose **Start the video her
 
 1. Tap **Overlay** under the times, then **Templates** to start from a design.
 2. Drag an element in the video to move it. It snaps to the middle and to other elements. Pinch to resize and turn it,
-   or use the round handle. Tap an element to change its look, timing and place.
+   or drag the handles: the right one resizes and the left one turns. Tap an element to change its look, timing and place.
 3. **Add** puts in more: shooter, division, stage, date, points, hit factor, free text or your own logo.
 4. To hide the scores of the shots, turn off **Show scores**. Totals, such as hits by zone, are hidden with their own eye.
 5. To use the design again, choose **Templates** and **Save this overlay as a template**.
