@@ -159,10 +159,15 @@ set is reported; **and Johan accepts the result on real range recordings.** Synt
 real-world accuracy.
 
 **Measured on 2026-12-27.** Synthetic, 40 recordings each: clean 100 % precision and recall; noisy 100 % precision and
-99.8 % recall. Range recordings, against draft times that no one has confirmed: three phone clips 67 of 67 shots
-and no false ones; one head camera clip 27 of 29 shots and 12 false ones. The settings were tuned on these same
-four clips, so new clips can do worse. Loudness says little in the head camera clips, because the camera evens it
-out.
+99.8 % recall. Range recordings: three phone clips 67 of 67 shots and no false ones, against draft times that no one
+has confirmed; five head camera clips 129 of 131 shots and 24 false ones, against times checked by Johan. The
+settings were tuned on these same eight clips, so new clips can do worse. The other five clips have not been checked
+or used for tuning, which makes them the first fair test.
+
+**What tells a shot from other noises.** Loudness says little in the head camera clips, because the camera evens it
+out. The echo of the place 60 to 100 ms later does: a shot fills it, a reload doesn't. It is compared with the
+typical shot of the same recording, and the limit follows how far apart shots and noises are in that recording.
+This took the false shots in the checked clips from 53 to 24.
 
 **Received on 2026-12-27:** 13 clips of 22 to 52 seconds in `~/Desktop/shooting/`, H.264 with AAC sound. They come
 without correct times, so those have to be established and confirmed by Johan. Copies used for tests go in

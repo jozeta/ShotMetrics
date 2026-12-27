@@ -6,7 +6,7 @@ import ShotMetricsCore
 /// Everything here can be made again from the video, so the system may empty the folder at any time.
 public struct AnalysisCache: Sendable {
     /// Raise this when the measurements change, so that old ones are made again.
-    static let version = 1
+    static let version = 2
 
     private struct Entry: Codable {
         let version: Int

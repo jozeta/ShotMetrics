@@ -12,6 +12,8 @@ struct ShotCandidateFinder {
 
     /// Edges of the bands of high tones, in hertz. Speech and rumble are mostly below them.
     private static let bandEdges: [Double] = [1_500, 2_200, 3_200, 4_500, 6_300, 9_000, 12_500]
+    /// Edges of the bands the echo is measured in. The low ones matter here, because echoes lose their high tones.
+    private static let echoBandEdges: [Double] = [150, 300, 600, 1_000] + bandEdges
     /// Bands that count. Compressed sound often lacks the highest ones, so the weakest bands are left out.
     private static let countedBands = 4
     /// Prevents digital silence from becoming minus infinity decibels.
@@ -38,6 +40,7 @@ struct ShotCandidateFinder {
                 brightness: levels.brightness(at: frame),
                 ringing: levels.ringing(at: frame),
                 ringingLevel: levels.ringingLevel(at: frame),
+                echo: levels.echo.map { $0.mean(frame + 30, frame + 50) },
                 boom: levels.low.mean(frame + 15, frame + 40),
                 boomRise: levels.low.mean(frame + 15, frame + 40) - levels.low.mean(frame - 15, frame - 3)
             )
@@ -66,6 +69,7 @@ struct ShotCandidateFinder {
 
     private struct Levels {
         var bands: [LevelTrack]
+        var echo: [LevelTrack]
         var low = LevelTrack()
         var count: Int { low.count }
 
@@ -93,21 +97,29 @@ struct ShotCandidateFinder {
     }
 
     private func measureLevels() -> Levels {
-        let edges = Self.bandEdges
-        let bandBins = zip(edges, edges.dropFirst()).compactMap { analyser.bins(from: $0, to: $1) }
+        let bandBins = bins(between: Self.bandEdges)
+        let echoBins = bins(between: Self.echoBandEdges)
         guard let lowBins = analyser.bins(from: 150, to: 1_500), !audio.samples.isEmpty else {
-            return Levels(bands: [])
+            return Levels(bands: [], echo: [])
         }
-        var levels = Levels(bands: bandBins.map { _ in LevelTrack() })
+        var levels = Levels(bands: bandBins.map { _ in LevelTrack() }, echo: echoBins.map { _ in LevelTrack() })
         var powers = [Float](repeating: 0, count: analyser.windowLength / 2)
         for center in stride(from: 0, to: audio.samples.count, by: step) {
             analyser.powers(of: audio.samples, from: center - analyser.windowLength / 2, into: &powers)
             for (index, bins) in bandBins.enumerated() {
                 levels.bands[index].append(Self.decibels(powers, in: bins))
             }
+            for (index, bins) in echoBins.enumerated() {
+                levels.echo[index].append(Self.decibels(powers, in: bins))
+            }
             levels.low.append(Self.decibels(powers, in: lowBins))
         }
         return levels
+    }
+
+    /// Bands that the recording can't contain are left out.
+    private func bins(between edges: [Double]) -> [Range<Int>] {
+        zip(edges, edges.dropFirst()).compactMap { analyser.bins(from: $0, to: $1) }
     }
 
     private static func decibels(_ powers: [Float], in bins: Range<Int>) -> Float {

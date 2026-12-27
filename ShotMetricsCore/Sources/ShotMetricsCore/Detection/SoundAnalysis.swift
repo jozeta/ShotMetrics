@@ -25,6 +25,9 @@ public struct ShotCandidate: Hashable, Sendable, Codable {
     public let ringing: Float
     /// How loud the high tones still were 60 to 100 ms later.
     public let ringingLevel: Float
+    /// How loud each band of tones was 60 to 100 ms later, from low to high. This is mostly the echo of the place,
+    /// which a shot fills and a noise close to the microphone doesn't.
+    public let echo: [Float]
     /// How loud the low tones were 30 to 80 ms later.
     public let boom: Float
     /// How much the low tones rose, compared with just before.
@@ -32,13 +35,14 @@ public struct ShotCandidate: Hashable, Sendable, Codable {
 
     public init(
         position: AudioPosition, sharpness: Float, brightness: Float, ringing: Float, ringingLevel: Float,
-        boom: Float, boomRise: Float
+        echo: [Float], boom: Float, boomRise: Float
     ) {
         self.position = position
         self.sharpness = sharpness
         self.brightness = brightness
         self.ringing = ringing
         self.ringingLevel = ringingLevel
+        self.echo = echo
         self.boom = boom
         self.boomRise = boomRise
     }

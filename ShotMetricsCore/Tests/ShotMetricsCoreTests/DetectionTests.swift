@@ -44,6 +44,15 @@ struct SyntheticDetectionTests {
         #expect(shots.count == 7)
     }
 
+    /// As loud and sharp as a shot. Only the missing echo gives them away.
+    @Test func gearNoisesAreNotCountedAsShots() {
+        var conditions = SyntheticRun.Conditions()
+        conditions.gearNoises = 3
+        conditions.backgroundNoise = 0.005
+        let run = SyntheticRun(seed: 12, shotSeconds: [2, 2.3, 4, 4.4, 6, 6.2, 8], conditions: conditions)
+        #expect(detect(run).shots.count == 7)
+    }
+
     @Test func overloadedShotsAreFound() {
         var conditions = SyntheticRun.Conditions()
         conditions.overload = 8

@@ -75,6 +75,9 @@ private struct TypicalShot {
     private let brightness: Float
     private let boom: Float
     private let ringingLevel: Float
+    private let echo: [Float]
+    /// How much weaker than typical, in decibels, a shot's echo can be. At this point the confidence is one half.
+    private let allowedMissingEcho: Float
 
     /// `nil` when nothing in the recording resembles a shot.
     init?(of candidates: [ShotCandidate]) {
@@ -84,6 +87,16 @@ private struct TypicalShot {
         brightness = Self.upperMiddle(clear.map(\.brightness))
         boom = Self.upperMiddle(clear.map(\.boom))
         ringingLevel = Self.upperMiddle(clear.map(\.ringingLevel))
+        let echo = (clear.first?.echo ?? []).indices.map { band in
+            let levels = clear.map { $0.echo[band] }.sorted()
+            return levels[levels.count / 2]
+        }
+        self.echo = echo
+        // A phone keeps shots and other noises far apart, but lets the shots differ in level. A camera that evens
+        // out the volume does the opposite. So the limit follows how far below a shot the other noises are.
+        let missing = candidates.map { Self.missingEcho(of: $0, comparedWith: echo) }.sorted()
+        let contrast = missing[missing.count * 3 / 4]
+        allowedMissingEcho = min(max(0.3 * contrast, 2.5), 6)
     }
 
     /// 0 to 1. Every property has to fit, so the weakest one decides.
@@ -105,7 +118,18 @@ private struct TypicalShot {
             candidate.brightness, from: brightness - allowedDrop - 10, to: brightness - allowedDrop
         )
         let isHeavy = max(Self.ramp(candidate.boom, from: boom - 16, to: boom - 6), standsOut)
-        return min(isSudden, ringsOn, isBright, isHeavy)
+        // Every shot sets off much the same echo in the same place.
+        let missing = Self.missingEcho(of: candidate, comparedWith: echo)
+        let fillsThePlace = Self.ramp(-missing, from: -1.5 * allowedMissingEcho, to: -0.5 * allowedMissingEcho)
+        return min(isSudden, ringsOn, isBright, isHeavy, fillsThePlace)
+    }
+
+    /// How much weaker the echo is than a typical shot's, on average over the bands. A stronger echo is no reason
+    /// for doubt, since an earlier shot may still be ringing.
+    private static func missingEcho(of candidate: ShotCandidate, comparedWith echo: [Float]) -> Float {
+        guard !echo.isEmpty else { return 0 }
+        let missing = zip(echo, candidate.echo).map { max(0, $0 - $1) }
+        return missing.reduce(0, +) / Float(echo.count)
     }
 
     private static func upperMiddle(_ values: [Float]) -> Float {

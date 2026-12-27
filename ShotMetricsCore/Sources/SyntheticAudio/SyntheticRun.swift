@@ -19,6 +19,8 @@ public struct SyntheticRun: Sendable {
         public var neighbourShots = 0
         /// Sharp clicks from gear and reloads.
         public var clicks = 0
+        /// Loud, sharp noises close to the microphone, such as a magazine going in. Unlike shots they have no echo.
+        public var gearNoises = 0
 
         public init() {}
 
@@ -82,6 +84,10 @@ public struct SyntheticRun: Sendable {
         for _ in 0..<conditions.clicks {
             guard let time = quietMoment(using: &random) else { continue }
             Self.addClick(at: time, level: 0.2, to: &mix, rate: rate, using: &random)
+        }
+        for _ in 0..<conditions.gearNoises {
+            guard let time = quietMoment(using: &random) else { continue }
+            Self.addGearNoise(at: time, to: &mix, rate: rate, using: &random)
         }
 
         audio = MonoAudio(
@@ -162,6 +168,16 @@ public struct SyntheticRun: Sendable {
             let shot = crack + ringing + body
             dulled += (1 - sound.dullness) * (shot - dulled)
             mix[start + offset] += sound.level * dulled
+        }
+    }
+
+    private static func addGearNoise(
+        at time: Double, to mix: inout [Double], rate: Double, using random: inout SeededRandom
+    ) {
+        let start = Int((time * rate).rounded())
+        for offset in 0..<Int(0.3 * rate) where start + offset < mix.count {
+            let seconds = Double(offset) / rate
+            mix[start + offset] += 0.9 * .random(in: -1...1, using: &random) * exp(-seconds / 0.02)
         }
     }
 
