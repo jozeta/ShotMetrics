@@ -291,6 +291,8 @@ public struct OverlayTemplate: Hashable, Sendable, Codable, Identifiable {
     public var scoreColours = ScoreColours()
     /// Everything about the score: with each split, and the totals.
     public var showsScores = false
+    /// Whether the picture tells when it was filmed.
+    public var showsDate: Bool { elements.contains { $0.kind == .date && !$0.isHidden } }
 
     public init(id: UUID = UUID(), name: String, elements: [OverlayElement]) {
         self.id = id

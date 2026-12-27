@@ -15,7 +15,9 @@ final class OverlayRenderingTests {
     init() throws { try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true) }
     deinit { try? FileManager.default.removeItem(at: root) }
 
-    private static func painting(_ template: OverlayTemplate, lastScore: ShotScore = .miss) -> OverlayPainting {
+    private static func painting(
+        _ template: OverlayTemplate, lastScore: ShotScore = .miss, names: OverlayRun.Names = .init(shooter: "Kim")
+    ) -> OverlayPainting {
         let audio = AudioTimeline(sampleRate: 48_000, trackStartSeconds: 0)
         var document = SessionDocument()
         document.audio = audio
@@ -24,7 +26,7 @@ final class OverlayRenderingTests {
             let shot = document.markers.addShot(at: audio.position(atAssetSeconds: seconds))
             document.markers.setScore(score, for: shot)
         }
-        let run = OverlayRun(document: document, names: .init(shooter: "Kim"), division: .production, decimalSeparator: ".")
+        let run = OverlayRun(document: document, names: names, division: .production, decimalSeparator: ".")
         return OverlayPainting(run: run, template: template, renderer: OverlayRenderer { _ in nil })
     }
 
@@ -120,12 +122,13 @@ final class OverlayRenderingTests {
         // The widest score there is.
         var design = template.template
         design.showsScores = true
-        let painting = Self.painting(design, lastScore: .noShoot)
+        let names = OverlayRun.Names(shooter: "Kim", drill: "Stage 4, Swedish Open Championship 2026", date: "27 December 2026")
+        let painting = Self.painting(design, lastScore: .noShoot, names: names)
         let frame = CGSize(width: 1_000 * max(1, aspect.ratio), height: 1_000 * max(1, 1 / aspect.ratio))
         // Right after the last shot everything is visible.
         let boxes = painting.renderer.boxes(of: painting.scene(at: 4, aspect: aspect), in: frame)
-        // The run has no drill or date here, and the countdown is over.
-        let expected = design.elements.filter { ![.drill, .date, .countdown].contains($0.kind) }
+        // The countdown is over.
+        let expected = design.elements.filter { $0.kind != .countdown }
         #expect(expected.allSatisfy { boxes[$0.id] != nil })
         let areas = boxes.values.map {
             CGRect(x: $0.centre.x - $0.size.width / 2, y: $0.centre.y - $0.size.height / 2, width: $0.size.width, height: $0.size.height)
@@ -348,6 +351,39 @@ extension OverlayRenderingTests {
         #expect(try inkStart(of: [.init(pieces: [room, digits])], style) == plain)
         // In a table the columns are what matters.
         #expect(try inkStart(of: [.init(pieces: [room, digits]), .init(pieces: [room, digits])], style) > plain + 20)
+    }
+
+    /// Rows from 10 on have no hidden digit, and still belong in the same columns.
+    @Test func aCentredTableKeepsItsColumns() throws {
+        var style = OverlayStyle()
+        style.alignment = .center
+        func row(_ number: String, hidden: Bool, shown: Bool) -> OverlayScene.Line {
+            .init(pieces: [
+                .init(text: number, colour: nil, isHidden: true), .init(text: "0", colour: nil, isHidden: hidden),
+                .init(text: "4.30", colour: nil, isHidden: !shown)
+            ])
+        }
+        // Only the time of one row is drawn, once with a hidden digit before it and once without.
+        let blank = row("1", hidden: true, shown: false)
+        let single = try inkStart(of: [row("1", hidden: true, shown: true), blank], style)
+        let left = OverlayStyle.Alignment.leading
+        style.alignment = left
+        #expect(try inkStart(of: [row("1", hidden: true, shown: true), blank], style) == single)
+    }
+
+    /// The standard overlay is what most videos get, also those for Instagram.
+    @Test func theStandardOverlayStaysClearOfTheAppsButtons() {
+        var design = BuiltInTemplate.splitList.template
+        design.showsScores = true
+        let painting = Self.painting(design), area = SafeArea(for: .tall)
+        let boxes = painting.renderer.boxes(of: painting.scene(at: 4, aspect: .tall), in: CGSize(width: 1_080, height: 1_920))
+        #expect(boxes.count == 3)
+        for box in boxes.values {
+            #expect(box.centre.x - box.size.width / 2 >= 1_080 * area.leading)
+            #expect(box.centre.x + box.size.width / 2 <= 1_080 * (1 - area.trailing))
+            #expect(box.centre.y - box.size.height / 2 >= 1_920 * area.top)
+            #expect(box.centre.y + box.size.height / 2 <= 1_920 * (1 - area.bottom))
+        }
     }
 
     @Test func scoreTagsAreAsWideAsEachOther() {

@@ -130,8 +130,8 @@ public struct OverlayScene: Hashable, Sendable {
 extension OverlayElement.Kind {
     var changesWithShots: Bool {
         switch self {
-        case .shotNumber, .split, .splitList, .lastScore, .points, .hitCounts: true
-        case .countdown, .clock, .facts, .firstShot, .hitFactor: false
+        case .facts, .shotNumber, .split, .splitList, .lastScore, .points, .hitCounts: true
+        case .countdown, .clock, .firstShot, .hitFactor: false
         case .powerFactor, .shooter, .division, .drill, .date, .text, .icon, .logo: false
         }
     }

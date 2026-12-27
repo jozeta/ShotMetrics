@@ -112,7 +112,7 @@ struct OverlayTextMaker {
         let splitLength = run.shots.map { text($0.split).count }.max() ?? 0
         func pieces(for shot: OverlayRun.TimedShot) -> [OverlayScene.Piece] {
             let gap = OverlayScene.Piece(text: "  ", colour: nil)
-            return padded("\(shot.number)", to: numberLength) + [gap] + padded(text(shot.split), to: splitLength) + scorePieces(for: shot)
+            return padded("\(shot.number)", to: numberLength) + [gap] + padded(text(shot.split), to: splitLength) + scoreColumn(for: shot)
         }
         let shown = fired.suffix(rows).map(pieces)
         // The coming shots keep their places from the start, so that the box doesn't grow.
@@ -134,7 +134,7 @@ struct OverlayTextMaker {
         func pieces(for shot: OverlayRun.TimedShot) -> [OverlayScene.Piece] {
             // The first shot has a time but nothing to be compared with.
             let isFirst = shot.number == 1
-            let colour: OverlayColour? = !isFirst && shot.split == best ? .lime : nil
+            let colour: OverlayColour? = !isFirst && shot.split == best && OverlayColour.lime.isReadable(on: background) ? .lime : nil
             let split = padded("+" + text(shot.split), to: lengths.split + 1).map { piece in
                 OverlayScene.Piece(text: piece.text, colour: colour, isHidden: piece.isHidden || isFirst)
             }

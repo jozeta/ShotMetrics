@@ -131,10 +131,11 @@ struct TextLayout {
     ) {
         for (index, row) in rows.enumerated() {
             let free = box.width - side * 2 - row.width
+            // A table keeps its columns, but on a single line only what is seen counts.
+            let lead = rows.count == 1 ? row.hiddenLead : 0
             let indent = switch style.alignment {
-            // A table keeps its columns, but a single line starts at the edge.
-            case .leading: rows.count == 1 ? -row.hiddenLead : 0
-            case .center: (free - row.hiddenLead) / 2
+            case .leading: -lead
+            case .center: (free - lead) / 2
             case .trailing: free
             }
             var x = origin.x + side + indent

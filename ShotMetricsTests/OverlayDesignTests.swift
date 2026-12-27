@@ -303,6 +303,45 @@ extension OverlayDesignTests {
         #expect(abs(after.centre.y - before.centre.y - step.height) < model.frame.height * 0.02)
     }
 
+    @Test func anAnchoredElementSnapsWithItsMiddle() async throws {
+        let model = try await designer(.splitList)
+        let clock = try #require(model.template.elements.first { $0.kind == .clock })
+        let before = try #require(model.boxes(at: 5)[clock.id])
+        let step = CGSize(width: model.frame.width * 0.508 - before.centre.x, height: -model.frame.height * 0.23)
+        model.touch(.init(start: before.centre, seconds: 5))
+        model.touch(.init(start: before.centre, translation: step, seconds: 5))
+        #expect(model.guides.vertical == 0.5)
+        #expect(abs(try #require(model.boxes(at: 5)[clock.id]).centre.x - model.frame.width / 2) < 1)
+        model.endTouch()
+    }
+
+    /// It grows from its middle, like the others, so that the handle follows the finger.
+    @Test func resizingAnAnchoredElementKeepsItsMiddle() async throws {
+        let model = try await designer(.splitList)
+        let clock = try #require(model.template.elements.first { $0.kind == .clock })
+        model.select(clock.id)
+        model.change { $0.setPlacement(OverlayPlacement(x: 0.6, y: 0.4, size: 0.1), for: model.aspect) }
+        let before = try #require(model.boxes(at: 5)[clock.id])
+        model.touch(.init(start: before.centre, magnification: 1.5, seconds: 5))
+        model.endTouch()
+        let after = try #require(model.boxes(at: 5)[clock.id])
+        #expect(after.size.width > before.size.width * 1.4)
+        #expect(abs(after.centre.x - before.centre.x) < 2)
+    }
+
+    @Test func anInvisibleCountdownLeavesRoomForTheOthers() async throws {
+        let model = try await designer(.splitList)
+        model.add(.countdown)
+        let box = try #require(model.selectedBox(at: 5))
+        #expect(!model.isVisible(try #require(model.selection), at: 5))
+        #expect(box.size.width < model.frame.width * 0.4)
+        // The largest of the others also fits in the picture.
+        model.add(.text)
+        model.change { $0.text = "" }
+        model.change { $0.setPlacement(OverlayPlacement(x: 0.5, y: 0.5, size: 0.6), for: model.aspect) }
+        #expect(try #require(model.selectedBox(at: 5)).size.width <= model.frame.width)
+    }
+
     @Test func theCountdownIsASwitch() async throws {
         let model = try await designer()
         let count = model.template.elements.count

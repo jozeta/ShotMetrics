@@ -291,6 +291,8 @@ video that can be shared.
 - A template replaces the whole overlay, so choosing one that comes with the app also sets the scoring as that template has it.
 - The look follows the shot timer apps shooters know: white text with a shadow, dark grey see-through boxes where there are
   several lines, and lime for splits and the best one.
+- In 9:16 the standard overlay keeps to what Instagram and TikTok leave free. The other templates use the whole picture, apart
+  from Social vertical, which is made for those apps.
 - The countdown shows whole seconds left. **Fit to the run** keeps 2 seconds before the beep, so there it starts at 2.
 - The icons are drawn by the app: Apple's symbols are for interfaces, and a video is not one.
 - HDR recordings are exported in standard colours (BT.709), and at most 60 frames per second (30 for Messaging).

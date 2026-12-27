@@ -2621,6 +2621,16 @@
         }
       }
     },
+    "The overlay shows the date in the picture, whatever is chosen here.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Överlägget visar datumet i bilden, vad du än väljer här."
+          }
+        }
+      }
+    },
     "The phone is level": {
       "localizations": {
         "sv": {

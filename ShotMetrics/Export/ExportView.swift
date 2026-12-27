@@ -119,7 +119,11 @@ struct ExportView: View {
                 Section {
                     Toggle("Include date and place", isOn: $model.settings.keepsDateAndPlace)
                 } footer: {
-                    Text("Off, the video says nothing about when, where or with what phone it was filmed.")
+                    if model.settings.hasOverlay, model.editor.template.showsDate {
+                        Text("The overlay shows the date in the picture, whatever is chosen here.")
+                    } else {
+                        Text("Off, the video says nothing about when, where or with what phone it was filmed.")
+                    }
                 }
                 Section {
                     ShareLink(item: ShotTableFile(run: model.editor.run, name: model.fileName), preview: SharePreview(model.fileName)) {

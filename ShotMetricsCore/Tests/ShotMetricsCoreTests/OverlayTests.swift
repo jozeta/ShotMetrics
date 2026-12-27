@@ -63,9 +63,9 @@ struct OverlaySceneTests {
 
     /// The list keeps its size from the start, so that it doesn't jump around.
     @Test func theSplitListFillsUp() {
-        #expect(text(.splitList, at: 0) == "__________\n__________\n_______")
-        #expect(text(.splitList, at: 2.8) == "1  1,50  A\n2  0,25  C\n_______")
-        #expect(text(.splitList, at: 20) == "1  1,50  A\n2  0,25  C\n3  9,45")
+        #expect(text(.splitList, at: 0) == "__________\n__________\n__________")
+        #expect(text(.splitList, at: 2.8) == "1  1,50  A\n2  0,25  C\n__________")
+        #expect(text(.splitList, at: 20) == "1  1,50  A\n2  0,25  C\n3  9,45  _")
     }
 
     @Test func aLongSplitListShowsTheLatest() throws {
@@ -75,7 +75,7 @@ struct OverlaySceneTests {
             at: 20, run: makeRun(), template: scored([element]), aspect: .tall
         )
         guard case .text(let lines)? = scene.items.first?.content else { throw CancellationError() }
-        #expect(lines.map { $0.pieces.map(\.text).joined() } == ["2  0,25  C", "3  9,45"])
+        #expect(lines.map { $0.pieces.filter { !$0.isHidden }.map(\.text).joined() } == ["2  0,25  C", "3  9,45  "])
     }
 
     @Test func scoresFollowTheShots() {

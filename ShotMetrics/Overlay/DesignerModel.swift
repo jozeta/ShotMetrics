@@ -55,6 +55,8 @@ final class DesignerModel {
     private var undoneHere = 0
     /// The place of the touched element when the fingers came down.
     private var placementAtStart: OverlayPlacement?
+    /// From the middle of the element to where its place is measured, as a part of the frame. 0 when that is the middle.
+    private var edgeAtStart = 0.0
     /// As they were before the touch, in case the first finger turns out to be a part of a pinch.
     private var selectionBefore: OverlayElement.ID?
     private var elementBefore: OverlayElement?
@@ -95,9 +97,11 @@ final class DesignerModel {
         if let box = boxes(at: seconds)[selected.id] { return box }
         let place = selected.placement(for: aspect)
         let height = place.size * min(frame.width, frame.height)
+        // The countdown is a single digit, and the others are mostly words. Never so large that nothing else can be reached.
+        let width = min(height * (selected.kind == .countdown ? 0.7 : 3), frame.width * 0.9)
         return OverlayBox(
-            centre: CGPoint(x: place.x * frame.width - selected.anchor.side * height * 3, y: place.y * frame.height),
-            size: CGSize(width: height * 3, height: height * 1.4), rotation: place.rotation
+            centre: CGPoint(x: place.x * frame.width - selected.anchor.side * width, y: place.y * frame.height),
+            size: CGSize(width: width, height: height * 1.4), rotation: place.rotation
         )
     }
 
@@ -130,14 +134,16 @@ final class DesignerModel {
         if touch.isPinch {
             place.size = touch.magnification.map { Self.size(start.size * $0) } ?? start.size
             place.rotation = touch.rotation.map { OverlaySnapping.angle(start.rotation + $0) } ?? start.rotation
+            // Grows from its middle, also when its place is measured to an edge.
+            place.x = start.x + edgeAtStart * (place.size / start.size - 1)
         } else if !hasPinched {
             // After a pinch, the last finger to leave must not drag the element along.
-            let others = template.elements.filter { $0.id != selected.id && !$0.isHidden }.map { $0.placement(for: aspect) }
+            let others = template.elements.filter { $0.id != selected.id && !$0.isHidden }.map { middle(of: $0, seconds: touch.seconds) }
             let snapped = OverlaySnapping.snap(
-                x: start.x + touch.translation.width / frame.width, y: start.y + touch.translation.height / frame.height,
-                to: others.map { .init(x: $0.x, y: $0.y) }, within: Self.snapDistance
+                x: start.x - edgeAtStart + touch.translation.width / frame.width, y: start.y + touch.translation.height / frame.height,
+                to: others, within: Self.snapDistance
             )
-            place.x = snapped.x
+            place.x = snapped.x + edgeAtStart
             place.y = snapped.y
             guides = Guides(vertical: snapped.verticalGuide, horizontal: snapped.horizontalGuide)
         }
@@ -156,11 +162,24 @@ final class DesignerModel {
         elementBefore = selected
         guard var place = selected?.placement(for: aspect) else { return }
         // Elements are kept inside the frame, so it can be shown somewhere else than where it was put.
+        rememberEdge(at: touch.seconds)
         if let shown = boxes(at: touch.seconds)[target] {
-            place.x = (shown.centre.x + (selected?.anchor.side ?? 0) * shown.size.width) / frame.width
+            place.x = shown.centre.x / frame.width + edgeAtStart
             place.y = shown.centre.y / frame.height
         }
         placementAtStart = place
+    }
+
+    private func rememberEdge(at seconds: Double) {
+        let width = selectedBox(at: seconds)?.size.width ?? 0
+        edgeAtStart = (selected?.anchor.side ?? 0) * width / frame.width
+    }
+
+    /// What the eye lines things up by, whatever their place is measured to.
+    private func middle(of element: OverlayElement, seconds: Double) -> OverlaySnapping.Point {
+        let place = element.placement(for: aspect)
+        guard element.anchor != .center, let box = boxes(at: seconds)[element.id] else { return .init(x: place.x, y: place.y) }
+        return .init(x: box.centre.x / frame.width, y: place.y)
     }
 
     /// The first finger is often down a moment before the second, and what it did then wasn't meant.
@@ -171,6 +190,7 @@ final class DesignerModel {
         // Two fingers rarely fit on the element itself, so they work on the selected one from anywhere.
         selection = selectionBefore ?? element(at: touch.start, seconds: touch.seconds)
         placementAtStart = selected?.placement(for: aspect)
+        rememberEdge(at: touch.seconds)
     }
 
     /// Also called when the system interrupts the touch.

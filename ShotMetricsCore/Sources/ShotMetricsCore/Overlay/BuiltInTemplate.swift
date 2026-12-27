@@ -23,9 +23,10 @@ public enum BuiltInTemplate: Int, Sendable, CaseIterable {
         }
 
         /// Keeps the edge it is measured from, so that texts below each other line up.
+        /// - Parameter staysClear: in tall videos, keeps to the part that the social apps leave free.
         func pin(_ kind: OverlayElement.Kind, _ side: Column, _ row: Row, _ down: Double, _ size: Double,
-                 _ change: (inout OverlayElement) -> Void = { _ in }) {
-            add(kind, Spot(side, 0.05, row, down), size) {
+                 staysClear: Bool = false, _ change: (inout OverlayElement) -> Void = { _ in }) {
+            add(kind, Spot(side, 0.05, row, down, staysClear: staysClear), size) {
                 $0.anchor = side == .leading ? .leading : .trailing
                 $0.style.alignment = $0.anchor
                 change(&$0)
@@ -49,9 +50,9 @@ public enum BuiltInTemplate: Int, Sendable, CaseIterable {
             }
             pin(.clock, .trailing, .bottom, 0.11, 0.12)
         case .splitList:
-            pin(.facts, .leading, .bottom, 0.17, 0.042) { $0.style.useBox() }
-            pin(.clock, .trailing, .bottom, 0.4, 0.12)
-            pin(.splitList, .trailing, .bottom, 0.19, 0.042) {
+            pin(.facts, .leading, .bottom, 0.17, 0.042, staysClear: true) { $0.style.useBox() }
+            pin(.clock, .trailing, .bottom, 0.4, 0.12, staysClear: true)
+            pin(.splitList, .trailing, .bottom, 0.19, 0.042, staysClear: true) {
                 $0.isFeed = true
                 $0.style.useBox()
                 $0.maximumLines = 5
@@ -99,8 +100,9 @@ public enum BuiltInTemplate: Int, Sendable, CaseIterable {
         case .everything:
             pin(.drill, .leading, .top, 0.09, 0.055)
             pin(.date, .leading, .top, 0.16, 0.038) { $0.style.weight = .regular }
-            pin(.points, .trailing, .top, 0.09, 0.055)
-            pin(.hitFactor, .trailing, .top, 0.17, 0.045)
+            // Below the name of the stage, which can be as long as the picture is wide.
+            pin(.points, .trailing, .top, 0.18, 0.055)
+            pin(.hitFactor, .trailing, .top, 0.26, 0.045)
             pin(.facts, .leading, .bottom, 0.17, 0.04) { $0.style.useBox() }
             pin(.clock, .trailing, .bottom, 0.4, 0.11)
             pin(.splitList, .trailing, .bottom, 0.19, 0.04) {
@@ -127,8 +129,10 @@ private struct Spot {
     let across: Double
     let row: Row
     let down: Double
+    let staysClear: Bool
 
-    init(_ column: Column, _ across: Double, _ row: Row, _ down: Double) {
+    init(_ column: Column, _ across: Double, _ row: Row, _ down: Double, staysClear: Bool = false) {
+        self.staysClear = staysClear
         self.column = column
         self.across = across
         self.row = row
@@ -136,7 +140,12 @@ private struct Spot {
     }
 
     func placement(for aspect: OverlayAspect, size: Double) -> OverlayPlacement {
-        let across = across / max(1, aspect.ratio), down = down / max(1, 1 / aspect.ratio)
+        var across = across / max(1, aspect.ratio), down = down / max(1, 1 / aspect.ratio)
+        if staysClear, aspect == .tall {
+            let area = SafeArea(for: aspect)
+            across = (column == .leading ? area.leading : area.trailing) + 0.005
+            down += row == .top ? area.top : area.bottom
+        }
         let x = switch column {
         case .leading: across
         case .middle: 0.5 + across

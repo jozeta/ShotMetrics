@@ -97,6 +97,24 @@ struct OverlayLookTests {
         element.isFeed = true
         let marked = lines(scene(element, at: 20)).flatMap(\.pieces).filter { $0.colour == .lime && !$0.isHidden }
         #expect(marked.map(\.text) == ["+0,25"])
+        // On a light box lime can't be read, so it gets the colour of the text.
+        element.style.background = .white
+        #expect(lines(scene(element, at: 20)).flatMap(\.pieces).allSatisfy { $0.colour != .lime })
+    }
+
+    @Test func theFactsPopWithEveryShot() {
+        var element = OverlayElement(kind: .facts, placement: .init(x: 0.5, y: 0.5, size: 0.1))
+        element.animation = .pop
+        #expect((scene(element, at: 2.76)?.scale ?? 0) > 1.1)
+        #expect(scene(element, at: 2.74)?.scale == 1)
+    }
+
+    /// Leaving the date out of the file doesn't help when it is in the picture.
+    @Test func theDateInThePictureIsKnown() {
+        var template = BuiltInTemplate.everything.template
+        #expect(template.showsDate && !BuiltInTemplate.splitList.template.showsDate)
+        for index in template.elements.indices where template.elements[index].kind == .date { template.elements[index].isHidden = true }
+        #expect(!template.showsDate)
     }
 
     @Test func anIconIsDrawnInItsColour() {
