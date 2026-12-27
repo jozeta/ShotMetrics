@@ -8,6 +8,7 @@ import SyntheticAudio
 //   shotmetrics-report                     synthetic recordings only
 //   shotmetrics-report <folder>            also the recordings in the folder that have a JSON file with times
 //   shotmetrics-report <folder> --draft    prints what is detected in every recording, without comparing
+//   ... --live                             also what the count on screen would say while filming
 //   ... --candidates                       with every measurement, for tuning
 //   shotmetrics-report --sample <file>     writes the small movie that the app's tests import
 
@@ -31,6 +32,7 @@ if arguments.first == "--sample", let path = arguments.dropFirst().first {
     exit(0)
 }
 let showsCandidates = arguments.contains("--candidates")
+let showsLive = arguments.contains("--live")
 let isDraft = arguments.contains("--draft")
 let folder = arguments.first { !$0.hasPrefix("--") }.map { URL(filePath: $0) }
 let detector = SignalShotDetector()
@@ -91,6 +93,21 @@ func describe(_ sounds: [DetectedSound], _ timeline: AudioTimeline) -> String {
         .joined(separator: " ")
 }
 
+/// Feeds the sound in small pieces, as a microphone does.
+func reportLive(_ audio: MonoAudio, fullCount: Int) {
+    var live = LiveDetector(sampleRate: audio.timeline.sampleRate)
+    var last: LiveRun?
+    var slowest = Duration.zero, total = Duration.zero
+    for start in stride(from: 0, to: audio.samples.count, by: 1_024) {
+        let piece = Array(audio.samples[start..<min(start + 1_024, audio.samples.count)])
+        let time = ContinuousClock().measure { last = live.append(piece) ?? last }
+        slowest = max(slowest, time)
+        total += time
+    }
+    let share = total / .seconds(audio.durationSeconds)
+    print("  live: \(last?.shots.count ?? 0) shots (\(fullCount) afterwards), \(percent(share)) of real time, slowest \(slowest)")
+}
+
 func reportRange(_ folder: URL) async throws {
     let files = try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)
         .sorted { $0.lastPathComponent < $1.lastPathComponent }
@@ -109,6 +126,9 @@ func reportRange(_ folder: URL) async throws {
         if showsCandidates || isDraft {
             print("  shots \(describe(result.shots, timeline))")
             print("  uncertain \(describe(result.uncertainShots, timeline))")
+        }
+        if showsLive {
+            reportLive(audio, fullCount: result.shots.count)
         }
         guard let times else { continue }
         let detected = result.shots.map { timeline.assetSeconds(of: $0.position) }

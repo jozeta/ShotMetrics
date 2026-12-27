@@ -43,7 +43,7 @@ struct BeepFinder {
 
     /// The most likely first. Of signals that are about equally clear, the earliest one started the run. A later one
     /// is the par time, or the next shooter's start.
-    private static func ranked(_ candidates: [BeepCandidate]) -> [BeepCandidate] {
+    static func ranked(_ candidates: [BeepCandidate]) -> [BeepCandidate] {
         var ranked = candidates.sorted { $0.confidence > $1.confidence }
         guard let clearest = ranked.first?.confidence else { return [] }
         let start = ranked.indices
