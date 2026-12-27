@@ -15,6 +15,9 @@ All notable changes to ShotMetrics are listed here, newest first.
 - Added ShotMetrics to the share menu, so that a video can be sent to it from Photos.
 - Added a screen with the times and splits of a run. Tap a shot to see it in the video, delete wrong ones, and
   add uncertain sounds that were shots.
+- Added an editor: a waveform you can zoom, markers you can drag or nudge by milliseconds, looping, slow playback, trimming,
+  and undo for every change.
+- Added scoring of each shot, with points, hit factor, power factor, penalties and official time.
 - Added `shotmetrics-report`, which measures how accurate detection is.
 - Removed the MIT license: ShotMetrics will be a paid app, all rights reserved.
 

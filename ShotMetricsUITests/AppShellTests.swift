@@ -52,16 +52,80 @@ final class AppShellTests: XCTestCase {
         XCTAssertTrue(app.buttons["import"].waitForExistence(timeout: 10))
         app.cells.firstMatch.tap()
         XCTAssertTrue(app.buttons["Shot 1, 1.50 seconds, split 1.50"].waitForExistence(timeout: 20))
-        XCTAssertTrue(app.buttons["Shot 4, 2.85 seconds, split 0.25"].exists)
         attachScreenshot(named: "results")
+        scroll(app, to: app.buttons["Shot 4, 2.85 seconds, split 0.25"])
 
-        app.buttons["Shot 2, 1.75 seconds, split 0.25"].swipeLeft()
+        app.buttons["Shot 3, 2.60 seconds, split 0.85"].swipeLeft()
         app.buttons["Delete"].tap()
-        XCTAssertTrue(app.buttons["Shot 2, 2.60 seconds, split 1.10"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Shot 3, 2.85 seconds, split 1.10"].waitForExistence(timeout: 5))
+    }
 
+    private func openSample(language: String = "en") -> XCUIApplication {
+        let repository = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+        let sample = repository.appending(path: "Fixtures/Synthetic/sample.mov").path
+        let app = launch(language: language, with: ["--sample-video", sample])
+        XCTAssertTrue(app.cells.firstMatch.waitForExistence(timeout: 10))
+        app.cells.firstMatch.tap()
+        XCTAssertTrue(app.otherElements["timeline"].waitForExistence(timeout: 20))
+        return app
+    }
+
+    func testMovesAMarkerAndSeesTheTimeChange() {
+        let app = openSample()
+        app.buttons["Shot 2, 1.75 seconds, split 0.25"].tap()
+        app.buttons["10 milliseconds later"].tap()
+        XCTAssertTrue(app.buttons["Shot 2, 1.76 seconds, split 0.26"].waitForExistence(timeout: 5))
+        attachScreenshot(named: "editor")
+        app.buttons["Undo"].tap()
+        XCTAssertTrue(app.buttons["Shot 2, 1.75 seconds, split 0.25"].waitForExistence(timeout: 5))
+
+        // The selected marker is in the middle. Dragging its flag moves it, and the other times stay.
+        let timeline = app.otherElements["timeline"]
+        let flag = timeline.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0)).withOffset(CGVector(dx: 0, dy: 20))
+        flag.press(forDuration: 0.1, thenDragTo: flag.withOffset(CGVector(dx: 25, dy: 0)))
+        let old = app.buttons["Shot 2, 1.75 seconds, split 0.25"]
+        XCTAssertTrue(old.waitForNonExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Shot 1, 1.50 seconds, split 1.50"].exists)
+        app.buttons["Undo"].tap()
+        XCTAssertTrue(old.waitForExistence(timeout: 5))
+    }
+
+    /// The list only makes the rows that are on screen.
+    private func scroll(_ app: XCUIApplication, to element: XCUIElement) {
+        for _ in 0..<6 where !(element.exists && element.isHittable) {
+            let list = app.collectionViews["shot-list"]
+            list.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7))
+                .press(forDuration: 0.05, thenDragTo: list.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2)))
+        }
+        XCTAssertTrue(element.isHittable)
+    }
+
+    func testScoresARunAndOpensTheDetails() {
+        let app = openSample()
+        app.buttons["Shot 1, 1.50 seconds, split 1.50"].tap()
+        for score in ["alpha", "charlie", "alpha", "alpha"] { app.buttons["score-\(score)"].tap() }
+        attachScreenshot(named: "scored")
+        // 5 + 3 + 5 + 5 points in 2.85 s, as Minor.
+        let score = app.buttons["score-details"]
+        let done = expectation(for: NSPredicate(format: "label CONTAINS '18 points' AND label CONTAINS '6.3158'"), evaluatedWith: score)
+        scroll(app, to: score)
+        wait(for: [done], timeout: 5)
+        score.tap()
+        XCTAssertTrue(app.buttons["Major"].waitForExistence(timeout: 5))
+        attachScreenshot(named: "details")
+        app.buttons["Major"].tap()
+        app.buttons["Done"].tap()
+        let major = expectation(for: NSPredicate(format: "label CONTAINS '19 points'"), evaluatedWith: score)
+        wait(for: [major], timeout: 5)
+    }
+
+    func testTheEditorFitsSideways() {
+        let app = openSample(language: "sv")
         XCUIDevice.shared.orientation = .landscapeLeft
-        XCTAssertTrue(app.buttons["Shot 1, 1.50 seconds, split 1.50"].waitForExistence(timeout: 5))
-        attachScreenshot(named: "results-landscape")
+        XCTAssertTrue(app.buttons["Lägg till skott här"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Spela"].isHittable)
+        XCTAssertTrue(app.buttons["Ångra"].exists)
+        attachScreenshot(named: "editor-landscape")
     }
 
     func testFilmsARunAndShowsItsTimes() {
@@ -79,7 +143,8 @@ final class AppShellTests: XCTestCase {
         wait(for: [counted], timeout: 10)
         attachScreenshot(named: "recording")
         app.buttons["record"].tap()
-        XCTAssertTrue(app.buttons["Shot 4, 2.85 seconds, split 0.25"].waitForExistence(timeout: 15))
+        XCTAssertTrue(app.buttons["Shot 1, 1.50 seconds, split 1.50"].waitForExistence(timeout: 15))
+        scroll(app, to: app.buttons["Shot 4, 2.85 seconds, split 0.25"])
     }
 
     private func attachScreenshot(named name: String) {

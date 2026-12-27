@@ -9,7 +9,7 @@ you share the video with your friends from Photos or Messages.
 It's for IPSC shooters who want to see what they did during each split, without matching a shot timer's list to
 the footage by hand.
 
-**Version:** 0.1.0 · **Status:** early development. It records and imports videos and lists the times, but it can't draw on the video yet. Recording has not been tried on a real iPhone. Started 2026-12-27.
+**Version:** 0.1.0 · **Status:** early development. It records and imports videos, and you can correct and score the shots, but it can't draw on the video yet. Recording has not been tried on a real iPhone. Started 2026-12-27.
 
 ## What's new
 
@@ -23,17 +23,16 @@ the footage by hand.
   <tr>
     <td align="center"><img src="docs/screenshots/library.png" alt="Empty library" width="260"><br>The library before the first session</td>
     <td align="center"><img src="docs/screenshots/about.png" alt="About page" width="260"><br>About: the version and how to read the times</td>
-    <td align="center"><img src="docs/screenshots/results.png" alt="Times and splits of a run" width="260"><br>A run's times, with splits on the right (test video)</td>
+    <td align="center"><img src="docs/screenshots/editor.png" alt="Editing the markers of a run" width="260"><br>The editor: move shots on the waveform and score them (test video)</td>
   </tr>
   <tr>
     <td align="center"><img src="docs/screenshots/recording.png" alt="Recording a run" width="260"><br>While filming: clock, shot count and last split (simulator, which has no camera picture)</td>
+    <td align="center"><img src="docs/screenshots/details.png" alt="Score details" width="260"><br>Division, power factor, penalties and official time</td>
   </tr>
 </table>
 
 ## Planned features
 
-- **Edit** markers on a zoomable waveform, with undo
-- **Score** each shot, with hit factor and power factor
 - **Design the overlay** from templates or from scratch
 - **Export** for Photos, Messages, Instagram, TikTok and YouTube
 - **Library** of saved sessions, with trends over time
@@ -99,6 +98,27 @@ app, or the phone gets full or too hot, the recording ends and what was filmed i
 3. Swipe left on a sound that wasn't a shot to delete it. Under **Uncertain**, add the sounds that were shots.
    Sounds less than 0.13 s after a shot always end up there.
 4. If the wrong tone was used as the start, choose **Use another beep**.
+
+**Correct a time**
+
+1. Tap a shot in the list or its flag on the waveform. Pinch the waveform to zoom, and drag it to move through the video.
+2. Drag the flag, or use **−10, −1, +1 and +10**, which move it by milliseconds. A dragged flag snaps to the start of the
+   nearest sound. Turn that off with **Snap to sounds** in the **⋯** menu.
+3. To add a shot, put the place under the white line and tap **Add shot here**.
+4. The arrows at the top undo and redo every change until you leave the screen.
+
+Listen closely with the speed menu (0.25× and 0.5×) and the loop button, which repeats the second around the marker.
+
+**Score a run**
+
+1. Tap the first shot, then A, C, D, Steel, M (miss), NS (no-shoot) or Extra. The next shot is selected by itself. Extra
+   is a make-up shot, worth nothing. Tap the same score again to remove it.
+2. Tap **Score** in the list to set division, power factor, penalties and official time.
+
+Points and hit factor are shown when every shot has a score.
+
+**Trim the video**: put the place under the white line and choose **Start the video here** or **End the video here** in
+the **⋯** menu. The original is kept whole.
 
 **Measure how accurate detection is** on your own recordings: see [Fixtures/Range/README.md](Fixtures/Range/README.md).
 

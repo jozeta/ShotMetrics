@@ -1,0 +1,114 @@
+import AVFoundation
+import Observation
+import SwiftUI
+
+/// Plays the video and tells the timeline where it is.
+@MainActor
+@Observable
+final class Playback {
+    static let speeds: [Float] = [0.25, 0.5, 1]
+
+    /// Seconds into the video. Follows a seek at once, before the picture has caught up.
+    private(set) var seconds = 0.0
+    private(set) var isPlaying = false
+    var speed: Float = 1 {
+        didSet { if isPlaying { player.rate = speed } }
+    }
+    /// Plays this part again and again.
+    var loop: ClosedRange<Double>?
+    /// Playing stays inside this part.
+    var trim: ClosedRange<Double>?
+
+    let player = AVPlayer()
+    private var observer: Any?
+    private var isSeeking = false
+    private var target = 0.0
+
+    func open(_ video: URL) {
+        player.replaceCurrentItem(with: AVPlayerItem(url: video))
+        player.actionAtItemEnd = .pause
+        // Often enough for the waveform to move smoothly.
+        observer = observer ?? player.addPeriodicTimeObserver(
+            forInterval: CMTime(value: 1, timescale: 60), queue: .main
+        ) { [weak self] time in
+            MainActor.assumeIsolated { self?.moved(to: time.seconds) }
+        }
+    }
+
+    func close() {
+        pause()
+        if let observer { player.removeTimeObserver(observer) }
+        observer = nil
+    }
+
+    func toggle() {
+        if isPlaying { pause() } else { play() }
+    }
+
+    func play() {
+        // Heard also when the phone is set to silent, since the sound is the point.
+        try? AVAudioSession.sharedInstance().setCategory(.playback)
+        let part = loop ?? trim
+        let end = min(part?.upperBound ?? .infinity, player.currentItem?.duration.seconds ?? .infinity)
+        if seconds >= end - 0.05 || seconds < (part?.lowerBound ?? 0) { seek(to: part?.lowerBound ?? 0) }
+        isPlaying = true
+        player.rate = speed
+    }
+
+    func pause() {
+        isPlaying = false
+        player.pause()
+    }
+
+    func seek(to newTime: Double) {
+        guard newTime.isFinite else { return }
+        target = max(0, newTime)
+        seconds = target
+        // While scrubbing, only the latest place matters. The others are skipped.
+        if !isSeeking { seekToTarget() }
+    }
+
+    private func seekToTarget() {
+        isSeeking = true
+        let aim = target
+        let time = CMTime(seconds: aim, preferredTimescale: 48_000)
+        player.seek(to: time, toleranceBefore: .zero, toleranceAfter: .zero) { [weak self] _ in
+            Task { @MainActor in
+                guard let self else { return }
+                if self.target == aim { self.isSeeking = false } else { self.seekToTarget() }
+            }
+        }
+    }
+
+    private func moved(to time: Double) {
+        guard isPlaying, !isSeeking, time.isFinite else { return }
+        seconds = time
+        if let loop {
+            if time >= loop.upperBound { seek(to: loop.lowerBound) }
+        } else if let trim, time >= trim.upperBound {
+            pause()
+        } else if player.timeControlStatus == .paused {
+            // The end of the video.
+            isPlaying = false
+        }
+    }
+}
+
+/// The picture only. The controls are the editor's own.
+struct PlayerPicture: UIViewRepresentable {
+    let player: AVPlayer
+
+    final class PictureView: UIView {
+        override static var layerClass: AnyClass { AVPlayerLayer.self }
+        var playerLayer: AVPlayerLayer? { layer as? AVPlayerLayer }
+    }
+
+    func makeUIView(context: Context) -> PictureView {
+        let view = PictureView()
+        view.backgroundColor = .black
+        view.playerLayer?.player = player
+        return view
+    }
+
+    func updateUIView(_ view: PictureView, context: Context) {}
+}

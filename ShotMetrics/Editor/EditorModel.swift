@@ -66,7 +66,6 @@ final class EditorModel {
             analysis = measurements.analysis
             peaks = measurements.peaks
             duration = length.isFinite ? length : 0
-            self.video = video
             show(Version(document: loaded, division: session.division))
             if isFirstTime {
                 detect()
@@ -74,6 +73,7 @@ final class EditorModel {
             }
             // Finding the shots isn't something the user did, so it can't be undone.
             history = EditHistory(currentVersion)
+            self.video = video
             state = .ready
         } catch is CancellationError {
             // The screen was closed. The next visit starts over.

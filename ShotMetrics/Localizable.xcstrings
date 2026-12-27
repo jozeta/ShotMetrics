@@ -1,6 +1,56 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "%lld milliseconds earlier": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld millisekunder tidigare"
+          }
+        }
+      }
+    },
+    "%lld milliseconds later": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld millisekunder senare"
+          }
+        }
+      }
+    },
+    "%lld points": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld poäng"
+          }
+        }
+      }
+    },
+    "A": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A"
+          }
+        }
+      }
+    },
+    "A hit": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A-träff"
+          }
+        }
+      }
+    },
     "About": {
       "localizations": {
         "sv": {
@@ -31,12 +81,62 @@
         }
       }
     },
+    "Add shot here": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lägg till skott här"
+          }
+        }
+      }
+    },
     "Allow the camera in Settings to film your runs.": {
       "localizations": {
         "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "Tillåt kameran i Inställningar för att filma."
+          }
+        }
+      }
+    },
+    "Below the limit for Minor in this division. Scored as Minor here.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Under gränsen för Minor i divisionen. Räknas som Minor här."
+          }
+        }
+      }
+    },
+    "Bullet weight (grains)": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kulvikt (grains)"
+          }
+        }
+      }
+    },
+    "C": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "C"
+          }
+        }
+      }
+    },
+    "C hit": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "C-träff"
           }
         }
       }
@@ -61,6 +161,16 @@
         }
       }
     },
+    "Choose a division to rate the power factor.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Välj en division för att bedöma power factor."
+          }
+        }
+      }
+    },
     "Close": {
       "localizations": {
         "sv": {
@@ -77,6 +187,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Stäng andra appar som använder kameran och försök igen."
+          }
+        }
+      }
+    },
+    "Count as a shot": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Räkna som skott"
+          }
+        }
+      }
+    },
+    "D": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "D"
+          }
+        }
+      }
+    },
+    "D hit": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "D-träff"
           }
         }
       }
@@ -101,6 +241,16 @@
         }
       }
     },
+    "Division": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Division"
+          }
+        }
+      }
+    },
     "Done": {
       "localizations": {
         "sv": {
@@ -111,12 +261,82 @@
         }
       }
     },
+    "Each one costs 10 points.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Varje kostar 10 poäng."
+          }
+        }
+      }
+    },
     "Echo filter": {
       "localizations": {
         "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "Ekofilter"
+          }
+        }
+      }
+    },
+    "End the video here": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avsluta videon här"
+          }
+        }
+      }
+    },
+    "Enter a time in seconds, with at most two decimals.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ange en tid i sekunder med högst två decimaler."
+          }
+        }
+      }
+    },
+    "Enter the bullet weight and the velocity.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ange kulvikt och hastighet."
+          }
+        }
+      }
+    },
+    "Extra": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Extra"
+          }
+        }
+      }
+    },
+    "Extra no-shoot hits": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Extra no-shoot-träffar"
+          }
+        }
+      }
+    },
+    "Extra shot, no points": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Extra skott, inga poäng"
           }
         }
       }
@@ -211,6 +431,16 @@
         }
       }
     },
+    "Leave empty to use the last shot.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lämna tomt för att använda sista skottet."
+          }
+        }
+      }
+    },
     "Lens": {
       "localizations": {
         "sv": {
@@ -237,6 +467,116 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lås fokus och exponering"
+          }
+        }
+      }
+    },
+    "Loop around the marker": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Upprepa runt markören"
+          }
+        }
+      }
+    },
+    "M": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "M"
+          }
+        }
+      }
+    },
+    "Major": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Major"
+          }
+        }
+      }
+    },
+    "Major isn't possible in this division. Scored as Minor.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Major går inte i den här divisionen. Räknas som Minor."
+          }
+        }
+      }
+    },
+    "Measured": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uppmätt"
+          }
+        }
+      }
+    },
+    "Minor": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minor"
+          }
+        }
+      }
+    },
+    "Miss": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Miss"
+          }
+        }
+      }
+    },
+    "Misses without a shot": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Missar utan skott"
+          }
+        }
+      }
+    },
+    "More": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mer"
+          }
+        }
+      }
+    },
+    "NS": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NS"
+          }
+        }
+      }
+    },
+    "Next marker": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nästa markör"
           }
         }
       }
@@ -271,6 +611,36 @@
         }
       }
     },
+    "No-shoot": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No-shoot"
+          }
+        }
+      }
+    },
+    "None": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingen"
+          }
+        }
+      }
+    },
+    "Not set": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ej angivet"
+          }
+        }
+      }
+    },
     "Nothing has been deleted. Free up some storage if the phone is full, then try again.": {
       "localizations": {
         "sv": {
@@ -301,6 +671,16 @@
         }
       }
     },
+    "Official time": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Officiell tid"
+          }
+        }
+      }
+    },
     "Open Settings": {
       "localizations": {
         "sv": {
@@ -311,12 +691,112 @@
         }
       }
     },
+    "Opens division, power factor, penalties and official time": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öppnar division, power factor, straff och officiell tid"
+          }
+        }
+      }
+    },
+    "Pause": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pausa"
+          }
+        }
+      }
+    },
+    "Penalties": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Straff"
+          }
+        }
+      }
+    },
+    "Play": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spela"
+          }
+        }
+      }
+    },
+    "Playhead": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spelhuvud"
+          }
+        }
+      }
+    },
     "Possible shot": {
       "localizations": {
         "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "Möjligt skott"
+          }
+        }
+      }
+    },
+    "Possible shot marker": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Markör för möjligt skott"
+          }
+        }
+      }
+    },
+    "Power": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Power"
+          }
+        }
+      }
+    },
+    "Power factor": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Power factor"
+          }
+        }
+      }
+    },
+    "Previous marker": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Föregående markör"
+          }
+        }
+      }
+    },
+    "Procedurals": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Procedurfel"
           }
         }
       }
@@ -351,6 +831,16 @@
         }
       }
     },
+    "Redo": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gör om"
+          }
+        }
+      }
+    },
     "Resolution": {
       "localizations": {
         "sv": {
@@ -371,12 +861,72 @@
         }
       }
     },
+    "Rounds in the cylinder": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Patroner i trumman"
+          }
+        }
+      }
+    },
+    "Score": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poäng"
+          }
+        }
+      }
+    },
+    "Score details": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poängdetaljer"
+          }
+        }
+      }
+    },
+    "Scored as Major.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Räknas som Major."
+          }
+        }
+      }
+    },
+    "Scored as Minor.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Räknas som Minor."
+          }
+        }
+      }
+    },
     "Sensitivity": {
       "localizations": {
         "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "Känslighet"
+          }
+        }
+      }
+    },
+    "Set beep here": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sätt startsignal här"
           }
         }
       }
@@ -391,12 +941,32 @@
         }
       }
     },
+    "Shot %lld marker": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Markör för skott %lld"
+          }
+        }
+      }
+    },
     "Shot %lld, %@ seconds, split %@": {
       "localizations": {
         "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "Skott %1$lld, %2$@ sekunder, split %3$@"
+          }
+        }
+      }
+    },
+    "Shot without a time marker": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Markör för skott utan tid"
           }
         }
       }
@@ -421,6 +991,16 @@
         }
       }
     },
+    "Shots without a score: %lld": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skott utan poäng: %lld"
+          }
+        }
+      }
+    },
     "Shots without a time: %lld": {
       "localizations": {
         "sv": {
@@ -441,12 +1021,32 @@
         }
       }
     },
+    "Show the whole video": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visa hela videon"
+          }
+        }
+      }
+    },
     "Shown by where they are in the video.": {
       "localizations": {
         "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "Visas efter var i videon de finns."
+          }
+        }
+      }
+    },
+    "Snap to sounds": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fäst vid ljud"
           }
         }
       }
@@ -471,6 +1071,16 @@
         }
       }
     },
+    "Speed": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hastighet"
+          }
+        }
+      }
+    },
     "Split: %@": {
       "localizations": {
         "sv": {
@@ -491,12 +1101,52 @@
         }
       }
     },
+    "Start beep marker": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Markör för startsignal"
+          }
+        }
+      }
+    },
     "Start recording": {
       "localizations": {
         "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "Starta inspelningen"
+          }
+        }
+      }
+    },
+    "Start the video here": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Börja videon här"
+          }
+        }
+      }
+    },
+    "Steel": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stål"
+          }
+        }
+      }
+    },
+    "Steel hit": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stålträff"
           }
         }
       }
@@ -801,12 +1451,12 @@
         }
       }
     },
-    "Times are counted from the beep, so none can be shown without it.": {
+    "Times are counted from the beep. Move the start signal under the white line and tap Set beep here.": {
       "localizations": {
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tiderna räknas från startsignalen, så inga kan visas utan den."
+            "value": "Tiderna räknas från startsignalen. Flytta signalen under den vita linjen och tryck på Sätt startsignal här."
           }
         }
       }
@@ -821,12 +1471,12 @@
         }
       }
     },
-    "Total time": {
+    "Total: %@": {
       "localizations": {
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Total tid"
+            "value": "Totalt: %@"
           }
         }
       }
@@ -861,6 +1511,26 @@
         }
       }
     },
+    "Undo": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ångra"
+          }
+        }
+      }
+    },
+    "Unit": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enhet"
+          }
+        }
+      }
+    },
     "Unlock focus and exposure": {
       "localizations": {
         "sv": {
@@ -881,12 +1551,32 @@
         }
       }
     },
+    "Velocity": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hastighet på kulan"
+          }
+        }
+      }
+    },
     "Version": {
       "localizations": {
         "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "Version"
+          }
+        }
+      }
+    },
+    "Video": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video"
           }
         }
       }

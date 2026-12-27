@@ -12,7 +12,7 @@ see the split times directly in the video and share it with friends from Photos 
 - `docs/PLAN.md`: phases, tasks, verified facts and architecture decisions. Tick tasks off as they are done.
 
 **Status:** phase 1 (foundation) is done. Phase 2 (detection) is done and accepted by Johan. Phase 3
-(recording) is in progress. Don't start a phase without Johan's go-ahead, and stop at the end of
+(recording) is built and waits for checks on an iPhone. Phase 4 (editor) is in progress. Don't start a phase without Johan's go-ahead, and stop at the end of
 each one.
 
 ## Core rules (don't break these)
@@ -46,10 +46,10 @@ Config/                 also the share extension's Info.plist and the app group 
 Config/Shared.xcconfig  build settings; Config/Local.xcconfig (not committed) holds the signing team
 Design/AppIcon.svg      icon source; the 1024 px PNG in Assets.xcassets is made from it
 ShotMetricsShare/       share extension: leaves a copy in the app group's inbox, which the app imports
-ShotMetrics/            app: App, Library, Recording, Import, Results, About, Design (colours), Storage (SwiftData),
+ShotMetrics/            app: App, Library, Recording, Import, Editor, About, Design (colours), Storage (SwiftData),
                         Developer (test recorder, debug builds only)
 ShotMetricsCore/        local package, no UI imports; builds for iOS 18 and macOS 15
-  Sources/ShotMetricsCore/      Timing, Markers, Detection, Recording, Scoring, Sessions, Purchase
+  Sources/ShotMetricsCore/      Timing, Markers, Detection, Editing, Recording, Scoring, Sessions, Purchase
   Sources/ShotMetricsMedia/     reads sound from files, checks imports, caches the analysis
   Sources/SyntheticAudio/       made-up runs and movies with known times, for tests only
   Sources/shotmetrics-report/   detection report for synthetic and range recordings

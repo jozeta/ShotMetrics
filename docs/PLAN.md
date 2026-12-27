@@ -224,18 +224,29 @@ call, force-quitting while recording, and sound and picture in sync.
 
 ## Phase 4: Editor
 
-- [ ] 4.1 Waveform peaks at several zoom levels, cached
-- [ ] 4.2 Timeline drawing, pinch zoom, scrolling, playhead synced with the player
-- [ ] 4.3 Beep and shot markers, uncertain ones shown differently in shape as well as colour
-- [ ] 4.4 Drag with magnifier and snapping; add, delete, nudge 1 and 10 ms
-- [ ] 4.5 Previous and next shot, loop, 0.25x and 0.5x, trim
-- [ ] 4.6 Undo and redo for every edit
-- [ ] 4.7 Shot list linked to the timeline
-- [ ] 4.8 Quick scoring with automatic step to the next shot, penalties, official time, power factor
-- [ ] 4.9 Placing a missing beep, choosing another beep, re-running detection without losing edits
-- [ ] 4.10 VoiceOver actions for markers, landscape layout
+- [x] 4.1 Waveform peaks at several zoom levels, cached
+- [x] 4.2 Timeline drawing, pinch zoom, scrolling, playhead synced with the player
+- [x] 4.3 Beep and shot markers, uncertain ones shown differently in shape as well as colour
+- [x] 4.4 Drag with magnifier and snapping; add, delete, nudge 1 and 10 ms
+- [x] 4.5 Previous and next shot, loop, 0.25x and 0.5x, trim
+- [x] 4.6 Undo and redo for every edit
+- [x] 4.7 Shot list linked to the timeline
+- [x] 4.8 Quick scoring with automatic step to the next shot, penalties, official time, power factor
+- [x] 4.9 Placing a missing beep, choosing another beep, re-running detection without losing edits
+- [x] 4.10 VoiceOver actions for markers, landscape layout
 
 **Done when:** a UI test imports a sample, moves a marker and sees the time change.
+
+**Decisions**
+
+- The playhead stays in the middle of the waveform, which moves under it. A new shot lands under the white line.
+- Undo keeps whole versions of the session (up to 200 steps, until the screen is closed), so nothing can be forgotten.
+- The beep can be moved but not deleted, because every time depends on it.
+- A dragged marker snaps to the start of a sound within 10 points, at most 50 ms. This can be turned off.
+- The waveform is kept in four-fold levels, one byte per value, with 16 samples per value at the finest.
+
+**To check on an iPhone:** pinch zoom, dragging markers with a finger, smooth scrolling in a long recording, sound at
+0.25x and 0.5x, looping, and VoiceOver. The simulator tests cover dragging and the buttons, but not these.
 
 ## Phase 5: Overlay and export
 
