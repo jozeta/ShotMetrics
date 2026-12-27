@@ -2,34 +2,51 @@ import Foundation
 
 /// The shots of a run as a table for a spreadsheet.
 public enum ShotTable {
-    /// Always with a decimal point and commas between the cells, so that any program can read it.
+    /// Written the way the spreadsheet on the same phone or computer expects: semicolons between the cells where
+    /// numbers have a decimal comma, and commas where they have a decimal point.
     public static func csv(for run: OverlayRun) -> String {
+        let decimal = run.decimalSeparator
+        let delimiter = decimal == "," ? ";" : ","
         let header = ["Shooter", "Stage or drill", "Date", "Division", "Shot", "Time", "Split", "Score"].map(cell)
         let rows = run.shots.map { shot in
             [cell(run.names.shooter), cell(run.names.drill), cell(run.names.date), cell(run.division?.rawValue ?? ""),
-             "\(shot.number)", shot.time.text(), shot.split.text(), cell(shot.score?.table ?? "")]
+             "\(shot.number)", shot.time.text(decimalSeparator: decimal), shot.split.text(decimalSeparator: decimal),
+             cell(shot.score?.table ?? "")]
         }
-        return ([header] + rows).map { $0.joined(separator: ",") + "\r\n" }.joined()
+        // The mark at the start tells Excel that the text is UTF-8. Without it, å, ä and ö come out wrong.
+        return "\u{FEFF}" + ([header] + rows).map { $0.joined(separator: delimiter) + "\r\n" }.joined()
     }
 
-    /// Text that is safe to open in a spreadsheet. Always in quotes, so that nothing in it can end the cell.
+    /// Text that is safe to open in a spreadsheet: in quotes, and with an apostrophe before every sign that would
+    /// start a formula, also after a delimiter, in case the spreadsheet splits the text there.
     ///
     /// Works on Unicode scalars. A sign and a combining mark after it are one `Character`, which would hide the sign.
     static func cell(_ text: String) -> String {
-        // Some programs skip what can't be seen before they look for a formula.
-        let first = text.unicodeScalars.first { scalar in
-            let properties = scalar.properties
-            return !properties.isWhitespace && properties.generalCategory != .control && properties.generalCategory != .format
-        }
-        var cell = String.UnicodeScalarView()
-        cell.append("\"")
-        if let first, ["=", "+", "-", "@"].contains(first) { cell.append("'") }
+        var cell = String.UnicodeScalarView("\"".unicodeScalars)
+        var isAtStart = true
         for scalar in text.unicodeScalars {
+            if isDelimiter(scalar) {
+                isAtStart = true
+            } else if !isSkipped(scalar) {
+                if isAtStart, ["=", "+", "-", "@"].contains(scalar) { cell.append("'") }
+                isAtStart = false
+            }
             if scalar == "\"" { cell.append(scalar) }
             cell.append(scalar)
         }
         cell.append("\"")
         return String(cell)
+    }
+
+    /// What some spreadsheet could split a text on. Asked first, because tabs and line breaks are also white space.
+    private static func isDelimiter(_ scalar: Unicode.Scalar) -> Bool {
+        [";", ",", "\t"].contains(scalar) || CharacterSet.newlines.contains(scalar)
+    }
+
+    /// Some programs skip what can't be seen before they look for a formula, and quotes when they split a text.
+    private static func isSkipped(_ scalar: Unicode.Scalar) -> Bool {
+        let properties = scalar.properties
+        return scalar == "\"" || properties.isWhitespace || [.control, .format].contains(properties.generalCategory)
     }
 }
 

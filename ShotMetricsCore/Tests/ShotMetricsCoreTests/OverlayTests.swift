@@ -3,7 +3,9 @@ import Testing
 @testable import ShotMetricsCore
 
 /// A beep at 1 s and shots 1.50, 1.75 and 11.20 s after it, scored A, C and unscored.
-private func makeRun(scores: [ShotScore?] = [.alpha, .charlie, nil], beep: Bool = true) -> OverlayRun {
+private func makeRun(
+    scores: [ShotScore?] = [.alpha, .charlie, nil], beep: Bool = true, decimalSeparator: String = ","
+) -> OverlayRun {
     let timeline = AudioTimeline(sampleRate: 48_000, trackStartSeconds: 0)
     var document = SessionDocument()
     document.audio = timeline
@@ -16,7 +18,7 @@ private func makeRun(scores: [ShotScore?] = [.alpha, .charlie, nil], beep: Bool 
     document.markers = track
     return OverlayRun(
         document: document, names: .init(shooter: "Kim", drill: "El Presidente", date: "2026-12-27"),
-        division: .production, decimalSeparator: ","
+        division: .production, decimalSeparator: decimalSeparator
     )
 }
 
@@ -276,10 +278,17 @@ struct FrameLayoutTests {
 }
 
 struct ShotTableTests {
-    @Test func listsEveryShot() {
-        let csv = ShotTable.csv(for: makeRun())
-        #expect(csv == """
-        "Shooter","Stage or drill","Date","Division","Shot","Time","Split","Score"\r
+    /// Spreadsheets in countries with a decimal comma expect semicolons between the cells.
+    @Test func followsTheDecimalSign() {
+        #expect(ShotTable.csv(for: makeRun(decimalSeparator: ",")) == """
+        \u{FEFF}"Shooter";"Stage or drill";"Date";"Division";"Shot";"Time";"Split";"Score"\r
+        "Kim";"El Presidente";"2026-12-27";"Production";1;1,50;1,50;"A"\r
+        "Kim";"El Presidente";"2026-12-27";"Production";2;1,75;0,25;"C"\r
+        "Kim";"El Presidente";"2026-12-27";"Production";3;11,20;9,45;""\r
+
+        """)
+        #expect(ShotTable.csv(for: makeRun(decimalSeparator: ".")) == """
+        \u{FEFF}"Shooter","Stage or drill","Date","Division","Shot","Time","Split","Score"\r
         "Kim","El Presidente","2026-12-27","Production",1,1.50,1.50,"A"\r
         "Kim","El Presidente","2026-12-27","Production",2,1.75,0.25,"C"\r
         "Kim","El Presidente","2026-12-27","Production",3,11.20,9.45,""\r
@@ -290,7 +299,7 @@ struct ShotTableTests {
     /// A spreadsheet runs a cell that starts like a formula.
     @Test(arguments: [
         ("=1+1", "\"'=1+1\""), ("+46", "\"'+46\""), ("-2", "\"'-2\""), ("@x", "\"'@x\""),
-        ("a,b", "\"a,b\""), ("a\"b", "\"a\"\"b\""), ("  =1", "\"'  =1\""), ("a\nb", "\"a\nb\""), ("Kim", "\"Kim\""), ("", "\"\"")
+        ("a,b", "\"a,b\""), ("a\"b", "\"a\"\"b\""), ("  =1", "\"  '=1\""), ("a\nb", "\"a\nb\""), ("Kim", "\"Kim\""), ("", "\"\"")
     ])
     func escapesWhatTheUserTyped(text: String, cell: String) {
         #expect(scalars(ShotTable.cell(text)) == scalars(cell))
@@ -308,7 +317,23 @@ struct ShotTableTests {
 
     @Test(arguments: ["\u{200B}", "\u{FEFF}", "\t", "\r\n", "\u{0}", "\u{A0}", "\u{202E}", " \u{200B}\t"])
     func invisibleCharactersHideNoFormula(prefix: String) {
-        #expect(scalars(ShotTable.cell(prefix + "=1")) == scalars("\"'" + prefix + "=1\""))
+        #expect(scalars(ShotTable.cell(prefix + "=1")) == scalars("\"" + prefix + "'=1\""))
+    }
+
+    /// A spreadsheet that splits on another sign than the file uses would start a new cell in the middle of a text.
+    @Test(arguments: [";", "\t", ",", "\r", "\n", "\r\n", "\u{2028}"], ["", " ", "\u{200B}", "\u{0}", " \u{FEFF}\t", "\"", "\u{301}"])
+    func aDelimiterStartsNoFormula(delimiter: String, between: String) {
+        // A combining mark is something to see, so what follows it doesn't start the cell.
+        let isStart = between != "\u{301}"
+        for sign in ["=", "+", "-", "@"] {
+            let safe = "\"x" + delimiter + between.replacing("\"", with: "\"\"") + (isStart ? "'" : "") + sign + "1+1;\""
+            #expect(scalars(ShotTable.cell("x" + delimiter + between + sign + "1+1;")) == scalars(safe))
+        }
+    }
+
+    @Test(arguments: ["A-B", "a+b", "x = 1", "kim@home", "5, 6 - 7", "Bay 3; 25 m"])
+    func ordinaryTextIsLeftAlone(text: String) {
+        #expect(ShotTable.cell(text) == "\"\(text)\"")
     }
 
     /// Compared piece by piece, because equal strings can be written with different pieces.

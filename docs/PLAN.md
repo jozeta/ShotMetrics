@@ -117,6 +117,13 @@ preview, export and thumbnails. Speed changes are a `TimeMap` between output and
 document per session. Video lives in `Application Support/Sessions/<id>/`, caches in `Caches/`. The schema is
 versioned from the start.
 
+**Shot table (CSV).** The format follows the phone's region: semicolons and a decimal comma where numbers are written
+that way, as in Sweden, otherwise commas and a decimal point. Excel splits a file on the list separator of its own
+region, so one fixed format would end up in a single column for some users. The price is that a file sent between
+such countries may need Excel's import. The file is UTF-8 with a byte order mark, which Excel needs for å, ä and ö.
+Text is always quoted, and a sign that could start a formula gets an apostrophe, also after a delimiter inside the
+text. Not yet opened in Excel.
+
 **File protection.** Files being recorded stay writable when the phone locks
 (`completeUntilFirstUserAuthentication`); finished files get stricter protection. **[device]**
 
