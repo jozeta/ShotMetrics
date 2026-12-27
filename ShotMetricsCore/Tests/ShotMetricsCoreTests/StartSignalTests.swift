@@ -4,9 +4,26 @@ import Testing
 @testable import ShotMetricsCore
 
 struct StartSignalTests {
-    @Test func isOffUntilItIsChosen() {
+    @Test func theAppIsTheTimerUntilTheUserChoosesTheirOwn() {
         let signal = StartSignal()
-        #expect(!signal.isOn && signal.delay.range == 2...5 && signal.parTenths == nil)
+        #expect(signal.isOn && signal.delayRange == 2...5 && signal.parTenths == nil && signal.stopSeconds == nil)
+    }
+
+    @Test func theDelayCanBeChosenFreely() {
+        var signal = StartSignal(delay: .custom)
+        signal.shortestDelay = 1.5
+        signal.longestDelay = 6
+        #expect(signal.delayRange == 1.5...6)
+        // One pushes the other, so that they never cross.
+        signal.shortestDelay = 8
+        #expect(signal.delayRange == 8...8)
+        signal.longestDelay = 3
+        #expect(signal.delayRange == 3...3)
+        signal.longestDelay = .nan
+        signal.shortestDelay = -5
+        #expect(signal.delayRange == 0.5...3)
+        signal.delay = .short
+        #expect(signal.delayRange == 1...3)
     }
 
     @Test func theParTimeIsKeptWithinWhatMakesSense() {
@@ -19,10 +36,12 @@ struct StartSignalTests {
     }
 
     @Test func survivesSavingAndUnknownValues() throws {
-        let signal = StartSignal(isOn: true, delay: .long, parTenths: 55)
+        var signal = StartSignal(isOn: false, delay: .custom, parTenths: 55, stopSeconds: 10)
+        signal.longestDelay = 9
         #expect(try JSONDecoder().decode(StartSignal.self, from: JSONEncoder().encode(signal)) == signal)
-        let odd = Data(#"{"isOn":true,"delay":"weekly","parTenths":-4}"#.utf8)
-        #expect(try JSONDecoder().decode(StartSignal.self, from: odd) == StartSignal(isOn: true, parTenths: 10))
+        let odd = Data(#"{"isOn":true,"delay":"weekly","parTenths":-4,"shortest":1e300,"stopSeconds":1}"#.utf8)
+        let kept = try JSONDecoder().decode(StartSignal.self, from: odd)
+        #expect(kept == StartSignal(isOn: true, parTenths: 10, stopSeconds: 3, shortest: 15, longest: 15))
         #expect(try JSONDecoder().decode(StartSignal.self, from: Data("{}".utf8)) == StartSignal())
     }
 }

@@ -222,6 +222,7 @@ final class AppShellTests: XCTestCase {
         XCTAssertTrue(app.buttons["record-run"].waitForExistence(timeout: 10))
         app.buttons["record-run"].tap()
         XCTAssertTrue(app.buttons["record"].waitForExistence(timeout: 10))
+        app.buttons["Own timer"].tap()
         attachScreenshot(named: "recorder")
         app.buttons["record"].tap()
         let numbers = app.descendants(matching: .any)["live-numbers"]
@@ -241,17 +242,15 @@ final class AppShellTests: XCTestCase {
         XCTAssertTrue(app.buttons["record-run"].waitForExistence(timeout: 10))
         app.buttons["record-run"].tap()
         XCTAssertTrue(app.buttons["signal-settings"].waitForExistence(timeout: 10))
-        XCTAssertEqual(app.buttons["signal-settings"].value as? String, "Off")
+        XCTAssertTrue(app.buttons["signal-settings"].label.contains("Beep after 2 to 5 s"))
+        attachScreenshot(named: "recorder-timer")
         app.buttons["signal-settings"].tap()
-        for name in ["start-signal", "par-time"] {
-            let row = app.switches[name].firstMatch
-            XCTAssertTrue(row.waitForExistence(timeout: 5))
-            row.switches.firstMatch.tap()
-            XCTAssertEqual(row.value as? String, "1")
-        }
+        XCTAssertTrue(app.switches["start-signal"].firstMatch.waitForExistence(timeout: 5))
+        XCTAssertEqual(app.switches["start-signal"].firstMatch.value as? String, "1")
+        app.switches["par-time"].firstMatch.switches.firstMatch.tap()
         attachScreenshot(named: "signal-settings")
         app.buttons["Done"].tap()
-        XCTAssertEqual(app.buttons["signal-settings"].value as? String, "On")
+        XCTAssertTrue(app.buttons["signal-settings"].label.contains("par 5 s"))
         app.buttons["record"].tap()
         let numbers = app.descendants(matching: .any)["live-numbers"]
         let warned = expectation(for: NSPredicate(format: "label CONTAINS 'the phone will beep'"), evaluatedWith: numbers)

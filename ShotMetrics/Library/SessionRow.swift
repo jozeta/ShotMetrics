@@ -30,11 +30,11 @@ struct SessionRow<Actions: View>: View {
         HStack(spacing: 12) {
             SessionThumbnail(id: session.id, folders: store.folders)
             VStack(alignment: .leading, spacing: 3) {
-                Text(verbatim: record.name ?? record.date.dayAndTime).font(.headline).lineLimit(1)
+                Text(verbatim: record.listName).font(.headline).lineLimit(1)
                 if let about = about(record) { Text(verbatim: about).lineLimit(1) }
                 SessionResult(result: record.result)
                 HStack(spacing: 10) {
-                    if record.name != nil { Text(verbatim: record.date.dayAndTime) }
+                    if record.name != nil || record.stage != nil { Text(verbatim: record.date.dayAndTime) }
                     if let bytes { Text(Int64(bytes), format: .byteCount(style: .file)) }
                 }
                 .font(.caption)
@@ -93,6 +93,15 @@ struct SessionResult: View {
         } else {
             Text("No times yet").foregroundStyle(.secondary)
         }
+    }
+}
+
+extension RunRecord {
+    /// The stage first, because that is what tells the runs of a match apart.
+    var listName: String {
+        guard let stage else { return name ?? date.dayAndTime }
+        let label = String(localized: "Stage \(stage)")
+        return name.map { "\(label): \($0)" } ?? label
     }
 }
 

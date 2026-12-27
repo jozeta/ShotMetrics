@@ -105,13 +105,15 @@ lens, resolution and frame rate are remembered:
 | Frames per second | 60 | 120 shows more in slow motion, 30 saves storage |
 | Grid | On | Lines that divide the picture in thirds |
 
-The loudspeaker button next to it sets the app's own start signal, for training without a shot timer. It is remembered too:
+Above the red button you choose who the timer is. With **App timer** the phone gives the start signal, and with **Own timer** the app
+listens for the beep of your shot timer. Tap the line below for the settings, which are remembered:
 
 | Setting | Default | What it does |
 |---|---|---|
-| Start signal | Off | The phone beeps when you have started filming, and the times are counted from that beep |
-| Delay | 2 to 5 seconds | A random time before the beep: none (half a second), 1 to 3, 2 to 5 or 4 to 8 seconds |
+| The app gives the start signal | On | The phone beeps when you have started filming, and the times are counted from that beep |
+| Delay | 2 to 5 seconds | A random time before the beep: none (half a second), 1 to 3, 2 to 5, 4 to 8 seconds, or your own shortest and longest between 0.5 and 15. The same for both gives a fixed delay |
 | Par time | Off | A different, swelling sound when the time is up, 1.0 to 60.0 seconds after the beep. Never counted as a shot |
+| Stop filming | By hand | Or 5 to 30 seconds after the last shot, for filming on your own |
 
 The signal is only as loud as the phone, so people with hearing protection may not hear it. It is a training aid and doesn't
 replace range commands. It needs the phone's own loudspeaker, so disconnect headphones.
@@ -170,12 +172,19 @@ Exports have at most 60 frames per second and standard colours, also when the re
 **Record a run**
 
 1. Tap **Record a run** and hold the phone level. The line in the middle gets thicker when it is.
-2. Tap the red button before the start beep. The clock starts at the beep, and the shots are counted as they are heard.
+2. Choose **App timer** and tap the red button. The phone beeps after a random delay. With **Own timer**, tap it before you start your
+   timer. The clock starts at the beep, and the time of the last shot, the splits and the number of shots are shown as they are heard.
    These numbers are provisional and are not part of the video.
 3. Tap the button again to stop. The recording is saved, and its times are shown.
 
 A recording can be up to 19 minutes and 30 seconds, the longest the app can analyse. If a call comes in, you leave the
 app, or the phone gets full or too hot, the recording ends and what was filmed is saved. If the app closes while filming, the recording is back in the library at the next start.
+
+**Group the stages of a match**
+
+1. In the library, tap **⋯** on a session, then **Add to a match** and **New match**. Name it, and add the other sessions with **+**.
+2. Each gets the next stage number, which you can change there or under **⋯**, **Stage**.
+3. Tap the name of the match in the library to fold it away or open it. **⋯** next to it changes or ungroups the match. The videos stay.
 
 **Send a video from Photos**
 

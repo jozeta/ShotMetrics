@@ -3,6 +3,12 @@ public struct LiveRun: Hashable, Sendable {
     public let beep: AudioPosition?
     public let shots: [AudioPosition]
 
+    /// From the beep to the last shot.
+    public var lastTime: DisplayTime? {
+        guard let beep, let last = shots.last else { return nil }
+        return DisplayTime(from: beep, to: last)
+    }
+
     /// Time between the two last shots, or from the beep to the first one.
     public var lastSplit: DisplayTime? {
         guard let beep, let last = shots.last else { return nil }

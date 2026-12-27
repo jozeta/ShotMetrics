@@ -65,6 +65,33 @@ final class LibraryTests: XCTestCase {
         XCTAssertTrue(text("Sessions: 1 of 4", in: app).waitForExistence(timeout: 5))
     }
 
+    func testGroupsStagesOfAMatch() {
+        let app = open(4)
+        app.buttons.matching(identifier: "session-actions").firstMatch.tap()
+        app.buttons["Add to a match"].tap()
+        app.buttons["New match…"].tap()
+        let name = app.textFields["match-name"]
+        XCTAssertTrue(name.waitForExistence(timeout: 5))
+        name.tap()
+        name.typeText("Spring Cup\n")
+        app.buttons.matching(identifier: "add-to-match").firstMatch.tap()
+        XCTAssertTrue(app.buttons.matching(identifier: "choose-stage").element(boundBy: 1).waitForExistence(timeout: 5))
+        keep(app, "match-edit")
+        app.buttons["save-match"].tap()
+
+        let match = app.buttons["match"]
+        XCTAssertTrue(match.waitForExistence(timeout: 5))
+        XCTAssertTrue(text("Stage 1: Bill drill", in: app).exists && text("Stage 2: El Presidente", in: app).exists)
+        keep(app, "library-match")
+        match.tap()
+        XCTAssertTrue(text("Stage 1: Bill drill", in: app).waitForNonExistence(timeout: 5))
+        keep(app, "library-match-collapsed")
+        // Everything that is found is shown, also in a collapsed match.
+        app.searchFields.firstMatch.tap()
+        app.searchFields.firstMatch.typeText("cup stage 2")
+        XCTAssertTrue(text("Stage 2: El Presidente", in: app).waitForExistence(timeout: 5))
+    }
+
     func testPlaysWithAndWithoutTheOverlay() {
         let app = open(1)
         choose("Play", in: app)

@@ -30,7 +30,8 @@ final class RecorderTests {
     }
 
     private func readyRecorder() async -> RecorderModel {
-        let recorder = RecorderModel(camera: camera, store: store, phone: phone, defaults: defaults)
+        let signal = SignalModel(player: SilentSignalPlayer(), defaults: defaults)
+        let recorder = RecorderModel(camera: camera, store: store, phone: phone, defaults: defaults, signal: signal)
         await recorder.prepare()
         return recorder
     }
@@ -149,7 +150,8 @@ final class RecorderTests {
     /// Closing the system's permission question makes the app active, which asks for the camera again.
     @Test func gettingReadyTwiceAtOnceSetsUpTheCameraOnce() async {
         camera.delay = .milliseconds(50)
-        let recorder = RecorderModel(camera: camera, store: store, phone: phone, defaults: defaults)
+        let signal = SignalModel(player: SilentSignalPlayer(), defaults: defaults)
+        let recorder = RecorderModel(camera: camera, store: store, phone: phone, defaults: defaults, signal: signal)
         async let first: Void = recorder.prepare()
         async let second: Void = recorder.prepare()
         _ = await (first, second)

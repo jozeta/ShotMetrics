@@ -11,16 +11,23 @@ struct SignalSettings: View {
             Form {
                 Group {
                     Section {
-                        Toggle("Start signal", isOn: $model.settings.isOn).accessibilityIdentifier("start-signal")
+                        Toggle("The app gives the start signal", isOn: $model.settings.isOn).accessibilityIdentifier("start-signal")
                         if model.settings.isOn {
                             Picker("Delay", selection: $model.settings.delay) {
                                 ForEach(StartSignal.Delay.allCases, id: \.self) { $0.title.tag($0) }
                             }
+                            if model.settings.delay == .custom { ownDelay }
                         }
                     } footer: {
-                        Text("The phone beeps after a random delay when you have started filming, and the times are counted from there.")
+                        Text("""
+                        The phone beeps after a random delay when you have started filming, and the times are counted from there. With the \
+                        same shortest and longest delay it isn't random.
+                        """)
                     }
-                    if model.settings.isOn { par }
+                    if model.settings.isOn {
+                        par
+                        automaticStop
+                    }
                     Section {
                         Label {
                             Text("The signal is only as loud as the phone. People with hearing protection may not hear it.")
@@ -35,11 +42,34 @@ struct SignalSettings: View {
             }
             .scrollContentBackground(.hidden)
             .background(Theme.background)
-            .navigationTitle("Start signal")
+            .navigationTitle("Timer")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
             }
+        }
+    }
+
+    @ViewBuilder private var ownDelay: some View {
+        Stepper(value: $model.settings.shortestDelay, in: StartSignal.delays, step: 0.5) {
+            LabeledContent("Shortest") { Text("\(model.settings.shortestDelay.formatted()) s").monospacedDigit() }
+        }
+        .accessibilityIdentifier("shortest-delay")
+        Stepper(value: $model.settings.longestDelay, in: StartSignal.delays, step: 0.5) {
+            LabeledContent("Longest") { Text("\(model.settings.longestDelay.formatted()) s").monospacedDigit() }
+        }
+        .accessibilityIdentifier("longest-delay")
+    }
+
+    private var automaticStop: some View {
+        Section {
+            Picker("Stop filming", selection: $model.settings.stopSeconds) {
+                Text("By hand").tag(Int?.none)
+                ForEach([5, 10, 15, 20, 30], id: \.self) { Text("\($0) s after the last shot").tag(Int?.some($0)) }
+            }
+            .accessibilityIdentifier("stop-filming")
+        } footer: {
+            Text("For filming on your own. Choose more than the longest time between two shots, such as a reload.")
         }
     }
 
@@ -73,6 +103,49 @@ struct SignalSettings: View {
     }
 }
 
+/// Who gives the start signal, right where the filming is started.
+struct TimerChoice: View {
+    @Bindable var signal: SignalModel
+    let showSettings: () -> Void
+
+    var body: some View {
+        VStack(spacing: 8) {
+            Picker("Timer", selection: $signal.settings.isOn) {
+                Text("App timer").tag(true)
+                Text("Own timer").tag(false)
+            }
+            .pickerStyle(.segmented)
+            .accessibilityIdentifier("timer-choice")
+            Button(action: showSettings) {
+                HStack {
+                    if signal.settings.isOn { summary } else { Text("The app listens for your timer") }
+                    Image(systemName: "slider.horizontal.3").foregroundStyle(Theme.accent)
+                }
+                .font(.subheadline.weight(.semibold))
+                .monospacedDigit()
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .contentShape(.rect)
+            }
+            .accessibilityIdentifier("signal-settings")
+            .accessibilityHint("Opens the settings of the timer")
+        }
+        .foregroundStyle(.white)
+        .padding(.horizontal, 12)
+        .padding(.top, 10)
+        .background(.black.opacity(0.6), in: .rect(cornerRadius: 20))
+        .frame(maxWidth: 420)
+        .environment(\.colorScheme, .dark)
+    }
+
+    private var summary: Text {
+        let range = signal.settings.delayRange
+        let from = range.lowerBound.formatted(), until = range.upperBound.formatted()
+        let beep = range.lowerBound == range.upperBound ? Text("Beep after \(from) s") : Text("Beep after \(from) to \(until) s")
+        guard let par = signal.settings.parSeconds else { return beep }
+        return Text("\(beep), par \(par.formatted()) s")
+    }
+}
+
 /// On top of the picture while filming.
 struct SignalStatus: View {
     let state: SignalModel.State
@@ -102,6 +175,7 @@ struct SignalStatus: View {
 
 extension StartSignal.Delay {
     fileprivate var title: Text {
-        self == .none ? Text("None") : Text("\(Int(range.lowerBound)) to \(Int(range.upperBound)) seconds")
+        guard let range else { return Text("Own choice") }
+        return self == .none ? Text("None") : Text("\(Int(range.lowerBound)) to \(Int(range.upperBound)) seconds")
     }
 }

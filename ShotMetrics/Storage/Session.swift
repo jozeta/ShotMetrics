@@ -5,7 +5,7 @@ import SwiftData
 typealias Session = SessionSchemaV3.Session
 
 /// The database format. The second one added a name of the user's own, and what each run came to, so that the library can
-/// show, sort and draw hundreds of runs without reading their documents. The third one added places, hits and comparisons.
+/// show, sort and draw hundreds of runs without reading their documents. The third one added places, hits and matches.
 ///
 /// New fields with a standard value are added to an older library by the system. There is no copy of the earlier formats here,
 /// because SwiftData then mixes up the two classes and crashes. A change that needs more than new fields needs a migration
@@ -30,6 +30,11 @@ enum SessionSchemaV3: VersionedSchema {
         var place: String = ""
         /// Nothing more to look up: it is found, there is none, or the user has written one.
         var placeIsSettled: Bool = false
+        /// The match it belongs to. A match is nothing but the runs that have the same one, so it is gone when the last of them is.
+        var matchID: UUID?
+        /// The same in every run of the match.
+        var matchName: String = ""
+        var stageNumber: Int?
         /// Found on disk at launch after an interrupted recording or save.
         var wasRecovered: Bool
         /// A `SessionDocument`. Read and written through `SessionStore`.
@@ -112,10 +117,13 @@ extension Session {
         ]
     }
 
+    var match: RunMatch? { matchID.map { RunMatch(id: $0, name: matchName) } }
+
     var record: RunRecord {
         RunRecord(
             id: id, date: createdAt, title: title, shooter: shooter, drill: drill, division: division, tags: tags,
-            notes: notes, place: place, showsPlace: PlaceFinder.isAllowed, result: result
+            notes: notes, place: place, showsPlace: PlaceFinder.isAllowed,
+            match: match, stage: stageNumber, result: result
         )
     }
 }

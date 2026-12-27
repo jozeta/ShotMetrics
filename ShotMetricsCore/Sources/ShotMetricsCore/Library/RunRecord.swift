@@ -67,12 +67,17 @@ public struct RunRecord: Hashable, Sendable, Identifiable {
     /// The town it was filmed in. Empty when that isn't known.
     public let place: String
     private let showsPlace: Bool
+    /// The competition it belongs to.
+    public let match: RunMatch?
+    /// Its number in the match. `nil` when it has none, or isn't in a match.
+    public let stage: Int?
     public let result: RunResult
 
     /// - Parameter showsPlace: whether the place is a part of the name. It can always be searched for.
     public init(
         id: UUID, date: Date, title: String, shooter: String, drill: String, division: Division?, tags: [String],
-        notes: String, place: String = "", showsPlace: Bool = true, result: RunResult
+        notes: String, place: String = "", showsPlace: Bool = true, match: RunMatch? = nil, stage: Int? = nil,
+        result: RunResult
     ) {
         self.id = id
         self.date = date
@@ -84,6 +89,8 @@ public struct RunRecord: Hashable, Sendable, Identifiable {
         self.notes = notes
         self.place = place
         self.showsPlace = showsPlace
+        self.match = match
+        self.stage = match == nil ? nil : stage.flatMap { RunMatch.stages.contains($0) ? $0 : nil }
         self.result = result
     }
 

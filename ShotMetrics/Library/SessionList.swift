@@ -15,6 +15,9 @@ struct SessionList: View {
     @State private var editing: Session?
     @State private var deleting: Session?
     @State private var problem: Problem?
+    @State private var editedMatch: EditedMatch?
+    @State private var ungrouping: RunMatch?
+    @AppStorage("collapsedMatches") private var collapsed = CollapsedMatches()
 
     private struct Problem {
         let title: LocalizedStringKey
@@ -27,7 +30,12 @@ struct SessionList: View {
         let found = query.apply(to: records).compactMap { known[$0.id] }
         List {
             Section {
-                ForEach(found) { row($0) }
+                ForEach(LibraryEntry.entries(of: found.map(\.record))) { entry in
+                    switch entry {
+                    case .run(let record): known[record.id].map { row($0).listRowBackground(Theme.surface) }
+                    case .match(let match, let runs): matchRows(match, runs.compactMap { known[$0.id] })
+                    }
+                }
             } footer: {
                 if !found.isEmpty { Text("Sessions: \(found.count) of \(sessions.count)").accessibilityIdentifier("session-count") }
             }
@@ -46,13 +54,20 @@ struct SessionList: View {
         .onChange(of: query.sort) { _, sort in savedSort = sort }
         .fullScreenCover(item: $playing) { SessionPlayer(model: EditorModel(session: $0, store: store)) }
         .sheet(item: $editing) { SessionDetailsView(session: $0, store: store, known: RunChoices(records)) }
-        .onChange(of: playing != nil || editing != nil) { _, covers in isCovered = covers }
+        .sheet(item: $editedMatch) { MatchView(edited: $0, sessions: sessions, store: store) }
+        .onChange(of: playing != nil || editing != nil || editedMatch != nil) { _, covers in isCovered = covers }
         .alert("Delete this session?", isPresented: isShown($deleting), presenting: deleting) { session in
             Button("Delete", role: .destructive) { delete(session) }
             Button("Cancel", role: .cancel) {}
         } message: { session in
-            let name = session.record.name ?? session.createdAt.dayAndTime
+            let name = session.record.listName
             Text("“\(name)” and its video are removed from the app. This can't be undone.")
+        }
+        .alert("Ungroup this match?", isPresented: isShown($ungrouping), presenting: ungrouping) { match in
+            Button("Ungroup", role: .destructive) { attempt { try store.ungroup(match.id) } }
+            Button("Cancel", role: .cancel) {}
+        } message: { match in
+            Text("The sessions in “\(match.name)” stay in the library, without their stage numbers.")
         }
         .alert(problem.map { Text($0.title) } ?? Text(verbatim: ""), isPresented: isShown($problem), presenting: problem) { _ in
             Button("OK") {}
@@ -75,9 +90,31 @@ struct SessionList: View {
         }
     }
 
+    /// A search shows everything it finds.
+    private var isSearching: Bool { !query.text.allSatisfy(\.isWhitespace) || !query.filter.isEmpty }
+
+    @ViewBuilder private func matchRows(_ match: RunMatch, _ runs: [Session]) -> some View {
+        let isOpen = isSearching || !collapsed.ids.contains(match.id)
+        MatchHeader(match: match, count: runs.count, isOpen: isOpen, canCollapse: !isSearching) {
+            withAnimation { collapsed.toggle(match.id) }
+        } edit: {
+            editedMatch = .existing(match)
+        } ungroup: {
+            ungrouping = match
+        }
+        .listRowBackground(Theme.surface)
+        if isOpen {
+            ForEach(runs) { session in
+                row(session).listRowBackground(
+                    // Tells which rows belong to the match.
+                    Theme.surface.overlay(alignment: .leading) { Theme.accent.frame(width: 4) }
+                )
+            }
+        }
+    }
+
     private func row(_ session: Session) -> some View {
         SessionRow(session: session, store: store) { open(session) } actions: { actions(session) }
-        .listRowBackground(Theme.surface)
         .contextMenu { actions(session) }
         .swipeActions(allowsFullSwipe: false) {
             // Not with the destructive role, which takes the row away before the question is answered.
@@ -88,6 +125,7 @@ struct SessionList: View {
     @ViewBuilder private func actions(_ session: Session) -> some View {
         Button("Play", systemImage: "play") { playing = session }
         Button("Name and details", systemImage: "pencil") { editing = session }
+        MatchMenu(session: session, sessions: sessions, attempt: attempt, store: store) { editedMatch = .new(startingWith: session.id) }
         Button("Duplicate", systemImage: "plus.square.on.square") {
             do {
                 try store.duplicate(session)
@@ -96,6 +134,14 @@ struct SessionList: View {
             }
         }
         Button("Delete", systemImage: "trash", role: .destructive) { deleting = session }
+    }
+
+    private func attempt(_ change: () throws -> Void) {
+        do {
+            try change()
+        } catch {
+            problem = Problem(title: "Your change couldn't be saved", error: error)
+        }
     }
 
     private func delete(_ session: Session) {

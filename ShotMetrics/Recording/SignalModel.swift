@@ -55,13 +55,16 @@ final class SignalModel {
             return
         }
         state = .waiting(isQuiet: player.isQuiet)
-        let delay = chooseDelay(settings.delay.range), par = settings.parSeconds
+        let delay = chooseDelay(settings.delayRange), par = settings.parSeconds
         wait = Task { [weak self] in
             try? await Task.sleep(for: .seconds(delay))
             guard !Task.isCancelled else { return }
             self?.sound(par: par)
         }
     }
+
+    /// The time that the shooter has isn't up yet.
+    var isParComing: Bool { parEnds.map { $0 > .now } ?? false }
 
     private func sound(par: Double?) {
         do {

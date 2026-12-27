@@ -7,7 +7,7 @@ import SwiftData
 final class SessionStore {
     let container: ModelContainer
     let folders: SessionFolders
-    private var context: ModelContext { container.mainContext }
+    var context: ModelContext { container.mainContext }
 
     init(container: ModelContainer, folders: SessionFolders) {
         self.container = container
@@ -155,6 +155,9 @@ final class SessionStore {
         copy.notes = session.notes
         copy.place = session.place
         copy.placeIsSettled = session.placeIsSettled
+        copy.matchID = session.matchID
+        copy.matchName = session.matchName
+        copy.stageNumber = session.stageNumber
         copy.result = session.result
         copy.resultVersion = session.resultVersion
         context.insert(copy)
@@ -256,7 +259,7 @@ final class SessionStore {
         return report
     }
 
-    private func saveOrRollBack() throws {
+    func saveOrRollBack() throws {
         do {
             try context.save()
         } catch {

@@ -77,6 +77,7 @@ final class RecorderModel {
     private var endWork: (@MainActor () -> Void)?
     private var started = Date.distantPast
     private var lastSound = Date.distantPast
+    private var lastShot: Date?
     /// Something ended the recording before the camera had started it.
     private var endedWhileStarting = false
     private var reasonWhileStarting: LocalizedStringResource?
@@ -179,6 +180,7 @@ final class RecorderModel {
         state = .recording
         run = nil
         beepTime = nil
+        lastShot = nil
         endedWhileStarting = false
         reasonWhileStarting = nil
         // Held all the way until the recording is saved, because leaving the app also stops the camera, and either can
@@ -313,6 +315,7 @@ extension RecorderModel {
         if update.beep != run?.beep {
             beepTime = secondsSinceBeep.map { Date.now.addingTimeInterval(-$0) }
         }
+        if update.beep != nil, update.shots.count > run?.shots.count ?? 0 { lastShot = .now }
         run = update
     }
 
@@ -334,7 +337,14 @@ extension RecorderModel {
         } else if -started.timeIntervalSinceNow >= maximumSeconds {
             endEarly("The recording ended because longer videos can't be analysed. What was filmed is saved.")
         }
+        if isRunOver { Task { await stop() } }
         isSilent = -lastSound.timeIntervalSinceNow > 2
+    }
+
+    /// The user has asked the app to end the filming when nobody has fired for a while.
+    private var isRunOver: Bool {
+        guard signal.settings.isOn, let limit = signal.settings.stopSeconds, let lastShot, !signal.isParComing else { return false }
+        return -lastShot.timeIntervalSinceNow >= Double(limit)
     }
 
     private static let tooHot: LocalizedStringResource =

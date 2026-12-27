@@ -111,6 +111,7 @@ struct RecorderView: View {
             VStack {
                 topBar
                 Spacer()
+                if model.state == .ready { TimerChoice(signal: model.signal) { isSettingSignal = true } }
                 recordButton
             }
             .padding()
@@ -127,13 +128,6 @@ struct RecorderView: View {
                     .modifier(RoundControl())
                 Spacer()
                 settingsMenu
-                Button("Start signal", systemImage: model.signal.settings.isOn ? "speaker.wave.2.fill" : "speaker.slash") {
-                    isSettingSignal = true
-                }
-                .labelStyle(.iconOnly)
-                .modifier(RoundControl())
-                .accessibilityValue(model.signal.settings.isOn ? Text("On") : Text("Off"))
-                .accessibilityIdentifier("signal-settings")
                 Button(
                     model.isFocusLocked ? "Unlock focus and exposure" : "Lock focus and exposure",
                     systemImage: model.isFocusLocked ? "lock.fill" : "lock.open"
@@ -243,17 +237,20 @@ private struct LiveNumbers: View {
                     .font(.title3.weight(.semibold))
                     .frame(minHeight: 60)
             }
-            HStack(spacing: 24) {
+            HStack(spacing: 18) {
                 Text("Shots: \(run?.shots.count ?? 0)")
+                if let time = run?.lastTime { Text("Time: \(time.localizedText)") }
                 if let split = run?.lastSplit {
                     Text("Split: \(split.localizedText)").foregroundStyle(Theme.accent)
                 }
             }
-            .font(.title2.weight(.semibold))
+            .font(.title3.weight(.semibold))
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
         }
         .monospacedDigit()
         .foregroundStyle(.white)
-        .padding(.horizontal, 24)
+        .padding(.horizontal, 18)
         .padding(.vertical, 12)
         .background(.black.opacity(0.6), in: .rect(cornerRadius: 20))
         .accessibilityElement(children: .combine)

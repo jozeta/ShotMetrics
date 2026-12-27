@@ -50,7 +50,8 @@ public struct LibraryQuery: Hashable, Sendable {
             guard filter.includes(record) else { return false }
             guard !words.isEmpty else { return true }
             let written = Self.folded(
-                ([record.title, record.shooter, record.drill, record.division?.rawValue ?? "", record.notes, record.place] + record.tags)
+                ([record.title, record.shooter, record.drill, record.division?.rawValue ?? "", record.notes, record.place,
+                  record.match?.name ?? "", record.stage.map { "Stage \($0)" } ?? ""] + record.tags)
                     .joined(separator: "\n")
             )
             return words.allSatisfy { written.contains($0) }

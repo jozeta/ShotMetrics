@@ -4,6 +4,11 @@ All notable changes to ShotMetrics are listed here, newest first.
 
 ## Unreleased
 
+- The app is now the timer when you film: it beeps after a random delay and shows the time of the last shot. Choose between the
+  app's timer and your own right on the recording screen, set your own shortest and longest delay, and let the filming end by
+  itself after the last shot.
+- Group sessions into a match with a name, and give each a stage number. A match can be folded away in the library.
+
 ## 0.3.0 (2026-12-27)
 
 - The waveform shows how much the sound jumps, in the high tones, instead of how loud it is. Shots are tall and the time between

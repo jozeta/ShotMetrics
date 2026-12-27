@@ -61,6 +61,16 @@
         }
       }
     },
+    "%@, par %@ s": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, partid %2$@ s"
+          }
+        }
+      }
+    },
     "%lld %% of the scored shots at paper targets were in the A zone.": {
       "localizations": {
         "sv": {
@@ -107,6 +117,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld poäng"
+          }
+        }
+      }
+    },
+    "%lld s after the last shot": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld s efter sista skottet"
           }
         }
       }
@@ -201,12 +221,42 @@
         }
       }
     },
+    "Add at least one session.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lägg till minst ett pass."
+          }
+        }
+      }
+    },
+    "Add sessions": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lägg till pass"
+          }
+        }
+      }
+    },
     "Add shot here": {
       "localizations": {
         "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "Lägg till skott här"
+          }
+        }
+      }
+    },
+    "Add to a match": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lägg till i en tävling"
           }
         }
       }
@@ -331,6 +381,16 @@
         }
       }
     },
+    "App timer": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appens timer"
+          }
+        }
+      }
+    },
     "Apply": {
       "localizations": {
         "sv": {
@@ -397,6 +457,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bakgrund"
+          }
+        }
+      }
+    },
+    "Beep after %@ s": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pip efter %@ s"
+          }
+        }
+      }
+    },
+    "Beep after %@ to %@ s": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pip efter %1$@ till %2$@ s"
           }
         }
       }
@@ -507,6 +587,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kulvikt (grains)"
+          }
+        }
+      }
+    },
+    "By hand": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "För hand"
           }
         }
       }
@@ -677,6 +767,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Stäng poängsättningen"
+          }
+        }
+      }
+    },
+    "Collapsed": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ihopfälld"
           }
         }
       }
@@ -951,6 +1051,16 @@
         }
       }
     },
+    "Edit the match": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ändra tävlingen"
+          }
+        }
+      }
+    },
     "End of the video": {
       "localizations": {
         "sv": {
@@ -997,6 +1107,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Allt"
+          }
+        }
+      }
+    },
+    "Expanded": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utfälld"
           }
         }
       }
@@ -1197,6 +1317,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Typsnitt"
+          }
+        }
+      }
+    },
+    "For filming on your own. Choose more than the longest time between two shots, such as a reload.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "För dig som filmar ensam. Välj mer än den längsta tiden mellan två skott, till exempel ett magasinsbyte."
           }
         }
       }
@@ -1841,6 +1971,16 @@
         }
       }
     },
+    "Longest": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Längst"
+          }
+        }
+      }
+    },
     "Look": {
       "localizations": {
         "sv": {
@@ -2071,6 +2211,16 @@
         }
       }
     },
+    "Name of the match": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tävlingens namn"
+          }
+        }
+      }
+    },
     "Name of the run": {
       "localizations": {
         "sv": {
@@ -2117,6 +2267,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Smal"
+          }
+        }
+      }
+    },
+    "New match": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ny tävling"
+          }
+        }
+      }
+    },
+    "New match…": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ny tävling…"
           }
         }
       }
@@ -2237,6 +2407,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Inget ljud från mikrofonen"
+          }
+        }
+      }
+    },
+    "No stage": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingen station"
           }
         }
       }
@@ -2451,6 +2631,16 @@
         }
       }
     },
+    "Opens the settings of the timer": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öppnar timerns inställningar"
+          }
+        }
+      }
+    },
     "Optional": {
       "localizations": {
         "sv": {
@@ -2511,12 +2701,32 @@
         }
       }
     },
+    "Own choice": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eget val"
+          }
+        }
+      }
+    },
     "Own picture or logo": {
       "localizations": {
         "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "Egen bild eller logga"
+          }
+        }
+      }
+    },
+    "Own timer": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Egen timer"
           }
         }
       }
@@ -2807,6 +3017,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ta bort %@"
+          }
+        }
+      }
+    },
+    "Remove from the match": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta bort från tävlingen"
           }
         }
       }
@@ -3131,6 +3351,16 @@
         }
       }
     },
+    "Sessions: %lld": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pass: %lld"
+          }
+        }
+      }
+    },
     "Sessions: %lld of %lld": {
       "localizations": {
         "sv": {
@@ -3217,6 +3447,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Skytt"
+          }
+        }
+      }
+    },
+    "Shortest": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kortast"
           }
         }
       }
@@ -3631,12 +3871,42 @@
         }
       }
     },
+    "Stage": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Station"
+          }
+        }
+      }
+    },
+    "Stage %lld": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Station %lld"
+          }
+        }
+      }
+    },
     "Stage or drill": {
       "localizations": {
         "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "Station eller övning"
+          }
+        }
+      }
+    },
+    "Stages": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stationer"
           }
         }
       }
@@ -3711,16 +3981,6 @@
         }
       }
     },
-    "Start signal": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Startsignal"
-          }
-        }
-      }
-    },
     "Start the video here": {
       "localizations": {
         "sv": {
@@ -3777,6 +4037,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Stanna"
+          }
+        }
+      }
+    },
+    "Stop filming": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sluta filma"
           }
         }
       }
@@ -3961,6 +4231,26 @@
         }
       }
     },
+    "The app gives the start signal": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appen ger startsignalen"
+          }
+        }
+      }
+    },
+    "The app listens for your timer": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appen lyssnar efter din timer"
+          }
+        }
+      }
+    },
     "The beep couldn't be played. Still filming.": {
       "localizations": {
         "sv": {
@@ -4061,12 +4351,12 @@
         }
       }
     },
-    "The phone beeps after a random delay when you have started filming, and the times are counted from there.": {
+    "The phone beeps after a random delay when you have started filming, and the times are counted from there. With the same shortest and longest delay it isn't random.": {
       "localizations": {
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Telefonen piper efter en slumpmässig fördröjning när du har börjat filma, och tiderna räknas därifrån."
+            "value": "Telefonen piper efter en slumpad tid när du har börjat filma, och tiderna räknas därifrån. Med samma kortaste och längsta tid är den inte slumpad."
           }
         }
       }
@@ -4247,6 +4537,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Passet kunde inte tas bort"
+          }
+        }
+      }
+    },
+    "The sessions in “%@” stay in the library, without their stage numbers.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passen i ”%@” finns kvar i biblioteket, utan sina stationsnummer."
           }
         }
       }
@@ -4541,6 +4841,26 @@
         }
       }
     },
+    "Time: %@": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tid: %@"
+          }
+        }
+      }
+    },
+    "Timer": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Timer"
+          }
+        }
+      }
+    },
     "Times": {
       "localizations": {
         "sv": {
@@ -4727,6 +5047,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ångra"
+          }
+        }
+      }
+    },
+    "Ungroup": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dela upp"
+          }
+        }
+      }
+    },
+    "Ungroup this match?": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dela upp tävlingen?"
           }
         }
       }

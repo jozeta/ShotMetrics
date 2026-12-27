@@ -52,6 +52,17 @@ final class StartSignalModelTests {
         #expect(player.isStopped && recorder.signal.state == .idle && recorder.finishedSession != nil)
     }
 
+    /// The shooter is alone and can't reach the phone.
+    @Test func endsTheFilmingAfterTheLastShot() async throws {
+        let recorder = await readyRecorder(StartSignal(isOn: true, stopSeconds: 3))
+        await recorder.start()
+        try await wait { recorder.run?.shots.count == 4 }
+        #expect(recorder.run?.lastTime?.hundredths == 285 && recorder.state == .recording)
+        try await wait { recorder.finishedSession != nil }
+        // Nothing went wrong, so there is nothing to read.
+        #expect(recorder.notice == nil)
+    }
+
     @Test func offTheFilmingIsAsBefore() async {
         let recorder = await readyRecorder(StartSignal(isOn: false, parTenths: 50))
         await recorder.start()
