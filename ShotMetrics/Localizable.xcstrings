@@ -2001,6 +2001,16 @@
         }
       }
     },
+    "Show scores": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visa poäng"
+          }
+        }
+      }
+    },
     "Show the overlay": {
       "localizations": {
         "sv": {
@@ -2697,6 +2707,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Prova en annan bild, eller frigör utrymme om telefonen är full."
+          }
+        }
+      }
+    },
+    "Turn on “Show scores” among all elements to see it.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slå på ”Visa poäng” bland alla element för att se den."
           }
         }
       }

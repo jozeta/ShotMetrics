@@ -5,6 +5,9 @@ struct OverlayTextMaker {
     let run: OverlayRun
     let seconds: Double
     let colours: OverlayTemplate.ScoreColours
+    let showsScores: Bool
+    /// What the text is written on.
+    let background: OverlayColour
 
     private var fired: ArraySlice<OverlayRun.TimedShot> { run.fired(at: seconds) }
     private var isOver: Bool { !run.shots.isEmpty && fired.count == run.shots.count }
@@ -19,9 +22,9 @@ struct OverlayTextMaker {
         switch kind {
         case .clock: clock
         case .shotNumber: plain(fired.last.map { "\($0.number)" })
-        case .split: plain(fired.last.map { text($0.split) })
+        case .split: fired.last.map { [OverlayScene.Piece(text: text($0.split), colour: nil)] + scorePieces(for: $0) }
         case .firstShot: plain(fired.first.map { text($0.time) })
-        case .lastScore: fired.last?.score.map { [piece(for: $0)] }
+        case .lastScore: showsScores ? fired.last?.score.map { [piece(for: $0)] } : nil
         case .points: plain(points)
         case .hitCounts: hitCounts
         case .hitFactor: plain(hitFactor)
@@ -83,8 +86,7 @@ struct OverlayTextMaker {
         let splitLength = run.shots.map { text($0.split).count }.max() ?? 0
         func pieces(for shot: OverlayRun.TimedShot) -> [OverlayScene.Piece] {
             let gap = OverlayScene.Piece(text: "  ", colour: nil)
-            let score = shot.score.map { [gap, piece(for: $0)] } ?? []
-            return padded("\(shot.number)", to: numberLength) + [gap] + padded(text(shot.split), to: splitLength) + score
+            return padded("\(shot.number)", to: numberLength) + [gap] + padded(text(shot.split), to: splitLength) + scorePieces(for: shot)
         }
         let shown = fired.suffix(rows).map(pieces)
         // The coming shots keep their places from the start, so that the box doesn't grow.
@@ -97,7 +99,18 @@ struct OverlayTextMaker {
     // MARK: Scores
 
     private func piece(for score: ShotScore) -> OverlayScene.Piece {
-        OverlayScene.Piece(text: score.letters, colour: colours.colour(of: score))
+        OverlayScene.Piece(text: score.letters, colour: readableColour(of: score))
+    }
+
+    /// What follows the time of a shot. Nothing at all without a score.
+    private func scorePieces(for shot: OverlayRun.TimedShot) -> [OverlayScene.Piece] {
+        guard showsScores, let score = shot.score else { return [] }
+        return [OverlayScene.Piece(text: "  ", colour: nil), piece(for: score)]
+    }
+
+    /// `nil`, which is the colour of the text, where the score's own would disappear into the box.
+    private func readableColour(of score: ShotScore) -> OverlayColour? {
+        colours.colour(of: score).flatMap { $0.isReadable(on: background) ? $0 : nil }
     }
 
     private var hasScores: Bool { run.shots.contains { $0.score != nil } }
@@ -114,7 +127,7 @@ struct OverlayTextMaker {
         let kinds: [ShotScore] = [.alpha, .charlie, .delta, .miss]
         return kinds.enumerated().map { index, kind in
             let count = isOver ? run.summary.count(of: kind) : fired.filter { $0.score == kind }.count
-            return OverlayScene.Piece(text: "\(index == 0 ? "" : "  ")\(kind.letters) \(count)", colour: colours.colour(of: kind))
+            return OverlayScene.Piece(text: "\(index == 0 ? "" : "  ")\(kind.letters) \(count)", colour: readableColour(of: kind))
         }
     }
 

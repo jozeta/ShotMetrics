@@ -57,6 +57,10 @@ final class DesignerModel {
         get { editor.exportSettings }
         set { editor.setExport(newValue) }
     }
+    var showsScores: Bool {
+        get { template.showsScores }
+        set { changeTemplate { $0.showsScores = newValue } }
+    }
     private var layout: FrameLayout { editor.layout(for: settings, shortSide: EditorModel.previewShortSide) }
     var aspect: OverlayAspect { layout.overlayAspect }
     var frame: CGSize { CGSize(width: layout.width, height: layout.height) }

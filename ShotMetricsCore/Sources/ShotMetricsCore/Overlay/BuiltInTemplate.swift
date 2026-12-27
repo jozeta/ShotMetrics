@@ -52,8 +52,9 @@ public enum BuiltInTemplate: Int, Sendable, CaseIterable {
             // Inside what the social apps leave free of their own buttons and texts.
             add(.drill, Spot(.middle, -0.04, .top, 0.29), 0.045)
             add(.clock, Spot(.middle, -0.04, .top, 0.44), 0.14) { $0.style.font = .technical }
-            add(.shotNumber, Spot(.middle, -0.26, .top, 0.64), 0.09)
-            add(.split, Spot(.middle, 0.03, .top, 0.64), 0.11) {
+            add(.shotNumber, Spot(.middle, -0.31, .top, 0.64), 0.09)
+            // Wide enough apart for a score after the split.
+            add(.split, Spot(.middle, 0.04, .top, 0.64), 0.1) {
                 $0.style.textColour = .black
                 $0.style.background = .lime
                 $0.animation = .pop

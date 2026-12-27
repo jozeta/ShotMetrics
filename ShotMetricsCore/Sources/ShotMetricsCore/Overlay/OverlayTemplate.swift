@@ -18,6 +18,22 @@ public struct OverlayColour: Hashable, Sendable, Codable {
     public static let black = OverlayColour(red: 0, green: 0, blue: 0)
     public static let clear = OverlayColour(red: 0, green: 0, blue: 0, opacity: 0)
     public static let lime = OverlayColour(red: 0.78, green: 0.94, blue: 0.2)
+
+    /// Whether large text in this colour can be read on a box: a contrast of at least 3:1, as in WCAG.
+    func isReadable(on box: OverlayColour) -> Bool {
+        // Through a thin box it is the video that decides.
+        guard box.opacity >= 0.5 else { return true }
+        let (first, second) = (luminance, box.luminance)
+        return (max(first, second) + 0.05) / (min(first, second) + 0.05) >= 3
+    }
+
+    /// How bright it looks, from 0 to 1.
+    private var luminance: Double {
+        func linear(_ part: Double) -> Double {
+            part <= 0.04045 ? part / 12.92 : pow((part + 0.055) / 1.055, 2.4)
+        }
+        return 0.2126 * linear(red) + 0.7152 * linear(green) + 0.0722 * linear(blue)
+    }
 }
 
 /// The shapes of video that can have a layout of their own.
@@ -194,6 +210,8 @@ public struct OverlayTemplate: Hashable, Sendable, Codable, Identifiable {
     /// Later ones are drawn on top.
     public var elements: [OverlayElement]
     public var scoreColours = ScoreColours()
+    /// Whether each shot's score is shown with its split. Totals are elements of their own.
+    public var showsScores = true
 
     public init(id: UUID = UUID(), name: String, elements: [OverlayElement]) {
         self.id = id

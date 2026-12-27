@@ -22,10 +22,14 @@ private func makeRun(
     )
 }
 
-private func text(_ kind: OverlayElement.Kind, at seconds: Double, in run: OverlayRun = makeRun()) -> String? {
+private func text(
+    _ kind: OverlayElement.Kind, at seconds: Double, in run: OverlayRun = makeRun(), showsScores: Bool = true
+) -> String? {
     var element = OverlayElement(kind: kind, placement: .init(x: 0.5, y: 0.5, size: 0.1))
     element.text = "Hello"
-    let scene = OverlayScene(at: seconds, run: run, template: OverlayTemplate(name: "", elements: [element]), aspect: .tall)
+    var template = OverlayTemplate(name: "", elements: [element])
+    template.showsScores = showsScores
+    let scene = OverlayScene(at: seconds, run: run, template: template, aspect: .tall)
     guard case .text(let lines)? = scene.items.first?.content else { return nil }
     // What only takes up room is written as underscores.
     return lines.map { line in
@@ -43,8 +47,8 @@ struct OverlaySceneTests {
         #expect(text(.shotNumber, at: 2.4) == nil)
         #expect(text(.shotNumber, at: 2.5) == "1")
         #expect(text(.shotNumber, at: 3) == "2")
-        #expect(text(.split, at: 2.6) == "1,50")
-        #expect(text(.split, at: 2.75) == "0,25")
+        #expect(text(.split, at: 2.6) == "1,50  A")
+        #expect(text(.split, at: 2.75) == "0,25  C")
         #expect(text(.split, at: 20) == "9,45")
         #expect(text(.firstShot, at: 2.4) == nil)
         #expect(text(.firstShot, at: 20) == "1,50")
@@ -80,6 +84,47 @@ struct OverlaySceneTests {
         #expect(text(.hitFactor, at: 12.2, in: scored) == "HF 0,0000")
         #expect(text(.hitCounts, at: 20, in: scored) == "A 1  C 1  D 0  M 1")
         #expect(text(.points, at: 3, in: makeRun(scores: [nil, nil, nil])) == nil)
+    }
+
+    @Test(arguments: zip(ShotScore.allCases, ["A", "C", "D", "ST", "M", "NS", "+"]))
+    func everyScoreIsWrittenBesideItsSplit(score: ShotScore, letters: String) {
+        let run = makeRun(scores: [score, nil, nil])
+        #expect(text(.split, at: 2.6, in: run) == "1,50  \(letters)")
+        #expect(text(.splitList, at: 2.6, in: run)?.hasPrefix("1  1,50  \(letters)\n") == true)
+    }
+
+    @Test func scoresCanBeTurnedOff() {
+        #expect(text(.split, at: 2.6, showsScores: false) == "1,50")
+        // Nor is there any room left for them.
+        #expect(text(.splitList, at: 0, showsScores: false) == "_______\n_______\n_______")
+        #expect(text(.splitList, at: 20, showsScores: false) == "1  1,50\n2  0,25\n3  9,45")
+        #expect(text(.lastScore, at: 2.6, showsScores: false) == nil)
+        // Totals are not the score of a shot, and are hidden one by one.
+        #expect(text(.points, at: 2.6, showsScores: false) == "5 p")
+        #expect(text(.hitCounts, at: 3, showsScores: false) == "A 1  C 1  D 0  M 0")
+    }
+
+    @Test func unscoredShotsShowNothingExtra() {
+        let run = makeRun(scores: [nil, nil, nil])
+        #expect(text(.split, at: 2.6, in: run) == "1,50")
+        #expect(text(.splitList, at: 20, in: run) == "1  1,50\n2  0,25\n3  9,45")
+    }
+
+    /// A green A on a green box can't be read, so it gets the colour of the text there.
+    @Test func scoresAreReadableOnTheirBox() {
+        func scoreColour(on background: OverlayColour) -> OverlayColour? {
+            var element = OverlayElement(kind: .split, placement: .init(x: 0.5, y: 0.5, size: 0.1))
+            element.style.background = background
+            let scene = OverlayScene(
+                at: 2.6, run: makeRun(), template: OverlayTemplate(name: "", elements: [element]), aspect: .tall
+            )
+            guard case .text(let lines)? = scene.items.first?.content else { return nil }
+            return lines.first?.pieces.last?.colour
+        }
+        #expect(scoreColour(on: OverlayStyle().background) == OverlayTemplate.ScoreColours().alpha)
+        #expect(scoreColour(on: .clear) == OverlayTemplate.ScoreColours().alpha)
+        #expect(scoreColour(on: .lime) == nil)
+        #expect(scoreColour(on: .white) == nil)
     }
 
     @Test func namesAreShownWhenThereAreAny() {
@@ -197,6 +242,8 @@ extension OverlaySceneTests {
     @Test func theDesignIsSavedWithTheSession() throws {
         var document = SessionDocument()
         document.overlay = BuiltInTemplate.broadcast.template
+        #expect(document.overlay?.showsScores == true)
+        document.overlay?.showsScores = false
         document.export = ExportSettings(preset: .social)
         #expect(try SessionDocument(data: document.encoded()) == document)
     }

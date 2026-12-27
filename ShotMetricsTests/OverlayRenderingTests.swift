@@ -15,12 +15,12 @@ final class OverlayRenderingTests {
     init() throws { try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true) }
     deinit { try? FileManager.default.removeItem(at: root) }
 
-    private static func painting(_ template: OverlayTemplate) -> OverlayPainting {
+    private static func painting(_ template: OverlayTemplate, lastScore: ShotScore = .miss) -> OverlayPainting {
         let audio = AudioTimeline(sampleRate: 48_000, trackStartSeconds: 0)
         var document = SessionDocument()
         document.audio = audio
         document.markers.setBeep(at: audio.position(atAssetSeconds: 1))
-        for (seconds, score) in zip([2.5, 2.75, 3.6, 3.85], [ShotScore.alpha, .charlie, .alpha, .miss]) {
+        for (seconds, score) in zip([2.5, 2.75, 3.6, 3.85], [ShotScore.alpha, .charlie, .alpha, lastScore]) {
             let shot = document.markers.addShot(at: audio.position(atAssetSeconds: seconds))
             document.markers.setScore(score, for: shot)
         }
@@ -117,7 +117,8 @@ final class OverlayRenderingTests {
 
     @Test(arguments: BuiltInTemplate.allCases, OverlayAspect.allCases)
     func theTemplatesHaveRoomForEverything(template: BuiltInTemplate, aspect: OverlayAspect) {
-        let painting = Self.painting(template.template)
+        // The widest score there is.
+        let painting = Self.painting(template.template, lastScore: .noShoot)
         let frame = CGSize(width: 1_000 * max(1, aspect.ratio), height: 1_000 * max(1, 1 / aspect.ratio))
         // Right after the last shot everything is visible.
         let boxes = painting.renderer.boxes(of: painting.scene(at: 4, aspect: aspect), in: frame)

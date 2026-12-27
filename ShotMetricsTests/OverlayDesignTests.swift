@@ -162,6 +162,19 @@ final class OverlayDesignTests {
 
     // MARK: Templates and logos
 
+    @Test func hidingTheScoresIsUndoneAndKeptInOwnTemplates() async throws {
+        let model = try await designer()
+        #expect(model.showsScores)
+        model.showsScores = false
+        #expect(!model.editor.template.showsScores)
+        let folder = root.appending(path: "Templates")
+        try TemplateStore(folder: folder).save(model.template, name: "Plain")
+        #expect(TemplateStore(folder: folder).templates.first?.showsScores == false)
+        model.undo()
+        #expect(model.showsScores)
+        #expect(!model.canUndo)
+    }
+
     @Test func ownTemplatesAreKept() throws {
         let folder = root.appending(path: "Templates")
         let templates = TemplateStore(folder: folder)

@@ -4,12 +4,27 @@ import SwiftUI
 
 /// Everything in the overlay, with the topmost first, as it is stacked.
 struct ElementList: View {
-    let model: DesignerModel
+    @Bindable var model: DesignerModel
     @Binding var isChoosingTemplate: Bool
     @State private var isChoosingLogo = false
 
     var body: some View {
         List {
+            Section {
+                Toggle("Show scores", isOn: $model.showsScores)
+                    .frame(minHeight: 44)
+                    .accessibilityIdentifier("show-scores")
+            } header: {
+                HStack {
+                    Button("Templates", systemImage: "square.grid.2x2") { isChoosingTemplate = true }
+                    Spacer()
+                    addMenu
+                }
+                .buttonStyle(.bordered)
+                .textCase(nil)
+                .padding(.vertical, 6)
+            }
+            .listRowBackground(Theme.surface)
             Section {
                 ForEach(model.template.elements.reversed()) { element in
                     row(element)
@@ -20,21 +35,13 @@ struct ElementList: View {
                             }
                         }
                 }
-            } header: {
-                HStack {
-                    Button("Templates", systemImage: "square.grid.2x2") { isChoosingTemplate = true }
-                    Spacer()
-                    addMenu
-                }
-                .buttonStyle(.bordered)
-                .textCase(nil)
-                .padding(.vertical, 6)
             } footer: {
                 Text("Tap an element here or in the video. Drag to move it, and pinch to resize and turn it.")
             }
             .listRowBackground(Theme.surface)
         }
         .scrollContentBackground(.hidden)
+        .listSectionSpacing(.compact)
         .contentMargins(.top, 0)
         .modifier(LogoPicker(isPresented: $isChoosingLogo) { model.add(.logo, imageID: $0) })
         .accessibilityIdentifier("element-list")

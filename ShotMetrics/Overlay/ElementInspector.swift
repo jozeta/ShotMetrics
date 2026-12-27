@@ -41,6 +41,7 @@ struct ElementInspector: View {
     /// Says why there is nothing to see, instead of leaving the user to wonder.
     private var hiddenReason: LocalizedStringKey {
         switch element.kind {
+        case .lastScore where !model.showsScores: "Turn on “Show scores” among all elements to see it."
         case .shooter, .drill, .text: "It shows once there is a text."
         case .division: "It shows once a division is chosen."
         case .lastScore, .points, .hitCounts: "It shows once the shots are scored."

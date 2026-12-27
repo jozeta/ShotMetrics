@@ -38,7 +38,7 @@ public struct OverlayScene: Hashable, Sendable {
         items = template.elements.compactMap { element in
             guard !element.isHidden,
                   let look = Self.look(of: element, at: seconds, run: run),
-                  let content = Self.content(of: element, at: seconds, run: run, colours: template.scoreColours)
+                  let content = Self.content(of: element, at: seconds, run: run, template: template)
             else { return nil }
             return Item(
                 elementID: element.id, content: content, placement: element.placement(for: aspect), style: element.style,
@@ -84,10 +84,13 @@ public struct OverlayScene: Hashable, Sendable {
     // MARK: What
 
     private static func content(
-        of element: OverlayElement, at seconds: Double, run: OverlayRun, colours: OverlayTemplate.ScoreColours
+        of element: OverlayElement, at seconds: Double, run: OverlayRun, template: OverlayTemplate
     ) -> Content? {
         if element.kind == .logo { return element.imageID.map(Content.image) }
-        let maker = OverlayTextMaker(run: run, seconds: seconds, colours: colours)
+        let maker = OverlayTextMaker(
+            run: run, seconds: seconds, colours: template.scoreColours, showsScores: template.showsScores,
+            background: element.style.background
+        )
         return maker.lines(for: element).map(Content.text)
     }
 }

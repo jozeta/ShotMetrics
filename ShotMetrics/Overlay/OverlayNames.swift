@@ -29,7 +29,7 @@ extension OverlayElement.Kind {
         }
     }
 
-    var showsScores: Bool { [.splitList, .lastScore, .hitCounts].contains(self) }
+    var showsScores: Bool { [.split, .splitList, .lastScore, .hitCounts].contains(self) }
 }
 
 extension BuiltInTemplate {

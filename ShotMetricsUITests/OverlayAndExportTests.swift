@@ -34,6 +34,7 @@ final class OverlayAndExportTests: XCTestCase {
         XCTAssertTrue(canvas.waitForExistence(timeout: 10))
         attachScreenshot(named: "designer")
 
+        XCTAssertEqual(app.switches["show-scores"].firstMatch.value as? String, "1")
         app.buttons["Templates"].tap()
         XCTAssertTrue(app.buttons["Minimal"].waitForExistence(timeout: 5))
         attachScreenshot(named: "templates")
