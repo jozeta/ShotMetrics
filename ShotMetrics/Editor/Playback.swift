@@ -24,6 +24,8 @@ final class Playback {
     var composition: AVVideoComposition? {
         didSet { player.currentItem.map(applyComposition) }
     }
+    /// The picture is shown over the whole screen instead of in its place.
+    var isFullScreen = false
     /// Why there is no picture.
     private(set) var problem: (any Error)?
 

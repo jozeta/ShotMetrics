@@ -1,0 +1,106 @@
+import SwiftUI
+
+/// The preview over the whole screen, with nothing else than what is needed to play it. It is the same player as in the
+/// small picture, so it goes on from where that one was.
+struct FullScreenVideo: View {
+    let playback: Playback
+    let range: ClosedRange<Double>
+    @State private var hasControls = true
+    /// Touching the controls gives them more time.
+    @State private var touches = 0
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityVoiceOverEnabled) private var hasVoiceOver
+
+    private struct Waiting: Equatable {
+        let isPlaying: Bool, hasControls: Bool, touches: Int
+    }
+
+    var body: some View {
+        VideoPicture(playback: playback, isFullScreen: true)
+            .contentShape(.rect)
+            .onTapGesture { withAnimation { hasControls.toggle() } }
+            .accessibilityElement()
+            .accessibilityLabel("Video")
+            .accessibilityAction { playback.toggle() }
+            .accessibilityIdentifier("full-screen-video")
+            // Last, so that a tap at the edge also counts.
+            .ignoresSafeArea()
+            .overlay { if hasControls || hasVoiceOver { controls.transition(.opacity) } }
+            .background(.black)
+            .statusBarHidden()
+            .persistentSystemOverlays(.hidden)
+            .task(id: Waiting(isPlaying: playback.isPlaying, hasControls: hasControls, touches: touches)) {
+                guard playback.isPlaying, hasControls else { return }
+                try? await Task.sleep(for: .seconds(3))
+                if !Task.isCancelled { withAnimation { hasControls = false } }
+            }
+    }
+
+    private var controls: some View {
+        VStack {
+            HStack {
+                button("Close", image: "xmark") { dismiss() }.accessibilityIdentifier("full-screen-close")
+                Spacer()
+            }
+            Spacer()
+            HStack(spacing: 12) {
+                button(playback.isPlaying ? "Pause" : "Play", image: playback.isPlaying ? "pause.fill" : "play.fill") {
+                    touches += 1
+                    playback.toggle()
+                }
+                .accessibilityIdentifier("full-screen-play")
+                Slider(value: Binding { min(max(playback.seconds, range.lowerBound), range.upperBound) } set: { seconds in
+                    touches += 1
+                    playback.pause()
+                    playback.seek(to: seconds)
+                }, in: range) { Text("Place in the video") }
+                    .accessibilityIdentifier("full-screen-place")
+            }
+        }
+        .padding()
+    }
+
+    /// Readable on any video.
+    private func button(_ title: LocalizedStringKey, image: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Label(title, systemImage: image)
+                .labelStyle(.iconOnly)
+                .font(.title3.weight(.semibold))
+                .frame(width: 48, height: 48)
+                .background(.black.opacity(0.55), in: .circle)
+                .contentShape(.circle)
+        }
+        .foregroundStyle(.white)
+    }
+}
+
+struct FullScreenButton: View {
+    let playback: Playback
+
+    var body: some View {
+        Button("Full screen", systemImage: "arrow.up.left.and.arrow.down.right") { playback.isFullScreen = true }
+            .labelStyle(.iconOnly)
+            .accessibilityIdentifier("full-screen")
+    }
+}
+
+extension View {
+    /// Opens when `FullScreenButton` is tapped.
+    func fullScreenVideo(_ playback: Playback, range: ClosedRange<Double>) -> some View {
+        @Bindable var playback = playback
+        return fullScreenCover(isPresented: $playback.isFullScreen) { FullScreenVideo(playback: playback, range: range) }
+    }
+
+    /// In the corner of a small picture.
+    func fullScreenButton(_ playback: Playback) -> some View {
+        overlay(alignment: .bottomTrailing) {
+            FullScreenButton(playback: playback)
+                .foregroundStyle(.white)
+                .frame(width: 32, height: 32)
+                .background(.black.opacity(0.55), in: .circle)
+                // Larger to touch than to look at.
+                .frame(width: 44, height: 44)
+                .contentShape(.rect)
+        }
+    }
+}

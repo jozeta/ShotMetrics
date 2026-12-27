@@ -9,13 +9,20 @@ you share the video with your friends from Photos or Messages.
 It's for IPSC shooters who want to see what they did during each split, without matching a shot timer's list to
 the footage by hand.
 
-**Version:** 0.1.0 · **Status:** early development. It records and imports videos, and you can correct and score the shots, design the overlay and export the finished video. Recording, the live preview of the overlay and exporting have not been tried on a real iPhone. Started 2026-12-27.
+**Version:** 0.2.0 · **Status:** early development. It records and imports videos, and you can correct and score the shots, design the overlay and export the finished video. Recording, the live preview of the overlay and exporting have not been tried on a real iPhone. Started 2026-12-27.
 
 ## What's new
 
-### 0.1.0
+### 0.2.0
 
-- Project created. Older versions are listed in [CHANGELOG.md](CHANGELOG.md).
+- Record a run or import a video, and get the times and splits from its sound.
+- Correct the times on a waveform, or use the times of a real shot timer, and score each shot.
+- A start signal of the app's own, with a random delay and a par time.
+- An overlay with fifteen templates, animations and your own designs.
+- Every preview in full screen.
+- Export for Messages, Instagram, TikTok and YouTube, and the result as a picture or a table.
+
+Older versions are listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## Screenshots
 
@@ -189,7 +196,9 @@ For an exact place, put it under the white line and choose **Start the video her
 3. **Add** has everything that can be shown, also a countdown, a summary at the end, a tag such as "Run 1", your own text,
    the date, ten icons, and a picture such as your own icon or logo.
 4. The element at the top of the list is in front. Drag the lines to the right of its name to change the order.
-5. To use the design again, choose **Templates** and **Save this overlay as a template**.
+5. To see it larger, tap the arrows next to **Done**. The editor and **Export** have the same button in the corner of the video.
+   Tap the video to show or hide the controls, and turn the phone for a wide video.
+6. To use the design again, choose **Templates** and **Save this overlay as a template**.
 
 **Export and share**
 

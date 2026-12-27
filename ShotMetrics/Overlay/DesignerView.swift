@@ -34,6 +34,7 @@ struct DesignerView: View {
             .toolbar { toolbar }
         }
         .previews(model.editor, with: shownSettings, in: playback)
+        .fullScreenVideo(playback, range: model.editor.shownRange)
         .onAppear(perform: open)
         .onDisappear {
             model.savePending()
@@ -111,6 +112,7 @@ struct DesignerView: View {
             Button("Undo", systemImage: "arrow.uturn.backward") { model.undo() }.disabled(!model.canUndo)
             Button("Redo", systemImage: "arrow.uturn.forward") { model.redo() }.disabled(!model.canRedo)
         }
+        ToolbarItem(placement: .topBarTrailing) { FullScreenButton(playback: playback) }
         ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
     }
 }

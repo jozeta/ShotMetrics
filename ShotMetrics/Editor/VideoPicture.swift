@@ -4,9 +4,11 @@ import SwiftUI
 /// The picture only. The controls are the app's own.
 struct VideoPicture: View {
     let playback: Playback
+    var isFullScreen = false
 
     var body: some View {
-        PlayerPicture(player: playback.player)
+        // A player only shows its picture reliably in one place at a time.
+        PlayerPicture(player: playback.isFullScreen == isFullScreen ? playback.player : nil)
             #if targetEnvironment(simulator)
             .overlay { SimulatorPicture(playback: playback) }
             #endif
@@ -22,7 +24,7 @@ struct VideoPicture: View {
 }
 
 private struct PlayerPicture: UIViewRepresentable {
-    let player: AVPlayer
+    let player: AVPlayer?
 
     final class PictureView: UIView {
         override static var layerClass: AnyClass { AVPlayerLayer.self }
@@ -32,11 +34,12 @@ private struct PlayerPicture: UIViewRepresentable {
     func makeUIView(context: Context) -> PictureView {
         let view = PictureView()
         view.backgroundColor = .black
-        view.playerLayer?.player = player
         return view
     }
 
-    func updateUIView(_ view: PictureView, context: Context) {}
+    func updateUIView(_ view: PictureView, context: Context) {
+        if view.playerLayer?.player !== player { view.playerLayer?.player = player }
+    }
 }
 
 #if targetEnvironment(simulator)

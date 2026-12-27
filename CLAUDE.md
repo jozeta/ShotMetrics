@@ -130,4 +130,4 @@ swift run --package-path ShotMetricsCore -c release shotmetrics-report Fixtures/
   under the new version and update the README's version and "What's new".
 - The README stays detailed: what it is, installation, configuration and settings, how-tos, and screenshots in
   a grid with a caption under each.
-- There is no GitHub remote yet. Don't push or create repos unless asked.
+- The GitHub repo is private (`jozeta/ShotMetrics`) and has to stay so. Don't push unless asked.

@@ -58,6 +58,7 @@ struct EditorView: View {
             .sheet(isPresented: $isShowingDetails) { RunDetailsView(model: model) }
             .sheet(isPresented: $isTakingTimes) { TimerTimesView(model: model) }
             .previews(model, with: previewSettings, in: playback)
+            .fullScreenVideo(playback, range: model.shownRange)
             .fullScreenCover(isPresented: $isDesigning) { DesignerView(model: DesignerModel(editor: model)) }
             .fullScreenCover(isPresented: $isExporting) { ExportView(model: ExportModel(editor: model)) }
             .saveErrorAlert(model)
@@ -128,6 +129,7 @@ struct EditorView: View {
             .accessibilityLabel("Video")
             .accessibilityAddTraits(.startsMediaSession)
             .accessibilityAction { playback.toggle() }
+            .fullScreenButton(playback)
     }
 
     private var controls: some View {

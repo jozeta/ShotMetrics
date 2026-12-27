@@ -4,6 +4,8 @@ All notable changes to ShotMetrics are listed here, newest first.
 
 ## Unreleased
 
+## 0.2.0 (2026-12-27)
+
 - Added the requirements (`docs/SPEC.md`) and the build plan (`docs/PLAN.md`).
 - Added the app itself: an empty library, an About page with the version, and an app icon. The text is in English, and decimals follow the region.
 - Added the logic for shot times, splits, scoring, hit factor, power factor and playback speed, with tests.
@@ -28,6 +30,7 @@ All notable changes to ShotMetrics are listed here, newest first.
   number of shots, best split and first shot. You choose what the list and the box show.
 - Added a countdown to the beep, a summary at the end, tags, ten icons, and labels for numbers in the overlay.
 - Overlay elements can fade, pop, grow, or be pushed in from any side, and show until the beep or after the last shot.
+- Added full screen to the previews in the editor, the overlay designer and the export screen.
 - Added a picture of the result to share, with or without the video behind.
 - Added export for Messages, Instagram, TikTok and YouTube, with a choice of shape, resolution and format, saving to Photos,
   sharing, and the shots as a table (CSV). Date and place are left out unless you include them.

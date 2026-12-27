@@ -41,6 +41,7 @@ struct ExportView: View {
         }
         .interactiveDismissDisabled(model.isBusy)
         .previews(model.editor, with: shownSettings, in: playback)
+        .fullScreenVideo(playback, range: model.editor.shownRange)
         .saveErrorAlert(model.editor)
         .sheet(isPresented: $isShowingResult) { ResultPictureView(editor: model.editor, name: model.fileName) }
         .onAppear(perform: open)
@@ -82,6 +83,7 @@ struct ExportView: View {
             .accessibilityElement()
             .accessibilityLabel("Video")
             .accessibilityAction { playback.toggle() }
+            .fullScreenButton(playback)
     }
 
     @ViewBuilder private var controls: some View {

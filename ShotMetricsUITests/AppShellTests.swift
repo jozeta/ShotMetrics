@@ -63,16 +63,6 @@ final class AppShellTests: XCTestCase {
         XCTAssertTrue(app.buttons["Shot 1, 1.50 seconds, split 1.50"].exists)
     }
 
-    private func openSample(language: String = "en") -> XCUIApplication {
-        let repository = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-        let sample = repository.appending(path: "Fixtures/Synthetic/sample.mov").path
-        let app = launch(language: language, with: ["--sample-video", sample])
-        XCTAssertTrue(app.cells.firstMatch.waitForExistence(timeout: 10))
-        app.cells.firstMatch.tap()
-        XCTAssertTrue(app.otherElements["timeline"].waitForExistence(timeout: 20))
-        return app
-    }
-
     func testMovesAMarkerAndSeesTheTimeChange() {
         let app = openSample()
         app.buttons["Shot 2, 1.75 seconds, split 0.25"].tap()

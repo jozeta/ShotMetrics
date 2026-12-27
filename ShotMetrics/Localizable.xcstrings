@@ -961,6 +961,16 @@
         }
       }
     },
+    "Full screen": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Helskärm"
+          }
+        }
+      }
+    },
     "Get ready: the phone will beep": {
       "localizations": {
         "sv": {

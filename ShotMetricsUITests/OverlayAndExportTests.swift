@@ -6,20 +6,6 @@ final class OverlayAndExportTests: XCTestCase {
     override func setUp() async throws { continueAfterFailure = false }
     override func tearDown() async throws { XCUIDevice.shared.orientation = .portrait }
 
-    private func openSample(language: String = "en") -> XCUIApplication {
-        let repository = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-        let app = XCUIApplication()
-        app.launchArguments = [
-            "-AppleLanguages", "(\(language))", "-AppleLocale", language == "sv" ? "sv_SE" : "en_US", "--in-memory-library",
-            "--sample-video", repository.appending(path: "Fixtures/Synthetic/sample.mov").path
-        ]
-        app.launch()
-        XCTAssertTrue(app.cells.firstMatch.waitForExistence(timeout: 10))
-        app.cells.firstMatch.tap()
-        XCTAssertTrue(app.otherElements["timeline"].waitForExistence(timeout: 20))
-        return app
-    }
-
     private func attachScreenshot(named name: String) {
         let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         attachment.name = name
