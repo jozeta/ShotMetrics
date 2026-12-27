@@ -10,6 +10,7 @@ public struct EditHistory<Value: Equatable> {
         self.limit = limit
     }
 
+    public var undoCount: Int { past.count }
     public var canUndo: Bool { !past.isEmpty }
     public var canRedo: Bool { !future.isEmpty }
 

@@ -25,7 +25,10 @@ private func text(_ kind: OverlayElement.Kind, at seconds: Double, in run: Overl
     element.text = "Hello"
     let scene = OverlayScene(at: seconds, run: run, template: OverlayTemplate(name: "", elements: [element]), aspect: .tall)
     guard case .text(let lines)? = scene.items.first?.content else { return nil }
-    return lines.map { $0.pieces.map(\.text).joined() }.joined(separator: "\n").replacing("\u{2007}", with: "_")
+    // What only takes up room is written as underscores.
+    return lines.map { line in
+        line.pieces.map { $0.isHidden ? String(repeating: "_", count: $0.text.count) : $0.text }.joined()
+    }.joined(separator: "\n")
 }
 
 struct OverlaySceneTests {
@@ -47,8 +50,8 @@ struct OverlaySceneTests {
 
     /// The list keeps its size from the start, so that it doesn't jump around.
     @Test func theSplitListFillsUp() {
-        #expect(text(.splitList, at: 0) == "\n\n")
-        #expect(text(.splitList, at: 2.8) == "1  1,50  A\n2  0,25  C\n")
+        #expect(text(.splitList, at: 0) == "__________\n__________\n_______")
+        #expect(text(.splitList, at: 2.8) == "1  1,50  A\n2  0,25  C\n_______")
         #expect(text(.splitList, at: 20) == "1  1,50  A\n2  0,25  C\n3  9,45")
     }
 
@@ -59,7 +62,7 @@ struct OverlaySceneTests {
             at: 20, run: makeRun(), template: OverlayTemplate(name: "", elements: [element]), aspect: .tall
         )
         guard case .text(let lines)? = scene.items.first?.content else { throw CancellationError() }
-        #expect(lines.map { $0.pieces.first?.text } == ["2  0,25", "3  9,45"])
+        #expect(lines.map { $0.pieces.map(\.text).joined() } == ["2  0,25  C", "3  9,45"])
     }
 
     @Test func scoresFollowTheShots() {
@@ -168,6 +171,46 @@ struct OverlaySceneTests {
         #expect(OverlaySnapping.angle(-2) == 0)
         #expect(OverlaySnapping.angle(370) == 10)
         #expect(OverlaySnapping.angle(45) == 45)
+    }
+}
+
+extension OverlaySceneTests {
+    @Test func templatesForSocialAppsStayClearOfTheirButtons() {
+        let area = SafeArea(for: .tall)
+        for element in BuiltInTemplate.socialVertical.template.elements {
+            let place = element.placement(for: .tall)
+            #expect(place.x > area.leading && place.x < 1 - area.trailing)
+            #expect(place.y > area.top && place.y < 1 - area.bottom)
+        }
+    }
+
+    @Test func theNumberOfUndoStepsIsKnown() {
+        var history = EditHistory(0)
+        history.record(1)
+        history.record(2)
+        history.undo()
+        #expect(history.undoCount == 1)
+    }
+
+    @Test func theDesignIsSavedWithTheSession() throws {
+        var document = SessionDocument()
+        document.overlay = BuiltInTemplate.broadcast.template
+        document.export = ExportSettings(preset: .social)
+        #expect(try SessionDocument(data: document.encoded()) == document)
+    }
+}
+
+struct ExportNameTests {
+    @Test(arguments: [
+        (["El Presidente", "Kim"], "El Presidente Kim"), (["", " "], "ShotMetrics"), (["../a/b:c\\d", ""], "a b c d"),
+        (["one\ntwo\u{0}"], "one two"), ([".hidden"], "hidden")
+    ])
+    func isSafeAsAFileName(parts: [String], name: String) {
+        #expect(ExportName.make(from: parts) == name)
+    }
+
+    @Test func isNeverTooLong() {
+        #expect(ExportName.make(from: [String(repeating: "å", count: 500)]).utf8.count <= 200)
     }
 }
 

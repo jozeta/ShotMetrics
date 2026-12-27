@@ -7,6 +7,8 @@ public struct OverlayScene: Hashable, Sendable {
         public let text: String
         /// `nil` uses the colour of the element.
         public let colour: OverlayColour?
+        /// Takes up room without being drawn, so that boxes and numbers don't move when more is shown.
+        public var isHidden = false
     }
 
     public struct Line: Hashable, Sendable {
