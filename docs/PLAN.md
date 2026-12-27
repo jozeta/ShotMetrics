@@ -159,8 +159,8 @@ set is reported; **and Johan accepts the result on real range recordings.** Synt
 real-world accuracy.
 
 **Measured on 2026-12-27.** Synthetic, 40 recordings each: clean 100 % precision and recall; noisy 100 % precision and
-99.8 % recall. Range recordings: three phone clips 67 of 67 shots and no false ones, against draft times that no one
-has confirmed; five head camera clips 129 of 131 shots and 24 false ones, against times checked by Johan. The
+99.8 % recall. Range recordings: three phone clips 67 of 67 shots and no false ones, two of them confirmed by
+Johan; five head camera clips 129 of 131 shots and 24 false ones, against times checked by Johan. The
 settings were tuned on these same eight clips, so new clips can do worse. The other five clips have not been checked
 or used for tuning, which makes them the first fair test.
 
