@@ -43,7 +43,7 @@ final class EditorModelTests {
         let (session, model) = try await opened()
         #expect(model.duration > 4)
         #expect(model.peaks?.heights(from: 0, to: model.duration, columns: 100).max() ?? 0 > 0.5)
-        model.selection = shot(1, of: model)
+        model.select(shot(1, of: model))
         model.nudge(byMilliseconds: 10)
         #expect(times(model) == [150, 176, 260, 285])
         #expect(try store.document(of: session) == model.document)
@@ -55,7 +55,7 @@ final class EditorModelTests {
         var versions = [model.document]
         func edited() { versions.append(model.document) }
 
-        model.selection = shot(0, of: model)
+        model.select(shot(0, of: model))
         model.nudge(byMilliseconds: 10); edited()
         model.score(.alpha); edited()
         model.addShot(atSeconds: 3.2); edited()
@@ -88,7 +88,7 @@ final class EditorModelTests {
 
     @Test func scoringStepsToTheNextShot() async throws {
         let (_, model) = try await opened()
-        model.selection = shot(0, of: model)
+        model.select(shot(0, of: model))
         for score in [ShotScore.alpha, .charlie, .alpha, .miss] { model.score(score) }
         #expect(model.document.markers.shots.map(\.score) == [.alpha, .charlie, .alpha, .miss])
         #expect(model.selection == shot(3, of: model))
@@ -121,10 +121,80 @@ final class EditorModelTests {
         #expect(model.target(for: marker, near: near, within: 0.02) == near)
     }
 
+    /// The video has to go back to the marker, also when it is the selected one already.
+    @Test func selectingTheSameMarkerAgainIsNoticed() async throws {
+        let (_, model) = try await opened()
+        model.select(.beep)
+        let before = model.focusRequests
+        model.select(.beep)
+        #expect(model.focusRequests != before)
+    }
+
+    /// Or the next score would land on the wrong shot.
+    @Test func undoGoesBackToTheShotThatWasScored() async throws {
+        let (_, model) = try await opened()
+        model.select(shot(0, of: model))
+        model.score(.charlie)
+        #expect(model.selection == shot(1, of: model))
+        model.undo()
+        #expect(model.selection == shot(0, of: model))
+        model.redo()
+        #expect(model.selection == shot(1, of: model))
+        model.undo()
+        model.score(.alpha)
+        #expect(model.document.markers.shots.map(\.score) == [.alpha, nil, nil, nil])
+    }
+
+    @Test func addingWhereAShotIsSelectsIt() async throws {
+        let (_, model) = try await opened()
+        let marker = shot(1, of: model)
+        model.select(marker)
+        model.score(.alpha)
+        model.select(marker)
+        model.addShot(atSeconds: try #require(model.selectedSeconds) + 0.01)
+        #expect(times(model) == [150, 175, 260, 285])
+        #expect(model.selection == marker)
+    }
+
+    @Test func aDraggedShotDoesNotSnapOntoAnother() async throws {
+        let (_, model) = try await opened()
+        let other = try #require(model.document.markers.position(of: shot(0, of: model)))
+        let near = other.moved(byMilliseconds: 8)
+        #expect(model.target(for: shot(1, of: model), near: near, within: 0.02) == near)
+    }
+
+    @Test func markersStayInsideTheVideo() async throws {
+        let (_, model) = try await opened()
+        let last = shot(3, of: model)
+        model.move(last, to: AudioPosition(sampleIndex: 48_000 * 60, sampleRate: 48_000))
+        #expect(try #require(model.document.markers.position(of: last)).sampleIndex <= Int64(model.duration * 48_000) + 1)
+        model.select(last)
+        model.nudge(byMilliseconds: 10)
+        #expect(try #require(model.selectedSeconds) <= model.duration + 0.001)
+    }
+
+    /// Near the end the player stops by itself, which must not end the loop.
+    @Test func aLoopAtTheEndOfTheVideoGoesOn() async throws {
+        let (_, model) = try await opened()
+        let playback = Playback()
+        playback.open(try #require(model.video))
+        playback.loop = (model.duration - 0.4)...model.duration
+        playback.play()
+        var rounds = 0, previous = 0.0
+        for _ in 0..<400 where rounds < 3 {
+            try await Task.sleep(for: .milliseconds(10))
+            if playback.seconds < previous - 0.2 { rounds += 1 }
+            previous = playback.seconds
+        }
+        #expect(rounds == 3)
+        #expect(playback.isPlaying)
+        playback.close()
+    }
+
     @Test func stepsFromThePlayhead() async throws {
         let (_, model) = try await opened()
         #expect(model.step(forward: true, fromSeconds: 0) == .beep)
-        model.selection = .beep
+        model.select(.beep)
         // The player stops a little beside the marker.
         #expect(model.step(forward: true, fromSeconds: model.selectedSeconds! - 0.002) == shot(0, of: model))
         #expect(model.step(forward: false, fromSeconds: 0.2) == nil)

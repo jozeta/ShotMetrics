@@ -17,6 +17,15 @@ final class EditorModel {
     private struct Version: Equatable {
         var document: SessionDocument
         var division: Division?
+        /// What was selected just before and after the change that led here. Undo and redo go back to it, so that the
+        /// next score lands on the shot the user is thinking of.
+        var selectedBefore: MarkerReference?
+        var selectedAfter: MarkerReference?
+
+        /// A selection alone is not a change.
+        static func == (left: Version, right: Version) -> Bool {
+            left.document == right.document && left.division == right.division
+        }
     }
 
     private(set) var state = State.analysing
@@ -26,7 +35,9 @@ final class EditorModel {
     /// Length of the whole video in seconds.
     private(set) var duration = 0.0
     private(set) var peaks: WaveformPeaks?
-    var selection: MarkerReference?
+    private(set) var selection: MarkerReference?
+    /// Counts up with every selection, so that choosing the same marker again also brings the video back to it.
+    private(set) var focusRequests = 0
     /// Dragged markers jump to the start of a sound when they come close.
     var snaps = true
     /// Follows the sliders. The shots change at once; `saveSettings` stores them.
@@ -82,8 +93,11 @@ final class EditorModel {
         }
     }
 
-    // MARK: What is shown
+}
 
+// MARK: - What is shown
+
+extension EditorModel {
     /// Shots that can't be timed, because there is no beep or because they came before it.
     var shotsWithoutTime: [Shot] {
         Self.shotsWithoutTime(in: document.markers)
@@ -116,9 +130,14 @@ final class EditorModel {
     }
 
     func position(atSeconds seconds: Double) -> AudioPosition? {
-        guard let position = document.audio?.position(atAssetSeconds: seconds) else { return nil }
+        document.audio.map { insideVideo($0.position(atAssetSeconds: seconds)) }
+    }
+
+    private func insideVideo(_ position: AudioPosition) -> AudioPosition {
         // The picture can start before the sound does.
-        return max(position, AudioPosition(sampleIndex: 0, sampleRate: position.sampleRate))
+        let start = AudioPosition(sampleIndex: 0, sampleRate: position.sampleRate)
+        guard duration > 0, let end = document.audio?.position(atAssetSeconds: duration) else { return max(position, start) }
+        return max(min(position, end), start)
     }
 
     /// The next or previous marker, seen from the playhead.
@@ -133,11 +152,23 @@ final class EditorModel {
     /// Where a marker lands when it is let go.
     func target(for marker: MarkerReference, near position: AudioPosition, within seconds: Double) -> AudioPosition {
         guard snaps, let analysis else { return position }
-        let sounds = marker == .beep ? analysis.beepCandidates.map(\.position) : analysis.shotCandidates.map(\.position)
+        // A sound that already is another shot can't be this one too.
+        let sounds = marker == .beep ? analysis.beepCandidates.map(\.position) : analysis.shotCandidates.map(\.position).filter {
+            guard let taken = document.markers.shot(at: $0) else { return true }
+            return marker == .shot(taken)
+        }
         return position.snapped(to: sounds, within: seconds)
     }
 
-    // MARK: Markers
+}
+
+// MARK: - Changes
+
+extension EditorModel {
+    func select(_ marker: MarkerReference?) {
+        selection = marker
+        focusRequests += 1
+    }
 
     func nudge(byMilliseconds milliseconds: Int) {
         guard let selection, let position = document.markers.position(of: selection) else { return }
@@ -145,20 +176,23 @@ final class EditorModel {
     }
 
     func move(_ marker: MarkerReference, to position: AudioPosition) {
-        document.markers.move(marker, to: position)
-        // A moved suggestion has become a shot.
-        if case .suggestion(let id) = marker { selection = .shot(id) }
-        // Another beep means another start of the run, so other sounds count.
-        if marker == .beep { detect() }
-        commit()
+        edit {
+            document.markers.move(marker, to: insideVideo(position))
+            // A moved suggestion has become a shot.
+            if case .suggestion(let id) = marker { selection = .shot(id) }
+            // Another beep means another start of the run, so other sounds count.
+            if marker == .beep { detect() }
+        }
     }
 
+    /// Selects the shot that is there already, if there is one.
     func addShot(atSeconds seconds: Double) {
         guard let position = position(atSeconds: seconds) else { return }
-        selection = .shot(document.markers.addShot(at: position))
-        // An uncertain sound in the same place is now a shot.
-        detect()
-        commit()
+        if let existing = document.markers.shot(at: position) {
+            select(.shot(existing))
+        } else {
+            edit { selection = .shot(document.markers.addShot(at: position)) }
+        }
     }
 
     func setBeep(atSeconds seconds: Double) {
@@ -167,10 +201,11 @@ final class EditorModel {
     }
 
     func chooseBeep(at position: AudioPosition) {
-        document.markers.setBeep(at: position)
-        selection = .beep
-        detect()
-        commit()
+        edit {
+            document.markers.setBeep(at: position)
+            selection = .beep
+            detect()
+        }
     }
 
     /// Removes a shot or ignores a suggestion. The beep can only be moved, because every time depends on it.
@@ -183,21 +218,22 @@ final class EditorModel {
     }
 
     func removeShot(_ id: Shot.ID) {
-        document.markers.removeShot(id)
-        // A shot right after a noise only counts once the noise is gone.
-        detect()
-        commit()
+        edit {
+            document.markers.removeShot(id)
+            // A shot right after a noise only counts once the noise is gone.
+            detect()
+        }
     }
 
     func acceptSuggestion(_ id: Marker.ID) {
-        document.markers.acceptSuggestion(id)
-        selection = .shot(id)
-        commit()
+        edit {
+            document.markers.acceptSuggestion(id)
+            selection = .shot(id)
+        }
     }
 
     func dismissSuggestion(_ id: Marker.ID) {
-        document.markers.dismissSuggestion(id)
-        commit()
+        edit { document.markers.dismissSuggestion(id) }
     }
 
     // MARK: Score, trim and settings
@@ -206,36 +242,50 @@ final class EditorModel {
     func score(_ score: ShotScore) {
         guard case .shot(let id) = selection, let shot = shot(id) else { return }
         let isRemoving = shot.score == score
-        document.markers.setScore(isRemoving ? nil : score, for: id)
-        if !isRemoving, case .shot(let next) = document.markers.marker(after: shot.marker.position) {
-            selection = .shot(next)
+        edit {
+            document.markers.setScore(isRemoving ? nil : score, for: id)
+            if !isRemoving, case .shot(let next) = document.markers.marker(after: shot.marker.position) {
+                selection = .shot(next)
+            }
         }
-        commit()
     }
 
     func apply(_ details: RunDetails) {
-        details.apply(to: &document)
-        division = details.division
-        commit()
+        edit {
+            details.apply(to: &document)
+            division = details.division
+        }
     }
 
     func trimStart(atSeconds seconds: Double) {
-        document.trimStart(at: seconds, duration: duration)
-        commit()
+        edit { document.trimStart(at: seconds, duration: duration) }
     }
 
     func trimEnd(atSeconds seconds: Double) {
-        document.trimEnd(at: seconds, duration: duration)
-        commit()
+        edit { document.trimEnd(at: seconds, duration: duration) }
     }
 
     func removeTrim() {
-        document.trim = nil
-        commit()
+        edit { document.trim = nil }
     }
 
+    /// Stores what the sliders have changed.
     func saveSettings() {
-        commit()
+        edit {}
+    }
+
+    /// Every change goes through here, so that all of them are saved and can be undone.
+    private func edit(_ change: () -> Void) {
+        let before = selection
+        change()
+        if settings != document.detection ?? DetectionSettings() { document.detection = settings }
+        dropLostSelection()
+        var version = currentVersion
+        version.selectedBefore = before
+        version.selectedAfter = selection
+        guard version != history.current else { return }
+        history.record(version)
+        save(version)
     }
 
     // MARK: Undo
@@ -244,16 +294,20 @@ final class EditorModel {
     var canRedo: Bool { history.canRedo }
 
     func undo() {
+        guard canUndo else { return }
+        let marker = history.current.selectedBefore
         history.undo()
-        restore()
+        restore(selecting: marker)
     }
 
     func redo() {
+        guard canRedo else { return }
         history.redo()
-        restore()
+        restore(selecting: history.current.selectedAfter)
     }
 
-    private func restore() {
+    private func restore(selecting marker: MarkerReference?) {
+        selection = marker
         show(history.current)
         save(history.current)
     }
@@ -273,14 +327,6 @@ final class EditorModel {
 
     private func dropLostSelection() {
         if let selection, document.markers.position(of: selection) == nil { self.selection = nil }
-    }
-
-    private func commit() {
-        if settings != document.detection ?? DetectionSettings() { document.detection = settings }
-        dropLostSelection()
-        guard currentVersion != history.current else { return }
-        history.record(currentVersion)
-        save(currentVersion)
     }
 
     private func detect() {

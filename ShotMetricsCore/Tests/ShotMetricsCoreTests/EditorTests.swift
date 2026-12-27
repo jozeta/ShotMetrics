@@ -179,6 +179,16 @@ struct MarkerEditingTests {
         #expect(track.position(of: .shot(suggestion.id)) == at(2.6))
     }
 
+    /// Otherwise the same sound could be counted twice.
+    @Test func aShotPutOnAnUncertainSoundReplacesIt() {
+        for moves in [true, false] {
+            var track = document.markers
+            track.suggestions = [2.5, 3.5].map { Marker(position: at($0), confidence: 0.3, origin: .detected) }
+            if moves { track.move(.shot(track.shots[0].id), to: at(2.51)) } else { track.addShot(at: at(2.51)) }
+            #expect(track.suggestions.map(\.position) == [at(3.5)])
+        }
+    }
+
     @Test func stepsBetweenTheBeepAndTheShots() {
         let track = document.markers
         #expect(track.marker(after: at(0)) == .beep)
@@ -192,8 +202,10 @@ struct MarkerEditingTests {
         let track = document.markers
         #expect(track.nearestMarker(to: at(2.1), within: 0.2, preferring: nil) == .shot(track.shots[0].id))
         #expect(track.nearestMarker(to: at(2.5), within: 0.2, preferring: nil) == nil)
-        // Close together, the selected one wins, so that it can be moved.
-        #expect(track.nearestMarker(to: at(2.4), within: 1, preferring: .shot(track.shots[1].id)) == .shot(track.shots[1].id))
+        // About equally close, the selected one wins, so that it can be moved. Otherwise the one under the finger does.
+        let second = MarkerReference.shot(track.shots[1].id)
+        #expect(track.nearestMarker(to: at(2.45), within: 1, preferring: second) == second)
+        #expect(track.nearestMarker(to: at(2.1), within: 1, preferring: second) == .shot(track.shots[0].id))
     }
 
     @Test func snapsToTheNearestSound() {
@@ -215,9 +227,14 @@ struct MarkerEditingTests {
     @Test func aTrimAlwaysLeavesSomethingToSee() throws {
         var document = document
         document.trimEnd(at: 6, duration: 10)
-        document.trimStart(at: 8, duration: 10)
+        document.trimStart(at: 5.9, duration: 10)
+        // Past the old end, the chosen place counts and the other end gives way.
+        #expect(document.trim == 5.9...10)
+        document.trimEnd(at: 3, duration: 10)
+        #expect(document.trim == 0...3)
+        document.trimStart(at: 9.9, duration: 10)
         let trim = try #require(document.trim)
-        #expect(trim.upperBound - trim.lowerBound >= 0.5 && trim.upperBound <= 10)
+        #expect(trim == 9.5...10)
         document.trimStart(at: .nan, duration: 10)
         #expect(document.trim == trim)
         document.trimStart(at: 0, duration: 10)

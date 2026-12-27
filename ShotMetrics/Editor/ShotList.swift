@@ -38,7 +38,7 @@ struct ShotList: View {
     private var summary: some View {
         Section {
             if let beep = model.document.markers.beep {
-                TimeButton(title: Text("Start beep"), detail: clock(beep.position)) { model.selection = .beep }
+                TimeButton(title: Text("Start beep"), detail: clock(beep.position)) { model.select(.beep) }
                     .id(MarkerReference.beep)
                     .listRowBackground(background(of: .beep))
             }
@@ -97,7 +97,7 @@ struct ShotList: View {
         Section {
             ForEach(model.document.timing?.shots ?? []) { shot in
                 ShotRow(shot: shot, isUncertain: model.shot(shot.id)?.marker.isInDoubt ?? false, score: model.shot(shot.id)?.score) {
-                    model.selection = .shot(shot.id)
+                    model.select(.shot(shot.id))
                 }
                 .id(MarkerReference.shot(shot.id))
                 .listRowBackground(background(of: .shot(shot.id)))
@@ -121,7 +121,7 @@ struct ShotList: View {
         if !shots.isEmpty {
             Section {
                 ForEach(shots) { shot in
-                    TimeButton(title: Text("Shot"), detail: clock(shot.marker.position)) { model.selection = .shot(shot.id) }
+                    TimeButton(title: Text("Shot"), detail: clock(shot.marker.position)) { model.select(.shot(shot.id)) }
                         .id(MarkerReference.shot(shot.id))
                         .listRowBackground(background(of: .shot(shot.id)))
                         .swipeActions {
@@ -143,7 +143,7 @@ struct ShotList: View {
                 ForEach(suggestions) { sound in
                     HStack {
                         TimeButton(title: Text("Possible shot"), detail: model.sinceBeep(sound.position)) {
-                            model.selection = .suggestion(sound.id)
+                            model.select(.suggestion(sound.id))
                         }
                         Button("Add", systemImage: "plus.circle") { model.acceptSuggestion(sound.id) }
                             .frame(minWidth: 44, minHeight: 44)

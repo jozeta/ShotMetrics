@@ -246,7 +246,7 @@ call, force-quitting while recording, and sound and picture in sync.
 - The waveform is kept in four-fold levels, one byte per value, with 16 samples per value at the finest.
 
 **To check on an iPhone:** pinch zoom, dragging markers with a finger, smooth scrolling in a long recording, sound at
-0.25x and 0.5x, looping, and VoiceOver. The simulator tests cover dragging and the buttons, but not these.
+0.25x and 0.5x, looping, VoiceOver, and the magnifier with the phone held sideways. The simulator tests cover dragging and the buttons, but not these.
 
 ## Phase 5: Overlay and export
 

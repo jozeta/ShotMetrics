@@ -21,11 +21,21 @@ final class Playback {
 
     let player = AVPlayer()
     private var observer: Any?
+    private var endWatcher: Task<Void, Never>?
     private var isSeeking = false
     private var target = 0.0
 
     func open(_ video: URL) {
-        player.replaceCurrentItem(with: AVPlayerItem(url: video))
+        let item = AVPlayerItem(url: video)
+        player.replaceCurrentItem(with: item)
+        // The time updates stop just before the end, so they can't tell that it was reached.
+        endWatcher?.cancel()
+        endWatcher = Task { [weak self] in
+            for await _ in NotificationCenter.default.notifications(named: AVPlayerItem.didPlayToEndTimeNotification, object: item)
+                .map({ _ in () }) {
+                self?.reachedEnd()
+            }
+        }
         player.actionAtItemEnd = .pause
         // Often enough for the waveform to move smoothly.
         observer = observer ?? player.addPeriodicTimeObserver(
@@ -39,6 +49,8 @@ final class Playback {
         pause()
         if let observer { player.removeTimeObserver(observer) }
         observer = nil
+        endWatcher?.cancel()
+        endWatcher = nil
     }
 
     func toggle() {
@@ -83,12 +95,23 @@ final class Playback {
     private func moved(to time: Double) {
         guard isPlaying, !isSeeking, time.isFinite else { return }
         seconds = time
-        if let loop {
-            if time >= loop.upperBound { seek(to: loop.lowerBound) }
-        } else if let trim, time >= trim.upperBound {
+        if let loop, time >= loop.upperBound {
+            seek(to: loop.lowerBound)
+        } else if loop == nil, let trim, time >= trim.upperBound {
             pause()
         } else if player.timeControlStatus == .paused {
-            // The end of the video.
+            // Something else stopped it, such as a phone call.
+            isPlaying = false
+        }
+    }
+
+    private func reachedEnd() {
+        guard isPlaying else { return }
+        if let loop {
+            seek(to: loop.lowerBound)
+            // The player has stopped by itself.
+            player.rate = speed
+        } else {
             isPlaying = false
         }
     }

@@ -6,12 +6,15 @@ extension SessionDocument {
     ///   - seconds: on the asset timeline.
     ///   - duration: length of the whole recording.
     public mutating func trimStart(at seconds: Double, duration: Double) {
-        let end = trim?.upperBound ?? duration
+        var end = trim?.upperBound ?? duration
+        // The chosen place counts. An old end that is in the way gives in.
+        if seconds > end - Self.shortestTrim { end = duration }
         setTrim(from: min(seconds, end - Self.shortestTrim), to: end, duration: duration)
     }
 
     public mutating func trimEnd(at seconds: Double, duration: Double) {
-        let start = trim?.lowerBound ?? 0
+        var start = trim?.lowerBound ?? 0
+        if seconds < start + Self.shortestTrim { start = 0 }
         setTrim(from: start, to: max(seconds, start + Self.shortestTrim), duration: duration)
     }
 

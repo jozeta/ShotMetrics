@@ -55,6 +55,7 @@ public struct MarkerTrack: Hashable, Sendable, Codable {
         let shot = Shot(marker: Marker(position: position, origin: .added))
         shots.append(shot)
         sortShots()
+        dropSuggestions(at: position)
         return shot.id
     }
 
@@ -62,6 +63,7 @@ public struct MarkerTrack: Hashable, Sendable, Codable {
         guard let index = index(of: id) else { return }
         shots[index].marker.move(to: position)
         sortShots()
+        dropSuggestions(at: position)
     }
 
     public mutating func removeShot(_ id: Shot.ID) {
@@ -80,6 +82,11 @@ public struct MarkerTrack: Hashable, Sendable, Codable {
     mutating func replaceShots(_ newShots: [Shot]) {
         shots = newShots
         sortShots()
+    }
+
+    /// A sound that has become a shot is no longer in doubt.
+    private mutating func dropSuggestions(at position: AudioPosition) {
+        suggestions.removeAll { $0.position.isWithin(AudioPosition.sameSoundSeconds, of: position) }
     }
 
     private func index(of id: Shot.ID) -> Int? {

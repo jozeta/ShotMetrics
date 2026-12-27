@@ -38,7 +38,7 @@ struct PlaybackControls: View {
 
     private func step(forward: Bool) {
         playback.pause()
-        if let marker = model.step(forward: forward, fromSeconds: playback.seconds) { model.selection = marker }
+        if let marker = model.step(forward: forward, fromSeconds: playback.seconds) { model.select(marker) }
     }
 
     private static func text(_ speed: Float) -> String {

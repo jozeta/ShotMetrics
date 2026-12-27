@@ -30,6 +30,12 @@ extension MarkerTrack {
         }
     }
 
+    /// The shot made by the sound at a position, if there is one.
+    public func shot(at position: AudioPosition) -> Shot.ID? {
+        shots.filter { $0.marker.position.isWithin(AudioPosition.sameSoundSeconds, of: position) }
+            .min { $0.marker.position.distance(to: position) < $1.marker.position.distance(to: position) }?.id
+    }
+
     /// The beep and the shots in time order. Suggestions are left out, because stepping is for reviewing the run.
     private var stops: [(marker: MarkerReference, position: AudioPosition)] {
         let all = shots.map { (MarkerReference.shot($0.id), $0.marker.position) }
@@ -47,14 +53,18 @@ extension MarkerTrack {
 
     /// The marker under a finger, or `nil` when none is close enough.
     ///
-    /// - Parameter preferred: wins over closer ones, so that a selected marker in a crowd can be moved.
+    /// - Parameter preferred: wins when it is about as close, so that a selected marker in a crowd can be moved.
     public func nearestMarker(
         to position: AudioPosition, within seconds: Double, preferring preferred: MarkerReference?
     ) -> MarkerReference? {
-        if let preferred, self.position(of: preferred)?.isWithin(seconds, of: position) == true { return preferred }
         let all = stops + suggestions.map { (marker: .suggestion($0.id), position: $0.position) }
-        return all.filter { $0.position.isWithin(seconds, of: position) }
-            .min { $0.position.distance(to: position) < $1.position.distance(to: position) }?.marker
+        let closest = all.min { $0.position.distance(to: position) < $1.position.distance(to: position) }
+        guard let closest, closest.position.isWithin(seconds, of: position) else { return nil }
+        if let preferred, let place = self.position(of: preferred), place.isWithin(seconds, of: position),
+           place.distance(to: position) - closest.position.distance(to: position) <= seconds / 4 {
+            return preferred
+        }
+        return closest.marker
     }
 }
 

@@ -12,8 +12,9 @@ see the split times directly in the video and share it with friends from Photos 
 - `docs/PLAN.md`: phases, tasks, verified facts and architecture decisions. Tick tasks off as they are done.
 
 **Status:** phase 1 (foundation) is done. Phase 2 (detection) is done and accepted by Johan. Phase 3
-(recording) is built and waits for checks on an iPhone. Phase 4 (editor) is in progress. Don't start a phase without Johan's go-ahead, and stop at the end of
-each one.
+(recording) is built and waits for checks on an iPhone. Phase 4
+(editor) is built and waits for the same. Don't start a phase without Johan's go-ahead, and stop at the end of each
+one.
 
 ## Core rules (don't break these)
 

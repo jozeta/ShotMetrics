@@ -15,6 +15,7 @@ struct EditorView: View {
     private struct Focus: Equatable {
         let marker: MarkerReference?
         let seconds: Double?
+        let requests: Int
     }
 
     var body: some View {
@@ -34,7 +35,9 @@ struct EditorView: View {
                 // The run starts at the beep, so that is what the user wants to see first.
                 if let beep = model.document.markers.beep { playback.seek(to: model.seconds(of: beep.position)) }
             }
-            .onChange(of: Focus(marker: model.selection, seconds: model.selectedSeconds)) { _, focus in
+            .onChange(of: Focus(
+                marker: model.selection, seconds: model.selectedSeconds, requests: model.focusRequests
+            )) { _, focus in
                 if let seconds = focus.seconds {
                     playback.pause()
                     playback.seek(to: seconds)
@@ -89,7 +92,7 @@ struct EditorView: View {
                         controls
                     }
                     VStack(spacing: 4) {
-                        timeline.frame(height: 130)
+                        timeline(magnifierIsBelow: true).frame(height: 130)
                         MarkerTools(model: model, playback: playback)
                         ShotList(model: model, isShowingDetails: $isShowingDetails)
                     }
@@ -98,7 +101,7 @@ struct EditorView: View {
                 VStack(spacing: 4) {
                     picture.containerRelativeFrame(.vertical) { height, _ in height * 0.27 }
                     controls
-                    timeline.frame(height: 150)
+                    timeline(magnifierIsBelow: false).frame(height: 150)
                     MarkerTools(model: model, playback: playback)
                     ShotList(model: model, isShowingDetails: $isShowingDetails)
                 }
@@ -119,9 +122,11 @@ struct EditorView: View {
         PlaybackControls(model: model, playback: playback, isLooping: $isLooping)
     }
 
-    private var timeline: some View {
-        WaveformTimeline(model: model, playback: playback, visibleSeconds: $visibleSeconds)
-            // The magnifier reaches up over the controls.
+    private func timeline(magnifierIsBelow: Bool) -> some View {
+        WaveformTimeline(
+            model: model, playback: playback, magnifierIsBelow: magnifierIsBelow, visibleSeconds: $visibleSeconds
+        )
+            // The magnifier reaches over what is next to the timeline.
             .zIndex(1)
     }
 
