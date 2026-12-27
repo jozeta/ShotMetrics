@@ -4,6 +4,8 @@ All notable changes to ShotMetrics are listed here, newest first.
 
 ## Unreleased
 
+- Run a match: write the names of the shooters and the number of targets, film one shooter after the other, enter the hits after
+  each run, and see who won with time, points, hit factor and stage points. The runs are grouped in the library.
 - The app is now the timer when you film: it beeps after a random delay and shows the time of the last shot. Choose between the
   app's timer and your own right on the recording screen, set your own shortest and longest delay, and let the filming end by
   itself after the last shot.

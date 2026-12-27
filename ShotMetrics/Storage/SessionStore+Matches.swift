@@ -1,5 +1,6 @@
 import Foundation
 import ShotMetricsCore
+import SwiftData
 
 /// Groups the runs of a competition. The videos and the documents aren't touched.
 extension SessionStore {
@@ -45,6 +46,7 @@ extension SessionStore {
     /// The runs stay in the library.
     func ungroup(_ match: UUID) throws {
         for session in try sessions() where session.matchID == match { leaveMatch(session) }
+        if let record = try record(of: match) { context.delete(record) }
         try saveOrRollBack()
     }
 
@@ -52,5 +54,102 @@ extension SessionStore {
         session.matchID = nil
         session.matchName = ""
         session.stageNumber = nil
+        session.matchShooterID = nil
+    }
+}
+
+// MARK: - Matches with shooters
+
+extension SessionStore {
+    func record(of match: UUID) throws -> MatchRecord? {
+        try context.fetch(FetchDescriptor<MatchRecord>(predicate: #Predicate { $0.id == match })).first
+    }
+
+    func plan(of match: MatchRecord) throws -> MatchPlan { try MatchPlan(data: match.planData) }
+
+    /// The runs that count as results.
+    func runs(in match: UUID) throws -> [MatchRun] { try sessions().filter { $0.matchID == match }.compactMap(\.matchRun) }
+
+    /// Makes a match or changes it. What was changed about a shooter also changes in the runs that are filmed already.
+    @discardableResult
+    func savePlan(_ plan: MatchPlan, name: String, of match: MatchRecord? = nil) throws -> MatchRecord {
+        let name = RunNames(shooter: name).trimmed.shooter
+        guard !name.isEmpty else { throw EmptyMatchName() }
+        let data = try plan.encoded()
+        // Read first. A plan that can't be read must not be replaced.
+        let old = try match.map { try (name: $0.name, plan: self.plan(of: $0)) }
+        let saved = match ?? MatchRecord(id: UUID(), createdAt: .now, name: name, planData: data)
+        do {
+            if let old {
+                for session in try sessions() where session.matchID == saved.id {
+                    try update(session, from: old, to: (name, plan))
+                }
+            } else {
+                context.insert(saved)
+            }
+            saved.name = name
+            saved.planData = data
+        } catch {
+            context.rollback()
+            throw error
+        }
+        try saveOrRollBack()
+        return saved
+    }
+
+    private func update(_ session: Session, from old: (name: String, plan: MatchPlan), to new: (name: String, plan: MatchPlan)) throws {
+        session.matchName = new.name
+        guard let id = session.matchShooterID, let stage = session.stageNumber,
+              let before = old.plan.shooters.first(where: { $0.id == id }),
+              let after = new.plan.shooters.first(where: { $0.id == id }) else { return }
+        // Only what the match wrote, and not what the user has changed since.
+        if session.drill == Self.stageName(stage, in: old.name) { session.drill = Self.stageName(stage, in: new.name) }
+        guard before != after else { return }
+        if session.title == before.name { session.title = after.name }
+        if session.shooter == before.name { session.shooter = after.name }
+        if before.division != after.division || before.isMajor != after.isMajor { try setPower(of: session, as: after) }
+    }
+
+    /// Makes a run the result of a shooter on a stage. An earlier one stays in the match, but doesn't count.
+    func assign(_ session: Session, to shooter: MatchShooter, stage: Int, in match: MatchRecord) throws {
+        do {
+            for other in try sessions() where other.matchID == match.id && other.stageNumber == stage
+                && other.matchShooterID == shooter.id && other.id != session.id {
+                other.matchShooterID = nil
+            }
+            session.matchID = match.id
+            session.matchName = match.name
+            session.stageNumber = stage
+            session.matchShooterID = shooter.id
+            session.title = shooter.name
+            session.shooter = shooter.name
+            session.drill = Self.stageName(stage, in: match.name)
+            try setPower(of: session, as: shooter)
+        } catch {
+            context.rollback()
+            throw error
+        }
+        try saveOrRollBack()
+    }
+
+    /// The hits on the targets, and the time when it isn't the last shot that was heard.
+    func score(_ session: Session, card: ScoreCard, officialTime: DisplayTime?) throws {
+        var document = try document(of: session)
+        document.scoreCard = card
+        document.officialTime = officialTime
+        try save(document, to: session)
+    }
+
+    private func setPower(of session: Session, as shooter: MatchShooter) throws {
+        var document = try document(of: session)
+        document.power = .level(shooter.isMajor ? .major : .minor)
+        session.documentData = try document.encoded()
+        session.division = shooter.division
+        session.result = RunResult(document, division: shooter.division)
+    }
+
+    private static func stageName(_ stage: Int, in match: String) -> String {
+        let stage = String(localized: "Stage \(stage)")
+        return "\(match.prefix(RunNames.longest - stage.count - 2)), \(stage)"
     }
 }

@@ -4,9 +4,11 @@ import SwiftUI
 /// The saved runs, with search, filters and what can be done with each of them.
 struct SessionList: View {
     let sessions: [Session]
+    let matches: [MatchRecord]
     let store: SessionStore
     /// A run is played or described over the whole screen.
     @Binding var isCovered: Bool
+    let openMatch: (MatchRecord) -> Void
     let open: (Session) -> Void
     @State private var query = LibraryQuery()
     @State private var period = Period.always
@@ -30,6 +32,9 @@ struct SessionList: View {
         let found = query.apply(to: records).compactMap { known[$0.id] }
         List {
             Section {
+                if !isSearching {
+                    ForEach(matchesWithoutRuns) { matchRows(RunMatch(id: $0.id, name: $0.name), []) }
+                }
                 ForEach(LibraryEntry.entries(of: found.map(\.record))) { entry in
                     switch entry {
                     case .run(let record): known[record.id].map { row($0).listRowBackground(Theme.surface) }
@@ -41,7 +46,7 @@ struct SessionList: View {
             }
         }
         .scrollContentBackground(.hidden)
-        .overlay { if found.isEmpty { nothingFound } }
+        .overlay { if found.isEmpty, isSearching { nothingFound } }
         // At the top, because the bottom belongs to the record button.
         .searchable(text: $query.text, placement: .navigationBarDrawer(displayMode: .always),
                     prompt: Text("Name, shooter, drill, tag or note"))
@@ -93,16 +98,36 @@ struct SessionList: View {
     /// A search shows everything it finds.
     private var isSearching: Bool { !query.text.allSatisfy(\.isWhitespace) || !query.filter.isEmpty }
 
+    private func planned(_ match: RunMatch) -> MatchRecord? { matches.first { $0.id == match.id } }
+
+    /// Set up, but nobody has shot yet.
+    private var matchesWithoutRuns: [MatchRecord] {
+        let used = Set(sessions.compactMap(\.matchID))
+        return matches.filter { !used.contains($0.id) }
+    }
+
     @ViewBuilder private func matchRows(_ match: RunMatch, _ runs: [Session]) -> some View {
         let isOpen = isSearching || !collapsed.ids.contains(match.id)
-        MatchHeader(match: match, count: runs.count, isOpen: isOpen, canCollapse: !isSearching) {
+        MatchHeader(
+            match: match, isPlanned: planned(match) != nil, count: runs.count, isOpen: isOpen, canCollapse: !isSearching
+        ) {
             withAnimation { collapsed.toggle(match.id) }
         } edit: {
             editedMatch = .existing(match)
+        } open: {
+            planned(match).map(openMatch)
         } ungroup: {
             ungrouping = match
         }
         .listRowBackground(Theme.surface)
+        if isOpen, let planned = planned(match) {
+            Button { openMatch(planned) } label: {
+                Label("Shoot, score and results", systemImage: "list.number")
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            }
+            .listRowBackground(Theme.surface.overlay(alignment: .leading) { Theme.accent.frame(width: 4) })
+            .accessibilityIdentifier("open-match")
+        }
         if isOpen {
             ForEach(runs) { session in
                 row(session).listRowBackground(
@@ -122,10 +147,16 @@ struct SessionList: View {
         }
     }
 
+    /// Those that runs are added to by hand, the one with the newest run first. The others are filled by their shooters.
+    private var joinable: [RunMatch] {
+        var seen = Set(matches.map(\.id))
+        return sessions.compactMap(\.match).filter { seen.insert($0.id).inserted }
+    }
+
     @ViewBuilder private func actions(_ session: Session) -> some View {
         Button("Play", systemImage: "play") { playing = session }
         Button("Name and details", systemImage: "pencil") { editing = session }
-        MatchMenu(session: session, sessions: sessions, attempt: attempt, store: store) { editedMatch = .new(startingWith: session.id) }
+        MatchMenu(session: session, matches: joinable, attempt: attempt, store: store) { editedMatch = .new(startingWith: session.id) }
         Button("Duplicate", systemImage: "plus.square.on.square") {
             do {
                 try store.duplicate(session)

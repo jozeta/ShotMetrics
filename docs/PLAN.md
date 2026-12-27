@@ -371,6 +371,13 @@ the library made no measurable difference. How smooth it is on a phone is still 
 - [ ] Duplicating a long 4K recording is quick and takes almost no space
 - [ ] VoiceOver in the chart and the library
 
+## Matches (asked for by Johan, 2026-12-27)
+
+- [x] Sessions grouped into a named match with stage numbers, which can be folded away in the library
+- [x] The app as the timer when filming: own shortest and longest delay, and an automatic stop
+- [x] A match with shooters and targets: film, score on the targets, next shooter, results for each stage and in all, by division
+- [ ] A match with several shooters outdoors on an iPhone [device]
+
 ## Phase 7: Comparison
 
 - [x] 7.1 Pairing in Core: by number, gaps, difference and lead, unpaired shots never given a difference

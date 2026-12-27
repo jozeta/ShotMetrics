@@ -5,14 +5,14 @@ import SwiftData
 typealias Session = SessionSchemaV3.Session
 
 /// The database format. The second one added a name of the user's own, and what each run came to, so that the library can
-/// show, sort and draw hundreds of runs without reading their documents. The third one added places, hits and matches.
+/// show, sort and draw hundreds of runs without reading their documents. The third one added places, hits, matches and penalties.
 ///
 /// New fields with a standard value are added to an older library by the system. There is no copy of the earlier formats here,
 /// because SwiftData then mixes up the two classes and crashes. A change that needs more than new fields needs a migration
 /// plan, tested with a library in every earlier format (`Fixtures/Library`).
 enum SessionSchemaV3: VersionedSchema {
     static let versionIdentifier = Schema.Version(3, 0, 0)
-    static let models: [any PersistentModel.Type] = [Session.self]
+    static let models: [any PersistentModel.Type] = [Session.self, MatchRecord.self]
 
     /// One saved run. The fields here are the ones the library searches and sorts by; everything edited in the
     /// editor is in `documentData`.
@@ -35,6 +35,8 @@ enum SessionSchemaV3: VersionedSchema {
         /// The same in every run of the match.
         var matchName: String = ""
         var stageNumber: Int?
+        /// Whose result it is, in a match that was set up with shooters.
+        var matchShooterID: UUID?
         /// Found on disk at launch after an interrupted recording or save.
         var wasRecovered: Bool
         /// A `SessionDocument`. Read and written through `SessionStore`.
@@ -59,6 +61,7 @@ enum SessionSchemaV3: VersionedSchema {
         var misses: Int = 0
         var noShoots: Int = 0
         var extraShots: Int = 0
+        var procedurals: Int = 0
 
         init(id: UUID, createdAt: Date, wasRecovered: Bool, documentData: Data) {
             self.id = id
@@ -75,7 +78,7 @@ enum SessionSchemaV3: VersionedSchema {
 
 extension Session {
     /// Raise this when `RunResult` counts in another way. The next launch works all of them out again.
-    static let currentResultVersion = 2
+    static let currentResultVersion = 3
 
     var division: Division? {
         get { divisionName.flatMap(Division.init(rawValue:)) }
@@ -91,6 +94,7 @@ extension Session {
             )
             result.fastestSplit = time(fastestSplitTime)
             result.slowestSplit = time(slowestSplitTime)
+            result.procedurals = procedurals
             for (kind, field) in Self.hitFields where self[keyPath: field] > 0 { result.hits[kind] = self[keyPath: field] }
             return result
         }
@@ -105,6 +109,7 @@ extension Session {
             hitFactor = newValue.hitFactor
             fastestSplitTime = newValue.fastestSplit?.hundredths
             slowestSplitTime = newValue.slowestSplit?.hundredths
+            procedurals = newValue.procedurals
             for (kind, field) in Self.hitFields { self[keyPath: field] = newValue.hits[kind] ?? 0 }
         }
     }

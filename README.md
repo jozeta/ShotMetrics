@@ -180,6 +180,19 @@ Exports have at most 60 frames per second and standard colours, also when the re
 A recording can be up to 19 minutes and 30 seconds, the longest the app can analyse. If a call comes in, you leave the
 app, or the phone gets full or too hot, the recording ends and what was filmed is saved. If the app closes while filming, the recording is back in the library at the next start.
 
+**Run a match**
+
+1. Tap **+** in the library, then **New match**. Write the names of the shooters, and how many paper targets, steel targets and
+   no-shoots there are. Division, power, hits on each paper and more stages can be added. Tap **Start**.
+2. The app says who is next. Tap **Record**, film the run, and tap the button again to stop.
+3. Enter what differs from a perfect run: C, D, misses, steel left standing, no-shoot hits and procedurals. The time comes from the
+   sound, and can be replaced with the one on a shot timer. Tap **Save the score**, and the next shooter is up.
+4. When everybody has shot, the results are shown: rank, time, points, hit factor, hits and stage points. Share them as text or as
+   a table. With more than one division, each can be ranked on its own, as in the rules.
+
+The runs are grouped under the match in the library, where it can be opened again. Tap a shooter in the match to change a score,
+shoot again or use a video that was filmed with another phone. The app is for training and club matches, not official scoring.
+
 **Group the stages of a match**
 
 1. In the library, tap **⋯** on a session, then **Add to a match** and **New match**. Name it, and add the other sessions with **+**.

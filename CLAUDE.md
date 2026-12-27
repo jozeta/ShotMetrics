@@ -50,10 +50,10 @@ Config/                 also the share extension's Info.plist and the app group 
 Config/Shared.xcconfig  build settings; Config/Local.xcconfig (not committed) holds the signing team
 Design/AppIcon.svg      icon source; the 1024 px PNG in Assets.xcassets is made from it
 ShotMetricsShare/       share extension: leaves a copy in the app group's inbox, which the app imports
-ShotMetrics/            app: App, Library, Recording, Import, Editor, Overlay, Export, Settings, About, Design (colours), Storage (SwiftData),
+ShotMetrics/            app: App, Library, Match (shooters, targets, scores, results), Recording, Import, Editor, Overlay, Export, Settings, About, Design (colours), Storage (SwiftData),
                         Developer (test recorder, debug builds only)
 ShotMetricsCore/        local package, no UI imports; builds for iOS 18 and macOS 15
-  Sources/ShotMetricsCore/      Timing, Markers, Detection, Editing, Recording, Scoring, Overlay, Export, Sessions, Library,
+  Sources/ShotMetricsCore/      Timing, Markers, Detection, Editing, Recording, Scoring, Overlay, Export, Sessions, Library, Match,
                                 Purchase
   Sources/ShotMetricsMedia/     reads sound from files, checks imports, caches the analysis
   Sources/SyntheticAudio/       made-up runs and movies with known times, for tests only
@@ -100,6 +100,9 @@ swift run --package-path ShotMetricsCore -c release shotmetrics-report Fixtures/
   a version number. Raise it when the format changes and convert older versions.
 - The result of a run is saved as fields next to the document, and `SessionStore` keeps them in step. New fields need a standard
   value; test the upgrade with `Fixtures/Library`. Keep only one schema in the code: two crash SwiftData.
+- A match is the sessions with the same `matchID`. One that was set up with shooters also has a `MatchRecord` with a `MatchPlan`; its
+  results are worked out from the sessions (`MatchResults`), never stored. Hits counted on the targets are in
+  `SessionDocument.scoreCard`, which replaces the scores of the shots.
 - Deleting goes through a trash folder, and every launch repairs half-finished deletes and lost recordings.
 - The Xcode project uses synchronised folders: a new file in a target's folder is included automatically.
 

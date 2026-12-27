@@ -16,6 +16,8 @@ struct RunDetails: Equatable {
     var procedurals: Int
     var additionalMisses: Int
     var additionalNoShoots: Int
+    /// Counted on the targets in a match. Replaces the scores of the shots and the penalties.
+    var scoreCard: ScoreCard?
     /// Empty uses the last shot.
     var officialTime: String
 
@@ -26,6 +28,7 @@ struct RunDetails: Equatable {
         procedurals = document.penalties.procedurals
         additionalMisses = document.penalties.additionalMisses
         additionalNoShoots = document.penalties.additionalNoShoots
+        scoreCard = document.scoreCard
         officialTime = document.officialTime?.localizedText ?? ""
         switch document.power {
         case .level(.major): power = .major
@@ -72,6 +75,7 @@ struct RunDetails: Equatable {
         document.penalties = Penalties(
             procedurals: procedurals, additionalMisses: additionalMisses, additionalNoShoots: additionalNoShoots
         )
+        document.scoreCard = scoreCard
         document.officialTime = isTimeEmpty ? nil : DisplayTime(text: officialTime)
     }
 

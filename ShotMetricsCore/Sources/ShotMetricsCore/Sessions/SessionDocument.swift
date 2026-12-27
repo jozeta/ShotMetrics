@@ -22,6 +22,8 @@ public struct SessionDocument: Hashable, Sendable, Codable {
     /// Rounds in the cylinder, for Revolver, where it decides if Major is possible.
     public var cylinderCapacity: Int?
     public var penalties = Penalties()
+    /// The hits counted on the targets. Used instead of the scores of the shots and the penalties when there is one.
+    public var scoreCard: ScoreCard?
     /// Replaces the time of the last shot in the hit factor.
     public var officialTime: DisplayTime?
     /// The part of the recording to show, in seconds. `nil` shows all of it.
@@ -40,14 +42,18 @@ public struct SessionDocument: Hashable, Sendable, Codable {
     }
 
     public func score(in division: Division?) -> ScoreSummary {
-        let timing = timing
+        let timing = timing, time = officialTime ?? timing?.total
+        let powerLevel = power.level(in: division, cylinderCapacity: cylinderCapacity)
+        if let scoreCard {
+            return ScoreSummary(
+                scores: scoreCard.scores, powerLevel: powerLevel, penalties: Penalties(procedurals: scoreCard.procedurals), time: time
+            )
+        }
         // A sound before the beep isn't part of the run.
         let earlyShots = Set(timing?.shotsBeforeBeep ?? [])
         return ScoreSummary(
             scores: markers.shots.filter { !earlyShots.contains($0.id) }.map(\.score),
-            powerLevel: power.level(in: division, cylinderCapacity: cylinderCapacity),
-            penalties: penalties,
-            time: officialTime ?? timing?.total
+            powerLevel: powerLevel, penalties: penalties, time: time
         )
     }
 

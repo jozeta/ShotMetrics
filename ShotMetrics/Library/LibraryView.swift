@@ -6,6 +6,9 @@ import SwiftUI
 struct LibraryView: View {
     let store: SessionStore
     @Query(sort: \Session.createdAt, order: .reverse) private var sessions: [Session]
+    @Query(sort: \MatchRecord.createdAt, order: .reverse) private var matches: [MatchRecord]
+    @State private var isMakingMatch = false
+    @State private var openMatch: MatchRecord?
     @Environment(\.scenePhase) private var scenePhase
     @State private var isShowingSettings = false
     @State private var isRecording = false
@@ -25,14 +28,16 @@ struct LibraryView: View {
     var body: some View {
         NavigationStack(path: $path) {
             Group {
-                if sessions.isEmpty {
+                if sessions.isEmpty, matches.isEmpty {
                     ContentUnavailableView(
                         "No sessions yet",
                         systemImage: "waveform",
                         description: Text("Your recorded and imported runs will show up here.")
                     )
                 } else {
-                    SessionList(sessions: sessions, store: store, isCovered: $isListCovered) { path = [$0] }
+                    SessionList(sessions: sessions, matches: matches, store: store, isCovered: $isListCovered) { openMatch = $0 } open: {
+                        path = [$0]
+                    }
                         // The names change with the setting.
                         .id(findsPlaces)
                 }
@@ -82,10 +87,13 @@ struct LibraryView: View {
                     Button("Statistics", systemImage: "chart.bar.xaxis") { isShowingStatistics = true }
                         .accessibilityIdentifier("statistics")
                 }
-                ImportMenu(model: importModel)
+                ImportMenu(model: importModel) { isMakingMatch = true }
                 Button("Settings", systemImage: "gearshape") { isShowingSettings = true }
                     .accessibilityIdentifier("settings")
             }
+            .modifier(MatchPresentation(isMaking: $isMakingMatch, open: $openMatch, sessions: sessions, store: store) {
+                Self.makeRecorder(store: store)
+            })
             .sheet(isPresented: $isShowingSettings) { SettingsView() }
             .sheet(isPresented: $isShowingStatistics) {
                 StatisticsView(records: sessions.map(\.record)) { id in
@@ -97,7 +105,9 @@ struct LibraryView: View {
     }
 
     /// Something else fills the screen, and would hide the progress and the errors of an import.
-    private var isCovered: Bool { isRecording || isShowingSettings || isShowingStatistics || isListCovered }
+    private var isCovered: Bool {
+        isRecording || isShowingSettings || isShowingStatistics || isListCovered || isMakingMatch || openMatch != nil
+    }
 
     /// - Parameter opensResult: false when the user is looking at something else that just opened.
     private func importShared(opensResult: Bool) {

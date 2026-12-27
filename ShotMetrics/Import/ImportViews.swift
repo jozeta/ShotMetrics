@@ -3,11 +3,16 @@ import SwiftUI
 
 struct ImportMenu: View {
     @Bindable var model: ImportModel
+    let makeMatch: () -> Void
 
     var body: some View {
-        Menu("Import video", systemImage: "plus") {
-            Button("From Photos", systemImage: "photo.on.rectangle") { model.isChoosingFromPhotos = true }
-            Button("From Files", systemImage: "folder") { model.isChoosingFromFiles = true }
+        Menu("Add", systemImage: "plus") {
+            Button("New match", systemImage: "trophy", action: makeMatch)
+                .accessibilityIdentifier("new-match")
+            Section("Import video") {
+                Button("From Photos", systemImage: "photo.on.rectangle") { model.isChoosingFromPhotos = true }
+                Button("From Files", systemImage: "folder") { model.isChoosingFromFiles = true }
+            }
         }
         .disabled(model.isImporting)
         .accessibilityIdentifier("import")

@@ -6,6 +6,8 @@ import SwiftUI
 /// Films a run, with a provisional clock and shot count on top of the picture. They are not part of the video.
 struct RecorderView: View {
     @State var model: RecorderModel
+    /// Who is filmed, in a match.
+    var title: String?
     /// Called with the session when a recording has been saved.
     let whenDone: (Session) -> Void
     @Environment(\.dismiss) private var dismiss
@@ -111,6 +113,15 @@ struct RecorderView: View {
             VStack {
                 topBar
                 Spacer()
+                if let title, model.state == .ready {
+                    Text(verbatim: title)
+                        .font(.title2.weight(.bold))
+                        .lineLimit(1)
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 8)
+                        .background(.black.opacity(0.6), in: .capsule)
+                }
                 if model.state == .ready { TimerChoice(signal: model.signal) { isSettingSignal = true } }
                 recordButton
             }

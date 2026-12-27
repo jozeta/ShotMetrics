@@ -16,8 +16,10 @@ public struct RunResult: Hashable, Sendable {
     /// Also misses and no-shoots without a shot of their own.
     public var hits: [ShotScore: Int] = [:]
 
-    /// Only then are the points and the hit factor a result.
-    public var isScoreComplete: Bool { shots > 0 && unscoredShots == 0 }
+    public var procedurals = 0
+
+    /// Only then are the points and the hit factor a result. The hits can be counted on the targets when no shot was heard.
+    public var isScoreComplete: Bool { unscoredShots == 0 && (shots > 0 || !hits.isEmpty) }
 
     public init(
         shots: Int = 0, unscoredShots: Int = 0, firstShot: DisplayTime? = nil, averageSplit: DisplayTime? = nil,
@@ -36,7 +38,7 @@ public struct RunResult: Hashable, Sendable {
         let timing = document.timing, score = document.score(in: division)
         // Without a beep there are no times, but the shots can be scored, and the official time be written by hand.
         let shots = timing?.shots.count ?? document.markers.shots.count
-        guard shots > 0 else {
+        guard shots > 0 || document.scoreCard != nil else {
             self.init()
             return
         }
@@ -49,6 +51,7 @@ public struct RunResult: Hashable, Sendable {
         )
         fastestSplit = splits.min().map { DisplayTime(hundredths: $0) }
         slowestSplit = splits.max().map { DisplayTime(hundredths: $0) }
+        procedurals = Penalties.usable(document.scoreCard?.procedurals ?? document.penalties.procedurals)
         for kind in ShotScore.allCases where score.count(of: kind) > 0 { hits[kind] = score.count(of: kind) }
     }
 }

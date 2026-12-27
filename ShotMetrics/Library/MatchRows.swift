@@ -19,12 +19,15 @@ struct CollapsedMatches: RawRepresentable, Equatable {
 /// The name of a match, above its runs.
 struct MatchHeader: View {
     let match: RunMatch
+    /// Set up with shooters and targets.
+    let isPlanned: Bool
     let count: Int
     let isOpen: Bool
     /// Not while searching, when everything that was found is shown.
     let canCollapse: Bool
     let toggle: () -> Void
     let edit: () -> Void
+    let open: () -> Void
     let ungroup: () -> Void
 
     var body: some View {
@@ -51,7 +54,11 @@ struct MatchHeader: View {
             .accessibilityAddTraits(.isHeader)
             .accessibilityIdentifier("match")
             Menu {
-                Button("Edit the match", systemImage: "pencil", action: edit)
+                if isPlanned {
+                    Button("Open the match", systemImage: "list.number", action: open)
+                } else {
+                    Button("Edit the match", systemImage: "pencil", action: edit)
+                }
                 Button("Ungroup", systemImage: "rectangle.3.group", role: .destructive, action: ungroup)
             } label: {
                 Label("More", systemImage: "ellipsis").labelStyle(.iconOnly).frame(width: 44, height: 44).contentShape(.rect)
@@ -65,18 +72,21 @@ struct MatchHeader: View {
 /// Puts a run in a match, or chooses its stage.
 struct MatchMenu: View {
     let session: Session
-    let sessions: [Session]
+    let matches: [RunMatch]
     let attempt: (() throws -> Void) -> Void
     let store: SessionStore
     let make: () -> Void
 
     var body: some View {
         if session.match != nil {
-            Menu("Stage", systemImage: "number") {
-                Picker("Stage", selection: Binding { session.record.stage } set: { stage in
-                    attempt { try store.setStage(stage, of: session) }
-                }) {
-                    StageChoices()
+            // In a match with shooters, the stage is part of the result.
+            if session.matchShooterID == nil {
+                Menu("Stage", systemImage: "number") {
+                    Picker("Stage", selection: Binding { session.record.stage } set: { stage in
+                        attempt { try store.setStage(stage, of: session) }
+                    }) {
+                        StageChoices()
+                    }
                 }
             }
             Button("Remove from the match", systemImage: "rectangle.badge.minus") { attempt { try store.removeFromMatch(session) } }
@@ -88,12 +98,6 @@ struct MatchMenu: View {
                 }
             }
         }
-    }
-
-    /// The one with the newest run first.
-    private var matches: [RunMatch] {
-        var seen: Set<UUID> = []
-        return sessions.compactMap(\.match).filter { seen.insert($0.id).inserted }
     }
 }
 

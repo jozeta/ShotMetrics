@@ -31,12 +31,32 @@
         }
       }
     },
+    "%@ s, %lld points, HF %@": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ s, %2$lld poäng, HF %3$@"
+          }
+        }
+      }
+    },
     "%@ shots per second": {
       "localizations": {
         "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "%@ skott per sekund"
+          }
+        }
+      }
+    },
+    "%@ stage points": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ stagepoäng"
           }
         }
       }
@@ -67,6 +87,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$@, partid %2$@ s"
+          }
+        }
+      }
+    },
+    "%@, stage %lld": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, stage %2$lld"
           }
         }
       }
@@ -221,6 +251,36 @@
         }
       }
     },
+    "Add a shooter": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lägg till en skytt"
+          }
+        }
+      }
+    },
+    "Add a stage": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lägg till en stage"
+          }
+        }
+      }
+    },
+    "Add at least one paper or steel target.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lägg till minst ett papp- eller stålmål."
+          }
+        }
+      }
+    },
     "Add at least one session.": {
       "localizations": {
         "sv": {
@@ -311,6 +371,16 @@
         }
       }
     },
+    "All divisions": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alla divisioner"
+          }
+        }
+      }
+    },
     "All elements": {
       "localizations": {
         "sv": {
@@ -397,6 +467,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Använd"
+          }
+        }
+      }
+    },
+    "At least %lld rounds, %lld points": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minst %1$lld skott, %2$lld poäng"
           }
         }
       }
@@ -671,6 +751,16 @@
         }
       }
     },
+    "Checks the beep and the shots": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kontrollera pipet och skotten"
+          }
+        }
+      }
+    },
     "Choose a division to rate the power factor.": {
       "localizations": {
         "sv": {
@@ -697,6 +787,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Välj en station eller övning ovan för att även se totaltid och hit factor."
+          }
+        }
+      }
+    },
+    "Choose a video": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Välj en video"
+          }
+        }
+      }
+    },
+    "Choose a video from the library": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Välj en video från biblioteket"
           }
         }
       }
@@ -867,6 +977,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nedräkning till pipet"
+          }
+        }
+      }
+    },
+    "Counted on the targets": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Räknat på målen"
           }
         }
       }
@@ -1101,6 +1221,56 @@
         }
       }
     },
+    "Enter the score": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fyll i resultatet"
+          }
+        }
+      }
+    },
+    "Entered in the match, and used instead of the score of each shot.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ifyllt i tävlingen, och används i stället för poängen på varje skott."
+          }
+        }
+      }
+    },
+    "Every hit counts as an A and every steel as down until you enter something else.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alla träffar räknas som A och alla stål som fällda tills du fyller i något annat."
+          }
+        }
+      }
+    },
+    "Everybody has shot": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alla har skjutit"
+          }
+        }
+      }
+    },
+    "Everybody is ranked together. Choose a division to rank it on its own, as in the rules.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alla rankas tillsammans. Välj en division för att ranka den för sig, som i reglerna."
+          }
+        }
+      }
+    },
     "Everything": {
       "localizations": {
         "sv": {
@@ -1211,6 +1381,16 @@
         }
       }
     },
+    "Fewer": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Färre"
+          }
+        }
+      }
+    },
     "Fill and crop": {
       "localizations": {
         "sv": {
@@ -1247,6 +1427,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Letar efter startsignalen och skotten…"
+          }
+        }
+      }
+    },
+    "Finished stages: %lld of %lld": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klara stages: %1$lld av %2$lld"
           }
         }
       }
@@ -1461,6 +1651,16 @@
         }
       }
     },
+    "Go on with stage %lld": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fortsätt med stage %lld"
+          }
+        }
+      }
+    },
     "Good to know": {
       "localizations": {
         "sv": {
@@ -1517,6 +1717,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "HF %@"
+          }
+        }
+      }
+    },
+    "Hasn't shot yet": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Har inte skjutit än"
           }
         }
       }
@@ -1601,12 +1811,32 @@
         }
       }
     },
+    "Hits on each paper": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Träffar per pappmål"
+          }
+        }
+      }
+    },
     "Icon": {
       "localizations": {
         "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "Ikon"
+          }
+        }
+      }
+    },
+    "If it differs": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Om den skiljer sig"
           }
         }
       }
@@ -1767,6 +1997,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Det visas när det finns en text."
+          }
+        }
+      }
+    },
+    "Its sessions are still in the library.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dess sessioner finns kvar i biblioteket."
           }
         }
       }
@@ -2061,6 +2301,16 @@
         }
       }
     },
+    "Match %@": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tävling %@"
+          }
+        }
+      }
+    },
     "Match a shot": {
       "localizations": {
         "sv": {
@@ -2341,12 +2591,42 @@
         }
       }
     },
+    "Next shooter": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nästa skytt"
+          }
+        }
+      }
+    },
     "No beep: the sound goes to headphones. Still filming.": {
       "localizations": {
         "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "Inget pip: ljudet går till hörlurar. Filmar fortfarande."
+          }
+        }
+      }
+    },
+    "No other videos in the library": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inga andra videor i biblioteket"
+          }
+        }
+      }
+    },
+    "No results yet": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inget resultat än"
           }
         }
       }
@@ -2431,6 +2711,16 @@
         }
       }
     },
+    "No time was found. Enter the official time.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingen tid hittades. Skriv den officiella tiden."
+          }
+        }
+      }
+    },
     "No times yet": {
       "localizations": {
         "sv": {
@@ -2447,6 +2737,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "No-shoot"
+          }
+        }
+      }
+    },
+    "No-shoot hits": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Träffar i no-shoot"
+          }
+        }
+      }
+    },
+    "No-shoots": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No-shoots"
           }
         }
       }
@@ -2611,6 +2921,16 @@
         }
       }
     },
+    "Open the match": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öppna tävlingen"
+          }
+        }
+      }
+    },
     "Opens division, power factor, penalties and official time": {
       "localizations": {
         "sv": {
@@ -2727,6 +3047,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Egen timer"
+          }
+        }
+      }
+    },
+    "Paper targets": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pappmål"
           }
         }
       }
@@ -2961,6 +3291,16 @@
         }
       }
     },
+    "Record": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filma"
+          }
+        }
+      }
+    },
     "Record a run": {
       "localizations": {
         "sv": {
@@ -3031,6 +3371,16 @@
         }
       }
     },
+    "Remove stage %lld": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta bort stage %lld"
+          }
+        }
+      }
+    },
     "Remove the filters": {
       "localizations": {
         "sv": {
@@ -3087,6 +3437,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Resultat på slutet"
+          }
+        }
+      }
+    },
+    "Results": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resultat"
           }
         }
       }
@@ -3201,6 +3561,16 @@
         }
       }
     },
+    "Save the score": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spara resultatet"
+          }
+        }
+      }
+    },
     "Save this overlay as a template": {
       "localizations": {
         "sv": {
@@ -3257,6 +3627,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Poängfokus"
+          }
+        }
+      }
+    },
+    "Score later": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fyll i senare"
+          }
+        }
+      }
+    },
+    "Score missing": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resultat saknas"
           }
         }
       }
@@ -3421,6 +3811,26 @@
         }
       }
     },
+    "Share as a table (CSV)": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dela som tabell (CSV)"
+          }
+        }
+      }
+    },
+    "Share as text": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dela som text"
+          }
+        }
+      }
+    },
     "Share the result as a picture": {
       "localizations": {
         "sv": {
@@ -3441,12 +3851,52 @@
         }
       }
     },
+    "Shoot again": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skjut igen"
+          }
+        }
+      }
+    },
+    "Shoot again?": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skjuta igen?"
+          }
+        }
+      }
+    },
+    "Shoot, score and results": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skjut, poängsätt och se resultat"
+          }
+        }
+      }
+    },
     "Shooter": {
       "localizations": {
         "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "Skytt"
+          }
+        }
+      }
+    },
+    "Shooters": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skyttar"
           }
         }
       }
@@ -3687,6 +4137,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Visa platsen i namnet"
+          }
+        }
+      }
+    },
+    "Show the results": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visa resultatet"
           }
         }
       }
@@ -3941,6 +4401,16 @@
         }
       }
     },
+    "Start": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Starta"
+          }
+        }
+      }
+    },
     "Start beep": {
       "localizations": {
         "sv": {
@@ -4027,6 +4497,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Stålträff"
+          }
+        }
+      }
+    },
+    "Steel left standing": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stål som står kvar"
+          }
+        }
+      }
+    },
+    "Steel targets": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stålmål"
           }
         }
       }
@@ -4157,6 +4647,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tavla"
+          }
+        }
+      }
+    },
+    "Targets": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mål"
           }
         }
       }
@@ -4317,6 +4817,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Den sista tiden är efter videons slut."
+          }
+        }
+      }
+    },
+    "The new run replaces the result of %@. The earlier video stays in the library.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Det nya försöket ersätter resultatet för %@. Den tidigare videon finns kvar i biblioteket."
           }
         }
       }
@@ -4671,6 +5181,16 @@
         }
       }
     },
+    "The whole match": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hela tävlingen"
+          }
+        }
+      }
+    },
     "There are no times in the text.": {
       "localizations": {
         "sv": {
@@ -4751,12 +5271,32 @@
         }
       }
     },
+    "They shoot in this order. Hold and drag a name to move it, or swipe to remove it.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De skjuter i den här ordningen. Håll och dra ett namn för att flytta det, eller svep för att ta bort det."
+          }
+        }
+      }
+    },
     "This file isn't a video the app can read. It may be damaged or protected.": {
       "localizations": {
         "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "Filen är inte en video som appen kan läsa. Den kan vara skadad eller skyddad."
+          }
+        }
+      }
+    },
+    "This match can't be opened": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tävlingen kan inte öppnas"
           }
         }
       }
@@ -5111,6 +5651,16 @@
         }
       }
     },
+    "Use the scores of the shots instead": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Använd skottens poäng i stället"
+          }
+        }
+      }
+    },
     "Used by the templates and by what you add to an overlay. Overlays you have already changed keep their fonts. You can still choose another font for each element.": {
       "localizations": {
         "sv": {
@@ -5177,6 +5727,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Videor vars overlay du inte har ändrat följer den också."
+          }
+        }
+      }
+    },
+    "Waiting for a score": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Väntar på resultat"
           }
         }
       }

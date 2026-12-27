@@ -18,7 +18,7 @@ struct RunDetailsView: View {
                 Group {
                     NameFields(names: $details.names)
                     power
-                    penalties
+                    if let card = details.scoreCard { counted(card) } else { penalties }
                     time
                 }
                 .listRowBackground(Theme.surface)
@@ -93,6 +93,23 @@ struct RunDetailsView: View {
         let level = selection.level(in: details.division, cylinderCapacity: details.cylinderCapacity)
         if level == .minor, details.power == .major { return Text("Major isn't possible in this division. Scored as Minor.") }
         return level == .major ? Text("Scored as Major.") : Text("Scored as Minor.")
+    }
+
+    private func counted(_ card: ScoreCard) -> some View {
+        Section {
+            LabeledContent("Hits") {
+                Text(verbatim: "A \(card.alpha)  C \(card.charlie)  D \(card.delta)").monospacedDigit()
+            }
+            if card.steel > 0 { LabeledContent("Steel") { Text(verbatim: "\(card.steel)").monospacedDigit() } }
+            LabeledContent("Miss") { Text(verbatim: "\(card.misses)").monospacedDigit() }
+            LabeledContent("No-shoot") { Text(verbatim: "\(card.noShoots)").monospacedDigit() }
+            LabeledContent("Procedurals") { Text(verbatim: "\(card.procedurals)").monospacedDigit() }
+            Button("Use the scores of the shots instead") { details.scoreCard = nil }.frame(minHeight: 44)
+        } header: {
+            Text("Counted on the targets")
+        } footer: {
+            Text("Entered in the match, and used instead of the score of each shot.")
+        }
     }
 
     private var penalties: some View {
