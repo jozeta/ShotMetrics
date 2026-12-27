@@ -345,7 +345,7 @@ extension EditorModelTests {
         model.apply(match)
         #expect(times(model) == [150, 175, 260, 285])
         // Searching again finds nothing that the timer didn't know.
-        model.select(shot(4, of: model))
+        model.select(shot(3, of: model))
         model.removeSelected()
         #expect(times(model) == [150, 175, 260])
     }

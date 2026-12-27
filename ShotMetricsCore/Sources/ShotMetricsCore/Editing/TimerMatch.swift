@@ -57,8 +57,11 @@ public struct TimerMatch: Hashable, Sendable {
         for sound in new.suggestions { new.dismissSuggestion(sound.id) }
         // Nor do the sounds that weren't in the track, for example before the old beep. Detection runs again after most edits.
         let used = new.shots.compactMap(\.marker.detectedPosition)
+        // Outside this run they stay, since the video can have another one.
+        let runEnd = max(start + last + 0.1, track.beep.map { Self.seconds($0.position) } ?? 0)
         new.dismissedDetections += (otherSounds + uncertainSounds).filter { sound in
-            !(used + new.dismissedDetections).contains { $0.isWithin(AudioPosition.sameSoundSeconds, of: sound) }
+            (start...max(start, runEnd)).contains(Self.seconds(sound))
+                && !(used + new.dismissedDetections).contains { $0.isWithin(AudioPosition.sameSoundSeconds, of: sound) }
         }
 
         self.track = new

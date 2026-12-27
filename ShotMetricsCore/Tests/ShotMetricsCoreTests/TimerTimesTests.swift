@@ -9,7 +9,9 @@ struct TimerTimesTests {
         "1.50\n1.75\n2.60", "1,50\r\n1,75\r\n\r\n2,60\r\n", "1.50 1.75\t2.60", "1,50; 1,75; 2,60", "1.50, 1.75, 2.60", " 1.5 1.75 2.6 ",
         // The number of the shot, the time and the split.
         "Shot 1: 1.50 1.50\nShot 2: 1.75 0.25\nShot 3: 2.60 0.85", "1\t1.50\n2\t1.75\t+0.25\n3\t2.60\t+0.85",
-        "1.50 0.00\n1.75 0.25\n2.60 0.85", "Shot 1 1.50 Shot 2 1.75\nShot 3 2.60", "My stage\n1.50\n1.75\n2.60", "1.50 1.75\n2.60"
+        "1.50 0.00\n1.75 0.25\n2.60 0.85", "1.50 | 1.50\n1.75 | 0.25\n2.60 | 0.85",
+        "Shot 1: 1.50 Split: 1.50\nShot 2: 1.75 Split: 0.25\nShot 3: 2.60 Split: 0.85",
+        "Shot 1 1.50 Shot 2 1.75\nShot 3 2.60", "My stage\n1.50\n1.75\n2.60", "1.50 1.75\n2.60"
     ])
     func readsWhatTimersAndPeopleWrite(text: String) throws {
         #expect(try read(text) == [150, 175, 260])
@@ -53,6 +55,12 @@ struct TimerTimesTests {
         ("0.00", .outOfRange(line: 1, time: DisplayTime(hundredths: 0))),
         ("601.00", .outOfRange(line: 1, time: DisplayTime(hundredths: 60_100))),
         ("1.50\n1.75\n1.75", .notRising(line: 3, time: DisplayTime(hundredths: 175))),
+        // With the number of the shot, the split has to be right as well.
+        ("Run 1: 15.0 1.75 2.60 2.85", .notRising(line: 1, time: DisplayTime(hundredths: 175))),
+        ("Run 1: 15.0 1.75", .notRising(line: 1, time: DisplayTime(hundredths: 175))),
+        ("Shot 1: 1.50 1.50\nShot 2: 2.60 2.40", .notRising(line: 2, time: DisplayTime(hundredths: 240))),
+        ("1:02.41 2.80", .notRising(line: 1, time: DisplayTime(hundredths: 280))),
+        ("9223372036854775807:10.35 1:11.00", .unreadable(line: 1, text: "9223372036854775807:…")),
         // A mistake in a line with several times must not look like a time and its split.
         ("1.50 1.75 1.70 2.10\n2.40 2.60", .notRising(line: 1, time: DisplayTime(hundredths: 170))),
         ("1.50\n2.60 2.40\n2.90", .notRising(line: 2, time: DisplayTime(hundredths: 240))),
@@ -160,6 +168,13 @@ struct TimerMatchTests {
         )
         for sound in [sounds[0], sounds[3], uncertain[0]] { #expect(match.track.dismissedDetections.contains(sound)) }
         #expect(shown(match) == [150, 175, 260])
+    }
+
+    /// A video can have two runs, and the timer only knows one of them.
+    @Test func soundsOfAnotherRunAreStillThere() throws {
+        let before = track(beep: 20, [21.5, 21.75]), other = [2.5, 2.75, 3.6].map { position($0) }
+        let match = try TimerMatch(TimerTimes(text: "1.50 1.75"), to: before, otherSounds: other, end: position(60))
+        #expect(!match.movesBeep && match.track.dismissedDetections.isEmpty)
     }
 
     /// The average of the errors would move the beep so far that the first shot no longer fits.

@@ -7,6 +7,8 @@ struct TimerTimesView: View {
     @State private var text = ""
     /// What the times would change, and the text it was worked out for.
     @State private var answer: (text: String, result: Result<TimerMatch, TimerProblem>)?
+    /// Such a text is never shown, because laying it out would stop the app for a while.
+    @State private var wasTooLong = false
     @FocusState private var isWriting: Bool
     @Environment(\.dismiss) private var dismiss
 
@@ -17,6 +19,7 @@ struct TimerTimesView: View {
             Form {
                 Group {
                     input
+                    if wasTooLong { Section { warning(TimerProblem.text(.tooLong).text) } }
                     if !text.allSatisfy(\.isWhitespace) {
                         switch result {
                         case .success(let match): TimerMatchSummary(match: match)
@@ -45,6 +48,10 @@ struct TimerTimesView: View {
                 }
             }
             .onAppear { isWriting = true }
+            // Also pasted from the keyboard's own menu.
+            .onChange(of: text) { _, new in
+                if !new.isEmpty { take(new) }
+            }
             .task(id: text) {
                 // Until the user has stopped typing for a moment.
                 try? await Task.sleep(for: .milliseconds(250))
@@ -53,6 +60,11 @@ struct TimerTimesView: View {
                 if !Task.isCancelled { answer = (written, result) }
             }
         }
+    }
+
+    private func take(_ new: String) {
+        wasTooLong = new.utf8.count > TimerTimes.mostBytes
+        text = wasTooLong ? "" : new
     }
 
     private var input: some View {
@@ -69,7 +81,7 @@ struct TimerTimesView: View {
                 .accessibilityIdentifier("timer-times")
             PasteButton(payloadType: String.self) { texts in
                 guard let pasted = texts.first else { return }
-                Task { @MainActor in text = pasted }
+                Task { @MainActor in take(pasted) }
             }
             .foregroundStyle(Theme.onAccent)
         } footer: {

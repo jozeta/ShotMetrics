@@ -15,7 +15,7 @@ public struct TimerTimes: Hashable, Sendable {
     /// Far more than any stage has.
     public static let mostTimes = 200
     public static let longestTime = DisplayTime(hundredths: 60_000)
-    private static let mostBytes = 20_000
+    public static let mostBytes = 20_000
 
     /// Rising, and never empty.
     public let times: [DisplayTime]
@@ -50,7 +50,8 @@ public struct TimerTimes: Hashable, Sendable {
         var numbers: [(number: Int, seconds: DisplayTime)] = []
         for words in lines {
             for (index, word) in words.enumerated() {
-                guard let parts = Reader.parts(of: word), let number = parts.label.flatMap({ Int($0) }) else { continue }
+                guard let parts = Reader.parts(of: word), let number = parts.label.flatMap({ Int($0) }),
+                      (0..<1_000).contains(number) else { continue }
                 // Minutes are followed by two digits, and come after no such word.
                 if !parts.hasTwoDigits || (index > 0 && words[index - 1].lowercased().hasPrefix("shot")) { return true }
                 numbers.append((number, parts.seconds))
@@ -98,21 +99,26 @@ public struct TimerTimes: Hashable, Sendable {
             return found
         }
 
-        /// "Shot 2: 1.75 0.25", or "1.75 0.25" when the split is right. Anything else that doesn't rise is a mistake.
+        /// "Shot 2: 1.75 0.25" or "1.75 | 0.25", when the split is right. Anything else that doesn't rise is a mistake.
         private func isTimeWithSplit(_ words: [Substring], _ found: [DisplayTime], after previous: DisplayTime?) -> Bool {
-            guard found.count > 1, let first = words.firstIndex(where: { time($0) != nil }),
-                  // The times are next to each other, and only the first can have a number.
-                  words[first...].prefix(found.count).allSatisfy({ time($0) != nil }),
-                  words[(first + 1)...].allSatisfy({ Self.parts(of: $0)?.label == nil }),
-                  // A split is never longer than its time.
-                  found.dropFirst().allSatisfy({ $0 <= found[0] }) else { return false }
-            if Self.parts(of: words[first])?.label != nil || words[..<first].contains(where: { $0.contains(/[0-9]/) }) { return true }
-            guard found.count == 2 else { return false }
+            guard found.count == 2, found[0] >= found[1], let first = words.firstIndex(where: { time($0) != nil }),
+                  // Only the time can have a number, so another one belongs to another shot.
+                  words[(first + 1)...].allSatisfy({ word in
+                      Self.parts(of: word).map { $0.label == nil } ?? !word.contains(/[0-9]/)
+                  }) else { return false }
             let split = found[1].hundredths
-            // The first shot has no split, or the time itself.
-            guard let previous else { return split == 0 || split == found[0].hundredths }
             // Timers round both, so they can differ by a hundredth.
-            return abs(found[0].hundredths - previous.hundredths - split) <= 1
+            if let previous { return abs(found[0].hundredths - previous.hundredths - split) <= 1 }
+            // The first shot has no split, or the time itself. Of a later one, the time before isn't known.
+            return split == 0 || split == found[0].hundredths || (shotNumber(words, first) ?? 1) > 1
+        }
+
+        /// Before the time, or together with it.
+        private func shotNumber(_ words: [Substring], _ first: Int) -> Int? {
+            if let parts = Self.parts(of: words[first]), let label = parts.label, numbersShots || !parts.hasTwoDigits {
+                return Int(label)
+            }
+            return words[..<first].last { $0.contains(/[0-9]/) }.flatMap { Int($0.filter(\.isNumber)) }
         }
 
         private func time(_ word: Substring) -> DisplayTime? {
