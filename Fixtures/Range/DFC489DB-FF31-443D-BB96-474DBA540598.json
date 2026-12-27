@@ -1,0 +1,20 @@
+{
+ "file": "DFC489DB-FF31-443D-BB96-474DBA540598.mp4",
+ "beep": 6.48,
+ "shots": [
+  8.25,
+  8.5,
+  8.9,
+  9.19,
+  10.35,
+  10.71,
+  11.1,
+  11.48,
+  15.69,
+  15.9,
+  16.22,
+  16.42
+ ],
+ "source": "Read from waveform and spectrum.",
+ "isConfirmed": false
+}

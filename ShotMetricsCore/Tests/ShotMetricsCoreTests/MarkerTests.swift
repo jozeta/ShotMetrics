@@ -1,4 +1,5 @@
 import Foundation
+import SyntheticAudio
 import Testing
 @testable import ShotMetricsCore
 

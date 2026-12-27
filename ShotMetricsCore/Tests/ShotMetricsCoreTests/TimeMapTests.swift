@@ -1,3 +1,4 @@
+import SyntheticAudio
 import Testing
 @testable import ShotMetricsCore
 

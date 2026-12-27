@@ -16,15 +16,18 @@ public struct Shot: Hashable, Sendable, Codable, Identifiable {
 
 /// All markers of a run. Shots are always in time order, so a shot's number follows from its place.
 public struct MarkerTrack: Hashable, Sendable, Codable {
-    public private(set) var beep: Marker?
+    public internal(set) var beep: Marker?
     public private(set) var shots: [Shot]
     /// Where the user deleted shots that the analysis had found. A new analysis must not bring them back unasked.
-    public private(set) var dismissedDetections: [AudioPosition]
+    public internal(set) var dismissedDetections: [AudioPosition]
+    /// Sounds that may be shots. They have no number or time until the user accepts them.
+    public internal(set) var suggestions: [Marker]
 
     public init(beep: Marker? = nil, shots: [Shot] = []) {
         self.beep = beep
         self.shots = shots.sorted { $0.marker.position < $1.marker.position }
         dismissedDetections = []
+        suggestions = []
     }
 
     public init(from decoder: any Decoder) throws {
@@ -35,6 +38,8 @@ public struct MarkerTrack: Hashable, Sendable, Codable {
             shots: try container.decode([Shot].self, forKey: .shots)
         )
         dismissedDetections = try container.decode([AudioPosition].self, forKey: .dismissedDetections)
+        // Absent in sessions saved before suggestions existed.
+        suggestions = try container.decodeIfPresent([Marker].self, forKey: .suggestions) ?? []
     }
 
     public mutating func setBeep(at position: AudioPosition) {
@@ -72,6 +77,11 @@ public struct MarkerTrack: Hashable, Sendable, Codable {
         shots[index].score = score
     }
 
+    mutating func replaceShots(_ newShots: [Shot]) {
+        shots = newShots
+        sortShots()
+    }
+
     private func index(of id: Shot.ID) -> Int? {
         shots.firstIndex { $0.id == id }
     }
@@ -81,6 +91,6 @@ public struct MarkerTrack: Hashable, Sendable, Codable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case beep, shots, dismissedDetections
+        case beep, shots, dismissedDetections, suggestions
     }
 }

@@ -5,7 +5,7 @@ public struct Marker: Hashable, Sendable, Codable, Identifiable {
     public enum Origin: String, Sendable, Codable {
         /// Placed by the analysis and not touched since.
         case detected
-        /// Placed by the analysis, then moved by the user.
+        /// Placed by the analysis, then moved or confirmed by the user.
         case adjusted
         /// Placed by the user.
         case added
@@ -29,6 +29,11 @@ public struct Marker: Hashable, Sendable, Codable, Identifiable {
 
     mutating func move(to newPosition: AudioPosition) {
         position = newPosition
+        confirm()
+    }
+
+    /// The user has taken over a detected marker, so a new detection leaves it alone.
+    mutating func confirm() {
         if origin == .detected {
             origin = .adjusted
         }

@@ -1,0 +1,110 @@
+/// Decides which candidates are shots, by comparing them with the clearest shots in the same recording.
+///
+/// The numbers below were chosen with real recordings, some from a phone and some from an action camera that
+/// evens out the volume. Change them only with `shotmetrics-report` at hand.
+struct ShotPicker {
+    let analysis: SoundAnalysis
+    let settings: DetectionSettings
+
+    func pick(startingAt chosenBeep: AudioPosition?) -> DetectionResult {
+        let found = analysis.beepCandidates.map { DetectedSound(position: $0.position, confidence: $0.confidence) }
+        let runStart = chosenBeep.map { Self.move($0, bySeconds: 0.1) }
+            // The beep's own start and end are sudden sounds too.
+            ?? analysis.beepCandidates.first.map { Self.move($0.position, bySeconds: $0.durationSeconds + 0.03) }
+
+        let candidates = analysis.shotCandidates.filter { candidate in
+            runStart.map { candidate.position > $0 } ?? true
+        }
+        let judged = judge(candidates)
+        // At 0.5 a sound needs a confidence of 0.5.
+        let limit = 0.95 - 0.9 * min(max(settings.sensitivity, 0), 1)
+        return DetectionResult(
+            beep: found.first,
+            otherBeeps: Array(found.dropFirst()),
+            shots: judged.filter { $0.confidence >= limit },
+            uncertainShots: judged.filter { $0.confidence < limit && $0.confidence >= limit * 0.3 }
+        )
+    }
+
+    private func judge(_ candidates: [ShotCandidate]) -> [DetectedSound] {
+        guard let typical = TypicalShot(of: candidates) else { return [] }
+        return candidates.enumerated().map { index, candidate in
+            var confidence = typical.likeness(of: candidate)
+            if isEcho(candidate, after: candidates[..<index], typical: typical) {
+                confidence *= 0.2
+            }
+            return DetectedSound(position: candidate.position, confidence: Double(confidence))
+        }
+    }
+
+    /// A much duller sound shortly after a clear shot. Two quick shots are about equally loud, so they stay.
+    private func isEcho(
+        _ candidate: ShotCandidate, after earlier: ArraySlice<ShotCandidate>, typical: TypicalShot
+    ) -> Bool {
+        let filter = min(max(settings.echoFilter, 0), 1)
+        guard filter > 0 else { return false }
+        let window = 0.6 * filter
+        let allowedDrop = Float(20 - 16 * filter)
+        return earlier.reversed()
+            .prefix { Self.seconds(from: $0.position, to: candidate.position) <= window }
+            .contains { $0.brightness - candidate.brightness > allowedDrop && typical.likeness(of: $0) >= 0.3 }
+    }
+
+    private static func seconds(from start: AudioPosition, to end: AudioPosition) -> Double {
+        Double(end.sampleIndex - start.sampleIndex) / Double(start.sampleRate)
+    }
+
+    private static func move(_ position: AudioPosition, bySeconds seconds: Double) -> AudioPosition {
+        let samples = Int64(seconds * Double(position.sampleRate))
+        return AudioPosition(sampleIndex: position.sampleIndex + samples, sampleRate: position.sampleRate)
+    }
+}
+
+/// How a clear shot sounds in one recording. It differs with the distance, the hall and the microphone.
+private struct TypicalShot {
+    private let brightness: Float
+    private let boom: Float
+    private let ringingLevel: Float
+
+    /// `nil` when nothing in the recording resembles a shot.
+    init?(of candidates: [ShotCandidate]) {
+        let clear = candidates.filter { $0.sharpness >= 15 && $0.ringing >= 5 }
+        guard !clear.isEmpty else { return nil }
+        // Slightly above the middle, so that quieter shots from the next bay don't set the standard.
+        brightness = Self.upperMiddle(clear.map(\.brightness))
+        boom = Self.upperMiddle(clear.map(\.boom))
+        ringingLevel = Self.upperMiddle(clear.map(\.ringingLevel))
+    }
+
+    /// 0 to 1. Every property has to fit, so the weakest one decides.
+    func likeness(of candidate: ShotCandidate) -> Float {
+        // An overloaded microphone leaves little room to jump while an earlier shot rings. A sound as bright as a
+        // typical shot therefore needs a smaller jump.
+        let fullyBright = Self.ramp(candidate.brightness, from: brightness - 5, to: brightness - 1)
+        let isSudden = Self.ramp(candidate.sharpness, from: 7 - 3 * fullyBright, to: 17 - 7 * fullyBright)
+        // The second of two quick shots starts while the first still rings, so it adds little. Its ringing is then as
+        // loud as that of any other shot.
+        let ringsOn = max(
+            Self.ramp(candidate.ringing, from: 0, to: 8),
+            Self.ramp(candidate.ringingLevel, from: ringingLevel - 9, to: ringingLevel - 3)
+        )
+        // The first shot after a pause can start less bright, but then it rises far above what was there before.
+        let standsOut = Self.ramp(candidate.boomRise, from: 8, to: 18)
+        let allowedDrop = 4 + 8 * standsOut
+        let isBright = Self.ramp(
+            candidate.brightness, from: brightness - allowedDrop - 10, to: brightness - allowedDrop
+        )
+        let isHeavy = max(Self.ramp(candidate.boom, from: boom - 16, to: boom - 6), standsOut)
+        return min(isSudden, ringsOn, isBright, isHeavy)
+    }
+
+    private static func upperMiddle(_ values: [Float]) -> Float {
+        let sorted = values.sorted()
+        return sorted[(sorted.count - 1) * 2 / 3]
+    }
+
+    /// 0 up to `low`, 1 from `high`, and evenly in between.
+    private static func ramp(_ value: Float, from low: Float, to high: Float) -> Float {
+        min(max((value - low) / (high - low), 0), 1)
+    }
+}
