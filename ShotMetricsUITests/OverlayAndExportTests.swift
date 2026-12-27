@@ -53,8 +53,16 @@ final class OverlayAndExportTests: XCTestCase {
 
         // Scoring belongs to the elements that can show it.
         app.buttons["Split list"].tap()
+        attachScreenshot(named: "designer-look")
         let scoring = app.switches["show-scores"].firstMatch
-        for _ in 0..<3 where !scoring.isHittable { app.collectionViews.firstMatch.swipeUp() }
+        // A little at a time, since a flick goes past it.
+        let page = app.collectionViews.firstMatch
+        for _ in 0..<8 where !scoring.isHittable {
+            page.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.8)).press(
+                forDuration: 0.1, thenDragTo: page.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.4)),
+                withVelocity: .slow, thenHoldForDuration: 0.2
+            )
+        }
         XCTAssertEqual(scoring.value as? String, "0")
         attachScreenshot(named: "designer-list")
         app.buttons["All elements"].tap()

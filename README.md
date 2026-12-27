@@ -67,6 +67,17 @@ lens, resolution and frame rate are remembered:
 | Frames per second | 60 | 120 shows more in slow motion, 30 saves storage |
 | Grid | On | Lines that divide the picture in thirds |
 
+The loudspeaker button next to it sets the app's own start signal, for training without a shot timer. It is remembered too:
+
+| Setting | Default | What it does |
+|---|---|---|
+| Start signal | Off | The phone beeps when you have started filming, and the times are counted from that beep |
+| Delay | 2 to 5 seconds | A random time before the beep: none (half a second), 1 to 3, 2 to 5 or 4 to 8 seconds |
+| Par time | Off | A different, swelling sound when the time is up, 1.0 to 60.0 seconds after the beep. Never counted as a shot |
+
+The signal is only as loud as the phone, so people with hearing protection may not hear it. It is a training aid and doesn't
+replace range commands. It needs the phone's own loudspeaker, so disconnect headphones.
+
 The padlock keeps focus and exposure as they are. It starts unlocked each time.
 
 Each recording has its own detection settings, at the bottom of its Times screen:
@@ -82,15 +93,18 @@ The overlay is set per video, under **Overlay**:
 
 | Setting | Default | What it does |
 |---|---|---|
-| Template | Split list | Minimal, Broadcast, Split list, Score focus, Social vertical, Shot timer, Corner, Countdown, Everything, or one of your own |
-| Show scoring | Off | Writes A, C, D, M (miss), NS (no-shoot), ST (steel) or + (extra) after each split, and shows points, hits by zone and hit factor. Also under **Export**. The Score focus and Everything templates turn it on |
-| Countdown to the beep | Off | Counts down the last 3 seconds before the beep. 1 to 10 seconds, under the element's **Look** |
+| Template | Split list | Fifteen designs, from **Clock only** to **Everything**, or one of your own |
+| Show scoring, for Split and Split list | Off | Writes A, C, D, M (miss), NS (no-shoot), ST (steel) or + (extra) after each split. Points, hits by zone, hit factor and last hit are elements of their own |
+| Shows, for Split list | Shot number, time and split | Which columns the list has |
+| Shows, for Run facts and Summary at the end | From the element | Total, number of shots, best, average and slowest split, and first shot |
+| Seconds, for Countdown to the beep | 3 | When the countdown starts, 1 to 10 seconds before the beep |
 | Label, per number | On when added | Writes what the number is, such as "First shot: 1.50" |
-| Newest shot first | On | The split list shows each shot's time and split with the newest on top. Off, it is a plain list of splits |
+| Newest shot first | On | The split list has the newest shot on top, and older ones fade. Off, the shots come in order |
 | Show safe area | On | A dashed line around what social apps don't cover with their own buttons. Approximate, and never in the video |
 | Look, per element | From the template | Font, weight, alignment, colours, opacity, corners, space, outline and shadow |
-| Timing, per element | From the template | Always, from the beep, or briefly after each shot; no animation, fade or pop |
-| Place, per element | From the template | Position, size, rotation and layer. Each shape of video has its own layout |
+| Animation, per element | From the template | None, fade, pop, grow, or push from the left, right, top or bottom |
+| When, per element | From the template | Always, until or from the beep, briefly after each shot, or after the last shot. **Animate with every shot** repeats the animation |
+| Place, per element | From the template | Position, size and rotation. Each shape of video has its own layout |
 
 The export is also set per video, under **Export**:
 
@@ -149,6 +163,14 @@ Listen closely with the speed menu (0.25× and 0.5×) and the loop button, which
 
 Points and hit factor are shown when every shot has a score.
 
+**Use the times from your shot timer**
+
+1. Tap **⋯** and **Times from a timer**, and write or paste the times, one per line. Lines such as "Shot 3: 2.41 0.39" work too.
+2. **What will change** shows how many times match a shot, and which shots are added or removed. Tap **Apply**.
+
+The app then shows exactly the timer's times. Shots that match keep their score. If the beep was wrong, it moves to where the
+times fit. **Undo** brings everything back.
+
 **Trim the video**
 
 1. Tap the scissors. The whole video is shown with a handle at each end.
@@ -164,9 +186,9 @@ For an exact place, put it under the white line and choose **Start the video her
 1. Tap **Overlay** under the times, then **Templates** to start from a design.
 2. Drag an element in the video to move it. It snaps to the middle and to other elements. Pinch to resize and turn it,
    or drag the handles: the right one resizes and the left one turns. Tap an element to change its look, timing and place.
-3. Tap **Text**, **Date**, **Icon** or **Picture** to add your own things. There are ten icons to choose from, and a picture
-   can be your own icon or logo. **Add** has the rest: total and best split, first shot, shooter, division, points and more.
-4. To show or hide everything about the score, use **Show scoring**.
+3. **Add** has everything that can be shown, also a countdown, a summary at the end, a tag such as "Run 1", your own text,
+   the date, ten icons, and a picture such as your own icon or logo.
+4. The element at the top of the list is in front. Drag the lines to the right of its name to change the order.
 5. To use the design again, choose **Templates** and **Save this overlay as a template**.
 
 **Export and share**
@@ -175,6 +197,9 @@ For an exact place, put it under the white line and choose **Start the video her
 2. Tap **Share** for Messages and other apps, or **Save to Photos**.
 
 Keep the app open while it exports. If you leave it, the export starts over when you come back.
+
+**Share the result as a picture**: tap **Share the result as a picture** at the bottom of **Export**. It has every shot, the
+summary, and the last moment of the video behind if you like.
 
 **Get the shots as a table**: tap **Share the shots as a table (CSV)** at the bottom of **Export**. Numbers are written as in
 your phone's region.

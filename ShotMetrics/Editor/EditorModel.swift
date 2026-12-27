@@ -71,7 +71,7 @@ final class EditorModel {
     let session: Session
     private let store: SessionStore
     private let analyser: RecordingAnalyser
-    private let detector = SignalShotDetector()
+    let detector = SignalShotDetector()
     private(set) var analysis: SoundAnalysis?
     private var history = EditHistory(Version(document: SessionDocument()))
     /// The settings come from a saved version, whose shots are already right.
@@ -187,6 +187,14 @@ extension EditorModel {
 
     func dismissSuggestion(_ id: Marker.ID) {
         edit { document.markers.dismissSuggestion(id) }
+    }
+
+    /// The times of a real timer. The shots are known then, so they are not searched for again.
+    func apply(_ match: TimerMatch) {
+        edit {
+            document.markers = match.track
+            isScoring = false
+        }
     }
 
     // MARK: Score, trim and settings

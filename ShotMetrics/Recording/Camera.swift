@@ -13,8 +13,9 @@ protocol Camera: AnyObject, Sendable {
     /// Turns the camera on, or changes how it films.
     func configure(_ settings: CaptureSettings) async throws
     func setFocusAndExposureLocked(_ isLocked: Bool) async throws
+    /// - Parameter withSignals: the app is going to play signals through the loudspeaker.
     /// - Returns: the sound while it is recorded. It ends when the recording does.
-    func startRecording(to file: URL) async throws -> AsyncStream<SoundPiece>
+    func startRecording(to file: URL, withSignals: Bool) async throws -> AsyncStream<SoundPiece>
     /// Returns when the file is complete.
     func stopRecording() async throws
     func turnOff() async

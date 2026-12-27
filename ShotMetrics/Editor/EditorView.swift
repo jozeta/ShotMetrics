@@ -9,6 +9,7 @@ struct EditorView: View {
     @State private var visibleSeconds = 6.0
     @State private var isLooping = false
     @State private var isShowingDetails = false
+    @State private var isTakingTimes = false
     @State private var isDesigning = false
     @State private var isExporting = false
     @AppStorage("showsOverlayInEditor") private var showsOverlay = true
@@ -55,6 +56,7 @@ struct EditorView: View {
             .onChange(of: model.document.trim, initial: true) { _, trim in playback.trim = trim }
             .onDisappear { playback.close() }
             .sheet(isPresented: $isShowingDetails) { RunDetailsView(model: model) }
+            .sheet(isPresented: $isTakingTimes) { TimerTimesView(model: model) }
             .previews(model, with: previewSettings, in: playback)
             .fullScreenCover(isPresented: $isDesigning) { DesignerView(model: DesignerModel(editor: model)) }
             .fullScreenCover(isPresented: $isExporting) { ExportView(model: ExportModel(editor: model)) }
@@ -169,6 +171,10 @@ struct EditorView: View {
                 Section {
                     Button("Add shot here", systemImage: "plus") { model.addShot(atSeconds: playback.seconds) }
                     Button("Set beep here", systemImage: "bell") { model.setBeep(atSeconds: playback.seconds) }
+                    Button("Times from a timer", systemImage: "stopwatch") {
+                        playback.pause()
+                        isTakingTimes = true
+                    }
                     Toggle("Snap to sounds", isOn: $model.snaps)
                     Toggle("Show the overlay", isOn: $showsOverlay)
                 }

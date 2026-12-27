@@ -86,8 +86,8 @@ final class PhoneCamera: NSObject, Camera, @unchecked Sendable {
         }
     }
 
-    func startRecording(to file: URL) async throws -> AsyncStream<SoundPiece> {
-        try await onQueue { try self.startWriting(to: file) }
+    func startRecording(to file: URL, withSignals: Bool) async throws -> AsyncStream<SoundPiece> {
+        try await onQueue { try self.startWriting(to: file, withSignals: withSignals) }
     }
 
     func stopRecording() async throws {
@@ -241,11 +241,12 @@ final class PhoneCamera: NSObject, Camera, @unchecked Sendable {
 
     /// Asks for sound with as little processing as possible. If that fails, the capture session sets up the sound the
     /// usual way: a recording with processed sound is better than none.
-    private func configureAudioSession() {
+    private func configureAudioSession(withSignals: Bool = false) {
         let audio = AVAudioSession.sharedInstance()
         do {
             session.automaticallyConfiguresApplicationAudioSession = false
-            try audio.setCategory(.playAndRecord, mode: .measurement)
+            // Without this, anything the app plays while filming comes from the earpiece.
+            try audio.setCategory(.playAndRecord, mode: .measurement, options: withSignals ? [.defaultToSpeaker] : [])
             // The capture session doesn't choose a microphone when we set up the sound ourselves. Headphones would be
             // close to the wrong person.
             if let phoneMicrophone = audio.availableInputs?.first(where: { $0.portType == .builtInMic }) {
@@ -259,9 +260,9 @@ final class PhoneCamera: NSObject, Camera, @unchecked Sendable {
         log.info("Sound: mode \(audio.mode.rawValue, privacy: .public), \(audio.sampleRate) Hz")
     }
 
-    private func startWriting(to file: URL) throws -> AsyncStream<SoundPiece> {
+    private func startWriting(to file: URL, withSignals: Bool) throws -> AsyncStream<SoundPiece> {
         // A phone call turns our sound off, and it doesn't come back by itself.
-        configureAudioSession()
+        configureAudioSession(withSignals: withSignals)
         // The system may have stopped the camera since the screen opened.
         if !session.isRunning { session.startRunning() }
         guard recording == nil, session.isRunning else { throw CameraError.cannotRecord }

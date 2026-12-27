@@ -18,6 +18,7 @@ final class FakeCamera: Camera, @unchecked Sendable {
     var video: URL?
     private(set) var configured: [CaptureSettings] = []
     private(set) var isOn = false
+    private(set) var isForSignals = false
     private var file: URL?
     private var sound: Task<Void, Never>?
 
@@ -46,7 +47,8 @@ final class FakeCamera: Camera, @unchecked Sendable {
 
     func setFocusAndExposureLocked(_ isLocked: Bool) async throws {}
 
-    func startRecording(to file: URL) async throws -> AsyncStream<SoundPiece> {
+    func startRecording(to file: URL, withSignals: Bool) async throws -> AsyncStream<SoundPiece> {
+        isForSignals = withSignals
         try await Task.sleep(for: delay)
         if let startError { throw startError }
         self.file = file

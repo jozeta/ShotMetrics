@@ -65,7 +65,13 @@ public struct OverlayElement: Hashable, Sendable, Codable, Identifiable {
     private var repeats: Bool?
     /// Otherwise the animation only runs when the element appears and goes.
     public var runsWithEveryShot: Bool {
-        get { repeats ?? (animation == .pop && kind.changesWithShots) }
+        get {
+            if let repeats { return repeats }
+            // As a pop did before this could be chosen.
+            guard animation == .pop else { return false }
+            if case .afterShot = showing { return true }
+            return kind.changesWithShots
+        }
         set { repeats = newValue }
     }
 

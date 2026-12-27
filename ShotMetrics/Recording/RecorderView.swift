@@ -13,6 +13,7 @@ struct RecorderView: View {
     @Environment(\.openURL) private var openURL
     @AppStorage("showsGrid") private var showsGrid = true
     @State private var level = LevelModel()
+    @State private var isSettingSignal = false
 
     var body: some View {
         ZStack {
@@ -118,7 +119,7 @@ struct RecorderView: View {
 
     @ViewBuilder private var topBar: some View {
         if model.state == .recording {
-            LiveNumbers(beepTime: model.beepTime, run: model.run, isSilent: model.isSilent)
+            LiveNumbers(beepTime: model.beepTime, run: model.run, isSilent: model.isSilent, signal: model.signal.state)
         } else {
             HStack {
                 Button("Close", systemImage: "xmark") { dismiss() }
@@ -126,6 +127,13 @@ struct RecorderView: View {
                     .modifier(RoundControl())
                 Spacer()
                 settingsMenu
+                Button("Start signal", systemImage: model.signal.settings.isOn ? "speaker.wave.2.fill" : "speaker.slash") {
+                    isSettingSignal = true
+                }
+                .labelStyle(.iconOnly)
+                .modifier(RoundControl())
+                .accessibilityValue(model.signal.settings.isOn ? Text("On") : Text("Off"))
+                .accessibilityIdentifier("signal-settings")
                 Button(
                     model.isFocusLocked ? "Unlock focus and exposure" : "Lock focus and exposure",
                     systemImage: model.isFocusLocked ? "lock.fill" : "lock.open"
@@ -134,6 +142,7 @@ struct RecorderView: View {
                     .modifier(RoundControl())
             }
             .disabled(model.state == .saving)
+            .sheet(isPresented: $isSettingSignal) { SignalSettings(model: model.signal) }
         }
     }
 
@@ -214,12 +223,14 @@ private struct LiveNumbers: View {
     let beepTime: Date?
     let run: LiveRun?
     let isSilent: Bool
+    let signal: SignalModel.State
 
     var body: some View {
         VStack(spacing: 4) {
             if isSilent {
                 Label("No sound from the microphone", systemImage: "mic.slash").font(.headline)
             }
+            SignalStatus(state: signal)
             if let beepTime {
                 TimelineView(.periodic(from: beepTime, by: 0.1)) { context in
                     // Tenths only: the clock is provisional, and hundredths would claim more than it knows.
@@ -227,7 +238,7 @@ private struct LiveNumbers: View {
                     Text(verbatim: "\(tenths / 10)\(Locale.current.decimalSeparator ?? ".")\(tenths % 10)")
                         .font(.system(size: 56, weight: .bold))
                 }
-            } else {
+            } else if !isWaiting {
                 Label("Listening for the beep", systemImage: "waveform")
                     .font(.title3.weight(.semibold))
                     .frame(minHeight: 60)
@@ -247,6 +258,10 @@ private struct LiveNumbers: View {
         .background(.black.opacity(0.6), in: .rect(cornerRadius: 20))
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("live-numbers")
+    }
+
+    private var isWaiting: Bool {
+        if case .waiting = signal { true } else { false }
     }
 }
 

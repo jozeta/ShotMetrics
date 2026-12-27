@@ -219,6 +219,25 @@ struct OverlaySceneTests {
         #expect(split.runsWithEveryShot)
     }
 
+    /// Two shots 0.25 s apart, so that the element is still there when the second comes.
+    @Test func aPopThatIsStillThereOnlyRepeatsWhenAsked() {
+        func scale(_ kind: OverlayElement.Kind, repeats: Bool?) -> Double? {
+            var element = OverlayElement(kind: kind, placement: .init(x: 0.5, y: 0.5, size: 0.1))
+            element.text = "Run 1"
+            element.animation = .pop
+            element.showing = .afterShot(seconds: 1.5)
+            if let repeats { element.runsWithEveryShot = repeats }
+            let template = OverlayTemplate(name: "", elements: [element])
+            return OverlayScene(at: 2.76, run: makeRun(), template: template, aspect: .tall).items.first?.scale
+        }
+        for kind in [OverlayElement.Kind.split, .tag] {
+            #expect(scale(kind, repeats: false) == 1)
+            #expect((scale(kind, repeats: true) ?? 0) > 1.1)
+            // As it was before there was a choice.
+            #expect((scale(kind, repeats: nil) ?? 0) > 1.1)
+        }
+    }
+
     /// Fast shots would otherwise hide the split just when it changes.
     @Test func whatIsAlreadyShownDoesNotFadeInAgain() {
         // The shots are at 2.5 and 2.75 s.

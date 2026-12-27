@@ -172,6 +172,34 @@ final class AppShellTests: XCTestCase {
         XCTAssertNotEqual(start.value as? String, full)
     }
 
+    func testTakesTheTimesOfATimer() {
+        let app = openSample()
+        app.buttons["More"].tap()
+        app.buttons["Times from a timer"].tap()
+        let field = app.textViews["timer-times"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        let apply = app.buttons["apply-timer-times"]
+        XCTAssertFalse(apply.isEnabled)
+        field.tap()
+        field.typeText("1.52\n1.77\n1.70")
+        XCTAssertTrue(app.descendants(matching: .any)["timer-problem"].firstMatch.waitForExistence(timeout: 5))
+        XCTAssertFalse(apply.isEnabled)
+        attachScreenshot(named: "timer-problem")
+        app.buttons["Cancel"].tap()
+        XCTAssertTrue(app.buttons["Shot 1, 1.50 seconds, split 1.50"].waitForExistence(timeout: 5))
+
+        app.buttons["More"].tap()
+        app.buttons["Times from a timer"].tap()
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap()
+        field.typeText("1.52\n1.77\n2.20\n2.61")
+        XCTAssertTrue(app.staticTexts["What will change"].waitForExistence(timeout: 5))
+        attachScreenshot(named: "timer-times")
+        apply.tap()
+        XCTAssertTrue(app.buttons["Shot 3, 2.20 seconds, split 0.43"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Shot 1, 1.52 seconds, split 1.52"].exists)
+    }
+
     func testTrimsWithTheHandles() {
         let app = openSample()
         app.switches["Trim"].tap()
@@ -219,6 +247,35 @@ final class AppShellTests: XCTestCase {
         app.buttons["record"].tap()
         XCTAssertTrue(app.buttons["Shot 1, 1.50 seconds, split 1.50"].waitForExistence(timeout: 15))
         scroll(app, to: app.buttons["Shot 4, 2.85 seconds, split 0.25"])
+    }
+
+    func testFilmsWithItsOwnStartSignal() {
+        let repository = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+        let sample = repository.appending(path: "Fixtures/Synthetic/sample.mov").path
+        let app = launch(language: "en", with: ["--fake-camera", sample])
+        XCTAssertTrue(app.buttons["record-run"].waitForExistence(timeout: 10))
+        app.buttons["record-run"].tap()
+        XCTAssertTrue(app.buttons["signal-settings"].waitForExistence(timeout: 10))
+        XCTAssertEqual(app.buttons["signal-settings"].value as? String, "Off")
+        app.buttons["signal-settings"].tap()
+        for name in ["start-signal", "par-time"] {
+            let row = app.switches[name].firstMatch
+            XCTAssertTrue(row.waitForExistence(timeout: 5))
+            row.switches.firstMatch.tap()
+            XCTAssertEqual(row.value as? String, "1")
+        }
+        attachScreenshot(named: "signal-settings")
+        app.buttons["Done"].tap()
+        XCTAssertEqual(app.buttons["signal-settings"].value as? String, "On")
+        app.buttons["record"].tap()
+        let numbers = app.descendants(matching: .any)["live-numbers"]
+        let warned = expectation(for: NSPredicate(format: "label CONTAINS 'the phone will beep'"), evaluatedWith: numbers)
+        wait(for: [warned], timeout: 3)
+        attachScreenshot(named: "signal-waiting")
+        let sounded = expectation(for: NSPredicate(format: "NOT (label CONTAINS 'the phone will beep')"), evaluatedWith: numbers)
+        wait(for: [sounded], timeout: 10)
+        app.buttons["record"].tap()
+        XCTAssertTrue(app.buttons["Shot 1, 1.50 seconds, split 1.50"].waitForExistence(timeout: 15))
     }
 
     private func attachScreenshot(named name: String) {

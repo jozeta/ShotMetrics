@@ -51,12 +51,32 @@
         }
       }
     },
+    "%lld to %lld seconds": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld till %lld sekunder"
+          }
+        }
+      }
+    },
     "A": {
       "localizations": {
         "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "A"
+          }
+        }
+      }
+    },
+    "A different, swelling sound tells when the time is up. It is never counted as a shot.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ett annat, stigande ljud berättar när tiden är ute. Det räknas aldrig som ett skott."
           }
         }
       }
@@ -197,6 +217,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Animation"
+          }
+        }
+      }
+    },
+    "Apply": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Använd"
           }
         }
       }
@@ -571,6 +601,16 @@
         }
       }
     },
+    "Delay": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fördröjning"
+          }
+        }
+      }
+    },
     "Delete": {
       "localizations": {
         "sv": {
@@ -921,6 +961,16 @@
         }
       }
     },
+    "Get ready: the phone will beep": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gör dig redo: telefonen kommer att pipa"
+          }
+        }
+      }
+    },
     "Give it a name.": {
       "localizations": {
         "sv": {
@@ -1031,6 +1081,16 @@
         }
       }
     },
+    "Ignored uncertain sounds": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ignorerade osäkra ljud"
+          }
+        }
+      }
+    },
     "Import failed": {
       "localizations": {
         "sv": {
@@ -1077,6 +1137,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Instagram och TikTok"
+          }
+        }
+      }
+    },
+    "It is a training aid. It doesn't replace range commands.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Den är ett träningshjälpmedel. Den ersätter inte kommandon på banan."
           }
         }
       }
@@ -1241,6 +1311,36 @@
         }
       }
     },
+    "Line %lld: %@ isn't between 0 and %@ seconds.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rad %1$lld: %2$@ är inte mellan 0 och %3$@ sekunder."
+          }
+        }
+      }
+    },
+    "Line %lld: %@ isn't later than the time before it.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rad %1$lld: %2$@ är inte senare än tiden före."
+          }
+        }
+      }
+    },
+    "Line %lld: “%@” isn't a time. Write it with one or two decimals.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rad %1$lld: ”%2$@” är ingen tid. Skriv den med en eller två decimaler."
+          }
+        }
+      }
+    },
     "Listening for the beep": {
       "localizations": {
         "sv": {
@@ -1317,6 +1417,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Major går inte i den här divisionen. Räknas som Minor."
+          }
+        }
+      }
+    },
+    "Match a shot": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passar ett skott"
           }
         }
       }
@@ -1441,6 +1551,16 @@
         }
       }
     },
+    "New shots": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nya skott"
+          }
+        }
+      }
+    },
     "Newest shot first": {
       "localizations": {
         "sv": {
@@ -1457,6 +1577,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nästa markör"
+          }
+        }
+      }
+    },
+    "No beep: the sound goes to headphones. Still filming.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inget pip: ljudet går till hörlurar. Filmar fortfarande."
           }
         }
       }
@@ -1521,6 +1651,16 @@
         }
       }
     },
+    "None of the times fits a shot in the sound. Check that they are from this run.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingen av tiderna passar ett skott i ljudet. Kontrollera att de är från det här passet."
+          }
+        }
+      }
+    },
     "Not set": {
       "localizations": {
         "sv": {
@@ -1571,6 +1711,16 @@
         }
       }
     },
+    "Off": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Av"
+          }
+        }
+      }
+    },
     "Off, the video says nothing about when, where or with what phone it was filmed.": {
       "localizations": {
         "sv": {
@@ -1587,6 +1737,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Officiell tid"
+          }
+        }
+      }
+    },
+    "On": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "På"
           }
         }
       }
@@ -1667,6 +1827,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Egen bild eller logga"
+          }
+        }
+      }
+    },
+    "Par time": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partid"
           }
         }
       }
@@ -1931,6 +2101,16 @@
         }
       }
     },
+    "Removed shots": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Borttagna skott"
+          }
+        }
+      }
+    },
     "Rename": {
       "localizations": {
         "sv": {
@@ -2157,6 +2337,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Poängsatta: %1$lld av %2$lld"
+          }
+        }
+      }
+    },
+    "Scores that are removed with their shots: %lld": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Träffar som tas bort med sina skott: %lld"
           }
         }
       }
@@ -2641,6 +2831,16 @@
         }
       }
     },
+    "Start signal": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Startsignal"
+          }
+        }
+      }
+    },
     "Start the video here": {
       "localizations": {
         "sv": {
@@ -2761,6 +2961,16 @@
         }
       }
     },
+    "Tenths": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiondelar"
+          }
+        }
+      }
+    },
     "Text": {
       "localizations": {
         "sv": {
@@ -2777,6 +2987,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Textfärg"
+          }
+        }
+      }
+    },
+    "The app can't tell where these times start. Set the beep first.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Det går inte att se var tiderna börjar. Sätt ut pipet först."
+          }
+        }
+      }
+    },
+    "The beep couldn't be played. Still filming.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pipet kunde inte spelas. Filmar fortfarande."
+          }
+        }
+      }
+    },
+    "The beep moves to where the times fit.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pipet flyttas dit tiderna passar."
           }
         }
       }
@@ -2821,6 +3061,16 @@
         }
       }
     },
+    "The last time is after the end of the video.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Den sista tiden är efter videons slut."
+          }
+        }
+      }
+    },
     "The one at the top of the list is in front. Drag the lines to the right of a name to change the order. In the video, drag an element to move it, and pinch to resize and turn it.": {
       "localizations": {
         "sv": {
@@ -2837,6 +3087,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Överlägget visar datumet i bilden, vad du än väljer här."
+          }
+        }
+      }
+    },
+    "The par time won't sound: the phone's sound changed. Still filming.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partiden hörs inte: telefonens ljud ändrades. Filmar fortfarande."
+          }
+        }
+      }
+    },
+    "The phone beeps after a random delay when you have started filming, and the times are counted from there.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefonen piper efter en slumpmässig fördröjning när du har börjat filma, och tiderna räknas därifrån."
           }
         }
       }
@@ -3001,12 +3271,32 @@
         }
       }
     },
+    "The signal is only as loud as the phone. People with hearing protection may not hear it.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Signalen är bara så hög som telefonen. Den som har hörselskydd kanske inte hör den."
+          }
+        }
+      }
+    },
     "The template couldn't be saved": {
       "localizations": {
         "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "Mallen kunde inte sparas"
+          }
+        }
+      }
+    },
+    "The text is too long. Use only the times of one run.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Texten är för lång. Använd bara tiderna från ett pass."
           }
         }
       }
@@ -3057,6 +3347,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Videon är klar"
+          }
+        }
+      }
+    },
+    "The volume is low": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volymen är låg"
+          }
+        }
+      }
+    },
+    "There are no times in the text.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Det finns inga tider i texten."
+          }
+        }
+      }
+    },
+    "There can be at most %lld times.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Det kan vara högst %lld tider."
           }
         }
       }
@@ -3197,6 +3517,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tiderna är till för träning och är inte certifierad tävlingstidtagning."
+          }
+        }
+      }
+    },
+    "Times from a timer": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tider från en skottimer"
           }
         }
       }
@@ -3411,6 +3741,16 @@
         }
       }
     },
+    "What will change": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Det här ändras"
+          }
+        }
+      }
+    },
     "When": {
       "localizations": {
         "sv": {
@@ -3437,6 +3777,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vidvinkel"
+          }
+        }
+      }
+    },
+    "Write or paste each shot's time since the beep, one per line. For example %@.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skriv eller klistra in varje skotts tid från pipet, en per rad. Till exempel %@."
           }
         }
       }
@@ -3487,6 +3837,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dina inspelade och importerade körningar visas här."
+          }
+        }
+      }
+    },
+    "seconds": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sekunder"
           }
         }
       }

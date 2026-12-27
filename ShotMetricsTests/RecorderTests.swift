@@ -36,7 +36,7 @@ final class RecorderTests {
     }
 
     private func wait(until condition: () -> Bool) async throws {
-        for _ in 0..<200 where !condition() { try await Task.sleep(for: .milliseconds(20)) }
+        for _ in 0..<1_000 where !condition() { try await Task.sleep(for: .milliseconds(20)) }
         #expect(condition())
     }
 

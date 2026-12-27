@@ -58,7 +58,7 @@ struct LibraryView: View {
                 if !isRecording { importShared(opensResult: path.isEmpty) }
             }
             .fullScreenCover(isPresented: $isRecording) {
-                RecorderView(model: RecorderModel(camera: Self.makeCamera(), store: store)) { session in
+                RecorderView(model: Self.makeRecorder(store: store)) { session in
                     isRecording = false
                     path = [session]
                 }
@@ -104,15 +104,20 @@ struct LibraryView: View {
         return .shared
     }
 
-    private static func makeCamera() -> any Camera {
+    private static func makeRecorder(store: SessionStore) -> RecorderModel {
         #if DEBUG
-        // UI tests run in the simulator, which has no camera.
+        // UI tests run in the simulator, which has no camera, and leave neither sounds nor settings behind.
         let arguments = ProcessInfo.processInfo.arguments
         if let flag = arguments.firstIndex(of: "--fake-camera"), flag + 1 < arguments.count {
-            return FakeCamera(video: URL(filePath: arguments[flag + 1]))
+            let defaults = UserDefaults(suiteName: "fake-camera") ?? .standard
+            defaults.removePersistentDomain(forName: "fake-camera")
+            return RecorderModel(
+                camera: FakeCamera(video: URL(filePath: arguments[flag + 1])), store: store,
+                signal: SignalModel(player: SilentSignalPlayer(), defaults: defaults)
+            )
         }
         #endif
-        return PhoneCamera()
+        return RecorderModel(camera: PhoneCamera(), store: store)
     }
 }
 

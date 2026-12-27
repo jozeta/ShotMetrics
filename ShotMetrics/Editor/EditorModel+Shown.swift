@@ -48,6 +48,25 @@ extension EditorModel {
         return max(min(position, end), start)
     }
 
+    /// In the whole video, also before the beep, where nothing counts as a shot.
+    private var soundsLikeShots: [AudioPosition] {
+        guard let analysis else { return [] }
+        let start = AudioPosition(sampleIndex: 0, sampleRate: analysis.timeline.sampleRate)
+        let found = detector.pickMarkers(from: analysis, settings: settings, startingAt: start)
+        return found.shots.map(\.position)
+    }
+
+    /// What a timer's times would do to the shots.
+    func match(timerText: String) -> Result<TimerMatch, TimerProblem> {
+        do {
+            let times = try TimerTimes(text: timerText)
+            do {
+                let end = duration > 0 ? document.audio?.position(atAssetSeconds: duration) : nil
+                return .success(try TimerMatch(times, to: document.markers, otherSounds: soundsLikeShots, end: end))
+            } catch { return .failure(.match(error)) }
+        } catch { return .failure(.text(error)) }
+    }
+
     /// The next or previous marker, seen from the playhead.
     func step(forward: Bool, fromSeconds playhead: Double) -> MarkerReference? {
         // The player doesn't stop exactly where it was told to, so close to the selected marker counts as on it.

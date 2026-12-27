@@ -62,6 +62,9 @@ final class RecorderModel {
     var notice: LocalizedStringResource?
     private(set) var finishedSession: Session?
 
+    /// The app's own start signal, for training without a shot timer.
+    let signal: SignalModel
+
     private let camera: any Camera
     private let store: SessionStore
     private let phone: PhoneConditions
@@ -84,13 +87,14 @@ final class RecorderModel {
 
     init(
         camera: any Camera, store: SessionStore, phone: PhoneConditions = .current, defaults: UserDefaults = .standard,
-        maximumSeconds: Double = AudioFileReader.defaultMaximumSeconds - 30
+        maximumSeconds: Double = AudioFileReader.defaultMaximumSeconds - 30, signal: SignalModel? = nil
     ) {
         self.camera = camera
         self.store = store
         self.phone = phone
         self.defaults = defaults
         self.maximumSeconds = maximumSeconds
+        self.signal = signal ?? SignalModel(player: SignalPlayer(), defaults: defaults)
         let saved = defaults.data(forKey: Self.settingsKey)
         settings = saved.flatMap { try? JSONDecoder().decode(CaptureSettings.self, from: $0) } ?? .standard
     }
@@ -184,7 +188,7 @@ final class RecorderModel {
         do {
             // Filmed straight into its final place. After a crash, the next launch finds it there.
             let file = try store.newRecording(id: id)
-            let sound = try await camera.startRecording(to: file)
+            let sound = try await camera.startRecording(to: file, withSignals: signal.settings.isOn)
             recordingID = id
             started = .now
             lastSound = .now
@@ -196,7 +200,7 @@ final class RecorderModel {
             state = .ready
             notice = "The recording couldn't start. Try again."
         }
-        if endedWhileStarting { await stop(because: reasonWhileStarting) }
+        if endedWhileStarting { await stop(because: reasonWhileStarting) } else if state == .recording { signal.start() }
     }
 
     private func finishWork() {
@@ -216,6 +220,8 @@ final class RecorderModel {
     func turnOff() async {
         problemWatcher?.cancel()
         problemWatcher = nil
+        // Before the camera, which turns off the sound that the player uses.
+        signal.cancel()
         await camera.turnOff()
     }
 
@@ -229,6 +235,7 @@ final class RecorderModel {
         }
         state = .saving
         recordingID = nil
+        signal.cancel()
         watchers.forEach { $0.cancel() }
         watchers = []
         isSilent = false

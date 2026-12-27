@@ -109,9 +109,9 @@ public struct OverlayScene: Hashable, Sendable {
             return (last, nil)
         case .afterShot(let duration):
             guard let last = fired.last?.seconds, seconds < last + duration else { return nil }
-            // Still there since the shot before, so it stays instead of coming in again. A pop doesn't take it away.
+            // Still there since the shot before, so it stays instead of coming in again.
             let stays = fired.dropLast().last.map { $0.seconds + duration > last } ?? false
-            return (stays && element.animation != .pop ? nil : last, last + duration)
+            return (stays ? nil : last, last + duration)
         }
     }
 

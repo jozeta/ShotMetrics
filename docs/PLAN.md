@@ -218,10 +218,19 @@ handling around it is tested with `FakeCamera`. Sharing was run from Photos in t
 7. After filming, does the video play through the loudspeaker?
 8. Lock focus and exposure, then close and open the recording screen. Is it unlocked?
 9. Send one video and several videos from Photos.
+10. Turn on the start signal and film a dry run and a run with shots, with and without a par time. Is the beep loud enough, is it
+    found as the start, and is the par signal left out? Does the picture or the sound of the recording hiccup when it plays?
+11. Try the start signal with the volume low, with headphones, and with a phone call before the beep.
 
 **Live detection** runs the normal detector on the last 3 seconds of sound, five times a second. On the 13 range clips
 it ended with 313 shots where the full analysis has 321, never with more in any clip, and took about 1.3% of real time
 on the Mac. The full analysis replaces it when the recording is opened.
+
+**The start signal** (asked for on 2026-12-27) is a steady tone at 2.6 kHz for half a second. The par signal is a warble that swells
+for 0.3 seconds: a beep stays on its tone and a shot starts suddenly, so the detector takes it for neither. Tests check
+that with made-up sound, live and afterwards, with shots before, during and after it, with echo, noise and a distorted
+loudspeaker. The loudspeaker is only chosen for the recording when the signal is on, so other recordings are as before.
+Measurement mode, which keeps the shots clear, also plays a little quieter.
 
 **The share extension can't open the app**, because iOS doesn't let it. It puts a copy in a folder that both can
 reach (the app group `group.app.shotmetrics`), and the app imports it the next time it becomes active.
@@ -250,6 +259,9 @@ call, force-quitting while recording, and sound and picture in sync.
 - Undo keeps whole versions of the session (up to 200 steps, until the screen is closed), so nothing can be forgotten.
 - The beep can be moved but not deleted, because every time depends on it.
 - A dragged marker snaps to the start of a sound within 10 points, at most 50 ms. This can be turned off.
+- Times from a real timer are laid over the shots, and the markers move to exactly those times. A sound can be 0.05 s from its
+  time: less than half of the fastest splits, so two shots are never mixed up. The beep moves only if at least two shots, and
+  more than now, fit another place. Nothing changes until the user has seen what will.
 - The waveform is kept in four-fold levels, one byte per value, with 16 samples per value at the finest.
 
 **To check on an iPhone:** pinch zoom, dragging markers with a finger, smooth scrolling in a long recording, sound at
@@ -286,9 +298,11 @@ video that can be shared.
 
 - Split list is the default overlay and Messaging the default export, since the goal is splits in a video sent to friends.
   Messaging is 1080p, as Johan asked (720p at first).
-- Scoring is one switch per overlay, for each split and for the totals. It is off by default, as Johan asked, except in Score
-  focus and Everything. A score whose colour can't be read on its box gets the colour of the text.
-- A template replaces the whole overlay, so choosing one that comes with the app also sets the scoring as that template has it.
+- Scoring is chosen for each element that can have it, off by default except in Score focus and Everything. Elements that are
+  nothing but scoring have no switch: adding or hiding them is the choice. Designs from when there was one switch for the
+  overlay keep what they showed. A score whose colour can't be read on its box gets the colour of the text.
+- The order in the list is the order in depth, with the front at the top. There are no other buttons for it.
+- The result as a picture is drawn by the same renderer, in 4:5, and never has the date.
 - The look follows the shot timer apps shooters know: white text with a shadow, dark grey see-through boxes where there are
   several lines, and lime for splits and the best one.
 - In 9:16 the standard overlay keeps to what Instagram and TikTok leave free. The other templates use the whole picture, apart

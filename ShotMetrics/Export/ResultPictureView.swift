@@ -10,6 +10,8 @@ struct ResultPictureView: View {
     @State private var hasVideo = true
     @State private var showsScores: Bool
     @State private var data: Data?
+    /// What `data` was made for. After a change, the old picture stays until the new one is ready, but can't be shared.
+    @State private var drawn: Choice?
     @State private var hasFailed = false
     @Environment(\.dismiss) private var dismiss
 
@@ -25,6 +27,8 @@ struct ResultPictureView: View {
         let showsScores: Bool
     }
 
+    private var choice: Choice { Choice(hasVideo: hasVideo, showsScores: showsScores) }
+
     var body: some View {
         NavigationStack {
             VStack(spacing: 16) {
@@ -36,6 +40,7 @@ struct ResultPictureView: View {
                         Label("Share", systemImage: "square.and.arrow.up").font(.headline).frame(maxWidth: 400, minHeight: 44)
                     }
                     .buttonStyle(.borderedProminent)
+                    .disabled(drawn != choice)
                     .foregroundStyle(Theme.onAccent)
                     .accessibilityIdentifier("share-result")
                 }
@@ -46,7 +51,7 @@ struct ResultPictureView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } } }
         }
-        .task(id: Choice(hasVideo: hasVideo, showsScores: showsScores)) { await draw() }
+        .task(id: choice) { await draw(choice) }
     }
 
     @ViewBuilder private var picture: some View {
@@ -64,14 +69,15 @@ struct ResultPictureView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
-    private func draw() async {
+    private func draw(_ choice: Choice) async {
         let picture = ResultPicture(
-            run: editor.run, showsScores: showsScores, source: hasVideo ? editor.source : nil
+            run: editor.run, showsScores: choice.showsScores, source: choice.hasVideo ? editor.source : nil
         )
         let made = try? await picture.jpeg()
         // Another choice was made in the meantime, and has its own picture.
         guard !Task.isCancelled else { return }
         data = made
+        drawn = choice
         hasFailed = made == nil
     }
 }
