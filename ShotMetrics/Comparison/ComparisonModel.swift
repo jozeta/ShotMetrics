@@ -77,15 +77,23 @@ final class ComparisonModel: VideoProject {
 
     // MARK: The runs
 
-    /// Whatever tells the two apart: who, or else what or when.
+    /// Whatever tells the two apart. Only for the app itself, as it can tell when and where a run was filmed.
     func name(of side: RunSide) -> String {
-        let records = sessions.map(\.record)
-        let shooters = records.map { $0.shooter.trimmingCharacters(in: .whitespaces) }
-        if !shooters[side].isEmpty, shooters.first.lowercased() != shooters.second.lowercased() { return shooters[side] }
-        return records[side].name ?? records[side].date.dayAndTime
+        let written = writtenName(of: side), record = sessions[side].record
+        return written.isEmpty ? record.name ?? record.date.dayAndTime : written
     }
 
-    func run(_ side: RunSide) -> OverlayRun { runs[side].run(label: name(of: side)) }
+    /// For what leaves the phone: only what the user wrote, never a date or a place that they weren't asked about.
+    /// Empty when there is nothing but the letter to tell the runs apart.
+    func writtenName(of side: RunSide) -> String {
+        func difference(_ text: (Session) -> String) -> String? {
+            let texts = sessions.map { text($0).trimmingCharacters(in: .whitespacesAndNewlines) }
+            return texts[side].isEmpty || texts.first.lowercased() == texts.second.lowercased() ? nil : texts[side]
+        }
+        return difference(\.shooter) ?? difference(\.title) ?? difference(\.drill) ?? ""
+    }
+
+    func run(_ side: RunSide) -> OverlayRun { runs[side].run(label: writtenName(of: side)) }
 
     var comparedRuns: ComparedRuns {
         ComparedRuns(first: run(.first), second: run(.second), timeline: film?.timeline ?? timeline, gaps: document.gaps)
@@ -163,7 +171,29 @@ final class ComparisonModel: VideoProject {
     var source: VideoSource? { film?.source }
     var shownRange: ClosedRange<Double> { 0...max(film?.timeline.duration ?? 0, 0.1) }
     var filmedAt: Date { sessions.first.createdAt }
-    var exportNames: [String] { [name(of: .first), "vs", name(of: .second)] }
+    var exportNames: [String] {
+        let names = RunSide.allCases.map { side in
+            let name = writtenName(of: side)
+            return name.isEmpty ? side.letter : name
+        }
+        return [names[0], "vs", names[1]]
+    }
+
+    var moments: [VideoEffects.Moment] {
+        guard let timeline = film?.timeline else { return [] }
+        return RunSide.allCases.flatMap { side in
+            run(side).moments.map { .init(id: $0.id, seconds: timeline.outputTime(of: side, atSource: $0.seconds)) }
+        }
+        .filter { shownRange.contains($0.seconds) }
+        .sorted { $0.seconds < $1.seconds }
+    }
+
+    func title(of moment: VideoEffects.Moment) -> String {
+        for side in RunSide.allCases {
+            if let index = run(side).shotIDs.firstIndex(of: moment.id) { return "\(side.letter) \(index + 1)" }
+        }
+        return ""
+    }
 
     var sideNames: BySide<String>? { BySide(first: name(of: .first), second: name(of: .second)) }
 

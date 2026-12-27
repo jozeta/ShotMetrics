@@ -31,8 +31,21 @@ final class ExportModel {
             guard newValue != settings else { return }
             editor.setExport(newValue)
             cancel()
+            prepare()
         }
     }
+
+    /// With the slow motion and highlights of the settings. `nil` when there are none, or until it is made.
+    private(set) var cut: VideoCut?
+    private var cutter: Task<Void, Never>?
+    /// The cut that is being made, or was made last.
+    private var wanted: Wanted?
+    private struct Wanted: Equatable {
+        let map: TimeMap
+        let sound: VideoEffects.Sound
+        let video: ObjectIdentifier
+    }
+    private(set) var isCutting = false
 
     let editor: any VideoProject
     private let folder: URL
@@ -66,17 +79,49 @@ final class ExportModel {
 
     /// `nil` if the picture of the recording can't be read.
     var exporter: VideoExporter? {
-        guard let source = editor.source else { return nil }
+        guard let source = cut?.source ?? editor.source else { return nil }
         return VideoExporter(
-            source: source, range: editor.shownRange, settings: settings, layout: editor.layout(for: settings),
-            painting: settings.hasOverlay ? editor.painting : nil
+            source: source, range: range, settings: settings, layout: editor.layout(for: settings),
+            painting: settings.hasOverlay ? editor.painting.following(cut?.map) : nil
         )
     }
+
+    /// What is played and exported, in the time of the finished video.
+    var range: ClosedRange<Double> { cut?.range ?? editor.shownRange }
+
+    /// Makes the video with slow motion and highlights when they have changed. Quick, as nothing is copied.
+    func prepare() {
+        let map = settings.effects?.timeMap(for: editor.shownRange, moments: editor.moments)
+        guard let map, let source = editor.source, let sound = settings.effects?.sound else {
+            cutter?.cancel()
+            (cut, wanted, isCutting) = (nil, nil, false)
+            return
+        }
+        let new = Wanted(map: map, sound: sound, video: ObjectIdentifier(source.asset))
+        guard new != wanted else { return }
+        wanted = new
+        isCutting = true
+        cutter?.cancel()
+        cutter = Task {
+            do {
+                let made = try await VideoCut.make(source, map, sound: sound)
+                guard wanted == new, !Task.isCancelled else { return }
+                cut = made
+            } catch {
+                guard wanted == new, !Task.isCancelled else { return }
+                (cut, wanted) = (nil, nil)
+                state = .failed(.failed(error.localizedDescription))
+            }
+            isCutting = false
+        }
+    }
+
+    func waitUntilCut() async { await cutter?.value }
 
     /// The only way to an exported video, and so the place to ask `Entitlements` before an export with an overlay and to
     /// count it afterwards.
     func start() {
-        guard saving != .saving else { return }
+        guard saving != .saving, !isCutting else { return }
         cancel()
         guard let exporter else {
             state = .failed(.failed(CocoaError(.fileReadCorruptFile).localizedDescription))

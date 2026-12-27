@@ -35,6 +35,7 @@ public struct TimeMap: Hashable, Sendable {
 
     private let placed: [PlacedSegment]
     public let outputDuration: Double
+    public var segments: [Segment] { placed.map(\.segment) }
 
     public init(segments: [Segment]) throws(InvalidSegments) {
         let isInOrder = zip(segments, segments.dropFirst()).allSatisfy {

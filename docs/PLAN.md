@@ -392,10 +392,11 @@ the library made no measurable difference. How smooth it is on a phone is still 
 
 ## Phase 8: Slow motion and highlights
 
-- [ ] 8.1 Slow ranges and slow motion around shots, using 120 fps frames when available
-- [ ] 8.2 Muted or slowed audio
-- [ ] 8.3 Highlight reel with merged ranges
-- [ ] 8.4 The same tools on a comparison
+- [x] 8.1 Slow ranges and slow motion around shots, using 120 fps frames when available
+- [x] 8.2 Muted or slowed audio
+- [x] 8.3 Highlight reel with merged ranges
+- [x] 8.4 The same tools on a comparison
+- [ ] 8.5 **[device]** How slow motion looks and sounds from a 120 fps recording
 
 **Done when:** tests show the overlay clock following real time through every speed change.
 

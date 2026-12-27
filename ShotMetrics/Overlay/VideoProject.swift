@@ -23,6 +23,11 @@ protocol VideoProject: AnyObject, Observable {
     /// Names for A and B in the designer. `nil` for a single run.
     var sideNames: BySide<String>? { get }
 
+    /// The shots that can be shown slowly or kept as highlights, in the order they are seen.
+    var moments: [VideoEffects.Moment] { get }
+    /// The number of a shot, with the letter of its run in a comparison.
+    func title(of moment: VideoEffects.Moment) -> String
+
     func layout(for settings: ExportSettings, shortSide: Int?) -> FrameLayout
     /// - Parameter isFinal: false while the user is still dragging or typing. It is shown, but not yet saved.
     func setOverlay(_ template: OverlayTemplate, isFinal: Bool)
@@ -61,11 +66,13 @@ extension VideoProject {
     func previewLayout(for settings: ExportSettings) -> FrameLayout { layout(for: settings, shortSide: Self.previewShortSide) }
 
     /// What the player shows: the same as an export with these settings, but with every picture of the recording.
-    func preview(_ settings: ExportSettings) -> AVVideoComposition? {
-        guard let source else { return nil }
+    ///
+    /// - Parameter cut: with slow motion or highlights. Otherwise the recording as it is.
+    func preview(_ settings: ExportSettings, cut: VideoCut? = nil) -> AVVideoComposition? {
+        guard let source = cut?.source ?? source else { return nil }
         return .overlay(
             on: source, layout: previewLayout(for: settings), framesPerSecond: source.framesPerSecond,
-            painting: settings.hasOverlay ? painting : nil
+            painting: settings.hasOverlay ? painting.following(cut?.map) : nil
         )
     }
 }

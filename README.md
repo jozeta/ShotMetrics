@@ -207,6 +207,15 @@ shoot again or use a video that was filmed with another phone. The app is for tr
 
 The comparison is saved under **Compare runs**. Nothing in the two sessions changes, but deleting one of them removes the comparison.
 
+**Slow motion and highlights**
+
+1. Open the export screen, of a run or of a comparison. **Show** keeps all of the video, or only the **Highlights**: a time before
+   and after each shot that you choose. Shots close to each other are shown together.
+2. **Slow motion** slows down around the shots, or a part of the video, to 1/2, 1/4 or 1/8. The sound follows, or is silent there.
+3. Tap the numbers under **Shots** to leave shots out.
+
+The clock in the overlay shows real time all the way. Film with 120 pictures a second for the smoothest slow motion.
+
 **Group the stages of a match**
 
 1. In the library, tap **⋯** on a session, then **Add to a match** and **New match**. Name it, and add the other sessions with **+**.

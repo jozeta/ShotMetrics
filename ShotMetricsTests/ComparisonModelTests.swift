@@ -90,6 +90,25 @@ final class ComparisonModelTests {
         #expect(model.name(of: .first) == "Before" && model.name(of: .second) == sessions[1].createdAt.dayAndTime)
     }
 
+    /// The user is never asked whether these may be told, so they must not leave the phone.
+    @Test func theDateAndThePlaceAreOnlyShownInTheApp() async throws {
+        let sessions = try addRuns()
+        for session in sessions { (session.shooter, session.place) = ("", "Uppsala") }
+        let model = try #require(ComparisonModel(
+            record: store.compare(sessions[0], with: sessions[1]), sessions: sessions, store: store, analyser: analyser
+        ))
+        await model.load()
+        let export = ExportModel(editor: model, folder: root.appending(path: "Exports"), freeBytes: { nil }, saveToPhotos: { _ in })
+        let year = String(Calendar.current.component(.year, from: .now))
+        #expect(export.fileName == "A vs B")
+        #expect(!model.csv.contains("Uppsala") && !model.csv.contains(year))
+        #expect(model.run(.first).label.isEmpty && model.run(.second).label.isEmpty)
+        #expect(!model.name(of: .first).isEmpty)
+        // What the user has written is theirs to share.
+        sessions[1].title = "After practice"
+        #expect(export.fileName == "A vs After practice")
+    }
+
     @Test func anOffsetMakesTheVideoLongerAndCanBeUndone() async throws {
         let model = try await opened()
         let length = model.shownRange.upperBound
@@ -116,7 +135,7 @@ final class ComparisonModelTests {
     @Test func itIsExportedWithItsOverlay() async throws {
         let model = try await opened()
         let export = ExportModel(editor: model, folder: root.appending(path: "Exports"), freeBytes: { nil }, saveToPhotos: { _ in })
-        #expect(export.fileName == "Kim vs Robin" || export.fileName.hasPrefix("Kim"))
+        #expect(export.fileName == "Kim vs Robin")
         export.start()
         await export.waitUntilDone()
         guard case .finished(let file) = export.state else { throw CocoaError(.fileWriteUnknown) }

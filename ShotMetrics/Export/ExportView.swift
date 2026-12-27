@@ -40,8 +40,9 @@ struct ExportView: View {
             }
         }
         .interactiveDismissDisabled(model.isBusy)
-        .previews(model.editor, with: shownSettings, in: playback)
-        .fullScreenVideo(playback, range: model.editor.shownRange)
+        .previews(model.editor, with: shownSettings, cut: model.cut, in: playback)
+        .onChange(of: model.cut.map { ObjectIdentifier($0.source.asset) }) { reopen() }
+        .fullScreenVideo(playback, range: model.range)
         .saveErrorAlert(model.editor)
         .sheet(isPresented: $isShowingResult) {
             if let run { ResultPictureView(editor: run, name: model.fileName) }
@@ -69,6 +70,17 @@ struct ExportView: View {
     private func open() {
         position = model.settings.position
         playback.open(model.editor)
+        // The settings are remembered from the last time.
+        model.prepare()
+    }
+
+    /// Slow motion or highlights have changed, so this is another video.
+    private func reopen() {
+        guard let cut = model.cut else { return playback.open(model.editor) }
+        playback.pause()
+        playback.open(cut.source)
+        playback.trim = cut.range
+        playback.seek(to: cut.map.outputTime(atSource: model.editor.openingSeconds) ?? 0)
     }
 
     /// `nil` for a comparison.
@@ -114,6 +126,7 @@ struct ExportView: View {
                     Toggle("Overlay", isOn: $model.settings.hasOverlay)
                 }
                 shape
+                EffectsSections(model: model)
                 quality
                 if let run {
                     dateAndPlace
@@ -235,6 +248,7 @@ struct ExportView: View {
             }
             .buttonStyle(.borderedProminent)
             .foregroundStyle(Theme.onAccent)
+            .disabled(model.isCutting)
             .accessibilityIdentifier("export-video")
         }
         .padding()

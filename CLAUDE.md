@@ -13,7 +13,7 @@ see the split times directly in the video and share it with friends from Photos 
 
 **Status:** phase 1 (foundation) is done. Phase 2 (detection) is done and accepted by Johan. Phase 3
 (recording) is built and waits for checks on an iPhone. Phase 4
-(editor) is built and waits for the same. Phase 5 (overlay and export), phase 6 (library and trends) and phase 7 (comparison) are built and wait for the same. Don't start a phase without Johan's go-ahead, and stop at the end of each
+(editor) is built and waits for the same. Phase 5 (overlay and export), phase 6 (library and trends), phase 7 (comparison) and phase 8 (slow motion and highlights) are built and wait for the same. Don't start a phase without Johan's go-ahead, and stop at the end of each
 one.
 
 ## Core rules (don't break these)
@@ -114,6 +114,7 @@ swift run --package-path ShotMetricsCore -c release shotmetrics-report Fixtures/
 - `OverlayRenderingTests` compares preview frames with exported ones, and checks that no template's elements overlap in any
   shape. Run it after every change to a template.
 - `VideoProject` is what the designer, preview and export work with: an `EditorModel` (one run) or a `ComparisonModel` (two).
+- `VideoCut` slows down and leaves out parts as `VideoEffects.timeMap` says. The overlay reads the same `TimeMap`.
 - `ExportModel.start()` is the only way to an exported video, so purchase limits belong there.
 - The simulator's player fails with any video composition, also the system's own. `VideoPicture` shows still pictures from
   the same compositor there. The live preview can only be judged on an iPhone.

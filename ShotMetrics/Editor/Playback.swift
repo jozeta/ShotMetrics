@@ -48,10 +48,11 @@ final class Playback {
 
     func open(_ video: URL) { open(AVPlayerItem(url: video)) }
 
-    /// Two recordings, with both sounds turned down if they are heard at once.
+    /// Something put together from recordings. Two sounds are turned down if they are heard at once.
     func open(_ source: VideoSource) {
         let item = AVPlayerItem(asset: source.asset)
         item.audioMix = source.audioMix
+        if let algorithm = source.slowSound { item.audioTimePitchAlgorithm = algorithm }
         open(item)
     }
 

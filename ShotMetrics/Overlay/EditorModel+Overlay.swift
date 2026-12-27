@@ -49,6 +49,12 @@ extension EditorModel: VideoProject {
     var filmedAt: Date { session.createdAt }
     var sideNames: BySide<String>? { nil }
 
+    var moments: [VideoEffects.Moment] { run.moments.filter { shownRange.contains($0.seconds) } }
+
+    func title(of moment: VideoEffects.Moment) -> String {
+        (run.shotIDs.firstIndex(of: moment.id)).map { "\($0 + 1)" } ?? ""
+    }
+
     /// A date alone says nothing to the one who gets the file.
     var exportNames: [String] { names == RunNames() ? ["ShotMetrics"] : [names.drill, names.shooter] }
 }

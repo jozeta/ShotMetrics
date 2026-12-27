@@ -25,6 +25,8 @@ struct VideoSource: @unchecked Sendable {
     let duration: Double
     /// Only when two sounds are heard at once.
     let audioMix: AVAudioMix?
+    /// How sound in slow motion is played.
+    var slowSound: AVAudioTimePitchAlgorithm?
 
     /// Of the first picture, as it is shown.
     var size: CGSize { pictures[0].size }
@@ -41,7 +43,7 @@ struct VideoSource: @unchecked Sendable {
         audioMix = nil
     }
 
-    private init(asset: AVAsset, pictures: [Picture], framesPerSecond: Double, duration: Double, audioMix: AVAudioMix?) {
+    init(asset: AVAsset, pictures: [Picture], framesPerSecond: Double, duration: Double, audioMix: AVAudioMix?) {
         self.asset = asset
         self.pictures = pictures
         self.framesPerSecond = framesPerSecond

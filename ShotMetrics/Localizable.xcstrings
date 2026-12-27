@@ -211,6 +211,16 @@
         }
       }
     },
+    "A part of the video": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En del av videon"
+          }
+        }
+      }
+    },
     "A run can have %lld tags with %lld characters each.": {
       "localizations": {
         "sv": {
@@ -341,6 +351,16 @@
         }
       }
     },
+    "After each shot": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Efter varje skott"
+          }
+        }
+      }
+    },
     "After the last shot": {
       "localizations": {
         "sv": {
@@ -407,6 +427,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Alla element"
+          }
+        }
+      }
+    },
+    "All of the video": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hela videon"
           }
         }
       }
@@ -487,6 +517,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Använd"
+          }
+        }
+      }
+    },
+    "Around the shots": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Runt skotten"
           }
         }
       }
@@ -587,6 +627,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pip efter %1$@ till %2$@ s"
+          }
+        }
+      }
+    },
+    "Before each shot": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Före varje skott"
           }
         }
       }
@@ -897,6 +947,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Välj en annan bild"
+          }
+        }
+      }
+    },
+    "Choose at least one shot. Until then, all of the video is shown at normal speed.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Välj minst ett skott. Till dess visas hela videon i normal hastighet."
           }
         }
       }
@@ -1711,6 +1771,16 @@
         }
       }
     },
+    "From": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Från"
+          }
+        }
+      }
+    },
     "From %@ to %@ s": {
       "localizations": {
         "sv": {
@@ -1947,6 +2017,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Högsta takt"
+          }
+        }
+      }
+    },
+    "Highlights": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Höjdpunkter"
           }
         }
       }
@@ -4241,6 +4321,16 @@
         }
       }
     },
+    "Shot %@": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skott %@"
+          }
+        }
+      }
+    },
     "Shot %lld": {
       "localizations": {
         "sv": {
@@ -4327,6 +4417,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Skott"
+          }
+        }
+      }
+    },
+    "Shots close to each other are shown together.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skott nära varandra visas tillsammans."
           }
         }
       }
@@ -4511,12 +4611,42 @@
         }
       }
     },
+    "Silent": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tyst"
+          }
+        }
+      }
+    },
     "Size": {
       "localizations": {
         "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "Storlek"
+          }
+        }
+      }
+    },
+    "Slow motion": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slow motion"
+          }
+        }
+      }
+    },
+    "Slowed down": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Långsamt"
           }
         }
       }
@@ -4597,6 +4727,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ljud"
+          }
+        }
+      }
+    },
+    "Sound in slow motion": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ljud i slow motion"
           }
         }
       }
@@ -5187,6 +5327,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kameran är inte tillgänglig"
+          }
+        }
+      }
+    },
+    "The clock in the overlay shows real time.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klockan i överlägget visar verklig tid."
+          }
+        }
+      }
+    },
+    "The clock in the overlay shows real time. Film with 120 pictures a second for the smoothest slow motion.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klockan i överlägget visar verklig tid. Filma med 120 bilder i sekunden för den jämnaste slow motion."
           }
         }
       }
@@ -5877,6 +6037,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tidpunkt"
+          }
+        }
+      }
+    },
+    "To": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Till"
           }
         }
       }

@@ -58,8 +58,12 @@ public struct OverlayRun: Hashable, Sendable {
         powerFactor = document.power.powerFactor?.value
     }
 
+    /// What tells it apart from the run it is compared with.
+    public var label: String { names.label }
     /// In the order they were fired.
     public var shotIDs: [Shot.ID] { shots.map(\.id) }
+    /// Every shot, where in the recording it is.
+    public var moments: [VideoEffects.Moment] { shots.map { .init(id: $0.id, seconds: $0.seconds) } }
     /// Where in the recording.
     public var firstShotSeconds: Double? { shots.first?.seconds }
 

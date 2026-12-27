@@ -3,8 +3,8 @@ import SwiftUI
 
 extension View {
     /// Keeps the player showing what an export with these settings would.
-    func previews(_ model: any VideoProject, with settings: ExportSettings, in playback: Playback) -> some View {
-        modifier(OverlayPreview(model: model, playback: playback, settings: settings))
+    func previews(_ model: any VideoProject, with settings: ExportSettings, cut: VideoCut? = nil, in playback: Playback) -> some View {
+        modifier(OverlayPreview(model: model, playback: playback, settings: settings, cut: cut))
     }
 
     func saveErrorAlert(_ model: any VideoProject) -> some View {
@@ -22,6 +22,7 @@ private struct OverlayPreview: ViewModifier {
     let model: any VideoProject
     let playback: Playback
     let settings: ExportSettings
+    let cut: VideoCut?
 
     /// Everything that changes the picture.
     private struct Shown: Equatable {
@@ -35,10 +36,10 @@ private struct OverlayPreview: ViewModifier {
     func body(content: Content) -> some View {
         let shown = Shown(
             subject: model.painting.subject, template: model.template, layout: model.previewLayout(for: settings), settings: settings,
-            video: model.source.map { ObjectIdentifier($0.asset) }
+            video: (cut?.source ?? model.source).map { ObjectIdentifier($0.asset) }
         )
         content.onChange(of: shown, initial: true) {
-            playback.composition = model.preview(settings)
+            playback.composition = model.preview(settings, cut: cut)
         }
     }
 }

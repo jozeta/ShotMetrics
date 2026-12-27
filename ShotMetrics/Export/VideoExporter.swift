@@ -155,6 +155,7 @@ struct VideoExporter: Sendable {
             AVLinearPCMIsNonInterleaved: false
         ])
         output.audioMix = source.audioMix
+        if let algorithm = source.slowSound { output.audioTimePitchAlgorithm = algorithm }
         let input = AVAssetWriterInput(mediaType: .audio, outputSettings: [
             AVFormatIDKey: kAudioFormatMPEG4AAC, AVNumberOfChannelsKey: 2, AVSampleRateKey: 48_000,
             AVEncoderBitRateKey: ExportSettings.soundBitsPerSecond

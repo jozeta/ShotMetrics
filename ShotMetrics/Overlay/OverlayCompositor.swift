@@ -11,6 +11,8 @@ struct OverlayPainting: Sendable {
 
     let subject: Subject
     let template: OverlayTemplate
+    /// When the video doesn't run on the recording's own time.
+    private var map: TimeMap?
     let renderer: OverlayRenderer
 
     init(run: OverlayRun, template: OverlayTemplate, renderer: OverlayRenderer) {
@@ -23,9 +25,16 @@ struct OverlayPainting: Sendable {
         self.renderer = renderer
     }
 
-    /// - Parameter seconds: where in the recording, or in the comparison.
-    func scene(at seconds: Double, aspect: OverlayAspect) -> OverlayScene {
-        switch subject {
+    func following(_ map: TimeMap?) -> OverlayPainting {
+        var copy = self
+        copy.map = map
+        return copy
+    }
+
+    /// - Parameter time: where in the video. The clock shows real time, however slow the picture is.
+    func scene(at time: Double, aspect: OverlayAspect) -> OverlayScene {
+        let seconds = map?.sourceTime(atOutput: time) ?? time
+        return switch subject {
         case .run(let run): OverlayScene(at: seconds, run: run, template: template, aspect: aspect)
         case .comparison(let runs): OverlayScene(at: seconds, runs: runs, template: template, aspect: aspect)
         }
@@ -138,7 +147,6 @@ final class OverlayCompositor: NSObject, AVVideoCompositing {
                 image = Self.put(picture, pane, area: instruction.area(of: pane, in: frame), in: frame, over: image)
             }
             if let painting = instruction.painting {
-                // The composition runs on the recording's own time.
                 let scene = painting.scene(at: request.compositionTime.seconds, aspect: instruction.layout.overlayAspect)
                 if let overlay = painting.renderer.image(of: scene, in: frame) { image = overlay.composited(over: image) }
             }

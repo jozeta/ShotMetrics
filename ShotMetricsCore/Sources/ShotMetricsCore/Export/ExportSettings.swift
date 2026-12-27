@@ -52,6 +52,8 @@ public struct ExportSettings: Hashable, Sendable, Codable {
     public var hasOverlay = true
     /// Off by default, because a date and a place say more about the user than most want to share.
     public var keepsDateAndPlace = false
+    /// `nil` in settings that were saved before there were any.
+    public var effects: VideoEffects?
 
     public init(preset: Preset) {
         self.preset = preset
@@ -68,6 +70,7 @@ public struct ExportSettings: Hashable, Sendable, Codable {
         new.position = position
         new.hasOverlay = hasOverlay
         new.keepsDateAndPlace = keepsDateAndPlace
+        new.effects = effects
         self = new
     }
 
