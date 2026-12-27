@@ -1,0 +1,56 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "Cancel": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avbryt"
+          }
+        }
+      }
+    },
+    "Done": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klar"
+          }
+        }
+      }
+    },
+    "Open ShotMetrics to see the times.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öppna ShotMetrics för att se tiderna."
+          }
+        }
+      }
+    },
+    "Sending to ShotMetrics…": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skickar till ShotMetrics…"
+          }
+        }
+      }
+    },
+    "The video couldn't be sent. Open ShotMetrics and import it from there.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Videon kunde inte skickas. Öppna ShotMetrics och importera den därifrån."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

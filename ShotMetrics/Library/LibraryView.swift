@@ -1,3 +1,4 @@
+import ShotMetricsCore
 import SwiftData
 import SwiftUI
 
@@ -5,6 +6,7 @@ import SwiftUI
 struct LibraryView: View {
     let store: SessionStore
     @Query(sort: \Session.createdAt, order: .reverse) private var sessions: [Session]
+    @Environment(\.scenePhase) private var scenePhase
     @State private var isShowingAbout = false
     @State private var isRecording = false
     @State private var path: [Session] = []
@@ -56,6 +58,10 @@ struct LibraryView: View {
                     path = [session]
                 }
             }
+            .onChange(of: scenePhase, initial: true) { _, phase in
+                guard phase == .active, let inbox = Self.inbox else { return }
+                importModel.importShared(from: inbox) { path = [$0] }
+            }
             .toolbar {
                 ImportMenu(model: importModel)
                 #if DEBUG
@@ -71,6 +77,14 @@ struct LibraryView: View {
             }
             .sheet(isPresented: $isShowingAbout) { AboutView() }
         }
+    }
+
+    private static var inbox: SharedInbox? {
+        #if DEBUG
+        // UI tests must not take videos that were really shared.
+        if ProcessInfo.processInfo.arguments.contains("--in-memory-library") { return nil }
+        #endif
+        return .shared
     }
 
     private static func makeCamera() -> any Camera {

@@ -187,14 +187,25 @@ fast splits, one with a neighbouring bay active, one indoors or near walls, and 
 
 ## Phase 3: Recording
 
-- [ ] 3.1 Permission, storage and heat checks, with a useful message for each refusal
-- [ ] 3.2 Capture pipeline: lens, resolution, frame rate, only combinations the phone supports
-- [ ] 3.3 Focus and exposure lock, level and grid
-- [ ] 3.4 Safe audio session setup with fallback, reusing what 2.2 taught us
-- [ ] 3.5 Live detection and on-screen clock, count and last split
-- [ ] 3.6 Interruptions: phone call, lock, background, low storage, overheating; always keep what was filmed
-- [ ] 3.7 Recovery at launch of a recording that was cut off
-- [ ] 3.8 Full analysis after stop, and automatic save as a session
+- [x] 3.1 Permission, storage and heat checks, with a useful message for each refusal
+- [x] 3.2 Capture pipeline: lens, resolution, frame rate, only combinations the phone supports
+- [x] 3.3 Focus and exposure lock, level and grid
+- [x] 3.4 Safe audio session setup with fallback, reusing what 2.2 taught us
+- [x] 3.5 Live detection and on-screen clock, count and last split
+- [x] 3.6 Interruptions: phone call, lock, background, low storage, overheating; always keep what was filmed
+- [x] 3.7 Recovery at launch of a recording that was cut off
+- [x] 3.8 Full analysis after stop, and automatic save as a session
+- [x] 3.9 Share extension, so that a video can be sent to the app from Photos (asked for on 2026-12-27)
+
+**Built, but not run on an iPhone.** The simulator has no camera, so `PhoneCamera` has only been compiled. The state
+handling around it is tested with `FakeCamera`. Sharing was run from Photos in the simulator.
+
+**Live detection** runs the normal detector on the last 3 seconds of sound, five times a second. On the 13 range clips
+it ended with 313 shots where the full analysis has 321, never with more in any clip, and took about 1.3% of real time
+on the Mac. The full analysis replaces it when the recording is opened.
+
+**The share extension can't open the app**, because iOS doesn't let it. It puts a copy in a folder that both can
+reach (the app group `group.app.shotmetrics`), and the app imports it the next time it becomes active.
 
 **Done when:** state handling is tested with a fake camera, and Johan has checked on a phone: all modes, a phone
 call, force-quitting while recording, and sound and picture in sync.

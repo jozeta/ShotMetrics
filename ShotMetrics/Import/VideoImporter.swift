@@ -1,5 +1,6 @@
 import CoreTransferable
 import Foundation
+import ShotMetricsCore
 import ShotMetricsMedia
 import UniformTypeIdentifiers
 
@@ -65,10 +66,7 @@ struct PickedVideo: Transferable {
     }
 
     private static func copy(_ source: URL) throws -> URL {
-        // The name comes from outside, so only a plain file extension is kept from it.
-        let type = source.pathExtension
-        let isPlain = (1...4).contains(type.count) && type.allSatisfy { $0.isASCII && ($0.isLetter || $0.isNumber) }
-        let copy = FileManager.default.temporaryDirectory.appending(path: "\(UUID()).\(isPlain ? type : "mov")")
+        let copy = FileManager.default.temporaryDirectory.appending(path: "\(UUID()).\(source.plainVideoExtension)")
         do {
             try FileManager.default.copyItem(at: source, to: copy)
         } catch {

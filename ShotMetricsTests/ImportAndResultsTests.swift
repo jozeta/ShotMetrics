@@ -37,6 +37,22 @@ final class ImportAndResultsTests {
         return (session, model)
     }
 
+    @Test func importsWhatWasSharedAndSkipsWhatIsDamaged() async throws {
+        let inbox = SharedInbox(folder: root.appending(path: "Inbox"))
+        let damaged = root.appending(path: "damaged.mov")
+        try Data(repeating: 1, count: 50).write(to: damaged)
+        try inbox.add(damaged)
+        try inbox.add(try sampleCopy())
+        let model = ImportModel(importer: VideoImporter(store: store))
+        var opened: Session?
+        model.importShared(from: inbox) { opened = $0 }
+        for _ in 0..<200 where model.isImporting { try await Task.sleep(for: .milliseconds(20)) }
+        #expect(opened != nil)
+        #expect(try store.sessions().count == 1)
+        #expect(model.failure != nil)
+        #expect(try inbox.waiting().isEmpty)
+    }
+
     private func times(_ model: ResultsModel) -> [Int] {
         model.document.timing?.shots.map(\.time.hundredths) ?? []
     }

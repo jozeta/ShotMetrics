@@ -9,7 +9,7 @@ you share the video with your friends from Photos or Messages.
 It's for IPSC shooters who want to see what they did during each split, without matching a shot timer's list to
 the footage by hand.
 
-**Version:** 0.1.0 · **Status:** early development. It imports videos and lists the times, but it can't record or draw on the video yet. Started 2026-12-27.
+**Version:** 0.1.0 · **Status:** early development. It records and imports videos and lists the times, but it can't draw on the video yet. Recording has not been tried on a real iPhone. Started 2026-12-27.
 
 ## What's new
 
@@ -25,11 +25,13 @@ the footage by hand.
     <td align="center"><img src="docs/screenshots/about.png" alt="About page" width="260"><br>About: the version and how to read the times</td>
     <td align="center"><img src="docs/screenshots/results.png" alt="Times and splits of a run" width="260"><br>A run's times, with splits on the right (test video)</td>
   </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/recording.png" alt="Recording a run" width="260"><br>While filming: clock, shot count and last split (simulator, which has no camera picture)</td>
+  </tr>
 </table>
 
 ## Planned features
 
-- **Record** a run, or import one (import works today), with the original video always kept untouched
 - **Edit** markers on a zoomable waveform, with undo
 - **Score** each shot, with hit factor and power factor
 - **Design the overlay** from templates or from scratch
@@ -52,6 +54,18 @@ or the simulator:
 
 ## Configuration
 
+The camera is set in the menu at the top of the recording screen. Only what your iPhone can do is listed, and the
+lens, resolution and frame rate are remembered:
+
+| Setting | Default | What it does |
+|---|---|---|
+| Lens | Wide | Ultra wide, wide or telephoto |
+| Resolution | 1080p | 4K is sharper, but takes about four times the storage |
+| Frames per second | 60 | 120 shows more in slow motion, 30 saves storage |
+| Grid | On | Lines that divide the picture in thirds |
+
+The padlock keeps focus and exposure as they are. It starts unlocked each time.
+
 Each recording has its own detection settings, at the bottom of its Times screen:
 
 | Setting | Default | What it does |
@@ -63,9 +77,24 @@ Changing them never undoes what you have corrected yourself.
 
 ## How to
 
+**Record a run**
+
+1. Tap **Record a run** and hold the phone level. The line in the middle gets thicker when it is.
+2. Tap the red button before the start beep. The clock starts at the beep, and the shots are counted as they are heard.
+   These numbers are provisional and are not part of the video.
+3. Tap the button again to stop. The recording is saved, and its times are shown.
+
+If a call comes in, you leave the app, or the phone gets full or too hot, the recording ends and what was filmed is
+saved. If the app closes while filming, the recording is back in the library at the next start.
+
+**Send a video from Photos**
+
+1. Open the video in Photos, tap **Share** and choose **ShotMetrics**. If it isn't listed, look under **More**.
+2. Open ShotMetrics. The video is imported and its times are shown.
+
 **Get the times of a run**
 
-1. Tap **+** and choose a video from Photos or Files. The original is copied and never changed.
+1. Record a run, or tap **+** and choose a video from Photos or Files. The original is copied and never changed.
 2. The start beep, every shot and the splits are listed. Tap one to see that moment in the video.
 3. Swipe left on a sound that wasn't a shot to delete it. Under **Uncertain**, add the sounds that were shots.
    Sounds less than 0.13 s after a shot always end up there.

@@ -42,18 +42,20 @@ each one.
 
 ```
 ShotMetrics.xcodeproj
+Config/                 also the share extension's Info.plist and the app group entitlement
 Config/Shared.xcconfig  build settings; Config/Local.xcconfig (not committed) holds the signing team
 Design/AppIcon.svg      icon source; the 1024 px PNG in Assets.xcassets is made from it
-ShotMetrics/            app: App, Library, Import, Results, About, Design (colours), Storage (SwiftData),
+ShotMetricsShare/       share extension: leaves a copy in the app group's inbox, which the app imports
+ShotMetrics/            app: App, Library, Recording, Import, Results, About, Design (colours), Storage (SwiftData),
                         Developer (test recorder, debug builds only)
 ShotMetricsCore/        local package, no UI imports; builds for iOS 18 and macOS 15
-  Sources/ShotMetricsCore/      Timing, Markers, Detection, Scoring, Sessions, Purchase
+  Sources/ShotMetricsCore/      Timing, Markers, Detection, Recording, Scoring, Sessions, Purchase
   Sources/ShotMetricsMedia/     reads sound from files, checks imports, caches the analysis
   Sources/SyntheticAudio/       made-up runs and movies with known times, for tests only
   Sources/shotmetrics-report/   detection report for synthetic and range recordings
   Tests/
 ShotMetricsTests/       storage and version tests, run inside the app
-ShotMetricsUITests/     start with --in-memory-library to get an empty library
+ShotMetricsUITests/     start with --in-memory-library to get an empty library, --fake-camera <video> to film
 Fixtures/Range/         correct times as JSON; the media files are not committed
 Fixtures/Synthetic/     small made-up movie for the app's tests (`shotmetrics-report --sample`)
 docs/

@@ -1,6 +1,7 @@
 import Foundation
 import Observation
 import PhotosUI
+import ShotMetricsCore
 import ShotMetricsMedia
 import SwiftUI
 
@@ -32,6 +33,27 @@ final class ImportModel {
 
     func importFromFiles(_ result: Result<URL, any Error>, whenDone: @escaping (Session) -> Void) {
         run(whenDone) { try await PickedVideo.copyFromFiles(result.get()) }
+    }
+
+    /// Imports what was sent from another app's share menu. The last one is opened.
+    func importShared(from inbox: SharedInbox, whenDone: @escaping (Session) -> Void) {
+        guard !isImporting, let videos = try? inbox.waiting(), !videos.isEmpty else { return }
+        isImporting = true
+        task = Task {
+            defer { isImporting = false }
+            var last: Session?
+            for video in videos where !Task.isCancelled {
+                do {
+                    last = try await importer.importVideo(at: video)
+                } catch where Task.isCancelled || error is CancellationError {
+                    // The user changed their mind.
+                } catch {
+                    // The others may be fine.
+                    failure = Self.explanation(of: error)
+                }
+            }
+            if let last { whenDone(last) }
+        }
     }
 
     func cancel() {
