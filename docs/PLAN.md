@@ -161,8 +161,12 @@ real-world accuracy.
 **Measured on 2026-12-27.** Synthetic, 40 recordings each: clean 100 % precision and recall; noisy 100 % precision and
 99.8 % recall. Range recordings: three phone clips 67 of 67 shots and no false ones, two of them confirmed by
 Johan; five head camera clips 129 of 131 shots and 24 false ones, against times checked by Johan. The
-settings were tuned on these same eight clips, so new clips can do worse. The other five clips have not been checked
-or used for tuning, which makes them the first fair test.
+settings were tuned on these same eight clips.
+
+**First fair test:** five more head camera clips, checked by Johan and not used for tuning. The unchanged detector found
+100 of 104 shots and counted 15 false ones. Three of the four missed shots were offered as uncertain. That is about
+as good as on the clips used for tuning, so the method carries over to new recordings from the same camera. There is
+no such test yet for phone clips or another range.
 
 **What tells a shot from other noises.** Loudness says little in the head camera clips, because the camera evens it
 out. The echo of the place 60 to 100 ms later does: a shot fills it, a reload doesn't. It is compared with the
