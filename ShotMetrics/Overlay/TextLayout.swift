@@ -7,45 +7,84 @@ struct TextLayout {
     private struct Piece {
         let line: CTLine
         let width: Double
+        /// Smaller than `width` in a tag, which has room around its letters.
+        let textWidth: Double
         let colour: CGColor
+        /// The colour of the tag behind the letters.
+        let tag: CGColor?
         let isHidden: Bool
     }
 
+    private struct Row {
+        let pieces: [Piece]
+        let opacity: Double
+        var isHidden: Bool { pieces.allSatisfy(\.isHidden) }
+        var width: Double { pieces.reduce(0) { $0 + $1.width } }
+        /// Hidden digits in front keep the box still, but must not push a number out of the middle.
+        var hiddenLead: Double { pieces.prefix(while: \.isHidden).reduce(0) { $0 + $1.width } }
+    }
+
     let box: CGSize
-    private let rows: [[Piece]]
+    /// How far down the text reaches so far. Rows that are still to come are empty.
+    let filledHeight: Double
+    private let rows: [Row]
     private let style: OverlayStyle
-    private let padding: Double
+    private let height: Double
+    private let side: Double
     private let outline: Double
-    private let ascent: Double
     private let rowHeight: Double
+    private let capHeight: Double
+    private let tagCapHeight: Double
 
     init(lines: [OverlayScene.Line], style: OverlayStyle, height: Double) {
-        let font = style.uiFont(size: height)
+        let font = style.uiFont(size: height), tagFont = style.uiFont(size: height * 0.74)
+        var thin = style
+        thin.weight = .regular
+        let labelFont = thin.uiFont(size: height)
         self.style = style
-        padding = style.padding * height
+        self.height = height
         outline = style.outlineWidth * height
-        ascent = font.ascender
-        rowHeight = font.ascender - font.descender
+        capHeight = font.capHeight
+        tagCapHeight = tagFont.capHeight
         rows = lines.map { line in
-            line.pieces.map { piece in
-                let text = NSAttributedString(string: piece.text, attributes: [
-                    .font: font, NSAttributedString.Key(kCTForegroundColorFromContextAttributeName as String): true
-                ])
-                let line = CTLineCreateWithAttributedString(text)
-                return Piece(
-                    line: line, width: CTLineGetTypographicBounds(line, nil, nil, nil),
-                    colour: (piece.colour ?? style.textColour).cgColor, isHidden: piece.isHidden
-                )
-            }
+            Row(pieces: line.pieces.map { piece in
+                let font = switch piece.role {
+                case .plain: font
+                case .label: labelFont
+                case .score: tagFont
+                }
+                return Self.piece(piece, style, font: font, height)
+            }, opacity: line.opacity)
         }
-        let width = rows.map(Self.width).max() ?? 0
-        // A line has some room of its own above and below the letters, so the sides need more to look even.
-        box = CGSize(width: width + padding * 2.4, height: rowHeight * Double(rows.count) + padding)
+        // Without a box there is nothing to keep a distance to, and texts line up by their letters.
+        let padding = style.background.opacity > 0 ? style.padding * height : 0
+        // Letters have some room of their own above and below, so the sides need more to look even.
+        side = padding * 1.4
+        rowHeight = font.ascender - font.descender
+        let filled = rows.lastIndex { !$0.isHidden }.map { Double($0 + 1) } ?? 0
+        filledHeight = filled > 0 ? rowHeight * filled + padding * 0.6 : 0
+        box = CGSize(width: (rows.map(\.width).max() ?? 0) + side * 2, height: rowHeight * Double(rows.count) + padding * 0.6)
     }
 
-    private static func width(of row: [Piece]) -> Double {
-        row.reduce(0) { $0 + $1.width }
+    private static func piece(_ piece: OverlayScene.Piece, _ style: OverlayStyle, font: UIFont, _ height: Double) -> Piece {
+        let text = NSAttributedString(string: piece.text, attributes: [
+            .font: font, NSAttributedString.Key(kCTForegroundColorFromContextAttributeName as String): true
+        ])
+        let line = CTLineCreateWithAttributedString(text), width = CTLineGetTypographicBounds(line, nil, nil, nil)
+        let colour = piece.colour ?? style.textColour
+        guard piece.role == .score else {
+            return Piece(line: line, width: width, textWidth: width, colour: colour.cgColor, tag: nil, isHidden: piece.isHidden)
+        }
+        // As wide as the widest, so that they make a column.
+        let widest = CTLineCreateWithAttributedString(NSAttributedString(string: ShotScore.noShoot.letters, attributes: [.font: font]))
+        let least = CTLineGetTypographicBounds(widest, nil, nil, nil)
+        return Piece(
+            line: line, width: max(width, least) + height * 0.2, textWidth: width,
+            colour: colour.contrasting.cgColor, tag: colour.cgColor, isHidden: piece.isHidden
+        )
     }
+
+    // MARK: Drawing
 
     /// - Parameter origin: the bottom left corner of the box.
     func draw(in context: CGContext, from origin: CGPoint) {
@@ -55,37 +94,57 @@ struct TextLayout {
             context.setLineWidth(outline * 2)
             context.setLineJoin(.round)
             context.setStrokeColor(style.outlineColour.cgColor)
-            forEachPiece(from: origin) { piece, position in
-                context.textPosition = position
+            forEachPiece(in: context, from: origin) { piece, x, middle in
+                guard piece.tag == nil else { return }
+                context.textPosition = CGPoint(x: x, y: middle - capHeight / 2)
                 CTLineDraw(piece.line, context)
             }
         }
         context.setTextDrawingMode(.fill)
-        forEachPiece(from: origin) { piece, position in
+        forEachPiece(in: context, from: origin) { piece, x, middle in
+            var position = CGPoint(x: x, y: middle - capHeight / 2)
+            if let tag = piece.tag {
+                let tall = height * 0.86
+                fill(CGRect(x: x, y: middle - tall / 2, width: piece.width, height: tall), radius: height * 0.12, tag, in: context)
+                position = CGPoint(x: x + (piece.width - piece.textWidth) / 2, y: middle - tagCapHeight / 2)
+            }
             context.setFillColor(piece.colour)
             context.textPosition = position
             CTLineDraw(piece.line, context)
         }
     }
 
-    private func forEachPiece(from origin: CGPoint, _ draw: (Piece, CGPoint) -> Void) {
-        let room = box.width - padding * 2.4
+    private func fill(_ rect: CGRect, radius: Double, _ colour: CGColor, in context: CGContext) {
+        context.addPath(CGPath(roundedRect: rect, cornerWidth: radius, cornerHeight: radius, transform: nil))
+        context.setFillColor(colour)
+        context.fillPath()
+    }
+
+    // MARK: Placing
+
+    private func middle(of row: Int, from origin: CGPoint) -> Double {
+        origin.y + (box.height + rowHeight * Double(rows.count)) / 2 - rowHeight * (Double(row) + 0.5)
+    }
+
+    private func forEachPiece(
+        in context: CGContext, from origin: CGPoint, _ draw: (_ piece: Piece, _ x: Double, _ middle: Double) -> Void
+    ) {
         for (index, row) in rows.enumerated() {
-            let free = room - Self.width(of: row)
+            let free = box.width - side * 2 - row.width
             let indent = switch style.alignment {
-            case .leading: 0.0
-            case .center: free / 2
+            // A table keeps its columns, but a single line starts at the edge.
+            case .leading: rows.count == 1 ? -row.hiddenLead : 0
+            case .center: (free - row.hiddenLead) / 2
             case .trailing: free
             }
-            var position = CGPoint(
-                x: origin.x + padding * 1.2 + indent,
-                y: origin.y + box.height - padding / 2 - rowHeight * Double(index) - ascent
-            )
-            for piece in row {
-                if !piece.isHidden { draw(piece, position) }
-                position.x += piece.width
+            var x = origin.x + side + indent
+            context.setAlpha(row.opacity)
+            for piece in row.pieces {
+                if !piece.isHidden { draw(piece, x, middle(of: index, from: origin)) }
+                x += piece.width
             }
         }
+        context.setAlpha(1)
     }
 }
 

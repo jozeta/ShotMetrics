@@ -20,8 +20,11 @@ All notable changes to ShotMetrics are listed here, newest first.
 - Added a trim strip with a handle at each end of the video, and a button that fits the video to the run.
 - The list shows two shots per row. Tap a number to score that shot; a filled number has a score.
 - Added scoring of each shot, with points, hit factor, power factor, penalties and official time.
-- Added the overlay: time, splits, scores and names drawn in the video, with five templates and your own, and a designer where
-  you move, resize, turn and style each element. **Show scores** decides whether each split has its score.
+- Added the overlay: time, splits, scores and names drawn in the video, with nine templates and your own, and a designer where
+  you move, resize, turn and style each element. **Show scoring** decides whether anything about the score is shown.
+- The standard overlay has a large clock, a list with the newest shot on top and its time and split, and a box with total time,
+  number of shots, best split and first shot.
+- Added a countdown to the beep, ten icons, and labels for numbers in the overlay.
 - Added export for Messages, Instagram, TikTok and YouTube, with a choice of shape, resolution and format, saving to Photos,
   sharing, and the shots as a table (CSV). Date and place are left out unless you include them.
 - Added `shotmetrics-report`, which measures how accurate detection is.

@@ -92,7 +92,7 @@ final class OverlayRenderer: Sendable {
         }
         return OverlayBox(
             centre: CGPoint(
-                x: inside(item.placement.x * frame.width, reach.width, frame.width),
+                x: inside(item.placement.x * frame.width - item.anchor.side * size.width, reach.width, frame.width),
                 y: inside(item.placement.y * frame.height, reach.height, frame.height)
             ),
             size: size, rotation: item.placement.rotation
@@ -125,8 +125,24 @@ final class OverlayRenderer: Sendable {
             // A long name gets smaller instead of ending outside the picture.
             let fit = min(1, key.frame.width * Self.largestPart / full.box.width, key.frame.height * Self.largestPart / full.box.height)
             let layout = fit < 1 ? TextLayout(lines: lines, style: key.style, height: key.height * fit) : full
-            return draw(box: layout.box, style: key.style, height: key.height * fit) { context, origin in
+            return draw(box: layout.box, filledHeight: layout.filledHeight, style: key.style, height: key.height * fit) { context, origin in
                 layout.draw(in: context, from: origin)
+            }
+        case .icon(let icon):
+            let padding = key.style.background.opacity > 0 ? key.style.padding * key.height : 0
+            let side = key.height + padding * 2
+            return draw(box: CGSize(width: side, height: side), style: key.style, height: key.height) { context, origin in
+                let area = CGRect(x: origin.x + padding, y: origin.y + padding, width: key.height, height: key.height)
+                context.addPath(icon.path(in: area, isFlipped: true))
+                if key.style.outlineWidth > 0 {
+                    context.setLineWidth(key.style.outlineWidth * key.height * 2)
+                    context.setLineJoin(.round)
+                    context.setStrokeColor(key.style.outlineColour.cgColor)
+                    context.strokePath()
+                    context.addPath(icon.path(in: area, isFlipped: true))
+                }
+                context.setFillColor(key.style.textColour.cgColor)
+                context.fillPath()
             }
         case .image(let id):
             guard let picture = logo(id), picture.width > 0, picture.height > 0 else { return nil }
@@ -140,7 +156,9 @@ final class OverlayRenderer: Sendable {
         }
     }
 
-    private func draw(box: CGSize, style: OverlayStyle, height: Double, content: (CGContext, CGPoint) -> Void) -> Drawing? {
+    private func draw(
+        box: CGSize, filledHeight: Double? = nil, style: OverlayStyle, height: Double, content: (CGContext, CGPoint) -> Void
+    ) -> Drawing? {
         let blur = style.hasShadow ? height * 0.12 : 0
         let margin = (blur * 2 + style.outlineWidth * height + 1).rounded(.up)
         let width = Int((box.width + margin * 2).rounded(.up)), tall = Int((box.height + margin * 2).rounded(.up))
@@ -156,17 +174,29 @@ final class OverlayRenderer: Sendable {
         }
         // The shadow belongs to everything together, not to each letter on its own box.
         context.beginTransparencyLayer(auxiliaryInfo: nil)
-        if style.background.opacity > 0 {
-            let radius = min(style.cornerRadius * height, min(box.width, box.height) / 2)
-            context.addPath(CGPath(
-                roundedRect: CGRect(origin: origin, size: box), cornerWidth: radius, cornerHeight: radius, transform: nil
-            ))
+        let filled = filledHeight ?? box.height
+        if style.background.opacity > 0, filled > 0 {
+            let radius = min(style.cornerRadius * height, min(box.width, filled) / 2)
+            // From the top, as the text is.
+            let area = CGRect(x: origin.x, y: origin.y + box.height - filled, width: box.width, height: filled)
+            context.addPath(CGPath(roundedRect: area, cornerWidth: radius, cornerHeight: radius, transform: nil))
             context.setFillColor(style.background.cgColor)
             context.fillPath()
         }
         content(context, origin)
         context.endTransparencyLayer()
         return context.makeImage().map { Drawing(image: CIImage(cgImage: $0), box: box) }
+    }
+}
+
+extension OverlayStyle.Alignment {
+    /// Where the edge is from the middle, in widths.
+    var side: Double {
+        switch self {
+        case .leading: -0.5
+        case .center: 0
+        case .trailing: 0.5
+        }
     }
 }
 

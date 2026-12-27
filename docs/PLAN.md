@@ -286,9 +286,13 @@ video that can be shared.
 
 - Split list is the default overlay and Messaging the default export, since the goal is splits in a video sent to friends.
   Messaging is 1080p, as Johan asked (720p at first).
-- Each split has its score, controlled by one switch per overlay, on by default and kept in own templates. The switch also
-  hides "Last hit". Totals are elements of their own. A score whose colour can't be read on its box gets the colour of the text.
-- A template replaces the whole overlay, so choosing one that comes with the app turns the scores on again.
+- Scoring is one switch per overlay, for each split and for the totals. It is off by default, as Johan asked, except in Score
+  focus and Everything. A score whose colour can't be read on its box gets the colour of the text.
+- A template replaces the whole overlay, so choosing one that comes with the app also sets the scoring as that template has it.
+- The look follows the shot timer apps shooters know: white text with a shadow, dark grey see-through boxes where there are
+  several lines, and lime for splits and the best one.
+- The countdown shows whole seconds left. **Fit to the run** keeps 2 seconds before the beep, so there it starts at 2.
+- The icons are drawn by the app: Apple's symbols are for interfaces, and a video is not one.
 - HDR recordings are exported in standard colours (BT.709), and at most 60 frames per second (30 for Messaging).
 - An export starts over if the app is left. Continuing in the background needs iOS 26 and may not get the GPU.
 - Undo in the designer covers what was done there. Export settings are saved but not undone.

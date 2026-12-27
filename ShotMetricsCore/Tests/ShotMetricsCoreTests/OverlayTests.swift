@@ -22,6 +22,13 @@ func makeRun(
     )
 }
 
+/// Scoring is off until it is turned on.
+func scored(_ elements: [OverlayElement]) -> OverlayTemplate {
+    var template = OverlayTemplate(name: "", elements: elements)
+    template.showsScores = true
+    return template
+}
+
 private func text(
     _ kind: OverlayElement.Kind, at seconds: Double, in run: OverlayRun = makeRun(), showsScores: Bool = true
 ) -> String? {
@@ -65,7 +72,7 @@ struct OverlaySceneTests {
         var element = OverlayElement(kind: .splitList, placement: .init(x: 0.5, y: 0.5, size: 0.1))
         element.maximumLines = 2
         let scene = OverlayScene(
-            at: 20, run: makeRun(), template: OverlayTemplate(name: "", elements: [element]), aspect: .tall
+            at: 20, run: makeRun(), template: scored([element]), aspect: .tall
         )
         guard case .text(let lines)? = scene.items.first?.content else { throw CancellationError() }
         #expect(lines.map { $0.pieces.map(\.text).joined() } == ["2  0,25  C", "3  9,45"])
@@ -99,9 +106,12 @@ struct OverlaySceneTests {
         #expect(text(.splitList, at: 0, showsScores: false) == "_______\n_______\n_______")
         #expect(text(.splitList, at: 20, showsScores: false) == "1  1,50\n2  0,25\n3  9,45")
         #expect(text(.lastScore, at: 2.6, showsScores: false) == nil)
-        // Totals are not the score of a shot, and are hidden one by one.
-        #expect(text(.points, at: 2.6, showsScores: false) == "5 p")
-        #expect(text(.hitCounts, at: 3, showsScores: false) == "A 1  C 1  D 0  M 0")
+        // Nor any totals: one switch for everything about the score.
+        let scored = makeRun(scores: [.alpha, .charlie, .miss])
+        for kind in [OverlayElement.Kind.points, .hitCounts, .hitFactor] {
+            #expect(text(kind, at: 20, in: scored) != nil)
+            #expect(text(kind, at: 20, in: scored, showsScores: false) == nil)
+        }
     }
 
     @Test func unscoredShotsShowNothingExtra() {
@@ -116,7 +126,7 @@ struct OverlaySceneTests {
             var element = OverlayElement(kind: .split, placement: .init(x: 0.5, y: 0.5, size: 0.1))
             element.style.background = background
             let scene = OverlayScene(
-                at: 2.6, run: makeRun(), template: OverlayTemplate(name: "", elements: [element]), aspect: .tall
+                at: 2.6, run: makeRun(), template: scored([element]), aspect: .tall
             )
             guard case .text(let lines)? = scene.items.first?.content else { return nil }
             return lines.first?.pieces.last?.colour
@@ -269,8 +279,8 @@ extension OverlaySceneTests {
     @Test func theDesignIsSavedWithTheSession() throws {
         var document = SessionDocument()
         document.overlay = BuiltInTemplate.broadcast.template
-        #expect(document.overlay?.showsScores == true)
-        document.overlay?.showsScores = false
+        #expect(document.overlay?.showsScores == false)
+        document.overlay?.showsScores = true
         document.export = ExportSettings(preset: .social)
         #expect(try SessionDocument(data: document.encoded()) == document)
     }

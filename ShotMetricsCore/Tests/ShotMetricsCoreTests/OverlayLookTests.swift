@@ -1,0 +1,141 @@
+import Foundation
+import Testing
+@testable import ShotMetricsCore
+
+struct OverlayLookTests {
+    private func scene(_ element: OverlayElement, at seconds: Double, beep: Bool = true) -> OverlayScene.Item? {
+        OverlayScene(
+            at: seconds, run: makeRun(beep: beep), template: scored([element]), aspect: .tall
+        ).items.first
+    }
+
+    private func lines(_ item: OverlayScene.Item?) -> [OverlayScene.Line] {
+        guard case .text(let lines)? = item?.content else { return [] }
+        return lines
+    }
+
+    /// The beep is at 1 s.
+    @Test func countsDownToTheBeep() {
+        var element = OverlayElement(kind: .countdown, placement: .init(x: 0.5, y: 0.5, size: 0.3))
+        func text(at seconds: Double) -> String? { lines(scene(element, at: seconds)).first?.pieces.first?.text }
+        #expect(element.countdownSeconds == 3)
+        #expect(text(at: 0) == "1")
+        #expect(text(at: -0.01) == "2")
+        #expect(text(at: -2) == "3")
+        #expect(text(at: -2.01) == nil)
+        #expect(text(at: 0.99) == "1")
+        #expect(text(at: 1) == nil && text(at: 5) == nil)
+        element.countdownSeconds = 5
+        #expect(text(at: -3.5) == "5")
+        #expect(scene(element, at: 0, beep: false) == nil)
+        // It has a time of its own, whatever the element was set to.
+        element.showing = .fromBeep
+        #expect(text(at: 0.5) == "1")
+        // Every number pops.
+        element.animation = .pop
+        #expect((scene(element, at: 0.02)?.scale ?? 0) > 1.1)
+        #expect(scene(element, at: 0.5)?.scale == 1)
+    }
+
+    private func texts(_ lines: [OverlayScene.Line]) -> [String] {
+        lines.map { $0.pieces.filter { !$0.isHidden }.map(\.text).joined() }
+    }
+
+    /// Newest on top, each with its time and its split, and fading downwards.
+    @Test func theListHasTheNewestShotFirst() {
+        var element = OverlayElement(kind: .splitList, placement: .init(x: 0.5, y: 0.5, size: 0.1))
+        element.isFeed = true
+        let empty = lines(scene(element, at: 2)).filter { !$0.isHidden }
+        #expect(empty.isEmpty)
+        let two = lines(scene(element, at: 2.8))
+        // The first shot has no split, only a time.
+        #expect(texts(two).map { $0.trimmingCharacters(in: .whitespaces) } == ["Shot 2  1,75  +0,25  C", "Shot 1  1,50    A", ""])
+        #expect(two[0].opacity == 1 && two[1].opacity < 1 && two[1].opacity >= 0.45)
+        element.maximumLines = 2
+        #expect(texts(lines(scene(element, at: 20))).map { $0.prefix(6) } == ["Shot 3", "Shot 2"])
+    }
+
+    /// A shot without a score must not push its times into the column of the scores.
+    @Test func everyRowHasRoomForAScore() {
+        var element = OverlayElement(kind: .splitList, placement: .init(x: 0.5, y: 0.5, size: 0.1))
+        element.isFeed = true
+        #expect(lines(scene(element, at: 20)).map { $0.pieces.filter { $0.role == .score }.count } == [1, 1, 1])
+        #expect(lines(scene(element, at: 20))[0].pieces.last?.isHidden == true)
+    }
+
+    @Test func theFactsFollowTheRun() {
+        let element = OverlayElement(kind: .facts, placement: .init(x: 0.5, y: 0.5, size: 0.1))
+        #expect(texts(lines(scene(element, at: 0))) == ["Total: 0,00", "Shots: 0", "Best split: 0,00", "First shot: 0,00"])
+        // The time to the first shot is no split.
+        #expect(texts(lines(scene(element, at: 2.6))) == ["Total: 1,50", "Shots: 1", "Best split: 0,00", "First shot: 1,50"])
+        #expect(texts(lines(scene(element, at: 20))) == ["Total: 11,20", "Shots: 3", "Best split: 0,25", "First shot: 1,50"])
+        #expect(scene(element, at: 5, beep: false) == nil)
+    }
+
+    /// White and lime text, with a dark grey box only where there are several lines or small letters.
+    @Test func theTemplatesShareOneLook() {
+        for template in BuiltInTemplate.allCases {
+            for element in template.template.elements {
+                #expect([.white, .lime].contains(element.style.textColour))
+                #expect([.clear, .slate].contains(element.style.background))
+                // Either a box or a shadow makes it readable on any picture.
+                #expect(element.style.hasShadow == (element.style.background == .clear))
+                if element.kind == .clock { #expect(element.style.background == .clear) }
+            }
+            // Only the designs that are about the score start with it.
+            let hasTotals = template.template.elements.contains { [.points, .hitFactor].contains($0.kind) }
+            #expect(template.template.showsScores == hasTotals)
+        }
+        #expect(BuiltInTemplate.allCases.count == 9)
+        let standard = BuiltInTemplate.splitList.template.elements
+        #expect(standard.map(\.kind) == [.facts, .clock, .splitList])
+        #expect(standard.map(\.style.background) == [.slate, .clear, .slate])
+    }
+
+    @Test func theBestSplitIsLime() {
+        var element = OverlayElement(kind: .splitList, placement: .init(x: 0.5, y: 0.5, size: 0.1))
+        element.isFeed = true
+        let marked = lines(scene(element, at: 20)).flatMap(\.pieces).filter { $0.colour == .lime && !$0.isHidden }
+        #expect(marked.map(\.text) == ["+0,25"])
+    }
+
+    @Test func anIconIsDrawnInItsColour() {
+        var element = OverlayElement.new(.icon)
+        #expect(scene(element, at: 0)?.content == .icon(.stopwatch))
+        element.icon = .trophy
+        #expect(scene(element, at: 0)?.content == .icon(.trophy))
+        #expect(element.duplicated().icon == .trophy)
+    }
+
+    /// Overlays that were saved before there were separate rows and countdowns.
+    @Test func olderDesignsCanStillBeRead() throws {
+        let made = BuiltInTemplate.splitList.template
+        #expect(made.elements.contains { $0.isFeed && $0.anchor == .trailing })
+        var text = try #require(String(data: JSONEncoder().encode(made), encoding: .utf8))
+        text = text.replacing(/"(newestIsFirst|edge|countdownLength|labelIsShown)":[^,}]*,?/, with: "").replacing(",}", with: "}")
+        let old = try JSONDecoder().decode(OverlayTemplate.self, from: Data(text.utf8))
+        #expect(old.elements.allSatisfy { !$0.isFeed && $0.anchor == .center && $0.countdownSeconds == 3 })
+    }
+
+    @Test func numbersCanTellWhatTheyAre() {
+        func written(_ kind: OverlayElement.Kind, label: Bool, at seconds: Double = 3) -> String? {
+            var element = OverlayElement(kind: kind, placement: .init(x: 0.5, y: 0.5, size: 0.1))
+            element.hasLabel = label
+            return scene(element, at: seconds).map { lines($0)[0].pieces.map(\.text).joined() }
+        }
+        #expect(written(.firstShot, label: true) == "First shot: 1,50")
+        #expect(written(.shotNumber, label: true) == "Shots: 2")
+        #expect(written(.shotNumber, label: false) == "2")
+        // No label without a number.
+        #expect(written(.firstShot, label: true, at: 1.2) == nil)
+        #expect(OverlayElement.new(.firstShot).hasLabel && OverlayElement.new(.shotNumber).hasLabel)
+        #expect(!OverlayElement(kind: .firstShot, placement: .init(x: 0, y: 0, size: 0.1)).hasLabel)
+    }
+
+    @Test func lettersOnATagAreReadable() {
+        for colour in [OverlayColour.lime, .white, OverlayTemplate.ScoreColours().alpha, OverlayTemplate.ScoreColours().charlie] {
+            #expect(colour.contrasting == .black)
+        }
+        #expect(OverlayColour.black.contrasting == .white)
+    }
+}

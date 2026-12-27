@@ -106,6 +106,13 @@ struct ExportView: View {
                         Text("YouTube").tag(ExportSettings.Preset.youTube)
                     }
                     Toggle("Overlay", isOn: $model.settings.hasOverlay)
+                    if model.settings.hasOverlay {
+                        Toggle("Show scoring", isOn: Binding { model.editor.template.showsScores } set: { isOn in
+                            var template = model.editor.template
+                            template.showsScores = isOn
+                            model.editor.setOverlay(template)
+                        })
+                    }
                 }
                 shape
                 quality

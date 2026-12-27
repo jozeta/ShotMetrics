@@ -34,7 +34,21 @@ final class OverlayAndExportTests: XCTestCase {
         XCTAssertTrue(canvas.waitForExistence(timeout: 10))
         attachScreenshot(named: "designer")
 
-        XCTAssertEqual(app.switches["show-scores"].firstMatch.value as? String, "1")
+        XCTAssertEqual(app.switches["show-scores"].firstMatch.value as? String, "0")
+        let countdown = app.switches["show-countdown"].firstMatch
+        countdown.switches.firstMatch.tap()
+        XCTAssertEqual(countdown.value as? String, "1")
+
+        app.buttons["Add Icon"].tap()
+        XCTAssertTrue(app.buttons["Trophy"].waitForExistence(timeout: 5))
+        app.buttons["Trophy"].tap()
+        XCTAssertTrue(app.buttons["Trophy"].isSelected)
+        attachScreenshot(named: "designer-icon")
+        app.buttons["All elements"].tap()
+        app.buttons["Add Text"].tap()
+        XCTAssertTrue(app.buttons["All elements"].waitForExistence(timeout: 5))
+        app.buttons["All elements"].tap()
+
         app.buttons["Templates"].tap()
         XCTAssertTrue(app.buttons["Minimal"].waitForExistence(timeout: 5))
         attachScreenshot(named: "templates")
@@ -42,6 +56,7 @@ final class OverlayAndExportTests: XCTestCase {
 
         // The clock is at the top. Dragged to the middle, it jumps to the guides.
         let clock = app.buttons["Clock"]
+        app.descendants(matching: .any)["element-list"].firstMatch.swipeUp()
         XCTAssertTrue(clock.waitForExistence(timeout: 5))
         clock.tap()
         XCTAssertTrue(app.buttons["Look"].waitForExistence(timeout: 5))

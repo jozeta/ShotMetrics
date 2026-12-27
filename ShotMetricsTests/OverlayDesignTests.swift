@@ -169,12 +169,12 @@ final class OverlayDesignTests {
         #expect(!model.canRedo && !model.canUndo)
         model.redo()
         #expect(editor.document.markers.shots.count == 4)
-        model.showsScores = false
+        model.showsScores = true
         #expect(model.canUndo)
         model.undo()
-        #expect(model.showsScores && !model.canUndo && model.canRedo)
+        #expect(!model.showsScores && !model.canUndo && model.canRedo)
         model.redo()
-        #expect(!model.showsScores && !model.canRedo)
+        #expect(model.showsScores && !model.canRedo)
     }
 
     /// The picture may take a while to arrive, and the user has gone on to something else.
@@ -244,14 +244,14 @@ final class OverlayDesignTests {
 
     @Test func hidingTheScoresIsUndoneAndKeptInOwnTemplates() async throws {
         let model = try await designer()
-        #expect(model.showsScores)
-        model.showsScores = false
-        #expect(!model.editor.template.showsScores)
+        #expect(!model.showsScores)
+        model.showsScores = true
+        #expect(model.editor.template.showsScores)
         let folder = root.appending(path: "Templates")
         try TemplateStore(folder: folder).save(model.template, name: "Plain")
-        #expect(TemplateStore(folder: folder).templates.first?.showsScores == false)
+        #expect(TemplateStore(folder: folder).templates.first?.showsScores == true)
         model.undo()
-        #expect(model.showsScores)
+        #expect(!model.showsScores)
         #expect(!model.canUndo)
     }
 
@@ -284,5 +284,35 @@ final class OverlayDesignTests {
         #expect(image.alphaInfo != .none && image.alphaInfo != .noneSkipLast)
         #expect(throws: (any Error).self) { try logos.add(Data("not a picture".utf8)) }
         #expect(logos.image(UUID()) == nil)
+    }
+}
+
+extension OverlayDesignTests {
+    /// An element that keeps its edge must not jump by half its width when it is touched.
+    @Test func draggingAnAnchoredElementFollowsTheFinger() async throws {
+        let model = try await designer(.splitList)
+        let clock = try #require(model.template.elements.first { $0.kind == .clock })
+        let before = try #require(model.boxes(at: 5)[clock.id])
+        let step = CGSize(width: -model.frame.width * 0.2, height: -model.frame.height * 0.23)
+        model.touch(.init(start: before.centre, seconds: 5))
+        model.touch(.init(start: before.centre, translation: step, seconds: 5))
+        model.endTouch()
+        let after = try #require(model.boxes(at: 5)[clock.id])
+        #expect(model.selection == clock.id)
+        #expect(abs(after.centre.x - before.centre.x - step.width) < model.frame.width * 0.02)
+        #expect(abs(after.centre.y - before.centre.y - step.height) < model.frame.height * 0.02)
+    }
+
+    @Test func theCountdownIsASwitch() async throws {
+        let model = try await designer()
+        let count = model.template.elements.count
+        #expect(!model.showsCountdown)
+        model.showsCountdown = true
+        #expect(model.showsCountdown && model.template.elements.count == count + 1 && model.selection == nil)
+        // Turned off it is only hidden, so that its look is kept.
+        model.showsCountdown = false
+        #expect(!model.showsCountdown && model.template.elements.count == count + 1)
+        model.showsCountdown = true
+        #expect(model.showsCountdown && model.template.elements.count == count + 1)
     }
 }

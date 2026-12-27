@@ -11,9 +11,12 @@ struct ElementList: View {
     var body: some View {
         List {
             Section {
-                Toggle("Show scores", isOn: $model.showsScores)
+                Toggle("Show scoring", isOn: $model.showsScores)
                     .frame(minHeight: 44)
                     .accessibilityIdentifier("show-scores")
+                Toggle("Countdown to the beep", isOn: $model.showsCountdown)
+                    .frame(minHeight: 44)
+                    .accessibilityIdentifier("show-countdown")
             } header: {
                 HStack {
                     Button("Templates", systemImage: "square.grid.2x2") { isChoosingTemplate = true }
@@ -25,6 +28,8 @@ struct ElementList: View {
                 .padding(.vertical, 6)
             }
             .listRowBackground(Theme.surface)
+            Section { ownThings }
+                .listRowBackground(Theme.surface)
             Section {
                 ForEach(model.template.elements.reversed()) { element in
                     row(element)
@@ -45,6 +50,29 @@ struct ElementList: View {
         .contentMargins(.top, 0)
         .modifier(LogoPicker(isPresented: $isChoosingLogo) { model.add(.logo, imageID: $0) })
         .accessibilityIdentifier("element-list")
+    }
+
+    /// What people add most, without having to look for it in the menu.
+    private var ownThings: some View {
+        HStack(spacing: 8) {
+            quickAdd("Text", image: "textformat") { model.add(.text) }
+            quickAdd("Date", image: "calendar") { model.add(.date) }
+            quickAdd("Icon", image: "star") { model.add(.icon) }
+            quickAdd("Picture", image: "photo") { isChoosingLogo = true }
+        }
+        .buttonStyle(.borderless)
+    }
+
+    private func quickAdd(_ title: LocalizedStringKey, image: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            VStack(spacing: 4) {
+                Image(systemName: image)
+                Text(title).font(.caption).lineLimit(1).minimumScaleFactor(0.7)
+            }
+            .frame(maxWidth: .infinity, minHeight: 48)
+            .contentShape(.rect)
+        }
+        .accessibilityLabel(Text("Add") + Text(verbatim: " ") + Text(title))
     }
 
     private func row(_ element: OverlayElement) -> some View {

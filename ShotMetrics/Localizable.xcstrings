@@ -281,6 +281,16 @@
         }
       }
     },
+    "Calendar": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kalender"
+          }
+        }
+      }
+    },
     "Camera settings": {
       "localizations": {
         "sv": {
@@ -391,6 +401,16 @@
         }
       }
     },
+    "Colour": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Färg"
+          }
+        }
+      }
+    },
     "Colour for A": {
       "localizations": {
         "sv": {
@@ -431,12 +451,42 @@
         }
       }
     },
+    "Corner": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hörn"
+          }
+        }
+      }
+    },
     "Count as a shot": {
       "localizations": {
         "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "Räkna som skott"
+          }
+        }
+      }
+    },
+    "Countdown": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nedräkning"
+          }
+        }
+      }
+    },
+    "Countdown to the beep": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nedräkning till pipet"
           }
         }
       }
@@ -601,6 +651,16 @@
         }
       }
     },
+    "Everything": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allt"
+          }
+        }
+      }
+    },
     "Export": {
       "localizations": {
         "sv": {
@@ -717,6 +777,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Anpassa till passet"
+          }
+        }
+      }
+    },
+    "Flag": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flagga"
           }
         }
       }
@@ -871,6 +941,26 @@
         }
       }
     },
+    "Icon": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ikon"
+          }
+        }
+      }
+    },
+    "If the video starts later than this before the beep, the countdown starts there.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Om videon börjar senare än så före pipet börjar nedräkningen där."
+          }
+        }
+      }
+    },
     "Ignore": {
       "localizations": {
         "sv": {
@@ -991,6 +1081,16 @@
         }
       }
     },
+    "Label": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Etikett"
+          }
+        }
+      }
+    },
     "Last hit": {
       "localizations": {
         "sv": {
@@ -1027,6 +1127,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Objektiv"
+          }
+        }
+      }
+    },
+    "Lightning": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blixt"
           }
         }
       }
@@ -1231,6 +1341,16 @@
         }
       }
     },
+    "Newest shot first, with its time": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Senaste skottet först, med sin tid"
+          }
+        }
+      }
+    },
     "Next marker": {
       "localizations": {
         "sv": {
@@ -1327,6 +1447,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Inget spelades in. Försök igen."
+          }
+        }
+      }
+    },
+    "Number of shots": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antal skott"
           }
         }
       }
@@ -1431,12 +1561,12 @@
         }
       }
     },
-    "Own picture": {
+    "Own picture or logo": {
       "localizations": {
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Egen bild"
+            "value": "Egen bild eller logga"
           }
         }
       }
@@ -1467,6 +1597,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Straff"
+          }
+        }
+      }
+    },
+    "Person": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Person"
           }
         }
       }
@@ -1731,6 +1871,16 @@
         }
       }
     },
+    "Run facts": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fakta om passet"
+          }
+        }
+      }
+    },
     "Save": {
       "localizations": {
         "sv": {
@@ -1991,12 +2141,12 @@
         }
       }
     },
-    "Shot number": {
+    "Shot timer": {
       "localizations": {
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Skottnummer"
+            "value": "Skottimer"
           }
         }
       }
@@ -2091,12 +2241,12 @@
         }
       }
     },
-    "Show scores": {
+    "Show scoring": {
       "localizations": {
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Visa poäng"
+            "value": "Visa poängsättning"
           }
         }
       }
@@ -2251,6 +2401,16 @@
         }
       }
     },
+    "Star": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stjärna"
+          }
+        }
+      }
+    },
     "Start beep": {
       "localizations": {
         "sv": {
@@ -2341,6 +2501,16 @@
         }
       }
     },
+    "Stopwatch": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stoppur"
+          }
+        }
+      }
+    },
     "Tap a number to score the shot. Hold a shot to delete it.": {
       "localizations": {
         "sv": {
@@ -2357,6 +2527,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tryck på ett element här eller i videon. Dra för att flytta det och nyp för att ändra storlek och vrida det."
+          }
+        }
+      }
+    },
+    "Target": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tavla"
           }
         }
       }
@@ -2741,6 +2921,16 @@
         }
       }
     },
+    "Tick": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bock"
+          }
+        }
+      }
+    },
     "Times": {
       "localizations": {
         "sv": {
@@ -2781,6 +2971,16 @@
         }
       }
     },
+    "To use an icon of your own, add it as a picture. One with a transparent background looks best.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lägg till en egen ikon som en bild. En med genomskinlig bakgrund blir bäst."
+          }
+        }
+      }
+    },
     "Total: %@": {
       "localizations": {
         "sv": {
@@ -2797,6 +2997,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Trimma"
+          }
+        }
+      }
+    },
+    "Trophy": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pokal"
           }
         }
       }
@@ -2821,12 +3031,12 @@
         }
       }
     },
-    "Turn on “Show scores” among all elements to see it.": {
+    "Turn on “Show scoring” among all elements to see it.": {
       "localizations": {
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Slå på ”Visa poäng” bland alla element för att se den."
+            "value": "Slå på ”Visa poängsättning” bland alla element för att se det."
           }
         }
       }

@@ -41,7 +41,8 @@ struct ElementInspector: View {
     /// Says why there is nothing to see, instead of leaving the user to wonder.
     private var hiddenReason: LocalizedStringKey {
         switch element.kind {
-        case .lastScore where !model.showsScores: "Turn on “Show scores” among all elements to see it."
+        case .lastScore where !model.showsScores, .points where !model.showsScores, .hitCounts where !model.showsScores,
+             .hitFactor where !model.showsScores: "Turn on “Show scoring” among all elements to see it."
         case .shooter, .drill, .text: "It shows once there is a text."
         case .division: "It shows once a division is chosen."
         case .lastScore, .points, .hitCounts: "It shows once the shots are scored."
@@ -83,7 +84,7 @@ private struct LookPage: View {
 
     var body: some View {
         content
-        if element.kind != .logo { letters }
+        if ![.logo, .icon].contains(element.kind) { letters }
         colours
         shape
     }
@@ -101,14 +102,27 @@ private struct LookPage: View {
                 Stepper(value: model.binding(element, \.maximumLines), in: 1...20) {
                     LabeledContent("Rows") { Text(verbatim: "\(element.maximumLines)").monospacedDigit() }
                 }
+                Toggle("Newest shot first, with its time", isOn: model.binding(element, \.isFeed))
             }
+        case .icon:
+            IconChoice(icon: model.binding(element, \.icon))
         case .logo:
             Section {
                 Button("Choose another picture") { isChoosingLogo = true }
             }
             .modifier(LogoPicker(isPresented: $isChoosingLogo) { id in model.setLogo(id, for: element.id) })
+        case .countdown:
+            Section {
+                Stepper(value: model.binding(element, \.countdownSeconds), in: 1...10) {
+                    LabeledContent("Seconds") { Text(verbatim: "\(element.countdownSeconds)").monospacedDigit() }
+                }
+            } footer: {
+                Text("If the video starts later than this before the beep, the countdown starts there.")
+            }
         default:
-            EmptyView()
+            if element.kind.label != nil {
+                Section { Toggle("Label", isOn: model.binding(element, \.hasLabel)) }
+            }
         }
     }
 
@@ -130,7 +144,7 @@ private struct LookPage: View {
 
     private var colours: some View {
         Section {
-            if element.kind != .logo { colour("Text colour", quick(\.style.textColour)) }
+            if element.kind != .logo { colour(element.kind == .icon ? "Colour" : "Text colour", quick(\.style.textColour)) }
             colour("Background", quick(\.style.background))
             if element.kind.showsScores {
                 // The same everywhere in the video, so that a colour always means the same thing.
@@ -178,6 +192,18 @@ private struct TimingPage: View {
     let element: OverlayElement
 
     var body: some View {
+        // The countdown has a time of its own.
+        if element.kind != .countdown { when }
+        Section {
+            Picker("Animation", selection: model.binding(element, \.animation)) {
+                ForEach(OverlayElement.Animation.allCases, id: \.self) { Text($0.title).tag($0) }
+            }
+        } footer: {
+            Text("Animations are part of the video.")
+        }
+    }
+
+    private var when: some View {
         Section {
             Picker("Show", selection: showing) {
                 Text("Always").tag(Showing.always)
@@ -194,13 +220,6 @@ private struct TimingPage: View {
                     }, in: 0.3...5, step: 0.1) { Text("Seconds") }
                 }
             }
-        }
-        Section {
-            Picker("Animation", selection: model.binding(element, \.animation)) {
-                ForEach(OverlayElement.Animation.allCases, id: \.self) { Text($0.title).tag($0) }
-            }
-        } footer: {
-            Text("Animations are part of the video.")
         }
     }
 
@@ -310,6 +329,31 @@ extension DesignerModel {
     ) -> Binding<Value> {
         Binding { element[keyPath: path] } set: { value in
             self.change(isFinal: isFinal) { $0[keyPath: path] = value }
+        }
+    }
+}
+
+private struct IconChoice: View {
+    @Binding var icon: OverlayIcon
+
+    var body: some View {
+        Section {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 52), spacing: 8)], spacing: 8) {
+                ForEach(OverlayIcon.allCases, id: \.self) { choice in
+                    Button { icon = choice } label: {
+                        Path(choice.path(in: CGRect(x: 0, y: 0, width: 26, height: 26)))
+                            .fill(choice == icon ? Color.black : Color.primary)
+                            .frame(width: 26, height: 26)
+                            .frame(maxWidth: .infinity, minHeight: 48)
+                            .background(choice == icon ? Theme.accent : Theme.surface, in: .rect(cornerRadius: 8))
+                    }
+                    .accessibilityLabel(Text(choice.title))
+                    .accessibilityAddTraits(choice == icon ? .isSelected : [])
+                }
+            }
+            .buttonStyle(.borderless)
+        } footer: {
+            Text("To use an icon of your own, add it as a picture. One with a transparent background looks best.")
         }
     }
 }

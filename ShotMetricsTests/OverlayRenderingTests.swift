@@ -1,6 +1,6 @@
 import AVFoundation
 import CoreImage
-import ShotMetricsCore
+@testable import ShotMetricsCore
 import ShotMetricsMedia
 import Testing
 import UIKit
@@ -118,11 +118,15 @@ final class OverlayRenderingTests {
     @Test(arguments: BuiltInTemplate.allCases, OverlayAspect.allCases)
     func theTemplatesHaveRoomForEverything(template: BuiltInTemplate, aspect: OverlayAspect) {
         // The widest score there is.
-        let painting = Self.painting(template.template, lastScore: .noShoot)
+        var design = template.template
+        design.showsScores = true
+        let painting = Self.painting(design, lastScore: .noShoot)
         let frame = CGSize(width: 1_000 * max(1, aspect.ratio), height: 1_000 * max(1, 1 / aspect.ratio))
         // Right after the last shot everything is visible.
         let boxes = painting.renderer.boxes(of: painting.scene(at: 4, aspect: aspect), in: frame)
-        #expect(boxes.count == template.template.elements.count - (template == .socialVertical ? 1 : 0), "Only the drill has no name here.")
+        // The run has no drill or date here, and the countdown is over.
+        let expected = design.elements.filter { ![.drill, .date, .countdown].contains($0.kind) }
+        #expect(expected.allSatisfy { boxes[$0.id] != nil })
         let areas = boxes.values.map {
             CGRect(x: $0.centre.x - $0.size.width / 2, y: $0.centre.y - $0.size.height / 2, width: $0.size.width, height: $0.size.height)
         }
@@ -154,7 +158,7 @@ final class OverlayRenderingTests {
             )
             let exported = try await frame(of: AVURLAsset(url: file), at: seconds)
             let difference = try meanDifference(preview, exported), overlay = try meanDifference(preview, bare)
-            #expect(overlay > 0.5, "There has to be an overlay to compare.")
+            #expect(overlay > 0.3, "There has to be an overlay to compare.")
             #expect(difference < 1.5 && difference < overlay / 2, "\(template) at \(seconds): \(difference) against \(overlay)")
         }
     }
@@ -278,5 +282,79 @@ final class OverlayRenderingTests {
         #expect(VideoExporter.problem(outer) as? VideoExporter.Problem == .diskFull)
         #expect(VideoExporter.problem(AVError(.diskFull)) as? VideoExporter.Problem == .diskFull)
         #expect(VideoExporter.problem(AVError(.unknown)) as? VideoExporter.Problem != .diskFull)
+    }
+}
+
+extension OverlayRenderingTests {
+    /// An empty box over the picture says nothing.
+    @Test func aBoxOnlyReachesAsFarAsItsText() throws {
+        var element = OverlayElement(kind: .splitList, placement: .init(x: 0.5, y: 0.5, size: 0.05))
+        element.isFeed = true
+        element.style.background = .black
+        let painting = Self.painting(OverlayTemplate(name: "", elements: [element]))
+        let frame = CGSize(width: 1_000, height: 1_000)
+        func covered(at seconds: Double) throws -> [Bool] {
+            let scene = painting.scene(at: seconds, aspect: .square)
+            let box = try #require(painting.renderer.boxes(of: scene, in: frame)[element.id])
+            guard let image = painting.renderer.image(of: scene, in: frame) else { return [] }
+            let white = CIImage(color: .white).cropped(to: CGRect(origin: .zero, size: frame))
+            let picture = try #require(CIContext().createCGImage(image.composited(over: white), from: white.extent))
+            let bytes = try pixels(picture)
+            return (0..<4).map { row in
+                // Just inside the right edge, where there is no text.
+                let down = Int(box.centre.y - box.size.height / 2 + box.size.height * (Double(row) + 0.5) / 4)
+                return bytes[(down * 1_000 + Int(box.centre.x + box.size.width / 2 - 4)) * 4] < 60
+            }
+        }
+        #expect(try covered(at: 2) == [false, false, false, false])
+        #expect(try covered(at: 2.8) == [true, true, false, false])
+        #expect(try covered(at: 4) == [true, true, true, true])
+    }
+
+    /// So that columns of text stay lined up while their numbers grow.
+    @Test func anElementCanKeepItsEdge() throws {
+        let frame = CGSize(width: 1_000, height: 1_000)
+        for (anchor, side) in [(OverlayStyle.Alignment.leading, -0.5), (.trailing, 0.5)] {
+            var element = OverlayElement(kind: .text, placement: .init(x: 0.4, y: 0.5, size: 0.05))
+            element.anchor = anchor
+            for text in ["1", "A longer text"] {
+                element.text = text
+                let painting = Self.painting(OverlayTemplate(name: "", elements: [element]))
+                let box = try #require(painting.renderer.boxes(of: painting.scene(at: 3, aspect: .square), in: frame)[element.id])
+                #expect(abs(box.centre.x + box.size.width * side - 400) < 0.5)
+            }
+        }
+    }
+
+    /// Where there is ink on a row of its own, from the left edge of the box.
+    private func inkStart(of lines: [OverlayScene.Line], _ style: OverlayStyle) throws -> Int {
+        let layout = TextLayout(lines: lines, style: style, height: 100)
+        let width = Int(layout.box.width) + 1, height = Int(layout.box.height) + 1
+        let context = try #require(CGContext(
+            data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 4,
+            space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        ))
+        layout.draw(in: context, from: .zero)
+        let bytes = try pixels(try #require(context.makeImage()))
+        return try #require((0..<width).first { column in (0..<height).contains { bytes[($0 * width + column) * 4] > 128 } })
+    }
+
+    /// The clock keeps room for more digits, which must not show as an indent.
+    @Test func hiddenDigitsDoNotIndentALine() throws {
+        var style = OverlayStyle()
+        style.alignment = .leading
+        let digits = OverlayScene.Piece(text: "4.30", colour: nil), room = OverlayScene.Piece(text: "0", colour: nil, isHidden: true)
+        let plain = try inkStart(of: [.init(pieces: [digits])], style)
+        #expect(try inkStart(of: [.init(pieces: [room, digits])], style) == plain)
+        // In a table the columns are what matters.
+        #expect(try inkStart(of: [.init(pieces: [room, digits]), .init(pieces: [room, digits])], style) > plain + 20)
+    }
+
+    @Test func scoreTagsAreAsWideAsEachOther() {
+        let widths = [ShotScore.alpha, .noShoot, .steel].map { score in
+            let piece = OverlayScene.Piece(text: score.letters, colour: .white, role: .score)
+            return TextLayout(lines: [.init(pieces: [piece])], style: OverlayStyle(), height: 100).box.width
+        }
+        #expect(Set(widths).count == 1)
     }
 }

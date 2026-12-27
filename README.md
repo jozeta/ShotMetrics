@@ -82,8 +82,11 @@ The overlay is set per video, under **Overlay**:
 
 | Setting | Default | What it does |
 |---|---|---|
-| Template | Split list | Minimal, Broadcast, Split list, Score focus, Social vertical, or one of your own |
-| Show scores | On | Writes A, C, D, M (miss), NS (no-shoot), ST (steel) or + (extra) after each split. Shots without a score show nothing extra |
+| Template | Split list | Minimal, Broadcast, Split list, Score focus, Social vertical, Shot timer, Corner, Countdown, Everything, or one of your own |
+| Show scoring | Off | Writes A, C, D, M (miss), NS (no-shoot), ST (steel) or + (extra) after each split, and shows points, hits by zone and hit factor. Also under **Export**. The Score focus and Everything templates turn it on |
+| Countdown to the beep | Off | Counts down the last 3 seconds before the beep. 1 to 10 seconds, under the element's **Look** |
+| Label, per number | On when added | Writes what the number is, such as "First shot: 1.50" |
+| Newest shot first | On | The split list shows each shot's time and split with the newest on top. Off, it is a plain list of splits |
 | Show safe area | On | A dashed line around what social apps don't cover with their own buttons. Approximate, and never in the video |
 | Look, per element | From the template | Font, weight, alignment, colours, opacity, corners, space, outline and shadow |
 | Timing, per element | From the template | Always, from the beep, or briefly after each shot; no animation, fade or pop |
@@ -161,8 +164,9 @@ For an exact place, put it under the white line and choose **Start the video her
 1. Tap **Overlay** under the times, then **Templates** to start from a design.
 2. Drag an element in the video to move it. It snaps to the middle and to other elements. Pinch to resize and turn it,
    or drag the handles: the right one resizes and the left one turns. Tap an element to change its look, timing and place.
-3. **Add** puts in more: shooter, division, stage, date, points, hit factor, free text or your own logo.
-4. To hide the scores of the shots, turn off **Show scores**. Totals, such as hits by zone, are hidden with their own eye.
+3. Tap **Text**, **Date**, **Icon** or **Picture** to add your own things. There are ten icons to choose from, and a picture
+   can be your own icon or logo. **Add** has the rest: total and best split, first shot, shooter, division, points and more.
+4. To show or hide everything about the score, use **Show scoring**.
 5. To use the design again, choose **Templates** and **Save this overlay as a template**.
 
 **Export and share**

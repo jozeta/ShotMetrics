@@ -96,7 +96,7 @@ final class DesignerModel {
         let place = selected.placement(for: aspect)
         let height = place.size * min(frame.width, frame.height)
         return OverlayBox(
-            centre: CGPoint(x: place.x * frame.width, y: place.y * frame.height),
+            centre: CGPoint(x: place.x * frame.width - selected.anchor.side * height * 3, y: place.y * frame.height),
             size: CGSize(width: height * 3, height: height * 1.4), rotation: place.rotation
         )
     }
@@ -156,9 +156,9 @@ final class DesignerModel {
         elementBefore = selected
         guard var place = selected?.placement(for: aspect) else { return }
         // Elements are kept inside the frame, so it can be shown somewhere else than where it was put.
-        if let shown = boxes(at: touch.seconds)[target]?.centre {
-            place.x = shown.x / frame.width
-            place.y = shown.y / frame.height
+        if let shown = boxes(at: touch.seconds)[target] {
+            place.x = (shown.centre.x + (selected?.anchor.side ?? 0) * shown.size.width) / frame.width
+            place.y = shown.centre.y / frame.height
         }
         placementAtStart = place
     }
@@ -226,9 +226,8 @@ final class DesignerModel {
     }
 
     func add(_ kind: OverlayElement.Kind, imageID: UUID? = nil) {
-        var element = OverlayElement(kind: kind, placement: OverlayPlacement(x: 0.5, y: 0.5, size: kind == .logo ? 0.2 : 0.07))
+        var element = OverlayElement.new(kind)
         element.imageID = imageID
-        if kind == .logo { element.style.background = .clear }
         changeTemplate { $0.elements.append(element) }
         selection = element.id
     }
@@ -261,6 +260,19 @@ final class DesignerModel {
             guard let index = template.elements.firstIndex(where: { $0.id == selection }) else { return }
             let other = forward ? index + 1 : index - 1
             if template.elements.indices.contains(other) { template.elements.swapAt(index, other) }
+        }
+    }
+
+    var showsCountdown: Bool {
+        get { template.elements.contains { $0.kind == .countdown && !$0.isHidden } }
+        set {
+            changeTemplate { template in
+                // Hidden rather than removed, so that its look is kept.
+                for index in template.elements.indices where template.elements[index].kind == .countdown {
+                    template.elements[index].isHidden = !newValue
+                }
+                if newValue, !template.elements.contains(where: { $0.kind == .countdown }) { template.elements.append(.new(.countdown)) }
+            }
         }
     }
 

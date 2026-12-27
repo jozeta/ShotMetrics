@@ -4,8 +4,10 @@ import SwiftUI
 extension OverlayElement.Kind {
     var title: LocalizedStringKey {
         switch self {
+        case .countdown: "Countdown to the beep"
         case .clock: "Clock"
-        case .shotNumber: "Shot number"
+        case .facts: "Run facts"
+        case .shotNumber: "Number of shots"
         case .split: "Split"
         case .firstShot: "First shot"
         case .splitList: "Split list"
@@ -24,12 +26,30 @@ extension OverlayElement.Kind {
         case .division: "Division"
         case .drill: "Stage or drill"
         case .date: "Date"
-        case .logo: "Own picture"
+        case .icon: "Icon"
+        case .logo: "Own picture or logo"
         default: "Text"
         }
     }
 
     var showsScores: Bool { [.split, .splitList, .lastScore, .hitCounts].contains(self) }
+}
+
+extension OverlayIcon {
+    var title: LocalizedStringKey {
+        switch self {
+        case .stopwatch: "Stopwatch"
+        case .target: "Target"
+        case .trophy: "Trophy"
+        case .star: "Star"
+        case .flag: "Flag"
+        case .tick: "Tick"
+        case .bolt: "Lightning"
+        case .pin: "Place"
+        case .person: "Person"
+        case .calendar: "Calendar"
+        }
+    }
 }
 
 extension BuiltInTemplate {
@@ -40,6 +60,10 @@ extension BuiltInTemplate {
         case .splitList: "Split list"
         case .scoreFocus: "Score focus"
         case .socialVertical: "Social vertical"
+        case .shotTimer: "Shot timer"
+        case .corner: "Corner"
+        case .countdown: "Countdown"
+        case .everything: "Everything"
         }
     }
 
@@ -51,6 +75,10 @@ extension BuiltInTemplate {
         case .splitList: String(localized: "Split list")
         case .scoreFocus: String(localized: "Score focus")
         case .socialVertical: String(localized: "Social vertical")
+        case .shotTimer: String(localized: "Shot timer")
+        case .corner: String(localized: "Corner")
+        case .countdown: String(localized: "Countdown")
+        case .everything: String(localized: "Everything")
         }
     }
 }

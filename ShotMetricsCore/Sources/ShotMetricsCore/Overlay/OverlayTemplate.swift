@@ -17,6 +17,8 @@ public struct OverlayColour: Hashable, Sendable, Codable {
     public static let white = OverlayColour(red: 1, green: 1, blue: 1)
     public static let black = OverlayColour(red: 0, green: 0, blue: 0)
     public static let clear = OverlayColour(red: 0, green: 0, blue: 0, opacity: 0)
+    /// The dark grey of the boxes, which the picture shows through.
+    public static let slate = OverlayColour(red: 0.09, green: 0.1, blue: 0.11, opacity: 0.62)
     public static let lime = OverlayColour(red: 0.78, green: 0.94, blue: 0.2)
 
     /// Whether large text in this colour can be read on a box: a contrast of at least 3:1, as in WCAG.
@@ -26,6 +28,9 @@ public struct OverlayColour: Hashable, Sendable, Codable {
         let (first, second) = (luminance, box.luminance)
         return (max(first, second) + 0.05) / (min(first, second) + 0.05) >= 3
     }
+
+    /// Black or white, whichever is easier to read on this colour.
+    public var contrasting: OverlayColour { luminance > 0.18 ? .black : .white }
 
     /// How bright it looks, from 0 to 1.
     private var luminance: Double {
@@ -102,15 +107,22 @@ public struct OverlayStyle: Hashable, Sendable, Codable {
     public var font = Font.system
     public var weight = Weight.bold
     public var textColour = OverlayColour.white
-    public var background = OverlayColour(red: 0, green: 0, blue: 0, opacity: 0.6)
+    /// None as standard: the text stands on the picture, with a shadow to be readable on anything.
+    public var background = OverlayColour.clear
     /// For the whole element.
     public var opacity = 1.0
     // These follow the size of the text, where 1 is its full height.
-    public var cornerRadius = 0.25
-    public var padding = 0.25
+    public var cornerRadius = 0.12
+    public var padding = 0.24
     public var outlineWidth = 0.0
     public var outlineColour = OverlayColour.black
-    public var hasShadow = false
+    public var hasShadow = true
+    /// The box does what the shadow is for.
+    mutating func useBox() {
+        background = .slate
+        hasShadow = false
+    }
+
     public var alignment = Alignment.center
 
     public init() {}
@@ -119,7 +131,7 @@ public struct OverlayStyle: Hashable, Sendable, Codable {
 /// One thing drawn on top of the video.
 public struct OverlayElement: Hashable, Sendable, Codable, Identifiable {
     public enum Kind: String, Hashable, Sendable, Codable, CaseIterable {
-        case clock, shotNumber, split, firstShot, splitList, lastScore, points, hitCounts, hitFactor, powerFactor
+        case icon, countdown, clock, facts, shotNumber, split, firstShot, splitList, lastScore, points, hitCounts, hitFactor, powerFactor
         case shooter, division, drill, date, text, logo
     }
 
@@ -147,11 +159,73 @@ public struct OverlayElement: Hashable, Sendable, Codable, Identifiable {
     public var imageID: UUID?
     /// Only for `splitList`.
     public var maximumLines = 8
+    /// Not in designs that were saved before it existed.
+    private var symbol: OverlayIcon?
+    /// Only for `icon`.
+    public var icon: OverlayIcon {
+        get { symbol ?? .stopwatch }
+        set { symbol = newValue }
+    }
+    /// Not in designs that were saved before it existed.
+    private var newestIsFirst: Bool?
+    /// Only for `splitList`: the newest shot on top with its time and split, and older ones fading below it.
+    public var isFeed: Bool {
+        get { newestIsFirst ?? false }
+        set { newestIsFirst = newValue }
+    }
+    /// Not in designs that were saved before it existed.
+    private var edge: OverlayStyle.Alignment?
+    /// What the place across is measured to: the middle, or an edge that stays where it is when the text gets longer.
+    public var anchor: OverlayStyle.Alignment {
+        get { edge ?? .center }
+        set { edge = newValue }
+    }
+    /// Not in designs that were saved before it existed.
+    private var countdownLength: Int?
+    /// Only for `countdown`: how long before the beep it starts.
+    public var countdownSeconds: Int {
+        get { countdownLength ?? 3 }
+        set { countdownLength = newValue }
+    }
+
+    /// Not in designs that were saved before it existed.
+    private var labelIsShown: Bool?
+    /// Writes what a number is in front of it.
+    public var hasLabel: Bool {
+        get { labelIsShown ?? false }
+        set { labelIsShown = newValue }
+    }
 
     public init(id: UUID = UUID(), kind: Kind, placement: OverlayPlacement) {
         self.id = id
         self.kind = kind
         standardPlacement = placement
+    }
+
+    /// As it looks when it has just been added.
+    public static func new(_ kind: Kind) -> OverlayElement {
+        let size = switch kind {
+        case .countdown: 0.4
+        case .logo: 0.2
+        default: 0.07
+        }
+        var element = OverlayElement(kind: kind, placement: OverlayPlacement(x: 0.5, y: 0.5, size: size))
+        switch kind {
+        case .countdown:
+            element.animation = .pop
+        case .logo: element.style.hasShadow = false
+        case .firstShot, .shotNumber: element.hasLabel = true
+        case .icon: element.style.textColour = .lime
+        case .facts:
+            element.style.useBox()
+            element.style.alignment = .leading
+        case .splitList:
+            element.isFeed = true
+            element.style.useBox()
+            element.style.alignment = .trailing
+        default: break
+        }
+        return element
     }
 
     public func placement(for aspect: OverlayAspect) -> OverlayPlacement {
@@ -172,6 +246,11 @@ public struct OverlayElement: Hashable, Sendable, Codable, Identifiable {
         copy.text = text
         copy.imageID = imageID
         copy.maximumLines = maximumLines
+        copy.countdownLength = countdownLength
+        copy.labelIsShown = labelIsShown
+        copy.newestIsFirst = newestIsFirst
+        copy.edge = edge
+        copy.symbol = symbol
         return copy
     }
 }
@@ -210,12 +289,17 @@ public struct OverlayTemplate: Hashable, Sendable, Codable, Identifiable {
     /// Later ones are drawn on top.
     public var elements: [OverlayElement]
     public var scoreColours = ScoreColours()
-    /// Whether each shot's score is shown with its split. Totals are elements of their own.
-    public var showsScores = true
+    /// Everything about the score: with each split, and the totals.
+    public var showsScores = false
 
     public init(id: UUID = UUID(), name: String, elements: [OverlayElement]) {
         self.id = id
         self.name = name
         self.elements = elements
     }
+}
+
+/// Ready-made pictures, drawn by the app in any size and colour.
+public enum OverlayIcon: String, CaseIterable, Codable, Hashable, Sendable {
+    case stopwatch, target, trophy, star, flag, tick, bolt, pin, person, calendar
 }

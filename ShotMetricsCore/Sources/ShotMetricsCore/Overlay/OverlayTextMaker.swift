@@ -13,9 +13,25 @@ struct OverlayTextMaker {
     private var isOver: Bool { !run.shots.isEmpty && fired.count == run.shots.count }
 
     func lines(for element: OverlayElement) -> [OverlayScene.Line]? {
-        if element.kind == .splitList { return splitList(maximumLines: element.maximumLines) }
+        if element.kind == .splitList {
+            return element.isFeed ? feed(maximumLines: element.maximumLines) : splitList(maximumLines: element.maximumLines)
+        }
+        if element.kind == .facts { return facts }
+        if element.kind == .countdown {
+            return run.beepSeconds.flatMap { Self.countdown(to: $0, from: seconds, length: element.countdownSeconds) }
+                .map { [OverlayScene.Line(pieces: [OverlayScene.Piece(text: "\($0)", colour: nil)])] }
+        }
         if element.kind == .text { return textLines(element.text) }
-        return (runPieces(for: element.kind) ?? namePieces(for: element)).map { [OverlayScene.Line(pieces: $0)] }
+        guard let pieces = runPieces(for: element.kind) ?? namePieces(for: element) else { return nil }
+        let label = element.hasLabel ? element.kind.label.map { OverlayScene.Piece(text: $0 + ": ", colour: nil, role: .label) } : nil
+        return [OverlayScene.Line(pieces: (label.map { [$0] } ?? []) + pieces)]
+    }
+
+    /// Whole seconds left, as a person would count. `nil` when it is too early, and from the beep on.
+    static func countdown(to beep: Double, from seconds: Double, length: Int) -> Int? {
+        let left = beep - seconds
+        guard left > 0, left <= Double(length) else { return nil }
+        return Int(left.rounded(.up))
     }
 
     /// What changes during the run.
@@ -26,9 +42,9 @@ struct OverlayTextMaker {
         case .split: fired.last.map { [OverlayScene.Piece(text: text($0.split), colour: nil)] + scorePieces(for: $0) }
         case .firstShot: plain(fired.first.map { text($0.time) })
         case .lastScore: showsScores ? fired.last?.score.map { [piece(for: $0)] } : nil
-        case .points: plain(points)
-        case .hitCounts: hitCounts
-        case .hitFactor: plain(hitFactor)
+        case .points: showsScores ? plain(points) : nil
+        case .hitCounts: showsScores ? hitCounts : nil
+        case .hitFactor: showsScores ? plain(hitFactor) : nil
         default: nil
         }
     }
@@ -101,21 +117,79 @@ struct OverlayTextMaker {
         let shown = fired.suffix(rows).map(pieces)
         // The coming shots keep their places from the start, so that the box doesn't grow.
         let coming = run.shots.dropFirst(fired.count).prefix(rows - shown.count).map { shot in
-            pieces(for: shot).map { OverlayScene.Piece(text: $0.text, colour: nil, isHidden: true) }
+            pieces(for: shot).map { OverlayScene.Piece(text: $0.text, colour: nil, isHidden: true, role: $0.role) }
         }
-        return (shown + coming).map(OverlayScene.Line.init)
+        return (shown + coming).map { OverlayScene.Line(pieces: $0) }
+    }
+
+    /// The newest shot on top. The rows are there from the start, so that nothing moves when they are filled.
+    private func feed(maximumLines: Int) -> [OverlayScene.Line]? {
+        guard let last = run.shots.last else { return nil }
+        let rows = min(run.shots.count, max(1, maximumLines))
+        let best = bestSplit(of: fired)
+        let lengths = (
+            number: "\(last.number)".count, time: text(last.time).count, split: run.shots.map { text($0.split).count }.max() ?? 0
+        )
+        let gap = OverlayScene.Piece(text: "  ", colour: nil)
+        func pieces(for shot: OverlayRun.TimedShot) -> [OverlayScene.Piece] {
+            // The first shot has a time but nothing to be compared with.
+            let isFirst = shot.number == 1
+            let colour: OverlayColour? = !isFirst && shot.split == best ? .lime : nil
+            let split = padded("+" + text(shot.split), to: lengths.split + 1).map { piece in
+                OverlayScene.Piece(text: piece.text, colour: colour, isHidden: piece.isHidden || isFirst)
+            }
+            let start = padded("Shot \(shot.number)", to: lengths.number + 5) + [gap] + padded(text(shot.time), to: lengths.time)
+            return start.map { OverlayScene.Piece(text: $0.text, colour: nil, isHidden: $0.isHidden, role: .label) }
+                + [gap] + split + scoreColumn(for: shot)
+        }
+        let shown = fired.suffix(rows).reversed().enumerated().map { index, shot in
+            OverlayScene.Line(pieces: pieces(for: shot), opacity: max(0.5, 1 - 0.14 * Double(index)))
+        }
+        let coming = run.shots.suffix(rows - shown.count).map { shot in
+            OverlayScene.Line(pieces: pieces(for: shot).map { piece in
+                OverlayScene.Piece(text: piece.text, colour: nil, isHidden: true, role: piece.role)
+            })
+        }
+        return shown + coming
+    }
+
+    /// The time to the first shot is no split.
+    private func bestSplit(of shots: ArraySlice<OverlayRun.TimedShot>) -> DisplayTime? {
+        shots.filter { $0.number > 1 }.map(\.split).min()
+    }
+
+    private var facts: [OverlayScene.Line]? {
+        guard run.beepSeconds != nil, !run.shots.isEmpty else { return nil }
+        let none = DisplayTime(hundredths: 0)
+        return [
+            ("Total", text(fired.last?.time ?? none)), ("Shots", "\(fired.count)"),
+            ("Best split", text(bestSplit(of: fired) ?? none)), ("First shot", text(fired.first?.time ?? none))
+        ].map { label, value in
+            OverlayScene.Line(pieces: [
+                OverlayScene.Piece(text: label + ": ", colour: nil, role: .label), OverlayScene.Piece(text: value, colour: nil)
+            ])
+        }
     }
 
     // MARK: Scores
 
     private func piece(for score: ShotScore) -> OverlayScene.Piece {
-        OverlayScene.Piece(text: score.letters, colour: readableColour(of: score))
+        OverlayScene.Piece(text: score.letters, colour: readableColour(of: score), role: .score)
     }
 
     /// What follows the time of a shot. Nothing at all without a score.
     private func scorePieces(for shot: OverlayRun.TimedShot) -> [OverlayScene.Piece] {
         guard showsScores, let score = shot.score else { return [] }
         return [OverlayScene.Piece(text: "  ", colour: nil), piece(for: score)]
+    }
+
+    /// Keeps the place of a score that isn't set, when others are.
+    private func scoreColumn(for shot: OverlayRun.TimedShot) -> [OverlayScene.Piece] {
+        guard showsScores, shot.score == nil, run.shots.contains(where: { $0.score != nil }) else { return scorePieces(for: shot) }
+        return [
+            OverlayScene.Piece(text: "  ", colour: nil),
+            OverlayScene.Piece(text: ShotScore.alpha.letters, colour: nil, isHidden: true, role: .score)
+        ]
     }
 
     /// `nil`, which is the colour of the text, where the score's own would disappear into the box.
@@ -150,6 +224,19 @@ struct OverlayTextMaker {
     private var power: String {
         let level = run.powerLevel == .major ? "Major" : "Minor"
         return run.powerFactor.map { "PF \($0) \(level)" } ?? level
+    }
+}
+
+extension OverlayElement.Kind {
+    /// What the number is, in the video. In English, like the rest of the app.
+    public var label: String? {
+        switch self {
+        case .clock: "Time"
+        case .shotNumber: "Shots"
+        case .split: "Split"
+        case .firstShot: "First shot"
+        default: nil
+        }
     }
 }
 
