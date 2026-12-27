@@ -16,11 +16,11 @@ final class SessionStore {
         container.mainContext.autosaveEnabled = false
     }
 
-    static func makeContainer(inMemory: Bool = false) throws -> ModelContainer {
+    /// - Parameter file: only for tests. The app uses the standard place.
+    static func makeContainer(inMemory: Bool = false, file: URL? = nil) throws -> ModelContainer {
         try ModelContainer(
-            for: Schema(versionedSchema: SessionSchemaV1.self),
-            migrationPlan: SessionMigrationPlan.self,
-            configurations: ModelConfiguration(isStoredInMemoryOnly: inMemory)
+            for: Schema(versionedSchema: SessionSchemaV2.self),
+            configurations: file.map { ModelConfiguration(url: $0) } ?? ModelConfiguration(isStoredInMemoryOnly: inMemory)
         )
     }
 
@@ -110,6 +110,66 @@ final class SessionStore {
             // A damaged document can't be read by any version, so replacing it is the way to repair the session.
         }
         session.documentData = try document.encoded()
+        session.result = RunResult(document, division: session.division)
+        try saveOrRollBack()
+    }
+
+    // MARK: In the library
+
+    func save(_ details: SessionDetails, to session: Session) throws {
+        let names = details.names.trimmed
+        session.title = RunNames(shooter: details.title).trimmed.shooter
+        session.shooter = names.shooter
+        session.drill = names.drill
+        session.tags = RunTags.clean(details.tags)
+        session.notes = String(details.notes.prefix(SessionDetails.longestNotes))
+        if session.division != details.division {
+            session.division = details.division
+            // The division decides if Major is possible, and with it the points. A document that can't be read has no result.
+            if let document = try? document(of: session) { session.result = RunResult(document, division: details.division) }
+        }
+        try saveOrRollBack()
+    }
+
+    /// A copy with a video of its own, so that deleting one never touches the other.
+    @discardableResult
+    func duplicate(_ session: Session) throws -> Session {
+        // From a newer version of the app, a copy could lose what this one can't read.
+        _ = try document(of: session)
+        let id = UUID()
+        try folders.copyVideo(from: session.id, to: id)
+        let copy = Session(id: id, createdAt: session.createdAt, wasRecovered: false, documentData: session.documentData)
+        copy.title = session.title
+        copy.shooter = session.shooter
+        copy.drill = session.drill
+        copy.division = session.division
+        copy.tags = session.tags
+        copy.notes = session.notes
+        copy.result = session.result
+        copy.resultVersion = session.resultVersion
+        context.insert(copy)
+        do {
+            try saveOrRollBack()
+        } catch {
+            // The user is told that it failed, so it must not turn up by itself at the next launch.
+            if (try? folders.moveToTrash(id)) == true { try? folders.removeFromTrash(id) }
+            throw error
+        }
+        return copy
+    }
+
+    /// In bytes. `nil` when it can't be told.
+    func storageUsed(by id: UUID) -> Int? { try? folders.size(of: id) }
+
+    /// Fills in results that are missing or were worked out in an older way.
+    private func updateResults() throws {
+        let current = Session.currentResultVersion
+        let old = try context.fetch(FetchDescriptor<Session>(predicate: #Predicate { $0.resultVersion < current }))
+        guard !old.isEmpty else { return }
+        for session in old {
+            // A damaged or newer document has no result that can be read. It is tried again at the next launch.
+            if let document = try? document(of: session) { session.result = RunResult(document, division: session.division) }
+        }
         try saveOrRollBack()
     }
 
@@ -144,6 +204,12 @@ final class SessionStore {
     /// Every session is handled on its own, so that one bad file can't keep the other recordings from coming back.
     func recoverLeftovers() throws -> RecoveryReport {
         var report = RecoveryReport()
+        do {
+            try folders.removeUnfinishedCopies()
+            try updateResults()
+        } catch {
+            report.problems.append(error)
+        }
         let known = Set(try sessions().map(\.id))
 
         for id in try folders.trashedSessions() {

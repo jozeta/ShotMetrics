@@ -120,7 +120,7 @@ final class SessionStoreTests {
     @Test func aFailedDeleteReportsTheRealReasonAndKeepsTheVideo() throws {
         // A library on disk that can be read but not written makes every save fail.
         let database = root.appending(path: "library.store")
-        let schema = Schema(versionedSchema: SessionSchemaV1.self)
+        let schema = Schema(versionedSchema: SessionSchemaV2.self)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         let withVideo = UUID(), withoutVideo = UUID()
         do {
@@ -146,5 +146,75 @@ final class SessionStoreTests {
         }
         #expect(try folders.originalVideo(for: withVideo) != nil)
         #expect(try readOnly.sessions().count == 2)
+    }
+}
+
+extension SessionStoreTests {
+    /// Times of 1.50 and 1.75 s, both hits scored A.
+    private func scoredDocument() -> SessionDocument {
+        var document = SessionDocument()
+        let audio = AudioTimeline(sampleRate: 48_000, trackStartSeconds: 0)
+        document.audio = audio
+        document.markers.setBeep(at: audio.position(atAssetSeconds: 1))
+        for seconds in [2.5, 2.75] {
+            document.markers.setScore(.alpha, for: document.markers.addShot(at: audio.position(atAssetSeconds: seconds)))
+        }
+        return document
+    }
+
+    @Test func theResultIsSavedWithTheDocument() throws {
+        let session = try store.createSession()
+        try store.save(scoredDocument(), to: session)
+        #expect(session.result == RunResult(scoredDocument(), division: nil) && session.result.total?.hundredths == 175)
+    }
+
+    /// What people have on their phones must open in the new version, with everything they wrote.
+    @Test func aLibraryInTheFirstFormatIsUpgraded() throws {
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        // Written by the first version of the app. A database can't be made in an old format next to the new one.
+        let saved = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appending(path: "Fixtures/Library/format-1.store")
+        let file = root.appending(path: "library.store")
+        try FileManager.default.copyItem(at: saved, to: file)
+        let upgraded = try SessionStore(container: SessionStore.makeContainer(file: file), folders: folders)
+        #expect(try upgraded.recoverLeftovers().problems.isEmpty)
+        let session = try #require(try upgraded.sessions().first)
+        #expect(session.shooter == "Kim" && session.drill == "Bill drill" && session.tags == ["Match"])
+        #expect(session.division == .open && session.title.isEmpty)
+        #expect(session.result.total?.hundredths == 175 && session.result.points == 10)
+    }
+
+    @Test func detailsAreCleanedAndSaved() throws {
+        let session = try store.createSession()
+        try store.save(scoredDocument(), to: session)
+        var details = SessionDetails(session)
+        details.title = "  Best one "
+        details.names = RunNames(shooter: " Kim ", drill: "Bill drill")
+        details.tags = ["#match", "Match", " "]
+        details.notes = String(repeating: "a", count: 9_000)
+        details.division = .open
+        try store.save(details, to: session)
+        #expect(session.title == "Best one" && session.shooter == "Kim" && session.tags == ["match"] && session.notes.count == 5_000)
+        #expect(session.result == RunResult(scoredDocument(), division: .open))
+        #expect(session.record.name == "Best one")
+    }
+
+    @Test func aCopyIsIndependent() throws {
+        let session = try store.createSession(createdAt: Date(timeIntervalSince1970: 1_000))
+        try addVideo(to: session.id)
+        try store.save(scoredDocument(), division: .open, names: RunNames(shooter: "Kim", drill: "Bill drill"), to: session)
+        let copy = try store.duplicate(session)
+        #expect(copy.id != session.id && copy.createdAt == session.createdAt && copy.result == session.result)
+        #expect(copy.drill == "Bill drill")
+        #expect(store.storageUsed(by: copy.id) == 5)
+        try store.save(SessionDocument(), to: copy)
+        try store.delete(session)
+        #expect(try store.originalVideo(of: copy) != nil && store.sessions().map(\.id) == [copy.id])
+    }
+
+    @Test func aFailedCopyLeavesNothingBehind() throws {
+        let session = try store.createSession()
+        #expect(throws: (any Error).self) { try self.store.duplicate(session) }
+        #expect(try store.sessions().count == 1 && folders.sessionsOnDisk().isEmpty)
     }
 }

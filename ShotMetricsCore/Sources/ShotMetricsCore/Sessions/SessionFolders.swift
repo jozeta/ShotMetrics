@@ -10,6 +10,7 @@ public struct SessionFolders: Sendable {
 
     private let root: URL
     private var trash: URL { root.appending(path: "Trash") }
+    private var copies: URL { root.appending(path: "Copies") }
 
     public init(root: URL) {
         self.root = root
@@ -45,6 +46,36 @@ public struct SessionFolders: Sendable {
     /// it into the library, for example after a crash.
     public func sessionsOnDisk() throws -> Set<UUID> {
         Set(try contents(of: root).compactMap { UUID(uuidString: $0.lastPathComponent) })
+    }
+
+    /// What a session takes up on the phone, in bytes.
+    public func size(of id: UUID) throws -> Int {
+        try contents(of: folder(for: id)).reduce(0) { sum, file in
+            sum + (try file.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0)
+        }
+    }
+
+    // MARK: Copying
+
+    /// Gives a session a copy of another one's video. It is made somewhere else first, because a video in a session's folder
+    /// has to be complete.
+    public func copyVideo(from source: UUID, to id: UUID) throws {
+        guard let video = try originalVideo(for: source) else { throw CocoaError(.fileNoSuchFile) }
+        try FileManager.default.createDirectory(at: copies, withIntermediateDirectories: true)
+        let copy = copies.appending(path: UUID().uuidString).appendingPathExtension(video.pathExtension)
+        do {
+            // The system shares the data between the two, so a copy takes almost no space.
+            try FileManager.default.copyItem(at: video, to: copy)
+            try moveIn(copy, for: id)
+        } catch {
+            try? FileManager.default.removeItem(at: copy)
+            throw error
+        }
+    }
+
+    /// Only at launch, when no copy is being made.
+    public func removeUnfinishedCopies() throws {
+        if exists(copies) { try FileManager.default.removeItem(at: copies) }
     }
 
     // MARK: Deleting
