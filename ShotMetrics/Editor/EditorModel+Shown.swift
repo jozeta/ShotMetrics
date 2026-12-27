@@ -22,10 +22,26 @@ extension EditorModel {
         analysis?.beepCandidates.filter { $0.position != document.markers.beep?.position } ?? []
     }
 
+    /// Marked in the timeline while the user looks for the right beep, because a steady tone hardly shows in the waveform.
+    var beepsToShow: [BeepCandidate] {
+        selection == .beep ? Array(otherBeeps.prefix(5)) : []
+    }
+
     var scoreSummary: ScoreSummary { document.score(in: division) }
 
     var selectedSeconds: Double? {
         selection.flatMap(document.markers.position(of:)).map(seconds(of:))
+    }
+
+    /// Decide the scale of the waveform.
+    var shotSeconds: [Double] { document.markers.shots.map { seconds(of: $0.marker.position) } }
+
+    /// What to play when a shot is selected. The beep has none, since that is where the user starts to watch the run.
+    func clip(_ around: PlayAround) -> Playback.Clip? {
+        guard let selection, selection != .beep, let shot = selectedSeconds else { return nil }
+        // A shot that is trimmed away can still be checked.
+        let video = shownRange.contains(shot) ? shownRange : 0...max(duration, 0)
+        return around.range(around: shot, in: video).map { Playback.Clip(range: $0, repeats: around.repeats) }
     }
 
     func shot(_ id: Shot.ID) -> Shot? {
@@ -78,9 +94,10 @@ extension EditorModel {
     }
 
     /// The next or previous marker, seen from the playhead.
-    func step(forward: Bool, fromSeconds playhead: Double) -> MarkerReference? {
+    /// - Parameter playedAround: the video was played around the selected marker, so the playhead has gone past others.
+    func step(forward: Bool, fromSeconds playhead: Double, playedAround: Bool = false) -> MarkerReference? {
         // The player doesn't stop exactly where it was told to, so close to the selected marker counts as on it.
-        let isOnSelection = selectedSeconds.map { abs($0 - playhead) < 0.02 } ?? false
+        let isOnSelection = selectedSeconds.map { playedAround || abs($0 - playhead) < 0.02 } ?? false
         let start = isOnSelection ? selection.flatMap(document.markers.position(of:)) : position(atSeconds: playhead)
         guard let start else { return nil }
         return forward ? document.markers.marker(after: start) : document.markers.marker(before: start)

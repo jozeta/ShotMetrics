@@ -1,0 +1,165 @@
+import ShotMetricsCore
+import SwiftUI
+
+extension OverlayFonts {
+    static let numbersKey = "overlayNumberFont", textsKey = "overlayTextFont"
+
+    /// What the user has chosen in Settings.
+    static var chosen: OverlayFonts {
+        get {
+            func font(_ key: String) -> OverlayStyle.Font {
+                UserDefaults.standard.string(forKey: key).flatMap(OverlayStyle.Font.init(rawValue:)) ?? .system
+            }
+            return OverlayFonts(numbers: font(numbersKey), texts: font(textsKey))
+        }
+        set {
+            UserDefaults.standard.set(newValue.numbers.rawValue, forKey: numbersKey)
+            UserDefaults.standard.set(newValue.texts.rawValue, forKey: textsKey)
+        }
+    }
+}
+
+extension PlayAround {
+    static let beforeKey = "secondsBeforeShot", afterKey = "secondsAfterShot", repeatsKey = "repeatsAroundShot"
+
+    /// What the user has chosen in Settings.
+    static var chosen: PlayAround {
+        let settings = UserDefaults.standard
+        return PlayAround(
+            before: settings.object(forKey: beforeKey) as? Double ?? standard.before,
+            after: settings.object(forKey: afterKey) as? Double ?? standard.after,
+            repeats: settings.object(forKey: repeatsKey) as? Bool ?? standard.repeats
+        )
+    }
+}
+
+/// What applies to all of the app, as opposed to a single video.
+struct SettingsView: View {
+    @AppStorage(OverlayFonts.numbersKey) private var numbers = OverlayStyle.Font.system
+    @AppStorage(OverlayFonts.textsKey) private var texts = OverlayStyle.Font.system
+    @AppStorage(StandardOverlay.key) private var standardOverlay = ""
+    @State private var templates = TemplateStore().templates
+    @AppStorage(PlayAround.beforeKey) private var secondsBefore = PlayAround.standard.before
+    @AppStorage(PlayAround.afterKey) private var secondsAfter = PlayAround.standard.after
+    @AppStorage(PlayAround.repeatsKey) private var repeats = PlayAround.standard.repeats
+    @AppStorage(PlaceFinder.settingKey) private var findsPlaces = true
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Group {
+                    Section {
+                        NavigationLink { StandardOverlayChoice() } label: {
+                            LabeledContent("Overlay for new videos") { StandardOverlay.title(of: standardOverlay, in: templates) }
+                                .frame(minHeight: 44)
+                        }
+                        .accessibilityIdentifier("standard-overlay")
+                    } footer: {
+                        Text("Videos whose overlay you haven't changed follow it too.")
+                    }
+                    Section {
+                        font("Times and numbers", $numbers, sample: "12" + (Locale.current.decimalSeparator ?? ".") + "34")
+                            .accessibilityIdentifier("number-font")
+                        font("Names and text", $texts, sample: "Bill drill").accessibilityIdentifier("text-font")
+                    } header: {
+                        Text("Standard fonts in the overlay")
+                    } footer: {
+                        Text("""
+                            Used by the templates and by what you add to an overlay. Overlays you have already changed keep \
+                            their fonts. You can still choose another font for each element.
+                            """)
+                    }
+                    Section {
+                        seconds("Before the shot", $secondsBefore).accessibilityIdentifier("seconds-before")
+                        seconds("After the shot", $secondsAfter).accessibilityIdentifier("seconds-after")
+                        Picker("At the end", selection: $repeats) {
+                            Text("Stop").tag(false)
+                            Text("Loop").tag(true)
+                        }
+                        .frame(minHeight: 44)
+                        .accessibilityIdentifier("at-the-end")
+                    } header: {
+                        Text("Playing a shot")
+                    } footer: {
+                        Text("Tap the number of a shot in the timeline, and then play, to see what happened around it.")
+                    }
+                    Section {
+                        Toggle("Show the place in the name", isOn: $findsPlaces).accessibilityIdentifier("finds-places")
+                    } footer: {
+                        Text("""
+                            When a video says where it was filmed, that position, rounded to about a kilometre, is sent to \
+                            Apple to get the name of the town. Nothing else leaves your phone. Turn this off to send nothing.
+                            """)
+                    }
+                    Section {
+                        NavigationLink("About ShotMetrics") { AboutView() }.accessibilityIdentifier("about")
+                    }
+                    #if DEBUG
+                    Section {
+                        NavigationLink { TestRecorderView() } label: { Text(verbatim: "Test recorder") }
+                    }
+                    #endif
+                }
+                .listRowBackground(Theme.surface)
+            }
+            .scrollContentBackground(.hidden)
+            .background(Theme.background)
+            .navigationTitle("Settings")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+        }
+    }
+
+    private func seconds(_ title: LocalizedStringKey, _ value: Binding<Double>) -> some View {
+        Stepper(value: value, in: PlayAround.seconds, step: 0.5) {
+            LabeledContent(title) { Text("\(value.wrappedValue.formatted()) s").monospacedDigit() }
+        }
+        .frame(minHeight: 44)
+    }
+
+    private func font(_ title: LocalizedStringKey, _ choice: Binding<OverlayStyle.Font>, sample: String) -> some View {
+        NavigationLink {
+            FontChoice(title: title, choice: choice, sample: sample)
+        } label: {
+            LabeledContent(title) { Text(choice.wrappedValue.title) }.frame(minHeight: 44)
+        }
+    }
+}
+
+/// Every font with a sample of itself.
+private struct FontChoice: View {
+    let title: LocalizedStringKey
+    @Binding var choice: OverlayStyle.Font
+    let sample: String
+    /// Grows with the text size chosen on the phone.
+    @ScaledMetric private var size = 24.0
+
+    var body: some View {
+        List(OverlayStyle.Font.allCases, id: \.self) { font in
+            Button { choice = font } label: {
+                HStack {
+                    Text(font.title)
+                    Spacer()
+                    Text(verbatim: sample).font(Font(style(font).uiFont(size: size))).lineLimit(1).accessibilityHidden(true)
+                    Image(systemName: "checkmark").foregroundStyle(Theme.accent).opacity(font == choice ? 1 : 0)
+                }
+                .frame(minHeight: 44)
+                .contentShape(.rect)
+            }
+            .foregroundStyle(.primary)
+            .accessibilityAddTraits(font == choice ? .isSelected : [])
+            .listRowBackground(Theme.surface)
+        }
+        .scrollContentBackground(.hidden)
+        .background(Theme.background)
+        .navigationTitle(title)
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func style(_ font: OverlayStyle.Font) -> OverlayStyle {
+        var style = OverlayStyle()
+        style.font = font
+        return style
+    }
+}

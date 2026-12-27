@@ -2,45 +2,31 @@ import Charts
 import ShotMetricsCore
 import SwiftUI
 
-/// How the runs have changed over time, one number at a time.
-struct TrendsView: View {
+/// How the runs have changed over time, one number at a time. A part of the statistics.
+struct TrendSections: View {
     let records: [RunRecord]
+    @Binding var filter: RunFilter
+    let drills: [String]
     let open: (UUID) -> Void
     @State private var metric = TrendMetric.firstShot
-    @State private var filter = RunFilter()
-    @State private var period = Period.always
     @State private var selected: UUID?
-    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        let trend = Trend(metric, of: records, filter: filter), choices = RunChoices(records)
-        NavigationStack {
-            List {
-                Group {
-                    Section {
-                        Picker("Show", selection: $metric) {
-                            ForEach(TrendMetric.allCases, id: \.self) { Text(verbatim: $0.name).tag($0) }
-                        }
-                        .accessibilityIdentifier("trend-metric")
-                        FilterPickers(filter: $filter, period: $period, choices: choices)
-                    }
-                    if let trend {
-                        if trend.points.isEmpty { nothing } else { shown(trend) }
-                        leftOut(trend)
-                    } else {
-                        chooseDrill(choices.drills)
-                    }
-                }
-                .listRowBackground(Theme.surface)
+        let trend = Trend(metric, of: records, filter: filter)
+        Section("Trend") {
+            Picker("Show", selection: $metric) {
+                ForEach(TrendMetric.allCases, id: \.self) { Text(verbatim: $0.name).tag($0) }
             }
-            .scrollContentBackground(.hidden)
-            .background(Theme.background)
-            .navigationTitle("Trends")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } } }
+            .accessibilityIdentifier("trend-metric")
         }
         .onChange(of: metric) { selected = nil }
         .onChange(of: filter) { selected = nil }
+        if let trend {
+            if trend.points.isEmpty { nothing } else { shown(trend) }
+            leftOut(trend)
+        } else {
+            chooseDrill(drills)
+        }
     }
 
     @ViewBuilder private func shown(_ trend: Trend) -> some View {

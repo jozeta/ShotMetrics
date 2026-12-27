@@ -6,13 +6,30 @@ struct DivisionTests {
     @Test func thresholdsMatchTheJanuary2026Rules() {
         let expected: [Division: Int?] = [
             .open: 160, .standard: 170, .classic: 170, .revolver: 170,
-            .production: nil, .productionOptics: nil, .optics: nil
+            .production: nil, .productionOptics: nil, .optics: nil,
+            .pccOptics: nil, .pccIron: nil, .miniRifleOpen: nil, .miniRifleStandard: nil, .dmr: 320
         ]
+        let otherMinors: [Division: Int] = [.miniRifleOpen: 0, .miniRifleStandard: 0, .dmr: 150]
         #expect(Set(Division.allCases) == Set(expected.keys))
         for (division, major) in expected {
             #expect(division.rules.minimumPowerFactorForMajor == major, "\(division)")
-            #expect(division.rules.minimumPowerFactorForMinor == 125, "\(division)")
+            #expect(division.rules.minimumPowerFactorForMinor == otherMinors[division] ?? 125, "\(division)")
         }
+    }
+
+    /// .22LR has no limit at all, so no load is too weak for it.
+    @Test func aMiniRifleIsAlwaysMinor() throws {
+        let factor = try #require(PowerFactor(bulletWeightInGrains: 40, velocity: .feetPerSecond(1_050)))
+        #expect(factor.rating(in: .miniRifleOpen) == .minor && factor.rating(in: .pccIron) == .belowMinor)
+        #expect(PowerSelection.level(.major).level(in: .miniRifleStandard) == .minor)
+    }
+
+    /// Saved with every run, so they can't be changed.
+    @Test func theNamesStay() {
+        #expect(Division.allCases.map(\.rawValue) == [
+            "Open", "Standard", "Classic", "Production", "Production Optics", "Optics", "Revolver",
+            "PCC Optics", "PCC Iron", "Mini Rifle Open", "Mini Rifle Standard", "DMR"
+        ])
     }
 }
 

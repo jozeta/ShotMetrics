@@ -17,6 +17,16 @@ final class Playback {
     }
     /// Plays this part again and again.
     var loop: ClosedRange<Double>?
+    /// What to play around a chosen shot. Starts from its beginning, and is over when the user goes to another place.
+    var clip: Clip? {
+        didSet { startsClipOver = clip != nil }
+    }
+    struct Clip: Equatable {
+        let range: ClosedRange<Double>
+        /// Otherwise it stops at the end.
+        let repeats: Bool
+    }
+    private var startsClipOver = false
     /// Playing stays inside this part.
     var trim: ClosedRange<Double>?
 
@@ -84,9 +94,11 @@ final class Playback {
     func play() {
         // Heard also when the phone is set to silent, since the sound is the point.
         try? AVAudioSession.sharedInstance().setCategory(.playback)
-        let part = loop ?? trim
+        let part = loop ?? clip?.range ?? trim
         let end = min(part?.upperBound ?? .infinity, player.currentItem?.duration.seconds ?? .infinity)
-        if seconds >= end - 0.05 || seconds < (part?.lowerBound ?? 0) { seek(to: part?.lowerBound ?? 0) }
+        let startsOver = loop == nil && startsClipOver
+        if startsOver || seconds >= end - 0.05 || seconds < (part?.lowerBound ?? 0) { jump(to: part?.lowerBound ?? 0) }
+        startsClipOver = false
         isPlaying = true
         player.rate = speed
     }
@@ -97,6 +109,11 @@ final class Playback {
     }
 
     func seek(to newTime: Double) {
+        clip = nil
+        jump(to: newTime)
+    }
+
+    private func jump(to newTime: Double) {
         guard newTime.isFinite else { return }
         target = max(0, newTime)
         seconds = target
@@ -119,9 +136,9 @@ final class Playback {
     private func moved(to time: Double) {
         guard isPlaying, !isSeeking, time.isFinite else { return }
         seconds = time
-        if let loop, time >= loop.upperBound {
-            seek(to: loop.lowerBound)
-        } else if loop == nil, let trim, time >= trim.upperBound {
+        if let part = repeated, time >= part.upperBound {
+            jump(to: part.lowerBound)
+        } else if repeated == nil, let end = clip?.range.upperBound ?? trim?.upperBound, time >= end {
             pause()
         } else if player.timeControlStatus == .paused {
             // Something else stopped it, such as a phone call.
@@ -129,10 +146,14 @@ final class Playback {
         }
     }
 
+    private var repeated: ClosedRange<Double>? {
+        loop ?? (clip?.repeats == true ? clip?.range : nil)
+    }
+
     private func reachedEnd() {
         guard isPlaying else { return }
-        if let loop {
-            seek(to: loop.lowerBound)
+        if let part = repeated {
+            jump(to: part.lowerBound)
             // The player has stopped by itself.
             player.rate = speed
         } else {

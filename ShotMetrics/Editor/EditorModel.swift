@@ -72,6 +72,8 @@ final class EditorModel {
     private let store: SessionStore
     private let analyser: RecordingAnalyser
     let detector = SignalShotDetector()
+    /// Until the video gets a design of its own. Read once, as the user's templates are files.
+    let standardOverlay = StandardOverlay.chosen
     private(set) var analysis: SoundAnalysis?
     private var history = EditHistory(Version(document: SessionDocument()))
     /// The settings come from a saved version, whose shots are already right.

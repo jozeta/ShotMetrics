@@ -93,7 +93,9 @@ public struct OverlayPlacement: Hashable, Sendable, Codable {
 
 public struct OverlayStyle: Hashable, Sendable, Codable {
     public enum Font: String, Hashable, Sendable, Codable, CaseIterable {
-        case system, condensed, technical, monospaced, serif
+        case system, rounded, condensed, technical, monospaced, serif
+        /// These come with iOS under their own names.
+        case avenir, avenirCondensed, din, dinCondensed, futura, helvetica, gillSans, menlo, typewriter, marker
     }
 
     public enum Weight: String, Hashable, Sendable, Codable, CaseIterable {

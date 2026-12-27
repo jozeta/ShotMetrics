@@ -243,7 +243,7 @@ final class DesignerModel {
     }
 
     func add(_ kind: OverlayElement.Kind, imageID: UUID? = nil) {
-        var element = OverlayElement.new(kind)
+        var element = OverlayElement.new(kind).using(.chosen)
         element.imageID = imageID
         changeTemplate { $0.elements.append(element) }
         selection = element.id

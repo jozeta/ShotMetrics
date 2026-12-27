@@ -27,7 +27,10 @@ struct PlaybackControls: View {
             toggle("Trim", "scissors", isOn: $model.isTrimming)
                 .onChange(of: model.isTrimming) { _, isTrimming in
                     // A loop would keep the video away from the ends.
-                    if isTrimming { isLooping = false }
+                    if isTrimming {
+                        isLooping = false
+                        playback.clip = nil
+                    }
                 }
         }
     }
@@ -52,7 +55,8 @@ struct PlaybackControls: View {
 
     private func step(forward: Bool) {
         playback.pause()
-        if let marker = model.step(forward: forward, fromSeconds: playback.seconds) { model.select(marker) }
+        let playedAround = playback.clip != nil || playback.loop != nil
+        if let marker = model.step(forward: forward, fromSeconds: playback.seconds, playedAround: playedAround) { model.select(marker) }
     }
 
     private static func text(_ speed: Float) -> String {

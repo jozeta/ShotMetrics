@@ -243,22 +243,38 @@ final class EditorModelTests {
         #expect(try #require(model.selectedSeconds) <= model.duration + 0.001)
     }
 
-    /// Near the end the player stops by itself, which must not end the loop.
-    @Test func aLoopAtTheEndOfTheVideoGoesOn() async throws {
+    @Test func aSelectedShotDecidesWhatIsPlayed() async throws {
         let (_, model) = try await opened()
-        let playback = Playback()
-        playback.open(try #require(model.video))
-        playback.loop = (model.duration - 0.4)...model.duration
-        playback.play()
-        var rounds = 0, previous = 0.0
-        for _ in 0..<400 where rounds < 3 {
-            try await Task.sleep(for: .milliseconds(10))
-            if playback.seconds < previous - 0.2 { rounds += 1 }
-            previous = playback.seconds
-        }
-        #expect(rounds == 3)
-        #expect(playback.isPlaying)
-        playback.close()
+        let around = PlayAround(before: 0.2, after: 0.1, repeats: true)
+        #expect(model.clip(around) == nil)
+        model.select(shot(1, of: model))
+        let seconds = try #require(model.selectedSeconds), clip = try #require(model.clip(around))
+        #expect(clip == .init(range: (seconds - 0.2)...(seconds + 0.1), repeats: true))
+        model.setTrim((seconds - 0.1)...(seconds + 0.5))
+        #expect(model.clip(around)?.range.lowerBound == model.shownRange.lowerBound)
+        // The user starts there to watch the whole run.
+        model.select(.beep)
+        #expect(model.clip(around) == nil)
+    }
+
+    @Test func showsOtherBeepsWhileTheBeepIsChosen() async throws {
+        let (_, model) = try await opened()
+        model.setBeep(atSeconds: 1.3)
+        model.select(shot(0, of: model))
+        #expect(model.beepsToShow.isEmpty)
+        model.select(.beep)
+        let shown = model.beepsToShow.map { model.seconds(of: $0.position) }
+        #expect(shown.count == 1 && shown.allSatisfy { abs($0 - 1) < 0.01 })
+    }
+
+    /// The video has played on past the next shots by then.
+    @Test func stepsFromTheShotThatWasPlayed() async throws {
+        let (_, model) = try await opened()
+        model.select(shot(0, of: model))
+        #expect(model.step(forward: true, fromSeconds: 3, playedAround: true) == shot(1, of: model))
+        #expect(model.step(forward: false, fromSeconds: 3, playedAround: true) == .beep)
+        // The second shot is at 2.75 s in the video, right before the playhead.
+        #expect(model.step(forward: false, fromSeconds: 3) == shot(1, of: model))
     }
 
     @Test func stepsFromThePlayhead() async throws {

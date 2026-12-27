@@ -5,7 +5,9 @@ import Testing
 import UIKit
 @testable import ShotMetrics
 
+/// One at a time, because the chosen fonts are the same for all of the app.
 @MainActor
+@Suite(.serialized)
 final class OverlayDesignTests {
     private let root = FileManager.default.temporaryDirectory.appending(path: "OverlayDesignTests-\(UUID())")
     private let store: SessionStore
@@ -40,11 +42,11 @@ final class OverlayDesignTests {
 
     @Test func theDesignIsSavedAndUndoneWithEverythingElse() async throws {
         let (session, model) = try await opened()
-        #expect(model.template == BuiltInTemplate.splitList.template)
+        #expect(model.template == BuiltInTemplate.standard.template)
         model.setOverlay(BuiltInTemplate.broadcast.template)
         #expect(try store.document(of: session).overlay == BuiltInTemplate.broadcast.template)
         model.undo()
-        #expect(model.template == BuiltInTemplate.splitList.template)
+        #expect(model.template == BuiltInTemplate.standard.template)
     }
 
     @Test func exportSettingsAreRememberedButNotUndone() async throws {
@@ -345,4 +347,43 @@ extension OverlayDesignTests {
         #expect(try #require(model.selectedBox(at: 5)).size.width <= model.frame.width)
     }
 
+}
+
+extension OverlayDesignTests {
+    // MARK: Standard overlay
+
+    @Test func newVideosStartWithTheChosenOverlay() async throws {
+        let before = StandardOverlay.chosenID
+        defer { StandardOverlay.chosenID = before }
+        StandardOverlay.chosenID = nil
+        #expect(StandardOverlay.chosen.template == BuiltInTemplate.standard.template.using(.chosen))
+        let standard = BuiltInTemplate.standard.template
+        #expect(standard.elements.map(\.kind) == [.clock, .splitList] && !standard.showsScores)
+        StandardOverlay.chosenID = BuiltInTemplate.minimal.id
+        #expect(try await opened().1.template.id == BuiltInTemplate.minimal.id)
+
+        let own = TemplateStore(folder: root.appending(path: "Own"))
+        let mine = try own.save(BuiltInTemplate.light.template, name: "Mine")
+        StandardOverlay.chosenID = mine.id
+        #expect(StandardOverlay.find(in: own).template == mine)
+        // Without it there is still an overlay.
+        try own.delete(mine)
+        #expect(StandardOverlay.find(in: own).template.id == BuiltInTemplate.standard.id)
+    }
+
+    // MARK: Standard fonts
+
+    @Test func newOverlaysStartWithTheChosenFonts() async throws {
+        defer { OverlayFonts.chosen = OverlayFonts() }
+        let (_, model) = try await opened()
+        OverlayFonts.chosen = OverlayFonts(numbers: .din, texts: .futura)
+        #expect(OverlayFonts.chosen == OverlayFonts(numbers: .din, texts: .futura))
+        #expect(model.template.elements.first { $0.kind == .clock }?.style.font == .din)
+        let designer = DesignerModel(editor: model)
+        designer.add(.text)
+        #expect(designer.selected?.style.font == .futura)
+        // From now on this video has a design of its own.
+        OverlayFonts.chosen = OverlayFonts()
+        #expect(model.template.elements.first { $0.kind == .clock }?.style.font == .din)
+    }
 }

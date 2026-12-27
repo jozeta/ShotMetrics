@@ -101,6 +101,8 @@ final class OverlayRenderingTests {
         style.font = font
         for weight in OverlayStyle.Weight.allCases {
             style.weight = weight
+            // Another font would be used without anyone noticing if a name is wrong.
+            if let faces = font.faces { #expect(UIFont(name: faces.name(for: weight), size: 10) != nil) }
             let widths = (0...9).map { ("\($0)" as NSString).size(withAttributes: [.font: style.uiFont(size: 100)]).width }
             #expect((widths.max() ?? 0) - (widths.min() ?? 0) < 0.01)
         }
@@ -119,8 +121,13 @@ final class OverlayRenderingTests {
 
     @Test(arguments: BuiltInTemplate.allCases, OverlayAspect.allCases)
     func theTemplatesHaveRoomForEverything(template: BuiltInTemplate, aspect: OverlayAspect) {
+        // Any of them can be the standard font.
+        for font in OverlayStyle.Font.allCases { expectRoom(template, aspect, font) }
+    }
+
+    private func expectRoom(_ template: BuiltInTemplate, _ aspect: OverlayAspect, _ font: OverlayStyle.Font) {
         // The widest score there is.
-        var design = template.template
+        var design = template.template.using(OverlayFonts(numbers: font, texts: font))
         for index in design.elements.indices { design.elements[index].hasScore = true }
         let names = OverlayRun.Names(shooter: "Kim", drill: "Stage 4, Swedish Open Championship 2026", date: "27 December 2026")
         let painting = Self.painting(design, lastScore: .noShoot, names: names)
@@ -134,7 +141,7 @@ final class OverlayRenderingTests {
             CGRect(x: $0.centre.x - $0.size.width / 2, y: $0.centre.y - $0.size.height / 2, width: $0.size.width, height: $0.size.height)
         }
         for (index, area) in areas.enumerated() {
-            #expect(areas.dropFirst(index + 1).allSatisfy { !$0.intersects(area) })
+            #expect(areas.dropFirst(index + 1).allSatisfy { !$0.intersects(area) }, "\(template) \(aspect) \(font)")
         }
     }
 

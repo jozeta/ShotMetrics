@@ -2,16 +2,16 @@ import Foundation
 import ShotMetricsCore
 import SwiftData
 
-typealias Session = SessionSchemaV2.Session
+typealias Session = SessionSchemaV3.Session
 
-/// The database format. The second one: it added a name of the user's own, and what each run came to, so that the library can
-/// show, sort and draw hundreds of runs without reading their documents.
+/// The database format. The second one added a name of the user's own, and what each run came to, so that the library can
+/// show, sort and draw hundreds of runs without reading their documents. The third one added places, hits and comparisons.
 ///
-/// New fields with a standard value are added to an older library by the system. There is no copy of the first format here,
+/// New fields with a standard value are added to an older library by the system. There is no copy of the earlier formats here,
 /// because SwiftData then mixes up the two classes and crashes. A change that needs more than new fields needs a migration
 /// plan, tested with a library in every earlier format (`Fixtures/Library`).
-enum SessionSchemaV2: VersionedSchema {
-    static let versionIdentifier = Schema.Version(2, 0, 0)
+enum SessionSchemaV3: VersionedSchema {
+    static let versionIdentifier = Schema.Version(3, 0, 0)
     static let models: [any PersistentModel.Type] = [Session.self]
 
     /// One saved run. The fields here are the ones the library searches and sorts by; everything edited in the
@@ -26,6 +26,10 @@ enum SessionSchemaV2: VersionedSchema {
         var divisionName: String?
         var tags: [String]
         var notes: String
+        /// The town, from the position in the video. The user can change it.
+        var place: String = ""
+        /// Nothing more to look up: it is found, there is none, or the user has written one.
+        var placeIsSettled: Bool = false
         /// Found on disk at launch after an interrupted recording or save.
         var wasRecovered: Bool
         /// A `SessionDocument`. Read and written through `SessionStore`.
@@ -41,6 +45,15 @@ enum SessionSchemaV2: VersionedSchema {
         var totalTime: Int?
         var points: Int = 0
         var hitFactor: Double?
+        var fastestSplitTime: Int?
+        var slowestSplitTime: Int?
+        var alphaHits: Int = 0
+        var charlieHits: Int = 0
+        var deltaHits: Int = 0
+        var steelHits: Int = 0
+        var misses: Int = 0
+        var noShoots: Int = 0
+        var extraShots: Int = 0
 
         init(id: UUID, createdAt: Date, wasRecovered: Bool, documentData: Data) {
             self.id = id
@@ -57,7 +70,7 @@ enum SessionSchemaV2: VersionedSchema {
 
 extension Session {
     /// Raise this when `RunResult` counts in another way. The next launch works all of them out again.
-    static let currentResultVersion = 1
+    static let currentResultVersion = 2
 
     var division: Division? {
         get { divisionName.flatMap(Division.init(rawValue:)) }
@@ -67,10 +80,14 @@ extension Session {
     var result: RunResult {
         get {
             func time(_ hundredths: Int?) -> DisplayTime? { hundredths.map { DisplayTime(hundredths: $0) } }
-            return RunResult(
+            var result = RunResult(
                 shots: shotCount, unscoredShots: unscoredShots, firstShot: time(firstShotTime),
                 averageSplit: time(averageSplitTime), total: time(totalTime), points: points, hitFactor: hitFactor
             )
+            result.fastestSplit = time(fastestSplitTime)
+            result.slowestSplit = time(slowestSplitTime)
+            for (kind, field) in Self.hitFields where self[keyPath: field] > 0 { result.hits[kind] = self[keyPath: field] }
+            return result
         }
         set {
             resultVersion = Self.currentResultVersion
@@ -81,13 +98,24 @@ extension Session {
             totalTime = newValue.total?.hundredths
             points = newValue.points
             hitFactor = newValue.hitFactor
+            fastestSplitTime = newValue.fastestSplit?.hundredths
+            slowestSplitTime = newValue.slowestSplit?.hundredths
+            for (kind, field) in Self.hitFields { self[keyPath: field] = newValue.hits[kind] ?? 0 }
         }
+    }
+
+    /// Where the count of each kind of hit is kept.
+    private static var hitFields: [(ShotScore, ReferenceWritableKeyPath<Session, Int>)] {
+        [
+            (.alpha, \.alphaHits), (.charlie, \.charlieHits), (.delta, \.deltaHits), (.steel, \.steelHits), (.miss, \.misses),
+            (.noShoot, \.noShoots), (.extra, \.extraShots)
+        ]
     }
 
     var record: RunRecord {
         RunRecord(
             id: id, date: createdAt, title: title, shooter: shooter, drill: drill, division: division, tags: tags,
-            notes: notes, result: result
+            notes: notes, place: place, showsPlace: PlaceFinder.isAllowed, result: result
         )
     }
 }
@@ -102,13 +130,24 @@ struct SessionDetails: Equatable {
     var division: Division?
     var tags: [String] = []
     var notes = ""
+    var place = ""
 }
 
 extension SessionDetails {
     @MainActor
     init(_ session: Session) {
         self.init(
-            title: session.title, names: RunNames(session), division: session.division, tags: session.tags, notes: session.notes
+            title: session.title, names: RunNames(session), division: session.division, tags: session.tags, notes: session.notes,
+            place: session.place
         )
+    }
+
+    /// Takes over a town that was found after `opened` was read, unless the user has written something else.
+    @MainActor
+    func catchingUp(with session: Session, since opened: SessionDetails) -> SessionDetails {
+        guard place == opened.place else { return self }
+        var details = self
+        details.place = session.place
+        return details
     }
 }

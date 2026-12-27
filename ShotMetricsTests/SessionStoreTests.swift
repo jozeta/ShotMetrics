@@ -120,7 +120,7 @@ final class SessionStoreTests {
     @Test func aFailedDeleteReportsTheRealReasonAndKeepsTheVideo() throws {
         // A library on disk that can be read but not written makes every save fail.
         let database = root.appending(path: "library.store")
-        let schema = Schema(versionedSchema: SessionSchemaV2.self)
+        let schema = Schema(versionedSchema: SessionSchemaV3.self)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         let withVideo = UUID(), withoutVideo = UUID()
         do {
@@ -166,6 +166,31 @@ extension SessionStoreTests {
         let session = try store.createSession()
         try store.save(scoredDocument(), to: session)
         #expect(session.result == RunResult(scoredDocument(), division: nil) && session.result.total?.hundredths == 175)
+    }
+
+    /// Runs from before this was counted get it at the next launch.
+    @Test func hitsAndFastestSplitAreSaved() throws {
+        let session = try store.createSession()
+        try store.save(scoredDocument(), to: session)
+        #expect(session.result.hits == [.alpha: 2] && session.result.fastestSplit?.hundredths == 25)
+        session.result = RunResult()
+        session.resultVersion = 1
+        _ = try store.recoverLeftovers()
+        #expect(session.result.hits == [.alpha: 2] && session.result.fastestSplit?.hundredths == 25)
+    }
+
+    /// The same, from the version before this one.
+    @Test func aLibraryInTheSecondFormatIsUpgraded() throws {
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        let saved = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appending(path: "Fixtures/Library/format-2.store")
+        let file = root.appending(path: "library.store")
+        try FileManager.default.copyItem(at: saved, to: file)
+        let upgraded = try SessionStore(container: SessionStore.makeContainer(file: file), folders: folders)
+        #expect(try upgraded.recoverLeftovers().problems.isEmpty)
+        let session = try #require(try upgraded.sessions().first)
+        #expect(session.title == "Best one" && session.shooter == "Kim" && session.tags == ["Match"] && session.division == .open)
+        #expect(session.result.total?.hundredths == 175 && session.result.hits == [.alpha: 2] && session.place.isEmpty)
     }
 
     /// What people have on their phones must open in the new version, with everything they wrote.

@@ -60,7 +60,9 @@ struct TextLayout {
         let padding = style.background.opacity > 0 ? style.padding * height : 0
         // Letters have some room of their own above and below, so the sides need more to look even.
         side = padding * 1.4
-        rowHeight = font.ascender - font.descender
+        // The same for every font, so that a design has room for all of them.
+        let standard = UIFont.systemFont(ofSize: height)
+        rowHeight = standard.ascender - standard.descender
         let filled = rows.lastIndex { !$0.isHidden }.map { Double($0 + 1) } ?? 0
         filledHeight = filled > 0 ? rowHeight * filled + padding * 0.6 : 0
         box = CGSize(width: (rows.map(\.width).max() ?? 0) + side * 2, height: rowHeight * Double(rows.count) + padding * 0.6)
@@ -164,10 +166,52 @@ extension OverlayStyle {
         case .technical: UIFont.systemFont(ofSize: size, weight: systemWeight, width: .expanded)
         case .monospaced: UIFont.monospacedSystemFont(ofSize: size, weight: systemWeight)
         case .serif: base.fontDescriptor.withDesign(.serif).map { UIFont(descriptor: $0, size: size) } ?? base
+        case .rounded: base.fontDescriptor.withDesign(.rounded).map { UIFont(descriptor: $0, size: size) } ?? base
+        default: font.faces.flatMap { UIFont(name: $0.name(for: weight), size: size) } ?? base
         }
         let descriptor = chosen.fontDescriptor.addingAttributes([.featureSettings: [[
             UIFontDescriptor.FeatureKey.type: kNumberSpacingType, .selector: kMonospacedNumbersSelector
         ]]])
         return UIFont(descriptor: descriptor, size: size)
+    }
+}
+
+/// The names of a font's own weights. Not every font has three.
+struct FontFaces {
+    let regular: String
+    let semibold: String
+    let bold: String
+
+    init(_ regular: String, _ semibold: String? = nil, _ bold: String? = nil) {
+        self.regular = regular
+        self.semibold = semibold ?? bold ?? regular
+        self.bold = bold ?? semibold ?? regular
+    }
+
+    func name(for weight: OverlayStyle.Weight) -> String {
+        switch weight {
+        case .regular: regular
+        case .semibold: semibold
+        case .bold: bold
+        }
+    }
+}
+
+extension OverlayStyle.Font {
+    /// `nil` for the variants of the system's own font.
+    var faces: FontFaces? {
+        switch self {
+        case .avenir: FontFaces("AvenirNext-Regular", "AvenirNext-DemiBold", "AvenirNext-Bold")
+        case .avenirCondensed: FontFaces("AvenirNextCondensed-Regular", "AvenirNextCondensed-DemiBold", "AvenirNextCondensed-Bold")
+        case .din: FontFaces("DINAlternate-Bold")
+        case .dinCondensed: FontFaces("DINCondensed-Bold")
+        case .futura: FontFaces("Futura-Medium", nil, "Futura-Bold")
+        case .helvetica: FontFaces("HelveticaNeue", "HelveticaNeue-Medium", "HelveticaNeue-Bold")
+        case .gillSans: FontFaces("GillSans", "GillSans-SemiBold", "GillSans-Bold")
+        case .menlo: FontFaces("Menlo-Regular", nil, "Menlo-Bold")
+        case .typewriter: FontFaces("AmericanTypewriter", "AmericanTypewriter-Semibold", "AmericanTypewriter-Bold")
+        case .marker: FontFaces("MarkerFelt-Thin", nil, "MarkerFelt-Wide")
+        case .system, .rounded, .condensed, .technical, .monospaced, .serif: nil
+        }
     }
 }

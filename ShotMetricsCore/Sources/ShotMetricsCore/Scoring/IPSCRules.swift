@@ -2,7 +2,9 @@
 //
 // Source: IPSC Handgun Competition Rules, January 2026 Edition (marked-up version, final 29 December 2025),
 // read from the Hungarian federation's copy because ipsc.org blocks automated access.
-// NOT YET compared with the PDF on ipsc.org. That check is on the release checklist (docs/PLAN.md, 9.8).
+// PCC, Mini Rifle and the rifle limits: IPSC Combined Competition Rules (6 disciplines), January 2026 Edition, final
+// 31 January 2026, read from a South African club's copy.
+// NOT YET compared with the PDFs on ipsc.org. That check is on the release checklist (docs/PLAN.md, 9.8).
 
 extension Division {
     public var rules: DivisionRules {
@@ -14,6 +16,11 @@ extension Division {
         case .productionOptics: DivisionRules(major: nil, minor: 125, reference: "Appendix D4a")
         case .revolver: DivisionRules(major: 170, minor: 125, cylinder: 6, reference: "Appendix D5")
         case .optics: DivisionRules(major: nil, minor: 125, reference: "Appendix D6")
+        case .pccOptics, .pccIron: DivisionRules(major: nil, minor: 125, reference: "Combined rules, Appendix D10")
+        // There are no power factors in Mini Rifle matches.
+        case .miniRifleOpen, .miniRifleStandard: DivisionRules(major: nil, minor: 0, reference: "Combined rules, 5.6.1 and Appendix D9")
+        // IPSC has no such division, so it has the limits of the rifle divisions.
+        case .dmr: DivisionRules(major: 320, minor: 150, reference: "Combined rules, Appendix D7 (rifle)")
         }
     }
 }

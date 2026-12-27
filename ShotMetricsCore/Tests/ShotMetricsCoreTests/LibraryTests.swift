@@ -32,11 +32,13 @@ struct RunResultTests {
         var found = RunResult(document, division: nil)
         #expect((found.shots, found.unscoredShots, found.isScoreComplete) == (3, 3, false))
         #expect(found.firstShot?.hundredths == 150 && found.total?.hundredths == 260 && found.averageSplit?.hundredths == 55)
+        #expect(found.fastestSplit?.hundredths == 25 && found.slowestSplit?.hundredths == 85 && found.hits.isEmpty)
 
         for shot in document.markers.shots { document.markers.setScore(.alpha, for: shot.id) }
         document.officialTime = DisplayTime(hundredths: 300)
         found = RunResult(document, division: nil)
-        #expect(found.isScoreComplete && found.points == 15 && found.hitFactor == 5 && found.total?.hundredths == 300)
+        #expect(found.isScoreComplete && found.hits == [.alpha: 3])
+        #expect(found.points == 15 && found.hitFactor == 5 && found.total?.hundredths == 300)
     }
 
     /// Scored by hand with the time of the official's timer.
@@ -110,7 +112,7 @@ struct LibraryQueryTests {
 
     @Test func manySessionsAreQuick() {
         let many = (0..<5_000).map { record($0, shooter: "Shooter \($0 % 7)", drill: "Drill \($0 % 13)", tags: ["a", "b"], notes: "Notes") }
-        let time = ContinuousClock().measure { _ = LibraryQuery(text: "shooter 3 drill", sort: .name).apply(to: many) }
+        let time = processorTime { _ = LibraryQuery(text: "shooter 3 drill", sort: .name).apply(to: many) }
         #expect(time < .seconds(1))
     }
 }

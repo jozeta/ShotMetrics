@@ -5,6 +5,13 @@ public enum BuiltInTemplate: Int, Sendable, CaseIterable {
     case minimal = 1, broadcast, splitList, scoreFocus, socialVertical, shotTimer, corner, countdown, everything
     case latestFour, bottomLine, bigSplit, light, clockOnly, result
 
+    /// What a new video starts with, unless the user has chosen something else: the time, and the latest shots with their splits,
+    /// which is what the app is for.
+    public static let standard = latestFour
+
+    /// The standard one first.
+    public static let inOrder = [standard] + allCases.filter { $0 != standard }
+
     /// Fixed, so that a session remembers which one it started from.
     public var id: UUID { Self.id(rawValue, 0) }
 

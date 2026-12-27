@@ -25,18 +25,9 @@ final class AppShellTests: XCTestCase {
         for orientation in [UIDeviceOrientation.portrait, .landscapeLeft] {
             XCUIDevice.shared.orientation = orientation
             XCTAssertTrue(app.staticTexts["No sessions yet"].waitForExistence(timeout: 10))
-            XCTAssertTrue(app.buttons["about"].isHittable)
+            XCTAssertTrue(app.buttons["settings"].isHittable)
             attachScreenshot(named: "library-\(orientation.rawValue)")
         }
-    }
-
-    func testAboutShowsTheVersion() {
-        let app = launch(language: "en")
-        app.buttons["about"].tap()
-        let version = app.staticTexts["version"]
-        XCTAssertTrue(version.waitForExistence(timeout: 10))
-        XCTAssertNotNil(version.label.firstMatch(of: /\d+\.\d+\.\d+/))
-        attachScreenshot(named: "about")
     }
 
     /// The words are English on every phone. Only the decimal sign follows the region.
@@ -85,10 +76,14 @@ final class AppShellTests: XCTestCase {
 
     /// The list only makes the rows that are on screen.
     private func scroll(_ app: XCUIApplication, to element: XCUIElement) {
-        for _ in 0..<6 where !(element.exists && element.isHittable) {
+        // Clear of the buttons that float over the end of the list.
+        for _ in 0..<12 where !(element.exists && element.isHittable && element.frame.maxY < app.frame.maxY - 110) {
             let list = app.collectionViews["shot-list"]
-            list.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7))
-                .press(forDuration: 0.05, thenDragTo: list.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2)))
+            let from = list.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7))
+            // Held still at the end, or the list could coast past what is looked for.
+            from.press(
+                forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: 0, dy: -100)), withVelocity: .default, thenHoldForDuration: 0.3
+            )
         }
         XCTAssertTrue(element.isHittable)
     }
@@ -273,5 +268,31 @@ final class AppShellTests: XCTestCase {
         attachment.name = name
         attachment.lifetime = .keepAlways
         add(attachment)
+    }
+}
+
+extension AppShellTests {
+    func testAboutShowsTheVersion() {
+        let app = launch(language: "en")
+        app.buttons["settings"].tap()
+        XCTAssertTrue(app.buttons["number-font"].waitForExistence(timeout: 10))
+        attachScreenshot(named: "settings")
+        app.buttons["standard-overlay"].tap()
+        XCTAssertTrue(app.buttons["Minimal"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Default"].isSelected)
+        attachScreenshot(named: "settings-overlay")
+        app.navigationBars["Overlay for new videos"].buttons.firstMatch.tap()
+        app.buttons["number-font"].tap()
+        XCTAssertTrue(app.buttons["DIN"].waitForExistence(timeout: 5))
+        attachScreenshot(named: "settings-fonts")
+        app.navigationBars["Times and numbers"].buttons.firstMatch.tap()
+        XCTAssertTrue(app.steppers["seconds-before"].exists)
+        for _ in 0..<4 where !app.buttons["about"].isHittable { app.swipeUp() }
+        attachScreenshot(named: "settings-end")
+        app.buttons["about"].tap()
+        let version = app.staticTexts["version"]
+        XCTAssertTrue(version.waitForExistence(timeout: 10))
+        XCTAssertNotNil(version.label.firstMatch(of: /\d+\.\d+\.\d+/))
+        attachScreenshot(named: "about")
     }
 }

@@ -87,7 +87,7 @@ extension BuiltInTemplate {
         case .corner: "Corner"
         case .countdown: "Countdown"
         case .everything: "Everything"
-        case .latestFour: "Latest four"
+        case .latestFour: "Default"
         case .bottomLine: "Bottom line"
         case .bigSplit: "Big split"
         case .light: "Light"
@@ -108,7 +108,7 @@ extension BuiltInTemplate {
         case .corner: String(localized: "Corner")
         case .countdown: String(localized: "Countdown")
         case .everything: String(localized: "Everything")
-        case .latestFour: String(localized: "Latest four")
+        case .latestFour: String(localized: "Default")
         case .bottomLine: String(localized: "Bottom line")
         case .bigSplit: String(localized: "Big split")
         case .light: String(localized: "Light")
@@ -124,8 +124,20 @@ extension OverlayStyle.Font {
         case .system: "Standard"
         case .condensed: "Narrow"
         case .technical: "Extra wide"
-        case .monospaced: "Typewriter"
+        case .monospaced: "Fixed width"
         case .serif: "Serif"
+        case .rounded: "Rounded"
+        // Names, and the same in every language.
+        case .avenir: "Avenir"
+        case .avenirCondensed: "Avenir Condensed"
+        case .din: "DIN"
+        case .dinCondensed: "DIN Condensed"
+        case .futura: "Futura"
+        case .helvetica: "Helvetica"
+        case .gillSans: "Gill Sans"
+        case .menlo: "Menlo"
+        case .typewriter: "American Typewriter"
+        case .marker: "Marker Felt"
         }
     }
 }

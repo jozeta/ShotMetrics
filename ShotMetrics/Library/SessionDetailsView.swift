@@ -8,6 +8,8 @@ struct SessionDetailsView: View {
     /// Tags used before, to choose from.
     let known: RunChoices
     @State private var details: SessionDetails
+    /// Kept, because the session can change while this is open.
+    @State private var opened: SessionDetails
     @State private var newTag = ""
     @State private var bytes: Int?
     @State private var tagsDontFit = false
@@ -19,6 +21,7 @@ struct SessionDetailsView: View {
         self.store = store
         self.known = known
         _details = State(initialValue: SessionDetails(session))
+        _opened = State(initialValue: SessionDetails(session))
     }
 
     var body: some View {
@@ -31,6 +34,13 @@ struct SessionDetailsView: View {
                                 .multilineTextAlignment(.trailing)
                                 .limited($details.title, to: RunNames.longest)
                                 .accessibilityIdentifier("session-name")
+                        }
+                        .frame(minHeight: 44)
+                        LabeledContent("Place") {
+                            TextField("Place", text: $details.place, prompt: Text(verbatim: "–"))
+                                .multilineTextAlignment(.trailing)
+                                .limited($details.place, to: RunNames.longest)
+                                .accessibilityIdentifier("session-place")
                         }
                         .frame(minHeight: 44)
                     }
@@ -75,7 +85,7 @@ struct SessionDetailsView: View {
             } message: { Text("A run can have \(RunTags.most) tags with \(RunTags.longest) characters each.") }
             .task { bytes = await store.storageUsed(by: session.id) }
             // A swipe down would lose what was written.
-            .interactiveDismissDisabled(details != SessionDetails(session) || !newTag.isEmpty)
+            .interactiveDismissDisabled(details != opened || !newTag.isEmpty)
             .alert(
                 "Your change couldn't be saved",
                 isPresented: Binding { error != nil } set: { if !$0 { error = nil } }, presenting: error
@@ -142,7 +152,7 @@ struct SessionDetailsView: View {
         // A tag that was written but not added is meant to be there.
         guard addTag() else { return }
         do {
-            try store.save(details, to: session)
+            try store.save(details.catchingUp(with: session, since: opened), to: session)
             dismiss()
         } catch {
             self.error = error

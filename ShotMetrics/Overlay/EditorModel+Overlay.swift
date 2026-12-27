@@ -3,8 +3,7 @@ import Foundation
 import ShotMetricsCore
 
 extension EditorModel {
-    /// Splits in the video are what the app is for, so a new video starts with the list of them.
-    var template: OverlayTemplate { document.overlay ?? BuiltInTemplate.splitList.template }
+    var template: OverlayTemplate { document.overlay ?? standardOverlay.template }
 
     var exportSettings: ExportSettings { document.export ?? ExportSettings(preset: .messaging) }
 

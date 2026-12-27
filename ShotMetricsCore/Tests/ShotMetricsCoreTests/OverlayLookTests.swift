@@ -2,6 +2,29 @@ import Foundation
 import Testing
 @testable import ShotMetricsCore
 
+struct StandardFontTests {
+    private func font(_ kind: OverlayElement.Kind, in template: OverlayTemplate) -> OverlayStyle.Font? {
+        template.elements.first { $0.kind == kind }?.style.font
+    }
+
+    @Test func numbersAndTextsGetTheirOwnFont() {
+        var chosen = OverlayElement(kind: .split, placement: .init(x: 0, y: 0, size: 0.1))
+        chosen.style.font = .serif
+        var template = BuiltInTemplate.broadcast.template
+        template.elements.removeAll { $0.kind == .split }
+        template.elements.append(chosen)
+        let styled = template.using(OverlayFonts(numbers: .rounded, texts: .futura))
+        #expect(font(.clock, in: styled) == .rounded && font(.shotNumber, in: styled) == .rounded)
+        #expect(font(.shooter, in: styled) == .futura)
+        // Somebody chose this one.
+        #expect(font(.split, in: styled) == .serif)
+        #expect(template.using(OverlayFonts()) == template)
+        for picture in [OverlayElement.new(.logo), .new(.icon)] {
+            #expect(picture.using(OverlayFonts(numbers: .menlo, texts: .menlo)) == picture)
+        }
+    }
+}
+
 struct OverlayLookTests {
     private func scene(_ element: OverlayElement, at seconds: Double, beep: Bool = true) -> OverlayScene.Item? {
         OverlayScene(

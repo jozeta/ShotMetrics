@@ -7,10 +7,14 @@ public struct RunResult: Hashable, Sendable {
     public var firstShot: DisplayTime?
     /// Between the shots. The time to the first one isn't a split.
     public var averageSplit: DisplayTime?
+    public var fastestSplit: DisplayTime?
+    public var slowestSplit: DisplayTime?
     /// The official time when there is one.
     public var total: DisplayTime?
     public var points: Int
     public var hitFactor: Double?
+    /// Also misses and no-shoots without a shot of their own.
+    public var hits: [ShotScore: Int] = [:]
 
     /// Only then are the points and the hit factor a result.
     public var isScoreComplete: Bool { shots > 0 && unscoredShots == 0 }
@@ -43,6 +47,9 @@ public struct RunResult: Hashable, Sendable {
             averageSplit: splits.isEmpty ? nil : DisplayTime(hundredths: (splits.reduce(0, +) * 2 + splits.count) / (splits.count * 2)),
             total: document.officialTime ?? timing?.total, points: score.totalPoints, hitFactor: score.hitFactor
         )
+        fastestSplit = splits.min().map { DisplayTime(hundredths: $0) }
+        slowestSplit = splits.max().map { DisplayTime(hundredths: $0) }
+        for kind in ShotScore.allCases where score.count(of: kind) > 0 { hits[kind] = score.count(of: kind) }
     }
 }
 
@@ -57,11 +64,15 @@ public struct RunRecord: Hashable, Sendable, Identifiable {
     public let division: Division?
     public let tags: [String]
     public let notes: String
+    /// The town it was filmed in. Empty when that isn't known.
+    public let place: String
+    private let showsPlace: Bool
     public let result: RunResult
 
+    /// - Parameter showsPlace: whether the place is a part of the name. It can always be searched for.
     public init(
         id: UUID, date: Date, title: String, shooter: String, drill: String, division: Division?, tags: [String],
-        notes: String, result: RunResult
+        notes: String, place: String = "", showsPlace: Bool = true, result: RunResult
     ) {
         self.id = id
         self.date = date
@@ -71,12 +82,18 @@ public struct RunRecord: Hashable, Sendable, Identifiable {
         self.division = division
         self.tags = tags
         self.notes = notes
+        self.place = place
+        self.showsPlace = showsPlace
         self.result = result
     }
 
     /// What it is called in a list. `nil` when only the date can tell it apart.
     public var name: String? {
-        [title, drill].first { !$0.allSatisfy(\.isWhitespace) }
+        let own = [title, drill].first { !$0.allSatisfy(\.isWhitespace) }
+        guard showsPlace, !place.allSatisfy(\.isWhitespace) else { return own }
+        guard let own else { return place }
+        // "Match in Uppsala" already says it.
+        return own.localizedStandardContains(place) ? own : "\(own), \(place)"
     }
 }
 

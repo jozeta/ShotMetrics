@@ -19,7 +19,8 @@ Only the latest version on the `main` branch receives security fixes.
 ### Assets
 
 The user's videos, which show and record real people, and the library with their results. Everything stays on the
-phone.
+phone, except the position of a video, rounded to about a kilometre, which is sent to Apple's map service to get the name of the
+town. The user can turn that off.
 
 ### Untrusted input
 
@@ -36,5 +37,5 @@ Files picked by the user → the app's parsers. The app's storage → the editor
   overflow.
 - A recording is lost: deletes go through a trash folder, saves roll back on failure, and leftovers are recovered
   at launch.
-- A shared video or file reveals more than intended: location and device data are to be removed on export, and CSV
-  cells escaped (both arrive with export).
+- A shared video or file reveals more than intended: location and device data are left out of exports unless the
+  user asks for them, and CSV cells are escaped.

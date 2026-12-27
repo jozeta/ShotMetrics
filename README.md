@@ -9,9 +9,18 @@ you share the video with your friends from Photos or Messages.
 It's for IPSC shooters who want to see what they did during each split, without matching a shot timer's list to
 the footage by hand.
 
-**Version:** 0.2.0 · **Status:** early development. It records and imports videos, and you can correct and score the shots, design the overlay and export the finished video. Recording, the live preview of the overlay and exporting have not been tried on a real iPhone. Started 2026-12-27.
+**Version:** 0.3.0 · **Status:** early development. It records and imports videos, and you can correct and score the shots, design the overlay, export the finished video and follow your progress. Everything is tested in the simulator only: recording, the live preview of the overlay and exporting have not been tried on a real iPhone. Started 2026-12-27.
 
 ## What's new
+
+### 0.3.0
+
+- The library shows results, with search, filters, tags and notes, and you can duplicate and play runs from it.
+- Statistics: totals, best, average and worst, charts, and trends over time.
+- Settings: the overlay and the fonts that new videos start with.
+- A waveform where shots are tall and the time between them is nearly flat, and a tap on a shot to play what happened around it.
+- The town a video was filmed in, as a part of its name.
+- Open source under the GNU General Public License, version 3.
 
 ### 0.2.0
 
@@ -29,22 +38,27 @@ Older versions are listed in [CHANGELOG.md](CHANGELOG.md).
 <table>
   <tr>
     <td align="center"><img src="docs/screenshots/library.png" alt="The library with saved runs" width="260"><br>The library: results, tags and storage used (made-up runs)</td>
-    <td align="center"><img src="docs/screenshots/about.png" alt="About page" width="260"><br>About: the version and how to read the times</td>
+    <td align="center"><img src="docs/screenshots/about.png" alt="About page" width="260"><br>About: the version, how to read the times and the license</td>
     <td align="center"><img src="docs/screenshots/editor.png" alt="Editing the markers of a run" width="260"><br>The editor: move shots on the waveform and score them (test video)</td>
   </tr>
   <tr>
     <td align="center"><img src="docs/screenshots/recording.png" alt="Recording a run" width="260"><br>While filming: clock, shot count and last split (simulator, which has no camera picture)</td>
     <td align="center"><img src="docs/screenshots/details.png" alt="Score details" width="260"><br>Division, power factor, penalties and official time</td>
-    <td align="center"><img src="docs/screenshots/designer.png" alt="Designing the overlay" width="260"><br>The overlay designer, with the switch for scores (drawn test video)</td>
+    <td align="center"><img src="docs/screenshots/designer.png" alt="Designing the overlay" width="260"><br>The overlay designer, with the list of what is shown (drawn test video)</td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/screenshots/templates.png" alt="Templates" width="260"><br>Five templates, and your own below them</td>
+    <td align="center"><img src="docs/screenshots/templates.png" alt="Templates" width="260"><br>Fifteen templates, and your own below them</td>
     <td align="center"><img src="docs/screenshots/export.png" alt="Export settings" width="260"><br>Export: what the video is for, shape, resolution and size</td>
-    <td align="center"><img src="docs/screenshots/exported-frame.png" alt="A frame of an exported video" width="260"><br>A frame of an exported video, with time, split and score</td>
+    <td align="center"><img src="docs/screenshots/default-overlay.png" alt="Overlay for new videos" width="260"><br>Settings: which overlay new videos start with</td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/screenshots/trends.png" alt="Trends" width="260"><br>Trends: one number over time for the same drill (made-up runs)</td>
+    <td align="center"><img src="docs/screenshots/statistics.png" alt="Statistics" width="260"><br>Statistics: totals, and best, average and worst (made-up runs)</td>
+    <td align="center"><img src="docs/screenshots/statistics-charts.png" alt="Charts in the statistics" width="260"><br>Charts of hits, first shots and drills (made-up runs)</td>
+    <td align="center"><img src="docs/screenshots/trends.png" alt="Trend" width="260"><br>One number over time for the same drill (made-up runs)</td>
+  </tr>
+  <tr>
     <td align="center"><img src="docs/screenshots/session-details.png" alt="Name and details" width="260"><br>Name, division, tags and notes of a run</td>
+    <td align="center"><img src="docs/screenshots/settings.png" alt="Settings" width="260"><br>Settings: standard overlay, fonts and places</td>
     <td></td>
   </tr>
 </table>
@@ -54,7 +68,9 @@ Older versions are listed in [CHANGELOG.md](CHANGELOG.md).
 - **Compare** two runs, side by side or as a ghost
 - **Slow motion and highlights**
 
-Everything is planned to run on the phone, with no account, server or tracking. The full requirements are in
+Everything runs on the phone, with no account, server or tracking. One thing uses the network, and can be turned off: when a
+video says where it was filmed, the position, rounded to about a kilometre, is sent to Apple's map service to get the name of
+the town. The full requirements are in
 [docs/SPEC.md](docs/SPEC.md) and the build order is in [docs/PLAN.md](docs/PLAN.md).
 
 ## Installation
@@ -67,6 +83,17 @@ or the simulator:
 3. Choose a device and press Run.
 
 ## Configuration
+
+The cogwheel in the library opens **Settings**, for what applies to all of the app:
+
+| Setting | Default | What it does |
+|---|---|---|
+| Overlay for new videos | Default | The template that a new video starts with: one of the fifteen, or one of your own. Videos whose overlay you haven't changed follow it too |
+| Times and numbers | Standard | The font that numbers in new overlays start with. Sixteen to choose from |
+| Names and text | Standard | The same for names and other words. Overlays you have already changed keep their fonts |
+| Before the shot, After the shot | 1 s | What is played when you tap the number of a shot in the timeline and then play. 0 to 15 seconds |
+| At the end | Loop | Or **Stop**, after the shot |
+| Show the place in the name | On | Adds the town to the name of a run when the video has a position. The position, rounded to about a kilometre, is sent to Apple's map service. Off, nothing is sent |
 
 The camera is set in the menu at the top of the recording screen. Only what your iPhone can do is listed, and the
 lens, resolution and frame rate are remembered:
@@ -112,7 +139,7 @@ The overlay is set per video, under **Overlay**:
 
 | Setting | Default | What it does |
 |---|---|---|
-| Template | Split list | Fifteen designs, from **Clock only** to **Everything**, or one of your own |
+| Template | As in Settings | Fifteen designs, from **Clock only** to **Everything**, or one of your own |
 | Show scoring, for Split and Split list | Off | Writes A, C, D, M (miss), NS (no-shoot), ST (steel) or + (extra) after each split. Points, hits by zone, hit factor and last hit are elements of their own |
 | Shows, for Split list | Shot number, time and split | Which columns the list has |
 | Shows, for Run facts and Summary at the end | From the element | Total, number of shots, best, average and slowest split, and first shot |
@@ -171,6 +198,9 @@ app, or the phone gets full or too hot, the recording ends and what was filmed i
 3. To add a shot, put the place under the white line and tap **Add shot here**.
 4. The arrows at the top undo and redo every change until you leave the screen.
 
+Tap the number of a shot above the waveform and then play, to loop from 1 second before the shot to 1 second after it. Move to
+another place to play on from there. The times, and whether it loops or stops, are chosen in Settings.
+
 Listen closely with the speed menu (0.25× and 0.5×) and the loop button, which repeats the second around the marker.
 
 **Score a run**
@@ -178,7 +208,8 @@ Listen closely with the speed menu (0.25× and 0.5×) and the loop button, which
 1. Tap a shot's number in the list. The score buttons open over the timeline: A, C, D, Steel, M (miss), NS (no-shoot)
    and Extra, a make-up shot worth nothing. The next shot is selected by itself. Tap the same score again to remove it.
    A dashed number has no score yet; a filled one shows its score.
-2. Tap **Score** in the list to set division, power factor, penalties and official time.
+2. Tap **Score** in the list to set division, power factor, penalties and official time. The IPSC divisions for handgun, PCC and
+   Mini Rifle are there, and DMR, which is no IPSC division and has the limits of IPSC Rifle: 320 for Major and 150 for Minor.
 
 Points and hit factor are shown when every shot has a score.
 
@@ -202,18 +233,21 @@ For an exact place, put it under the white line and choose **Start the video her
 
 **Find and organise your runs**
 
-1. Search at the top of the library for a name, shooter, drill, division, tag or note. Every word has to match, in any order.
-2. Tap **⋯** on a run and choose **Name and details** to write its name, shooter, drill, division, tags and notes. Runs of the
+1. Search at the top of the library for a name, shooter, drill, division, tag, note or place. Every word has to match, in any order.
+2. Tap **⋯** on a run and choose **Name and details** to write its name, place, shooter, drill, division, tags and notes. Runs of the
    same drill need the same drill name to be compared.
 3. The same menu has **Play**, over the whole screen, with a button that shows or hides the overlay, **Duplicate**, which
    copies the video too, and **Delete**, which asks first and can't be undone.
 
 **See how you are doing**
 
-1. Tap the chart button at the top of the library and choose what to show.
-2. For total time, points and hit factor, choose a stage or drill. Points and hit factor only include runs where every shot has
-   a score; the number left out is shown.
-3. Tap a point to see which run it is, and tap the run to open it.
+1. Tap the chart button at the top of the library. The filters at the top decide which runs are counted.
+2. Under **Best, average and worst**, tap a value to open the run it is from. Choose a stage or drill to also see total time and
+   hit factor, which say nothing across drills.
+3. The charts show shots per week (per month when there is more than 12 weeks), hits, first shots and the drills you train most.
+   **Good to know** has your highest pace, weeks in a row, and how the latest ten runs differ from those before.
+4. Under **Trend**, choose a number to see it over time. Points and hit factor only include runs where every shot has a score;
+   the number left out is shown. Tap a point to see which run it is, and tap the run to open it.
 
 **Design the overlay**
 
@@ -259,6 +293,16 @@ and other sharp sounds, so expect to delete some.
 Times are meant for training, not certified match timing. Sound takes about 3 ms per metre to reach the
 phone, so results can shift slightly when the shooter moves nearer or farther away.
 
+## Contributing
+
+Bug reports and ideas are welcome as issues. Code from others isn't accepted for now, because the app is also going to be sold
+on the App Store and that needs one copyright holder. Report security problems as described in [SECURITY.md](SECURITY.md).
+
 ## License
 
-Copyright © 2026 Johan Zetterström. All rights reserved.
+Copyright © 2026 Johan Zetterström.
+
+The source code is open under the [GNU General Public License, version 3](LICENSE): you may use, study, change and share
+it, and what you share has to be under the same license, with its source. It comes without any warranty.
+
+The name ShotMetrics and the app icon are not included in the license. Give your own version another name and icon.

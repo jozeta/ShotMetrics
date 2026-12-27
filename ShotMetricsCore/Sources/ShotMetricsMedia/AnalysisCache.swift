@@ -7,6 +7,8 @@ import ShotMetricsCore
 public struct AnalysisCache: Sendable {
     /// Raise this when the measurements change, so that old ones are made again.
     static let version = 2
+    /// The same for the waveform, which can change without measuring the shots again.
+    static let peaksVersion = 5
 
     private struct Entry: Codable {
         let version: Int
@@ -40,7 +42,7 @@ public struct AnalysisCache: Sendable {
     public func peaks(for id: UUID) -> WaveformPeaks? {
         guard let data = try? Data(contentsOf: file(for: id, type: "peaks")),
               let entry = try? PropertyListDecoder().decode(PeaksEntry.self, from: data),
-              entry.version == Self.version else { return nil }
+              entry.version == Self.peaksVersion else { return nil }
         return entry.peaks
     }
 
@@ -49,7 +51,7 @@ public struct AnalysisCache: Sendable {
         // Binary, because text would make the waveform several times larger.
         let encoder = PropertyListEncoder()
         encoder.outputFormat = .binary
-        try encoder.encode(PeaksEntry(version: Self.version, peaks: peaks)).write(to: file(for: id, type: "peaks"), options: .atomic)
+        try encoder.encode(PeaksEntry(version: Self.peaksVersion, peaks: peaks)).write(to: file(for: id, type: "peaks"), options: .atomic)
     }
 
     private func file(for id: UUID, type: String = "json") -> URL {

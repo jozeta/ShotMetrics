@@ -1,6 +1,6 @@
 import Foundation
 
-/// How loud a recording is over time, at several levels of detail, so that the waveform draws fast at any zoom.
+/// How much the sound of a recording jumps over time, at several levels of detail, so that the waveform draws fast at any zoom.
 public struct WaveformPeaks: Hashable, Sendable, Codable {
     /// Samples per value at the finest level: a third of a millisecond at 48 kHz.
     private static let finest = 16
@@ -8,22 +8,15 @@ public struct WaveformPeaks: Hashable, Sendable, Codable {
     private static let step = 4
 
     private let timeline: AudioTimeline
-    /// The loudest sample in each piece, finest level first. One byte each, 3.6 MB for the longest recording.
+    /// The largest jump in each piece, finest level first. One byte each, 3.6 MB for the longest recording.
     private let levels: [Data]
+    /// The level that is passed most of the time, 0 to 1.
+    private let background: Float
 
     public init(_ audio: MonoAudio) {
         timeline = audio.timeline
-        var level = Data(capacity: audio.samples.count / Self.finest + 1)
-        audio.samples.withUnsafeBufferPointer { samples in
-            for start in stride(from: 0, to: samples.count, by: Self.finest) {
-                var loudest: Float = 0
-                for index in start..<min(start + Self.finest, samples.count) {
-                    loudest = max(loudest, abs(samples[index]))
-                }
-                // The square root lifts quiet sounds, which would otherwise vanish next to the shots.
-                level.append(UInt8((min(loudest, 1).squareRoot() * 255).rounded()))
-            }
-        }
+        // The square root lifts quiet sounds, which would otherwise vanish next to the shots.
+        var level = Data(SuddenSound.levels(of: audio, samplesPerPiece: Self.finest).map { UInt8(($0.squareRoot() * 255).rounded()) })
         var levels = [level]
         while level.count > 1_024 {
             level = Data(stride(from: 0, to: level.count, by: Self.step).map { start in
@@ -32,6 +25,9 @@ public struct WaveformPeaks: Hashable, Sendable, Codable {
             levels.append(level)
         }
         self.levels = levels
+        // Pieces of about 5 ms, as when all of a run is in view.
+        let pieces = levels[min(2, levels.count - 1)].sorted()
+        background = pieces.isEmpty ? 0 : Float(pieces[pieces.count / 4]) / 255
     }
 
     /// The height of each column of a drawing, 0 to 1.
@@ -63,5 +59,36 @@ public struct WaveformPeaks: Hashable, Sendable, Codable {
             for index in low..<high { loudest = max(loudest, values[index]) }
             return Float(loudest) / 255
         }
+    }
+
+    // MARK: Drawing
+
+    /// Marks where there is next to no sound don't blow up the noise. Shots can still be far weaker than those of others
+    /// on the range.
+    private static let leastMarkedReference: Float = 0.08
+    /// Above 1, loud sounds stand out more from quiet ones.
+    private static let contrast: Float = 2.2
+
+    /// The columns stretched so that the shots use the whole height, and the background almost none. The scale is the same in
+    /// all of the recording, so that nothing changes its height when the user scrolls.
+    /// - Parameter shots: where the shots are marked, in seconds. They decide what is loud, rather than somebody else's shots.
+    public func drawnHeights(from start: Double, to end: Double, columns: Int, shots: [Double] = []) -> [Float] {
+        let reference = markedReference(shots) ?? loudest
+        guard reference > 0 else { return Array(repeating: 0, count: max(columns, 0)) }
+        let quiet = min(background, reference * 0.45)
+        return heights(from: start, to: end, columns: columns).map { height in
+            // The thinnest line there is where it is quiet, so that the middle is never broken.
+            height > 0 ? min(max(pow(max(height - quiet, 0) / (reference - quiet), Self.contrast), 0.002), 1) : 0
+        }
+    }
+
+    private var loudest: Float { Float(levels.last?.max() ?? 0) / 255 }
+
+    /// Most of the marked shots are at least this loud, so they reach all the way up. `nil` without any.
+    private func markedReference(_ shots: [Double]) -> Float? {
+        // The loudest moment can come a little after the start.
+        let tops = shots.map { heights(from: $0 - 0.02, to: $0 + 0.07, columns: 1).first ?? 0 }.filter { $0 > 0 }.sorted()
+        guard !tops.isEmpty else { return nil }
+        return max(tops[tops.count / 4], loudest * Self.leastMarkedReference)
     }
 }

@@ -4,10 +4,29 @@ All notable changes to ShotMetrics are listed here, newest first.
 
 ## Unreleased
 
+## 0.3.0 (2026-12-27)
+
+- The waveform shows how much the sound jumps, in the high tones, instead of how loud it is. Shots are tall and the time between
+  them is nearly flat, also in videos from action cameras, which make everything about equally loud.
+- Tap the number of a shot in the timeline and then play, to loop from 1 second before to 1 second after. The times, and
+  whether it loops or stops, are chosen in Settings.
+- The waveform keeps the same scale in all of a recording.
+- Select the start beep to see other possible beeps in the timeline.
+- Added the divisions PCC Optics, PCC Iron, Mini Rifle Open, Mini Rifle Standard and DMR.
+- Added eleven fonts for the overlay, and **Settings**, where you choose the standard fonts for numbers and for text.
+- The page about the app has moved to Settings.
+- New app icon: an IPSC target in front of the sound of a run.
+- New videos start with the template **Default**, the time with the latest four shots below. Another one, also your own, can be
+  chosen in Settings. Videos whose overlay you haven't changed follow it too.
+- Runs filmed with a position get the name of the town as a part of their name. Apple's map service is asked for it; this
+  can be turned off in Settings.
+- ShotMetrics is now open source under the GNU General Public License, version 3.
 - The library shows a picture, the result, tags, the date and the storage used for each session.
 - Added search, filters and sorting, and names, tags and notes for each session.
 - Sessions can be duplicated, played with or without the overlay, and deleted after a question.
-- Added trends: first shot, average split, total time, points and hit factor over time. Total time, points and hit factor
+- Added **Statistics**: shots, runs and training days, the best, average and worst of each number, charts of shots per week,
+  hits, first shots and drills, and facts such as the highest pace and weeks in a row.
+- Added trends to the statistics: first shot, average split, total time, points and hit factor over time. Total time, points and hit factor
   are only shown for one stage or drill at a time, and runs that aren't fully scored are left out and counted.
 
 ## 0.2.0 (2026-12-27)

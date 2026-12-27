@@ -80,18 +80,38 @@ final class LibraryTests: XCTestCase {
         XCTAssertTrue(app.cells.firstMatch.waitForExistence(timeout: 5))
     }
 
+    /// Scrolls until all of it can be seen.
+    private func show(_ identifier: String, in app: XCUIApplication) {
+        let element = app.descendants(matching: .any)[identifier].firstMatch
+        for _ in 0..<12 where !element.exists || element.frame.maxY > app.frame.maxY - 60 { app.swipeUp(velocity: .slow) }
+        XCTAssertTrue(element.exists, identifier)
+    }
+
+    func testStatisticsShowNumbersAndCharts() {
+        let app = open(30)
+        app.buttons["statistics"].tap()
+        XCTAssertTrue(app.descendants(matching: .any)["glance"].firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(text("180", in: app).exists)
+        keep(app, "statistics-1")
+        for (index, chart) in ["shots-chart", "hits-chart", "first-shot-chart", "drills-chart", "fun-facts"].enumerated() {
+            show(chart, in: app)
+            keep(app, "statistics-\(index + 2)")
+        }
+    }
+
     func testTrendsAskForADrillAndOpenARun() {
         let app = open(30)
-        app.buttons["trends"].tap()
-        XCTAssertTrue(app.descendants(matching: .any)["trend-chart"].waitForExistence(timeout: 5))
+        app.buttons["statistics"].tap()
+        show("trend-chart", in: app)
         app.buttons["trend-metric"].tap()
-        app.buttons["Hit factor"].tap()
+        app.buttons["Hit factor"].firstMatch.tap()
         // Hit factors of different drills say nothing together.
         XCTAssertTrue(app.buttons["Bill drill"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.descendants(matching: .any)["trend-chart"].exists)
         app.buttons["Bill drill"].tap()
         let chart = app.descendants(matching: .any)["trend-chart"].firstMatch
         XCTAssertTrue(chart.waitForExistence(timeout: 5))
+        show("trend-chart", in: app)
         chart.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.5)).tap()
         let run = app.buttons["selected-run"]
         XCTAssertTrue(run.waitForExistence(timeout: 5))

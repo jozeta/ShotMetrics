@@ -192,7 +192,7 @@ struct TimerMatchTests {
         let shots = sounds[400..<600].map { ((($0 - sounds[400]) + 1.5) * 100).rounded() / 100 }
         let text = shots.map { DisplayTime(hundredths: Int(($0 * 100).rounded())).text() }.joined(separator: " ")
         var matched = 0
-        let time = try ContinuousClock().measure { matched = try match(text, track(beep: nil, sounds), end: 2_000).matched }
+        let time = try processorTime { matched = try match(text, track(beep: nil, sounds), end: 2_000).matched }
         #expect(matched == 200 && time < .seconds(5))
     }
 
@@ -237,7 +237,7 @@ struct TimerMatchTests {
         let text = seconds.map { DisplayTime(hundredths: Int($0 * 100)).text() }.joined(separator: " ")
         let track = track(beep: nil, seconds.map { $0 + 2 })
         var matched = 0
-        let time = try ContinuousClock().measure { matched = try match(text, track).matched }
+        let time = try processorTime { matched = try match(text, track).matched }
         #expect(matched == 200 && time < .seconds(5))
     }
 }

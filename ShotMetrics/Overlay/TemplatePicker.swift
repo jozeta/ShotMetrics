@@ -9,6 +9,7 @@ struct TemplatePicker: View {
     @State private var naming: Naming?
     @State private var name = ""
     @State private var problem: String?
+    @State private var deleting: OverlayTemplate?
     @Environment(\.dismiss) private var dismiss
 
     /// What the name being typed is for.
@@ -21,9 +22,10 @@ struct TemplatePicker: View {
         NavigationStack {
             List {
                 Section {
-                    ForEach(BuiltInTemplate.allCases, id: \.self) { builtIn in
-                        row(builtIn.template, title: Text(builtIn.title)) {
-                            Button("Duplicate", systemImage: "plus.square.on.square") { ask(.save(builtIn.template), builtIn.name) }
+                    ForEach(BuiltInTemplate.inOrder, id: \.self) { builtIn in
+                        let template = builtIn.template.using(.chosen)
+                        row(template, title: Text(builtIn.title)) {
+                            Button("Duplicate", systemImage: "plus.square.on.square") { ask(.save(template), builtIn.name) }
                         }
                     }
                 } footer: {
@@ -34,7 +36,9 @@ struct TemplatePicker: View {
                         row(template, title: Text(verbatim: template.name)) {
                             Button("Rename", systemImage: "pencil") { ask(.rename(template), template.name) }
                             Button("Duplicate", systemImage: "plus.square.on.square") { ask(.save(template), template.name) }
-                            Button("Delete", systemImage: "trash", role: .destructive) { attempt { try store.delete(template) } }
+                            Button("Delete", systemImage: "trash", role: .destructive) {
+                                if template.id == StandardOverlay.chosenID { deleting = template } else { delete(template) }
+                            }
                         }
                     }
                     Button("Save this overlay as a template", systemImage: "square.and.arrow.down") { ask(.save(model.template), "") }
@@ -51,6 +55,15 @@ struct TemplatePicker: View {
                 Button("Save") { finishNaming() }
                 Button("Cancel", role: .cancel) {}
             }
+        }
+        .alert(
+            "Delete the overlay for new videos?",
+            isPresented: Binding { deleting != nil } set: { if !$0 { deleting = nil } }, presenting: deleting
+        ) { template in
+            Button("Delete", role: .destructive) { delete(template) }
+            Button("Cancel", role: .cancel) {}
+        } message: { _ in
+            Text("Videos whose overlay you haven't changed also use it. They get the template Default instead.")
         }
         .alert("The template couldn't be saved", isPresented: Binding { problem != nil } set: { if !$0 { problem = nil } }) {
             Button("OK") {}
@@ -76,6 +89,10 @@ struct TemplatePicker: View {
         }
         .buttonStyle(.borderless)
         .listRowBackground(Theme.surface)
+    }
+
+    private func delete(_ template: OverlayTemplate) {
+        attempt { try store.delete(template) }
     }
 
     private func ask(_ purpose: Naming, _ start: String) {
@@ -105,7 +122,7 @@ struct TemplatePicker: View {
 }
 
 /// A small picture of a template, drawn the same way as in the video, with a made-up run.
-private struct TemplatePicture: View {
+struct TemplatePicture: View {
     let template: OverlayTemplate
     let aspect: OverlayAspect
 

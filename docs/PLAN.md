@@ -47,7 +47,8 @@ fragment (tested on macOS by `AudioFileReaderTests`). Not verified on an iPhone 
 
 ipsc.org refuses automated access, so these come from a copy of the *IPSC Handgun Competition Rules, January
 2026 Edition* (marked-up version, final 29 Dec 2025) on the Hungarian federation's site, mdlsz.com. **Johan
-should compare them once with the PDF on ipsc.org before release.**
+should compare them once with the PDF on ipsc.org before release.** PCC, Mini Rifle and the rifle limits come from the
+*Combined Competition Rules (6 disciplines), January 2026 Edition*, read from a South African club's site.
 
 | Division | Major | Minor | Note |
 |---|---|---|---|
@@ -58,6 +59,9 @@ should compare them once with the PDF on ipsc.org before release.**
 | Production | not available | 125 | |
 | Production Optics | not available | 125 | |
 | Optics | not available | 125 | Appendix D6 |
+| PCC Optics, PCC Iron | not available | 125 | Combined rules, Appendix D10 |
+| Mini Rifle Open, Mini Rifle Standard | not available | none | Combined rules, 5.6.1 and Appendix D9 |
+| DMR | 320 | 150 | Not an IPSC division. Has the limits of IPSC Rifle (Appendix D7) |
 
 - Power factor ignores all decimals: 124.9999 is not 125 (rule 5.6.3).
 - Steel 5, miss -10, no-shoot -10 (9.4, Appendix C). Stage minimum is zero (9.5.5).
@@ -78,7 +82,7 @@ should compare them once with the PDF on ipsc.org before release.**
 
 ## Decided by Johan on 2026-12-27
 
-- No open source license; all rights reserved.
+- Open source under GPLv3 since 2026-12-27, with Johan as the only copyright holder. Before that, all rights reserved.
 - The app gets its own look instead of Låda Glass.
 - One video holds one run. A video with several runs is trimmed or duplicated, one session for each.
 - An iOS 18 simulator for testing the minimum version. Xcode 27.3 offered none of the versions tried (18.0,
@@ -264,6 +268,11 @@ call, force-quitting while recording, and sound and picture in sync.
   time: less than half of the fastest splits, so two shots are never mixed up. The beep moves only if at least two shots, and
   more than now, fit another place. Nothing changes until the user has seen what will.
 - The waveform is kept in four-fold levels, one byte per value, with 16 samples per value at the finest.
+- It shows sudden high tones (`SuddenSound`) and not loudness, because action cameras level the sound. Measured on the 13 range
+  recordings, 300 of 303 shots reach at least 30 % of the height, half of them all of it, and the time between them has 4 % on average.
+  The scale is the same in all of a recording and is set by the marked shots.
+- A steady tone such as the start beep hardly shows in that waveform. Other possible beeps are marked while the beep is selected. A beep
+  that detection missed altogether has to be found by listening.
 
 **To check on an iPhone:** pinch zoom, dragging markers with a finger, smooth scrolling in a long recording, sound at
 0.25x and 0.5x, looping, VoiceOver, and the magnifier with the phone held sideways. The simulator tests cover dragging and the buttons, but not these.

@@ -161,6 +161,11 @@ public struct OverlayElement: Hashable, Sendable, Codable, Identifiable {
         ownPlacements[aspect] = placement
     }
 
+    mutating func scaleSizes(by factor: Double) {
+        standardPlacement.size *= factor
+        for aspect in ownPlacements.keys { ownPlacements[aspect]?.size *= factor }
+    }
+
     /// The same element once more, a little beside.
     public func duplicated() -> OverlayElement {
         var copy = OverlayElement(kind: kind, placement: standardPlacement.beside)

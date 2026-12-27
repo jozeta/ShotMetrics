@@ -1,6 +1,46 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "%@ s": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ s"
+          }
+        }
+      }
+    },
+    "%@ s faster": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ s snabbare"
+          }
+        }
+      }
+    },
+    "%@ s slower": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ s långsammare"
+          }
+        }
+      }
+    },
+    "%@ shots per second": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ skott per sekund"
+          }
+        }
+      }
+    },
     "%@ to %@, %@ seconds": {
       "localizations": {
         "sv": {
@@ -21,6 +61,16 @@
         }
       }
     },
+    "%lld %% of the scored shots at paper targets were in the A zone.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld %% av de poängsatta skotten mot papptavlor satt i A-zonen."
+          }
+        }
+      }
+    },
     "%lld milliseconds earlier": {
       "localizations": {
         "sv": {
@@ -37,6 +87,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld millisekunder senare"
+          }
+        }
+      }
+    },
+    "%lld now, %lld at most": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld nu, %lld som mest"
           }
         }
       }
@@ -111,22 +171,22 @@
         }
       }
     },
-    "About": {
+    "About ShotMetrics": {
       "localizations": {
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Om"
+            "value": "Om ShotMetrics"
           }
         }
       }
     },
-    "About the times": {
+    "Accuracy": {
       "localizations": {
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Om tiderna"
+            "value": "Noggrannhet"
           }
         }
       }
@@ -157,6 +217,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Efter sista skottet"
+          }
+        }
+      }
+    },
+    "After the shot": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Efter skottet"
           }
         }
       }
@@ -231,6 +301,16 @@
         }
       }
     },
+    "American Typewriter": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "American Typewriter"
+          }
+        }
+      }
+    },
     "Animate with every shot": {
       "localizations": {
         "sv": {
@@ -261,6 +341,46 @@
         }
       }
     },
+    "At the end": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I slutet"
+          }
+        }
+      }
+    },
+    "Avenir": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avenir"
+          }
+        }
+      }
+    },
+    "Avenir Condensed": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avenir Condensed"
+          }
+        }
+      }
+    },
+    "Average": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Snitt"
+          }
+        }
+      }
+    },
     "Average split": {
       "localizations": {
         "sv": {
@@ -281,6 +401,16 @@
         }
       }
     },
+    "Before the shot": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Före skottet"
+          }
+        }
+      }
+    },
     "Below the limit for Minor in this division. Scored as Minor here.": {
       "localizations": {
         "sv": {
@@ -291,12 +421,32 @@
         }
       }
     },
+    "Best": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bäst"
+          }
+        }
+      }
+    },
     "Best split": {
       "localizations": {
         "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "Bästa split"
+          }
+        }
+      }
+    },
+    "Best, average and worst": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bäst, snitt och sämst"
           }
         }
       }
@@ -447,6 +597,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Välj en station eller övning"
+          }
+        }
+      }
+    },
+    "Choose a stage or drill above to also see total time and hit factor.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Välj en station eller övning ovan för att även se totaltid och hit factor."
           }
         }
       }
@@ -631,12 +791,42 @@
         }
       }
     },
+    "DIN": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DIN"
+          }
+        }
+      }
+    },
+    "DIN Condensed": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DIN Condensed"
+          }
+        }
+      }
+    },
     "Date": {
       "localizations": {
         "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "Datum"
+          }
+        }
+      }
+    },
+    "Default": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Standard"
           }
         }
       }
@@ -667,6 +857,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ta bort skott %lld"
+          }
+        }
+      }
+    },
+    "Delete the overlay for new videos?": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Radera overlayen för nya videor?"
           }
         }
       }
@@ -881,6 +1081,16 @@
         }
       }
     },
+    "Favourite day": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Favoritdag"
+          }
+        }
+      }
+    },
     "Fill and crop": {
       "localizations": {
         "sv": {
@@ -931,12 +1141,42 @@
         }
       }
     },
+    "First shot, latest ten runs": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Första skott, senaste tio"
+          }
+        }
+      }
+    },
+    "First shot, number of runs": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Första skott, antal körningar"
+          }
+        }
+      }
+    },
     "Fit to the run": {
       "localizations": {
         "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "Anpassa till passet"
+          }
+        }
+      }
+    },
+    "Fixed width": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fast bredd"
           }
         }
       }
@@ -977,6 +1217,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bilder per sekund"
+          }
+        }
+      }
+    },
+    "From %@ to %@ s": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Från %@ till %@ s"
           }
         }
       }
@@ -1041,6 +1291,16 @@
         }
       }
     },
+    "Futura": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Futura"
+          }
+        }
+      }
+    },
     "Get ready: the phone will beep": {
       "localizations": {
         "sv": {
@@ -1051,12 +1311,32 @@
         }
       }
     },
+    "Gill Sans": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gill Sans"
+          }
+        }
+      }
+    },
     "Give it a name.": {
       "localizations": {
         "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "Ge den ett namn."
+          }
+        }
+      }
+    },
+    "Good to know": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bra att veta"
           }
         }
       }
@@ -1111,6 +1391,16 @@
         }
       }
     },
+    "Helvetica": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Helvetica"
+          }
+        }
+      }
+    },
     "Hide": {
       "localizations": {
         "sv": {
@@ -1131,6 +1421,16 @@
         }
       }
     },
+    "Highest pace": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Högsta takt"
+          }
+        }
+      }
+    },
     "Hit factor": {
       "localizations": {
         "sv": {
@@ -1147,6 +1447,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hit factor %@"
+          }
+        }
+      }
+    },
+    "Hits": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Träffar"
           }
         }
       }
@@ -1391,16 +1701,6 @@
         }
       }
     },
-    "Latest four": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fyra senaste"
-          }
-        }
-      }
-    },
     "Leave empty to use the last shot.": {
       "localizations": {
         "sv": {
@@ -1447,6 +1747,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Objektiv"
+          }
+        }
+      }
+    },
+    "License": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Licens"
           }
         }
       }
@@ -1531,6 +1841,16 @@
         }
       }
     },
+    "Loop": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Upprepa"
+          }
+        }
+      }
+    },
     "Loop around the marker": {
       "localizations": {
         "sv": {
@@ -1581,6 +1901,16 @@
         }
       }
     },
+    "Marker Felt": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marker Felt"
+          }
+        }
+      }
+    },
     "Match a shot": {
       "localizations": {
         "sv": {
@@ -1607,6 +1937,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Medel"
+          }
+        }
+      }
+    },
+    "Menlo": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menlo"
           }
         }
       }
@@ -1671,6 +2011,26 @@
         }
       }
     },
+    "Most shots in a day": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flest skott på en dag"
+          }
+        }
+      }
+    },
+    "Most trained, number of runs": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mest tränat, antal körningar"
+          }
+        }
+      }
+    },
     "NS": {
       "localizations": {
         "sv": {
@@ -1717,6 +2077,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Namn, skytt, övning, tagg eller anteckning"
+          }
+        }
+      }
+    },
+    "Names and text": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Namn och text"
           }
         }
       }
@@ -1787,6 +2157,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Inget pip: ljudet går till hörlurar. Filmar fortfarande."
+          }
+        }
+      }
+    },
+    "No runs with shots match the filters.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inga körningar med skott matchar filtren."
           }
         }
       }
@@ -2101,6 +2481,16 @@
         }
       }
     },
+    "Overlay for new videos": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Overlay för nya videor"
+          }
+        }
+      }
+    },
     "Own picture or logo": {
       "localizations": {
         "sv": {
@@ -2176,7 +2566,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Placering"
+            "value": "Plats"
           }
         }
       }
@@ -2207,6 +2597,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Spelhuvud"
+          }
+        }
+      }
+    },
+    "Playing a shot": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spela ett skott"
           }
         }
       }
@@ -2481,6 +2881,16 @@
         }
       }
     },
+    "Rounded": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rundat"
+          }
+        }
+      }
+    },
     "Rounded corners": {
       "localizations": {
         "sv": {
@@ -2527,6 +2937,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Körningar"
+          }
+        }
+      }
+    },
+    "Runs: %lld": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Körningar: %lld"
           }
         }
       }
@@ -2871,6 +3291,46 @@
         }
       }
     },
+    "Shots": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skott"
+          }
+        }
+      }
+    },
+    "Shots per month": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skott per månad"
+          }
+        }
+      }
+    },
+    "Shots per run": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skott per körning"
+          }
+        }
+      }
+    },
+    "Shots per week": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skott per vecka"
+          }
+        }
+      }
+    },
     "Shots without a score: %lld": {
       "localizations": {
         "sv": {
@@ -2957,6 +3417,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Visa overlayen"
+          }
+        }
+      }
+    },
+    "Show the place in the name": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visa platsen i namnet"
           }
         }
       }
@@ -3071,6 +3541,16 @@
         }
       }
     },
+    "Source code on GitHub": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Källkoden på GitHub"
+          }
+        }
+      }
+    },
     "Space around": {
       "localizations": {
         "sv": {
@@ -3111,6 +3591,16 @@
         }
       }
     },
+    "Split, latest ten runs": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Split, senaste tio"
+          }
+        }
+      }
+    },
     "Split: %@": {
       "localizations": {
         "sv": {
@@ -3137,6 +3627,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Standard"
+          }
+        }
+      }
+    },
+    "Standard fonts in the overlay": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Standardtypsnitt i overlayen"
           }
         }
       }
@@ -3221,6 +3721,16 @@
         }
       }
     },
+    "Statistics": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Statistik"
+          }
+        }
+      }
+    },
     "Steel": {
       "localizations": {
         "sv": {
@@ -3237,6 +3747,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Stålträff"
+          }
+        }
+      }
+    },
+    "Stop": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stanna"
           }
         }
       }
@@ -3327,6 +3847,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tryck på en punkt för att se vilken körning det är."
+          }
+        }
+      }
+    },
+    "Tap the number of a shot in the timeline, and then play, to see what happened around it.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tryck på numret för ett skott i tidslinjen och sedan på spela, för att se vad som hände runt det."
           }
         }
       }
@@ -3671,6 +4201,16 @@
         }
       }
     },
+    "The same as before": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Samma som tidigare"
+          }
+        }
+      }
+    },
     "The session couldn't be copied": {
       "localizations": {
         "sv": {
@@ -3707,6 +4247,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Signalen är bara så hög som telefonen. Den som har hörselskydd kanske inte hör den."
+          }
+        }
+      }
+    },
+    "The source code of ShotMetrics is open under the GNU General Public License, version 3. The app comes without any warranty.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Källkoden till ShotMetrics är öppen under GNU General Public License, version 3. Appen levereras utan någon garanti."
           }
         }
       }
@@ -3961,12 +4511,32 @@
         }
       }
     },
+    "Time on the clock": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tid på klockan"
+          }
+        }
+      }
+    },
     "Times": {
       "localizations": {
         "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "Tider"
+          }
+        }
+      }
+    },
+    "Times and numbers": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tider och siffror"
           }
         }
       }
@@ -4051,12 +4621,22 @@
         }
       }
     },
-    "Trends": {
+    "Training days": {
       "localizations": {
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Trender"
+            "value": "Träningsdagar"
+          }
+        }
+      }
+    },
+    "Trend": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trend"
           }
         }
       }
@@ -4097,16 +4677,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Prova en annan bild, eller frigör utrymme om telefonen är full."
-          }
-        }
-      }
-    },
-    "Typewriter": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Skrivmaskin"
           }
         }
       }
@@ -4181,6 +4751,16 @@
         }
       }
     },
+    "Used by the templates and by what you add to an overlay. Overlays you have already changed keep their fonts. You can still choose another font for each element.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Används av mallarna och av det du lägger till i en overlay. Overlayer som du redan har ändrat behåller sina typsnitt. Du kan fortfarande välja ett annat typsnitt för varje element."
+          }
+        }
+      }
+    },
     "Velocity": {
       "localizations": {
         "sv": {
@@ -4221,6 +4801,36 @@
         }
       }
     },
+    "Videos whose overlay you haven't changed also use it. They get the template Default instead.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Videor vars overlay du inte har ändrat använder den också. De får mallen Default i stället."
+          }
+        }
+      }
+    },
+    "Videos whose overlay you haven't changed follow it too.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Videor vars overlay du inte har ändrat följer den också."
+          }
+        }
+      }
+    },
+    "Weeks in a row": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Veckor i rad"
+          }
+        }
+      }
+    },
     "Weight": {
       "localizations": {
         "sv": {
@@ -4251,6 +4861,16 @@
         }
       }
     },
+    "When a video says where it was filmed, that position, rounded to about a kilometre, is sent to Apple to get the name of the town. Nothing else leaves your phone. Turn this off to send nothing.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "När en video anger var den är filmad skickas den positionen, avrundad till ungefär en kilometer, till Apple för att få namnet på orten. Inget annat lämnar din telefon. Stäng av detta för att inte skicka något."
+          }
+        }
+      }
+    },
     "Whole video": {
       "localizations": {
         "sv": {
@@ -4267,6 +4887,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vidvinkel"
+          }
+        }
+      }
+    },
+    "Worst": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sämst"
           }
         }
       }

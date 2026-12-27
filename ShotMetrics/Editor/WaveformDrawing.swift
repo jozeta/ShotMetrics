@@ -9,16 +9,16 @@ struct WaveformDrawing {
 
     func draw(in context: GraphicsContext, size: CGSize) {
         let width = size.width
-        let sound = CGRect(x: 0, y: WaveformTimeline.flagHeight, width: width, height: size.height - WaveformTimeline.flagHeight - 18)
+        // All of the height, also behind the flags, so that the shots stand out.
+        let sound = CGRect(x: 0, y: 2, width: width, height: size.height - 20)
         drawRuler(in: context, size: size)
 
         if let peaks = model.peaks {
             let start = viewport.seconds(atOffset: 0, width: width), end = viewport.seconds(atOffset: width, width: width)
-            context.fill(
-                Waveform.path(peaks.heights(from: start, to: end, columns: Int(width)), in: sound),
-                with: .color(.white.opacity(0.55))
-            )
+            let heights = peaks.drawnHeights(from: start, to: end, columns: Int(width), shots: model.shotSeconds)
+            context.fill(Waveform.path(heights, in: sound), with: .color(.white.opacity(0.65)))
         }
+        drawPossibleBeeps(in: context, sound: sound)
         drawSplits(in: context, sound: sound)
 
         // What a trim leaves out, and what lies outside the video, is dimmed.
@@ -28,6 +28,17 @@ struct WaveformDrawing {
         for part in [CGRect(x: 0, y: 0, width: left, height: size.height),
                      CGRect(x: right, y: 0, width: width - right, height: size.height)] {
             context.fill(Path(part), with: .color(Theme.background.opacity(0.75)))
+        }
+    }
+
+    private func drawPossibleBeeps(in context: GraphicsContext, sound: CGRect) {
+        for beep in model.beepsToShow {
+            let start = model.seconds(of: beep.position)
+            let left = viewport.offset(of: start, width: sound.width)
+            let right = viewport.offset(of: start + beep.durationSeconds, width: sound.width)
+            guard right > 0, left < sound.width else { continue }
+            let bar = CGRect(x: left, y: sound.midY - sound.height / 4, width: max(right - left, 3), height: sound.height / 2)
+            context.fill(Path(roundedRect: bar, cornerRadius: 2), with: .color(Theme.beep.opacity(0.7)))
         }
     }
 
@@ -152,7 +163,9 @@ struct Magnifier: View {
         VStack(spacing: 2) {
             Canvas { context, size in
                 let middle = model.seconds(of: position)
-                let heights = model.peaks?.heights(from: middle - 0.03, to: middle + 0.03, columns: Int(size.width)) ?? []
+                let heights = model.peaks?.drawnHeights(
+                    from: middle - 0.03, to: middle + 0.03, columns: Int(size.width), shots: model.shotSeconds
+                ) ?? []
                 context.fill(Waveform.path(heights, in: CGRect(origin: .zero, size: size)), with: .color(.white.opacity(0.7)))
                 context.fill(
                     Path(CGRect(x: size.width / 2 - 1, y: 0, width: 2, height: size.height)), with: .color(Theme.accent)

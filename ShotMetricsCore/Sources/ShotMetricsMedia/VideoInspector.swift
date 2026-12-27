@@ -1,4 +1,5 @@
 import AVFoundation
+import ShotMetricsCore
 
 /// Checks that a file is a video the app can work with, before it is added to the library.
 ///
@@ -22,6 +23,19 @@ public struct VideoInspector: Sendable {
 
     public init(maximumSeconds: Double = AudioFileReader.defaultMaximumSeconds) {
         self.maximumSeconds = maximumSeconds
+    }
+
+    /// Where a video was filmed, if the file says so. Throws only when the file can't be read.
+    public static func position(of url: URL) async throws -> GeoPosition? {
+        let all = try await AVURLAsset(url: url).load(.metadata)
+        for identifier in [
+            AVMetadataIdentifier.commonIdentifierLocation, .quickTimeMetadataLocationISO6709, .quickTimeUserDataLocationISO6709
+        ] {
+            for item in AVMetadataItem.metadataItems(from: all, filteredByIdentifier: identifier) {
+                if let position = try await item.load(.stringValue).flatMap(GeoPosition.init(iso6709:)) { return position }
+            }
+        }
+        return nil
     }
 
     public func inspect(_ url: URL) async throws -> Facts {

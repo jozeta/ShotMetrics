@@ -50,10 +50,15 @@ struct EditorView: View {
                 } else {
                     isLooping = false
                 }
+                playback.clip = model.clip(.chosen)
                 updateLoop()
             }
             .onChange(of: isLooping) { updateLoop() }
-            .onChange(of: model.document.trim, initial: true) { _, trim in playback.trim = trim }
+            .onChange(of: model.document.trim, initial: true) { _, trim in
+                playback.trim = trim
+                // Never plays what was just cut away.
+                if playback.clip != nil { playback.clip = model.clip(.chosen) }
+            }
             .onDisappear { playback.close() }
             .sheet(isPresented: $isShowingDetails) { RunDetailsView(model: model) }
             .sheet(isPresented: $isTakingTimes) { TimerTimesView(model: model) }

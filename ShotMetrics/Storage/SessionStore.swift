@@ -19,7 +19,7 @@ final class SessionStore {
     /// - Parameter file: only for tests. The app uses the standard place.
     static func makeContainer(inMemory: Bool = false, file: URL? = nil) throws -> ModelContainer {
         try ModelContainer(
-            for: Schema(versionedSchema: SessionSchemaV2.self),
+            for: Schema(versionedSchema: SessionSchemaV3.self),
             configurations: file.map { ModelConfiguration(url: $0) } ?? ModelConfiguration(isStoredInMemoryOnly: inMemory)
         )
     }
@@ -125,6 +125,12 @@ final class SessionStore {
         session.drill = names.drill
         session.tags = RunTags.clean(details.tags)
         session.notes = details.notes
+        let place = RunNames(shooter: details.place).trimmed.shooter
+        if session.place != place {
+            session.place = place
+            // The user knows better than a lookup.
+            session.placeIsSettled = true
+        }
         if session.division != details.division {
             session.division = details.division
             // The division decides if Major is possible, and with it the points. A document that can't be read has no result.
@@ -147,6 +153,8 @@ final class SessionStore {
         copy.division = session.division
         copy.tags = session.tags
         copy.notes = session.notes
+        copy.place = session.place
+        copy.placeIsSettled = session.placeIsSettled
         copy.result = session.result
         copy.resultVersion = session.resultVersion
         context.insert(copy)
@@ -172,6 +180,17 @@ final class SessionStore {
             // A damaged or newer document has no result that can be read. It is tried again at the next launch.
             if let document = try? document(of: session) { session.result = RunResult(document, division: session.division) }
         }
+        try saveOrRollBack()
+    }
+
+    /// Runs whose video may have a position that nobody has looked at yet, the newest first.
+    func sessionsWithoutPlace() throws -> [UUID] { try sessions().filter { !$0.placeIsSettled }.map(\.id) }
+
+    /// Does nothing if the run has been deleted, or been given a place by the user, in the meantime.
+    func settlePlace(_ place: String, of id: UUID) throws {
+        guard let session = try sessions().first(where: { $0.id == id }), !session.placeIsSettled else { return }
+        session.place = RunNames(shooter: place).trimmed.shooter
+        session.placeIsSettled = true
         try saveOrRollBack()
     }
 

@@ -55,7 +55,7 @@ final class TemplateStore {
         sort()
     }
 
-    /// Sessions that use it have their own copy and don't change.
+    /// Videos whose overlay was changed have a copy of their own. The others follow the one chosen in Settings.
     func delete(_ template: OverlayTemplate) throws {
         try FileManager.default.removeItem(at: file(template))
         templates.removeAll { $0.id == template.id }

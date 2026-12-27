@@ -139,8 +139,10 @@ struct TrimStrip: View {
     private func draw(in context: GraphicsContext, size: CGSize, scale: Scale) {
         let sound = CGRect(x: scale.offset(of: 0), y: 0, width: size.width - 2 * Self.handleWidth, height: size.height)
         if let peaks = model.peaks {
-            let heights = peaks.heights(from: 0, to: model.duration, columns: max(1, Int(sound.width)))
-            context.fill(Waveform.path(heights, in: sound), with: .color(.white.opacity(0.55)))
+            let heights = peaks.drawnHeights(
+                from: 0, to: model.duration, columns: max(1, Int(sound.width)), shots: model.shotSeconds
+            )
+            context.fill(Waveform.path(heights, in: sound), with: .color(.white.opacity(0.65)))
         }
         // The run itself, so that nobody cuts off a shot by mistake.
         let shots = model.document.markers.shots.map { ($0.marker.position, Theme.accent) }

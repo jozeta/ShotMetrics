@@ -66,7 +66,7 @@ struct SessionRow<Actions: View>: View {
 
     /// What the name doesn't already tell. The date has a line of its own.
     private func about(_ record: RunRecord) -> String? {
-        let drill = record.name == record.drill ? "" : record.drill
+        let drill = record.title.isEmpty ? "" : record.drill
         let parts = [record.shooter, drill, record.division?.rawValue ?? ""].filter { !$0.isEmpty }
         return parts.isEmpty ? nil : parts.joined(separator: ", ")
     }

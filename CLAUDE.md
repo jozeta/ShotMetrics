@@ -34,7 +34,9 @@ one.
 
 - Swift 6 with strict concurrency, SwiftUI, minimum iOS 18, iPhone only, portrait and landscape.
 - Apple frameworks only. Ask before adding any third-party dependency.
-- Everything runs on the device: no account, server, analytics or network calls (StoreKit excepted).
+- Everything runs on the device: no account, server or analytics. Network calls: StoreKit, and `PlaceFinder`, which asks Apple's
+  map service for the town a video was filmed in, with a rounded position and a switch in Settings (Johan, 2026-12-27). Ask
+  before adding any other.
 - The app is in English only, also on Swedish phones; the decimal sign follows the phone's region. The String Catalogs
   keep their Swedish translations, which are left out of the build (`BUILD_ONLY_KNOWN_LOCALIZATIONS`). Keep them in sync.
 - APIs newer than iOS 18 sit behind an availability check in one place. Check Apple's documentation or the SDK
@@ -48,7 +50,7 @@ Config/                 also the share extension's Info.plist and the app group 
 Config/Shared.xcconfig  build settings; Config/Local.xcconfig (not committed) holds the signing team
 Design/AppIcon.svg      icon source; the 1024 px PNG in Assets.xcassets is made from it
 ShotMetricsShare/       share extension: leaves a copy in the app group's inbox, which the app imports
-ShotMetrics/            app: App, Library, Recording, Import, Editor, Overlay, Export, About, Design (colours), Storage (SwiftData),
+ShotMetrics/            app: App, Library, Recording, Import, Editor, Overlay, Export, Settings, About, Design (colours), Storage (SwiftData),
                         Developer (test recorder, debug builds only)
 ShotMetricsCore/        local package, no UI imports; builds for iOS 18 and macOS 15
   Sources/ShotMetricsCore/      Timing, Markers, Detection, Editing, Recording, Scoring, Overlay, Export, Sessions, Library,
@@ -121,7 +123,8 @@ swift run --package-path ShotMetricsCore -c release shotmetrics-report Fixtures/
 
 - This repo follows the app standards in `~/Desktop/code/tools/standards/STANDARDS.md` (rule IDs,
   severities). `claude-check --repo .` checks it; decisions and reasoned waivers go in `.claude-standards`.
-- This is a paid app: all rights reserved, no open source license, and the repo stays private.
+- The app is sold on the App Store and its source is open under GPLv3 (Johan, 2026-12-27). That works because Johan holds all of
+  the copyright: don't accept code from others, and ask before adding anything with a license of its own.
 - Never commit secrets. `.env` files are gitignored; commit only `.env.example` with placeholders. The signing
   team goes in `Local.xcconfig`, which is not committed.
 - Imported files and user text are untrusted: validate files, and escape CSV cells that start with `=`, `+`,
@@ -134,4 +137,4 @@ swift run --package-path ShotMetricsCore -c release shotmetrics-report Fixtures/
   under the new version and update the README's version and "What's new".
 - The README stays detailed: what it is, installation, configuration and settings, how-tos, and screenshots in
   a grid with a caption under each.
-- The GitHub repo is private (`jozeta/ShotMetrics`) and has to stay so. Don't push unless asked.
+- The GitHub repo is public: nothing private in commits, screenshots or fixtures. Don't push unless asked.

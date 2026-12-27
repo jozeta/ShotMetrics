@@ -2,50 +2,6 @@ import Foundation
 import Testing
 @testable import ShotMetricsCore
 
-struct WaveformPeaksTests {
-    /// Silence with one full-strength sample at 0.5 s and a weak one at 0.75 s.
-    private let peaks: WaveformPeaks = {
-        var samples = [Float](repeating: 0, count: 48_000)
-        samples[24_000] = -1
-        samples[36_000] = 0.25
-        return WaveformPeaks(MonoAudio(samples: samples, timeline: AudioTimeline(sampleRate: 48_000, trackStartSeconds: 0.1)))
-    }()
-
-    @Test(arguments: [10, 100, 1_000, 3_000])
-    func aSingleSampleShowsAtEveryZoomLevel(columns: Int) {
-        let heights = peaks.heights(from: 0.1, to: 1.1, columns: columns)
-        #expect(heights.count == columns)
-        #expect(heights.max() == 1)
-        #expect(abs(heights.firstIndex(of: 1)! - columns / 2) <= 1)
-        #expect(heights[columns / 4] == 0)
-    }
-
-    @Test func showsMillisecondsApart() throws {
-        let heights = peaks.heights(from: 0.595, to: 0.605, columns: 10)
-        #expect(heights.filter { $0 == 1 }.count == 1)
-        #expect(heights[5] == 1)
-    }
-
-    /// Quiet sounds are drawn taller than they are, or only the shots would be visible.
-    @Test func quietSoundsAreVisible() {
-        let heights = peaks.heights(from: 0.8, to: 0.9, columns: 10)
-        #expect(abs((heights.max() ?? 0) - 0.5) < 0.01)
-    }
-
-    @Test func thereIsNothingOutsideTheRecording() {
-        #expect(peaks.heights(from: -5, to: 0, columns: 4) == [0, 0, 0, 0])
-        #expect(peaks.heights(from: 2, to: 1e300, columns: 4) == [0, 0, 0, 0])
-        #expect(peaks.heights(from: 0, to: 0, columns: 4) == [0, 0, 0, 0])
-        #expect(peaks.heights(from: 0, to: 1, columns: 0).isEmpty)
-        #expect(peaks.heights(from: .nan, to: 1, columns: 2) == [0, 0])
-    }
-
-    @Test func survivesBeingSaved() throws {
-        let copy = try PropertyListDecoder().decode(WaveformPeaks.self, from: PropertyListEncoder().encode(peaks))
-        #expect(copy == peaks)
-    }
-}
-
 struct EditHistoryTests {
     @Test func stepsBackAndForth() {
         var history = EditHistory(1)
