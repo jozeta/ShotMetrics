@@ -52,13 +52,7 @@ struct DesignerView: View {
     }
 
     private func open() {
-        guard let video = model.editor.video else { return }
-        playback.trim = model.editor.document.trim
-        playback.open(video)
-        // Soon after a shot, most elements have something to show.
-        let markers = model.editor.document.markers
-        let position = markers.shots.first?.marker.position ?? markers.beep?.position
-        playback.seek(to: position.map { model.editor.seconds(of: $0) + 0.3 } ?? model.editor.shownRange.lowerBound)
+        playback.open(model.editor)
     }
 
     private var canvas: some View {

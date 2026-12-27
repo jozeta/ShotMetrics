@@ -51,6 +51,7 @@ struct ElementList: View {
         HStack {
             Button { model.select(element.id) } label: {
                 HStack {
+                    if model.editor.sideNames != nil { RunLetter(side: element.side) }
                     Text(element.kind.title)
                     if [.text, .tag].contains(element.kind) {
                         Text(verbatim: element.text).foregroundStyle(.secondary).lineLimit(1)
@@ -73,7 +74,7 @@ struct ElementList: View {
 
     private var addMenu: some View {
         Menu("Add", systemImage: "plus") {
-            ForEach(OverlayElement.Kind.allCases.filter { !$0.isForComparisons }, id: \.self) { kind in
+            ForEach(OverlayElement.Kind.allCases.filter { model.editor.sideNames != nil || !$0.isForComparisons }, id: \.self) { kind in
                 Button(kind.title) {
                     if kind == .logo { isChoosingLogo = true } else { model.add(kind) }
                 }

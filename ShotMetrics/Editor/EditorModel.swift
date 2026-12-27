@@ -255,7 +255,7 @@ extension EditorModel {
     }
 
     /// - Parameter isFinal: false while the user is still dragging or typing. It is shown, but not yet saved.
-    func setOverlay(_ template: OverlayTemplate, isFinal: Bool = true) {
+    func setOverlay(_ template: OverlayTemplate, isFinal: Bool) {
         document.overlay = template
         if isFinal { edit {} }
     }

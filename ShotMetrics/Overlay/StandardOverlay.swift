@@ -27,7 +27,9 @@ struct StandardOverlay {
     static func find(in store: TemplateStore) -> StandardOverlay {
         let standard = StandardOverlay(design: BuiltInTemplate.standard.template, isBuiltIn: true)
         guard let id = chosenID else { return standard }
-        return builtIn(id) ?? store.templates.first { $0.id == id }.map { StandardOverlay(design: $0, isBuiltIn: false) } ?? standard
+        // One for two runs says too little about one.
+        let own = store.templates.first { $0.id == id && !$0.isForComparisons }
+        return builtIn(id) ?? own.map { StandardOverlay(design: $0, isBuiltIn: false) } ?? standard
     }
 
     private static func builtIn(_ id: UUID) -> StandardOverlay? {
@@ -45,7 +47,7 @@ struct StandardOverlay {
 /// Every template with a picture of itself.
 struct StandardOverlayChoice: View {
     @AppStorage(StandardOverlay.key) private var chosen = ""
-    @State private var templates = TemplateStore().templates
+    @State private var templates = TemplateStore().templates.filter { !$0.isForComparisons }
 
     var body: some View {
         List {

@@ -193,6 +193,20 @@ app, or the phone gets full or too hot, the recording ends and what was filmed i
 The runs are grouped under the match in the library, where it can be opened again. Tap a shooter in the match to change a score,
 shoot again or use a video that was filmed with another phone. The app is for training and club matches, not official scoring.
 
+**Compare two runs**
+
+1. Tap **+** in the library, then **Compare runs**, and choose two. Or tap **⋯** on a session and **Compare with…**. The first is
+   A (lime) and the second is B (blue).
+2. **Layout** puts them side by side, above each other, one small on top, or one see-through over the other (**Ghost**). Drag, pinch
+   and turn a ghost into place. That works best when both are filmed from the same place, with the phone on a tripod. Choose here
+   whose sound is heard, too.
+3. **Sync** lines them up at the start beep, or at a shot in each. Small steps move B earlier or later.
+4. **Shots** pairs the shots and shows who leads. If one of the runs has an extra shot, hold a row to leave an empty place.
+   **Result** shows the totals and splits next to each other.
+5. Tap the overlay button to change what the video tells about each run, and the share button to export it.
+
+The comparison is saved under **Compare runs**. Nothing in the two sessions changes, but deleting one of them removes the comparison.
+
 **Group the stages of a match**
 
 1. In the library, tap **⋯** on a session, then **Add to a match** and **New match**. Name it, and add the other sessions with **+**.

@@ -112,7 +112,7 @@ final class ExportTests {
         for hour in [0, 23] {
             // Just after and just before midnight where the phone is.
             let time = try #require(calendar.date(from: DateComponents(year: 2026, month: 12, day: 28, hour: hour, minute: 30)))
-            model.editor.session.createdAt = time
+            (model.editor as? EditorModel)?.session.createdAt = time
             #expect(model.fileName == "ShotMetrics 2026-12-28")
         }
     }

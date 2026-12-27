@@ -7,6 +7,9 @@ struct LibraryView: View {
     let store: SessionStore
     @Query(sort: \Session.createdAt, order: .reverse) private var sessions: [Session]
     @Query(sort: \MatchRecord.createdAt, order: .reverse) private var matches: [MatchRecord]
+    @Query(sort: \ComparisonRecord.createdAt, order: .reverse) private var comparisons: [ComparisonRecord]
+    @State private var comparing: ComparisonRequest?
+    @State private var openComparison: ComparisonRecord?
     @State private var isMakingMatch = false
     @State private var openMatch: MatchRecord?
     @Environment(\.scenePhase) private var scenePhase
@@ -35,7 +38,9 @@ struct LibraryView: View {
                         description: Text("Your recorded and imported runs will show up here.")
                     )
                 } else {
-                    SessionList(sessions: sessions, matches: matches, store: store, isCovered: $isListCovered) { openMatch = $0 } open: {
+                    SessionList(sessions: sessions, matches: matches, store: store, isCovered: $isListCovered) { openMatch = $0 } compare: {
+                        comparing = .with($0)
+                    } open: {
                         path = [$0]
                     }
                         // The names change with the setting.
@@ -87,13 +92,16 @@ struct LibraryView: View {
                     Button("Statistics", systemImage: "chart.bar.xaxis") { isShowingStatistics = true }
                         .accessibilityIdentifier("statistics")
                 }
-                ImportMenu(model: importModel) { isMakingMatch = true }
+                ImportMenu(model: importModel, canCompare: sessions.count > 1) { isMakingMatch = true } compare: { comparing = .list }
                 Button("Settings", systemImage: "gearshape") { isShowingSettings = true }
                     .accessibilityIdentifier("settings")
             }
             .modifier(MatchPresentation(isMaking: $isMakingMatch, open: $openMatch, sessions: sessions, store: store) {
                 Self.makeRecorder(store: store)
             })
+            .modifier(ComparisonPresentation(
+                request: $comparing, open: $openComparison, sessions: sessions, comparisons: comparisons, store: store
+            ))
             .sheet(isPresented: $isShowingSettings) { SettingsView() }
             .sheet(isPresented: $isShowingStatistics) {
                 StatisticsView(records: sessions.map(\.record)) { id in
@@ -107,6 +115,7 @@ struct LibraryView: View {
     /// Something else fills the screen, and would hide the progress and the errors of an import.
     private var isCovered: Bool {
         isRecording || isShowingSettings || isShowingStatistics || isListCovered || isMakingMatch || openMatch != nil
+            || comparing != nil || openComparison != nil
     }
 
     /// - Parameter opensResult: false when the user is looking at something else that just opened.

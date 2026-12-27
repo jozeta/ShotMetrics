@@ -381,11 +381,12 @@ the library made no measurable difference. How smooth it is on a phone is still 
 ## Phase 7: Comparison
 
 - [x] 7.1 Pairing in Core: by number, gaps, difference and lead, unpaired shots never given a difference
-- [ ] 7.2 Comparison project, sync on beep or any shot, fine offset, held last frame
-- [ ] 7.3 Compositor with two sources: side by side, stacked, picture in picture
-- [ ] 7.4 Ghost layout with opacity and manual alignment
-- [ ] 7.5 Table, summary and leader shown with symbols as well as colour
-- [ ] 7.6 Audio choice, overlay and export **[device]** for two 4K sources at once
+- [x] 7.2 Comparison project, sync on beep or any shot, fine offset, held last frame
+- [x] 7.3 Compositor with two sources: side by side, stacked, picture in picture
+- [x] 7.4 Ghost layout with opacity and manual alignment
+- [x] 7.5 Table, summary and leader shown with symbols as well as colour
+- [x] 7.6 Audio choice, overlay and export
+- [ ] 7.7 **[device]** Live preview and export of two 4K recordings at once
 
 **Done when:** pairing tests cover different shot counts, and all four layouts export.
 

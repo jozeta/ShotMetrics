@@ -1,0 +1,216 @@
+import AVFoundation
+import Foundation
+import Observation
+import ShotMetricsCore
+
+/// Two runs, and how they are shown together. Every change is saved at once and can be undone. The runs are only read.
+@MainActor
+@Observable
+final class ComparisonModel: VideoProject {
+    enum State {
+        case loading
+        case ready
+        case failed(any Error)
+    }
+
+    /// How a video is exported isn't something to undo.
+    private struct Version: Equatable {
+        var document: ComparisonDocument
+
+        static func == (left: Version, right: Version) -> Bool {
+            var document = left.document
+            document.export = right.document.export
+            return document == right.document
+        }
+    }
+
+    /// Both recordings on one timeline. Made again when the timeline or the sound changes.
+    private struct Film {
+        let source: VideoSource
+        let timeline: ComparisonTimeline
+    }
+
+    private(set) var state = State.loading
+    private(set) var document = ComparisonDocument()
+    private var film: Film?
+    /// The film on screen is out of date.
+    private(set) var isBuilding = false
+    var saveError: (any Error)?
+
+    let record: ComparisonRecord
+    private let runs: BySide<EditorModel>
+    private let sessions: BySide<Session>
+    private let store: SessionStore
+    private var history = EditHistory(Version(document: ComparisonDocument()))
+    private var builder: Task<Void, Never>?
+
+    /// `nil` if one of the runs isn't in the library.
+    init?(record: ComparisonRecord, sessions: [Session], store: SessionStore, analyser: RecordingAnalyser = .standard) {
+        guard let first = sessions.first(where: { $0.id == record.firstID }),
+              let second = sessions.first(where: { $0.id == record.secondID }) else { return nil }
+        self.record = record
+        self.store = store
+        self.sessions = BySide(first: first, second: second)
+        runs = self.sessions.map { EditorModel(session: $0, store: store, analyser: analyser) }
+    }
+
+    func load() async {
+        guard film == nil else { return }
+        state = .loading
+        do {
+            let saved = try store.document(of: record)
+            for side in RunSide.allCases {
+                await runs[side].load()
+                if case .failed(let error) = runs[side].state { throw error }
+                guard runs[side].source != nil else { throw CocoaError(.fileReadCorruptFile) }
+            }
+            document = saved
+            history = EditHistory(Version(document: saved))
+            film = try await makeFilm()
+            state = .ready
+        } catch is CancellationError {
+            // The screen was closed. The next visit starts over.
+        } catch {
+            state = .failed(error)
+        }
+    }
+
+    // MARK: The runs
+
+    /// Whatever tells the two apart: who, or else what or when.
+    func name(of side: RunSide) -> String {
+        let records = sessions.map(\.record)
+        let shooters = records.map { $0.shooter.trimmingCharacters(in: .whitespaces) }
+        if !shooters[side].isEmpty, shooters.first.lowercased() != shooters.second.lowercased() { return shooters[side] }
+        return records[side].name ?? records[side].date.dayAndTime
+    }
+
+    func run(_ side: RunSide) -> OverlayRun { runs[side].run(label: name(of: side)) }
+
+    var comparedRuns: ComparedRuns {
+        ComparedRuns(first: run(.first), second: run(.second), timeline: film?.timeline ?? timeline, gaps: document.gaps)
+    }
+
+    var pairing: ShotPairing { ShotPairing(first: run(.first), second: run(.second), gaps: document.gaps) }
+    var summary: ComparisonSummary { ComparisonSummary(first: run(.first), second: run(.second)) }
+    var csv: String { ComparisonTable.csv(first: run(.first), second: run(.second), gaps: document.gaps) }
+
+    /// Without it the recordings start together, whatever happens in them.
+    var isInSync: Bool { document.syncPoints(first: run(.first), second: run(.second)) != nil }
+
+    /// As the document says. The film follows a moment later.
+    private var timeline: ComparisonTimeline {
+        let clips = runs.map(\.shownRange)
+        let sync = document.syncPoints(first: run(.first), second: run(.second)) ?? clips.map(\.lowerBound)
+        return ComparisonTimeline(clips: clips, sync: sync, offset: document.offset)
+    }
+
+    private func makeFilm() async throws -> Film {
+        guard let first = runs.first.source, let second = runs.second.source else { throw CocoaError(.fileReadCorruptFile) }
+        let timeline = timeline
+        return Film(source: try await .comparing(first, second, timeline: timeline, sound: document.sound), timeline: timeline)
+    }
+
+    // MARK: Changes
+
+    /// - Parameter isFinal: false while the user is still dragging. It is shown, but not yet saved.
+    func change(isFinal: Bool = true, _ change: (inout ComparisonDocument) -> Void) {
+        let before = document
+        change(&document)
+        rebuild(ifChangedFrom: before)
+        guard isFinal else { return }
+        let version = Version(document: document)
+        guard version != history.current else { return }
+        history.record(version)
+        save()
+    }
+
+    private func rebuild(ifChangedFrom before: ComparisonDocument) {
+        guard before.sync != document.sync || before.offset != document.offset || before.sound != document.sound else { return }
+        isBuilding = true
+        builder?.cancel()
+        builder = Task {
+            // While a control is being held, only the last place matters.
+            try? await Task.sleep(for: .milliseconds(120))
+            guard !Task.isCancelled else { return }
+            do {
+                let made = try await makeFilm()
+                guard !Task.isCancelled else { return }
+                film = made
+            } catch {
+                guard !Task.isCancelled else { return }
+                state = .failed(error)
+            }
+            isBuilding = false
+        }
+    }
+
+    func waitUntilBuilt() async { await builder?.value }
+
+    private func save() {
+        do {
+            try store.save(document, to: record)
+        } catch {
+            saveError = error
+        }
+    }
+
+    // MARK: As a video
+
+    var template: OverlayTemplate { document.overlay }
+    var exportSettings: ExportSettings { document.export ?? ExportSettings(preset: .messaging) }
+    var painting: OverlayPainting { OverlayPainting(subject: .comparison(comparedRuns), template: template, renderer: .standard) }
+    var source: VideoSource? { film?.source }
+    var shownRange: ClosedRange<Double> { 0...max(film?.timeline.duration ?? 0, 0.1) }
+    var filmedAt: Date { sessions.first.createdAt }
+    var exportNames: [String] { [name(of: .first), "vs", name(of: .second)] }
+
+    var sideNames: BySide<String>? { BySide(first: name(of: .first), second: name(of: .second)) }
+
+    /// When both have fired their first shot.
+    var openingSeconds: Double {
+        guard let timeline = film?.timeline else { return 0 }
+        let shots = RunSide.allCases.compactMap { side in
+            run(side).firstShotSeconds.map { timeline.outputTime(of: side, atSource: $0) }
+        }
+        return min(max((shots.max() ?? 0) + 0.3, 0), shownRange.upperBound)
+    }
+
+    func layout(for settings: ExportSettings, shortSide: Int?) -> FrameLayout {
+        let sizes = runs.map { $0.source?.pictures[0].layoutSize ?? FrameLayout.Size(width: 16, height: 9) }
+        return FrameLayout(comparing: sizes.first, sizes.second, document: document, settings: settings, shortSide: shortSide)
+    }
+
+    func setOverlay(_ template: OverlayTemplate, isFinal: Bool) {
+        change(isFinal: isFinal) { $0.setOverlay(template) }
+    }
+
+    func setExport(_ settings: ExportSettings) {
+        document.export = settings
+        save()
+    }
+
+    // MARK: Undo
+
+    var historyPosition: Int { history.position }
+    var canUndo: Bool { history.canUndo }
+    var canRedo: Bool { history.canRedo }
+
+    func undo() {
+        history.undo()
+        restore()
+    }
+
+    func redo() {
+        history.redo()
+        restore()
+    }
+
+    private func restore() {
+        let before = document
+        document = history.current.document
+        document.export = before.export
+        rebuild(ifChangedFrom: before)
+        save()
+    }
+}

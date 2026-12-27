@@ -3,7 +3,7 @@ import Observation
 import ShotMetricsCore
 import UIKit
 
-/// Exports one session's video and hands it over.
+/// Exports the video of a run or a comparison and hands it over.
 @MainActor
 @Observable
 final class ExportModel {
@@ -34,7 +34,7 @@ final class ExportModel {
         }
     }
 
-    let editor: EditorModel
+    let editor: any VideoProject
     private let folder: URL
     private let freeBytes: () -> Int64?
     private let saveToPhotos: (URL) async throws -> Void
@@ -44,7 +44,7 @@ final class ExportModel {
     private var jobNumber = 0
 
     init(
-        editor: EditorModel, folder: URL = .temporaryDirectory.appending(path: "Exports"),
+        editor: any VideoProject, folder: URL = .temporaryDirectory.appending(path: "Exports"),
         freeBytes: @escaping () -> Int64? = ExportModel.freeBytesOnPhone,
         saveToPhotos: @escaping (URL) async throws -> Void = PhotoLibrary.save
     ) {
@@ -173,13 +173,9 @@ final class ExportModel {
     }
 
     var fileName: String {
-        let names = editor.names
         // The day where the phone is, as in the overlay. ISO 8601 is otherwise in GMT.
-        let day = editor.session.createdAt.formatted(Date.ISO8601FormatStyle(timeZone: .current).year().month().day())
-        // A date alone says nothing to the one who gets the file.
-        return ExportName.make(from: [
-            names == RunNames() ? "ShotMetrics" : names.drill, names.shooter, settings.keepsDateAndPlace ? day : ""
-        ])
+        let day = editor.filmedAt.formatted(Date.ISO8601FormatStyle(timeZone: .current).year().month().day())
+        return ExportName.make(from: editor.exportNames + [settings.keepsDateAndPlace ? day : ""])
     }
 
     nonisolated static func freeBytesOnPhone() -> Int64? {

@@ -22,17 +22,17 @@ struct TemplatePicker: View {
         NavigationStack {
             List {
                 Section {
-                    ForEach(BuiltInTemplate.inOrder, id: \.self) { builtIn in
-                        let template = builtIn.template.using(.chosen)
-                        row(template, title: Text(builtIn.title)) {
-                            Button("Duplicate", systemImage: "plus.square.on.square") { ask(.save(template), builtIn.name) }
+                    ForEach(builtIn, id: \.template.id) { template, name in
+                        row(template, title: Text(verbatim: name)) {
+                            Button("Duplicate", systemImage: "plus.square.on.square") { ask(.save(template), name) }
                         }
                     }
                 } footer: {
                     Text("A template replaces the whole overlay of this video. You can undo it.")
                 }
                 Section("Your own") {
-                    ForEach(store.templates) { template in
+                    // A design for two runs says too little about one, and the other way round.
+                    ForEach(store.templates.filter { $0.isForComparisons == isComparison }) { template in
                         row(template, title: Text(verbatim: template.name)) {
                             Button("Rename", systemImage: "pencil") { ask(.rename(template), template.name) }
                             Button("Duplicate", systemImage: "plus.square.on.square") { ask(.save(template), template.name) }
@@ -68,6 +68,17 @@ struct TemplatePicker: View {
         .alert("The template couldn't be saved", isPresented: Binding { problem != nil } set: { if !$0 { problem = nil } }) {
             Button("OK") {}
         } message: { Text(verbatim: problem ?? "") }
+    }
+
+    private var isComparison: Bool { model.editor.sideNames != nil }
+
+    private var builtIn: [(template: OverlayTemplate, name: String)] {
+        guard let comparison = model.editor as? ComparisonModel else {
+            return BuiltInTemplate.inOrder.map { ($0.template.using(.chosen), $0.name) }
+        }
+        return ComparisonTemplate.allCases.map {
+            (comparison.document.arranged($0.template(for: comparison.document.arrangement)).using(.chosen), $0.name)
+        }
     }
 
     private func row(_ template: OverlayTemplate, title: Text, @ViewBuilder actions: () -> some View) -> some View {
@@ -142,23 +153,34 @@ struct TemplatePicture: View {
         let width = Self.height * min(aspect.ratio, 1.2) * 3
         let frame = CGSize(width: width, height: width / aspect.ratio)
         // Right after a shot, so that everything shows.
-        let scene = OverlayScene(at: 4.9, run: Self.run, template: template, aspect: aspect)
+        let scene = template.isForComparisons
+            ? OverlayScene(at: 4.9, runs: Self.runs, template: template, aspect: aspect)
+            : OverlayScene(at: 4.9, run: Self.run, template: template, aspect: aspect)
         guard let drawing = OverlayRenderer.standard.image(of: scene, in: frame) else { return nil }
         return Self.context.createCGImage(drawing, from: CGRect(origin: .zero, size: frame))
     }
 
-    private static let run: OverlayRun = {
+    private static let run = made([2.5, 2.75, 3.6, 3.85, 4.7], "Kim Berg")
+    private static let runs = ComparedRuns(
+        first: run, second: made([2.6, 2.9, 3.7, 4.0, 4.85], "Robin Lind"),
+        timeline: ComparisonTimeline(clips: BySide(first: 0...6, second: 0...6), sync: BySide(first: 1, second: 1), offset: 0),
+        gaps: ShotGaps()
+    )
+
+    private static func made(_ shots: [Double], _ shooter: String) -> OverlayRun {
         let audio = AudioTimeline(sampleRate: 48_000, trackStartSeconds: 0)
         var document = SessionDocument()
         document.audio = audio
         document.markers.setBeep(at: audio.position(atAssetSeconds: 1))
-        for (seconds, score) in zip([2.5, 2.75, 3.6, 3.85, 4.7], [ShotScore.alpha, .charlie, .alpha, .delta, .alpha]) {
+        for (seconds, score) in zip(shots, [ShotScore.alpha, .charlie, .alpha, .delta, .alpha]) {
             let shot = document.markers.addShot(at: audio.position(atAssetSeconds: seconds))
             document.markers.setScore(score, for: shot)
         }
         return OverlayRun(
-            document: document, names: .init(shooter: "Kim Berg", drill: "El Presidente", date: "2026-05-01"),
+            document: document, names: .init(
+                shooter: shooter, drill: "El Presidente", date: "2026-05-01", label: shooter
+            ),
             division: .production, decimalSeparator: Locale.current.decimalSeparator ?? "."
         )
-    }()
+    }
 }

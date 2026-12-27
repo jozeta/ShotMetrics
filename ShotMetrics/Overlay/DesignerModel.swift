@@ -46,7 +46,7 @@ final class DesignerModel {
     /// Small texts can be hit from a little outside. A part of the frame's shorter side.
     private static let reach = 0.035
 
-    let editor: EditorModel
+    let editor: any VideoProject
     private(set) var selection: OverlayElement.ID?
     private(set) var guides = Guides()
     var showsSafeArea = true
@@ -65,7 +65,7 @@ final class DesignerModel {
     private var isTouching = false
     private var pendingSave: Task<Void, Never>?
 
-    init(editor: EditorModel) {
+    init(editor: any VideoProject) {
         self.editor = editor
         positionAtStart = editor.historyPosition
     }
@@ -77,7 +77,7 @@ final class DesignerModel {
         get { editor.exportSettings }
         set { editor.setExport(newValue) }
     }
-    private var layout: FrameLayout { editor.layout(for: settings, shortSide: EditorModel.previewShortSide) }
+    private var layout: FrameLayout { editor.previewLayout(for: settings) }
     var aspect: OverlayAspect { layout.overlayAspect }
     var frame: CGSize { CGSize(width: layout.width, height: layout.height) }
 
@@ -234,7 +234,7 @@ final class DesignerModel {
         guard let task = pendingSave else { return }
         task.cancel()
         pendingSave = nil
-        editor.setOverlay(template)
+        editor.setOverlay(template, isFinal: true)
     }
 
     func use(_ template: OverlayTemplate) {

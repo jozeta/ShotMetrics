@@ -13,7 +13,7 @@ see the split times directly in the video and share it with friends from Photos 
 
 **Status:** phase 1 (foundation) is done. Phase 2 (detection) is done and accepted by Johan. Phase 3
 (recording) is built and waits for checks on an iPhone. Phase 4
-(editor) is built and waits for the same. Phase 5 (overlay and export) and phase 6 (library and trends) are built and wait for the same. Don't start a phase without Johan's go-ahead, and stop at the end of each
+(editor) is built and waits for the same. Phase 5 (overlay and export), phase 6 (library and trends) and phase 7 (comparison) are built and wait for the same. Don't start a phase without Johan's go-ahead, and stop at the end of each
 one.
 
 ## Core rules (don't break these)
@@ -50,7 +50,7 @@ Config/                 also the share extension's Info.plist and the app group 
 Config/Shared.xcconfig  build settings; Config/Local.xcconfig (not committed) holds the signing team
 Design/AppIcon.svg      icon source; the 1024 px PNG in Assets.xcassets is made from it
 ShotMetricsShare/       share extension: leaves a copy in the app group's inbox, which the app imports
-ShotMetrics/            app: App, Library, Match (shooters, targets, scores, results), Recording, Import, Editor, Overlay, Export, Settings, About, Design (colours), Storage (SwiftData),
+ShotMetrics/            app: App, Library, Match (shooters, targets, scores, results), Comparison, Recording, Import, Editor, Overlay, Export, Settings, About, Design (colours), Storage (SwiftData),
                         Developer (test recorder, debug builds only)
 ShotMetricsCore/        local package, no UI imports; builds for iOS 18 and macOS 15
   Sources/ShotMetricsCore/      Timing, Markers, Detection, Editing, Recording, Scoring, Overlay, Export, Sessions, Library, Match,
@@ -103,6 +103,7 @@ swift run --package-path ShotMetricsCore -c release shotmetrics-report Fixtures/
 - A match is the sessions with the same `matchID`. One that was set up with shooters also has a `MatchRecord` with a `MatchPlan`; its
   results are worked out from the sessions (`MatchResults`), never stored. Hits counted on the targets are in
   `SessionDocument.scoreCard`, which replaces the scores of the shots.
+- A `ComparisonRecord` points to two sessions and holds a `ComparisonDocument`. Deleting one of the sessions deletes it.
 - Deleting goes through a trash folder, and every launch repairs half-finished deletes and lost recordings.
 - The Xcode project uses synchronised folders: a new file in a target's folder is included automatically.
 
@@ -112,6 +113,7 @@ swift run --package-path ShotMetricsCore -c release shotmetrics-report Fixtures/
   both the preview and the export. Nothing else draws on the video.
 - `OverlayRenderingTests` compares preview frames with exported ones, and checks that no template's elements overlap in any
   shape. Run it after every change to a template.
+- `VideoProject` is what the designer, preview and export work with: an `EditorModel` (one run) or a `ComparisonModel` (two).
 - `ExportModel.start()` is the only way to an exported video, so purchase limits belong there.
 - The simulator's player fails with any video composition, also the system's own. `VideoPicture` shows still pictures from
   the same compositor there. The live preview can only be judged on an iPhone.

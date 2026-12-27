@@ -4,6 +4,9 @@ All notable changes to ShotMetrics are listed here, newest first.
 
 ## Unreleased
 
+- Compare two runs in one video: side by side, above each other, one small on top, or one see-through over the other. They are lined
+  up at the start beep or at a shot in each, and the overlay shows who is ahead and by how much. See the shots and the results next
+  to each other, choose whose sound is heard, and share the video or a table (CSV).
 - Run a match: write the names of the shooters and the number of targets, film one shooter after the other, enter the hits after
   each run, and see who won with time, points, hit factor and stage points. The runs are grouped in the library.
 - The app is now the timer when you film: it beeps after a random delay and shows the time of the last shot. Choose between the

@@ -9,6 +9,8 @@ enum Theme {
     static let accent = Color.accentColor
     /// The start beep. Blue keeps apart from lime also for people who see red and green alike.
     static let beep = Color(red: 0x5A / 255, green: 0xB8 / 255, blue: 0xFF / 255)
+    /// The second of two compared runs, where the first is lime. The same blue as the beep.
+    static let second = beep
     /// Behind the selected row in a list.
     static let selection = Color(red: 0x33 / 255, green: 0x3D / 255, blue: 0x45 / 255)
     /// Text on top of the accent colour.

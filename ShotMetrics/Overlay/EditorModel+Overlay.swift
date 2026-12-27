@@ -2,17 +2,21 @@ import AVFoundation
 import Foundation
 import ShotMetricsCore
 
-extension EditorModel {
+extension EditorModel: VideoProject {
     var template: OverlayTemplate { document.overlay ?? standardOverlay.template }
 
     var exportSettings: ExportSettings { document.export ?? ExportSettings(preset: .messaging) }
 
-    var run: OverlayRun {
+    var run: OverlayRun { run(label: "") }
+
+    /// - Parameter label: what tells it apart from the run it is compared with.
+    func run(label: String) -> OverlayRun {
         OverlayRun(
             document: document,
             names: .init(
                 shooter: names.shooter, drill: names.drill,
-                date: session.createdAt.formatted(.dateTime.year().month(.twoDigits).day(.twoDigits))
+                date: session.createdAt.formatted(.dateTime.year().month(.twoDigits).day(.twoDigits)),
+                label: label
             ),
             division: division, decimalSeparator: Locale.current.decimalSeparator ?? "."
         )
@@ -29,25 +33,24 @@ extension EditorModel {
         return trim.clamped(to: whole)
     }
 
-    func layout(for settings: ExportSettings, shortSide: Int? = nil) -> FrameLayout {
+    func layout(for settings: ExportSettings, shortSide: Int?) -> FrameLayout {
         FrameLayout(
             sourceWidth: Double(source?.size.width ?? 0), sourceHeight: Double(source?.size.height ?? 0), aspect: settings.aspect,
             fills: settings.fills, position: settings.position, shortSide: shortSide ?? settings.resolution.shortSide
         )
     }
 
-    /// Enough pixels for the sharpest phone screen. Everything is relative to the frame, so the size changes nothing else.
-    static let previewShortSide = 1_080
-
-    /// What the player shows: the same as an export with these settings, but with every picture of the recording.
-    func preview(_ settings: ExportSettings) -> AVVideoComposition? {
-        guard let source else { return nil }
-        return .overlay(
-            on: source, layout: layout(for: settings, shortSide: Self.previewShortSide),
-            framesPerSecond: source.framesPerSecond,
-            painting: settings.hasOverlay ? painting : nil
-        )
+    /// Soon after a shot, most elements have something to show.
+    var openingSeconds: Double {
+        let position = document.markers.shots.first?.marker.position ?? document.markers.beep?.position
+        return position.map { seconds(of: $0) + 0.3 } ?? shownRange.lowerBound
     }
+
+    var filmedAt: Date { session.createdAt }
+    var sideNames: BySide<String>? { nil }
+
+    /// A date alone says nothing to the one who gets the file.
+    var exportNames: [String] { names == RunNames() ? ["ShotMetrics"] : [names.drill, names.shooter] }
 }
 
 extension OverlayRenderer {

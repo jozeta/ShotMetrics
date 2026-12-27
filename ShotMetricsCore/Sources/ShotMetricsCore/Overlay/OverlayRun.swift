@@ -58,6 +58,11 @@ public struct OverlayRun: Hashable, Sendable {
         powerFactor = document.power.powerFactor?.value
     }
 
+    /// In the order they were fired.
+    public var shotIDs: [Shot.ID] { shots.map(\.id) }
+    /// Where in the recording.
+    public var firstShotSeconds: Double? { shots.first?.seconds }
+
     /// The shots that have been fired at a point in the video.
     func fired(at seconds: Double) -> ArraySlice<TimedShot> {
         shots.prefix { $0.seconds <= seconds + 0.0005 }

@@ -85,9 +85,11 @@ public struct ComparisonDocument: Hashable, Sendable, Codable {
     /// The design for the chosen arrangement.
     public var overlay: OverlayTemplate {
         if let own = overlays[arrangement] { return own }
-        let standard = ComparisonTemplate.standard.template(for: arrangement)
-        return isSwapped ? standard.swapped : standard
+        return arranged(ComparisonTemplate.standard.template(for: arrangement))
     }
+
+    /// A design that comes with the app, with each run's texts where the run is.
+    public func arranged(_ template: OverlayTemplate) -> OverlayTemplate { isSwapped ? template.swapped : template }
 
     public mutating func setOverlay(_ overlay: OverlayTemplate) {
         overlays[arrangement] = overlay

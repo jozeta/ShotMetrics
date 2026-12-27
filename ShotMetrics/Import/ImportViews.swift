@@ -3,12 +3,16 @@ import SwiftUI
 
 struct ImportMenu: View {
     @Bindable var model: ImportModel
+    /// There are two runs to compare.
+    let canCompare: Bool
     let makeMatch: () -> Void
+    let compare: () -> Void
 
     var body: some View {
         Menu("Add", systemImage: "plus") {
             Button("New match", systemImage: "trophy", action: makeMatch)
                 .accessibilityIdentifier("new-match")
+            Button("Compare runs", systemImage: "rectangle.split.2x1", action: compare).disabled(!canCompare)
             Section("Import video") {
                 Button("From Photos", systemImage: "photo.on.rectangle") { model.isChoosingFromPhotos = true }
                 Button("From Files", systemImage: "folder") { model.isChoosingFromFiles = true }

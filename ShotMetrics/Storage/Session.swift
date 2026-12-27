@@ -12,7 +12,7 @@ typealias Session = SessionSchemaV3.Session
 /// plan, tested with a library in every earlier format (`Fixtures/Library`).
 enum SessionSchemaV3: VersionedSchema {
     static let versionIdentifier = Schema.Version(3, 0, 0)
-    static let models: [any PersistentModel.Type] = [Session.self, MatchRecord.self]
+    static let models: [any PersistentModel.Type] = [Session.self, MatchRecord.self, ComparisonRecord.self]
 
     /// One saved run. The fields here are the ones the library searches and sorts by; everything edited in the
     /// editor is in `documentData`.

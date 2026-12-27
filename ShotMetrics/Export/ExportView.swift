@@ -43,7 +43,9 @@ struct ExportView: View {
         .previews(model.editor, with: shownSettings, in: playback)
         .fullScreenVideo(playback, range: model.editor.shownRange)
         .saveErrorAlert(model.editor)
-        .sheet(isPresented: $isShowingResult) { ResultPictureView(editor: model.editor, name: model.fileName) }
+        .sheet(isPresented: $isShowingResult) {
+            if let run { ResultPictureView(editor: run, name: model.fileName) }
+        }
         .onAppear(perform: open)
         .onDisappear {
             model.cancel()
@@ -66,12 +68,12 @@ struct ExportView: View {
 
     private func open() {
         position = model.settings.position
-        guard let video = model.editor.video else { return }
-        playback.trim = model.editor.document.trim
-        playback.open(video)
-        let first = model.editor.document.markers.shots.first
-        playback.seek(to: first.map { model.editor.seconds(of: $0.marker.position) + 0.3 } ?? model.editor.shownRange.lowerBound)
+        playback.open(model.editor)
     }
+
+    /// `nil` for a comparison.
+    private var run: EditorModel? { model.editor as? EditorModel }
+    private var comparison: ComparisonModel? { model.editor as? ComparisonModel }
 
     private var picture: some View {
         let layout = model.editor.layout(for: model.settings)
@@ -113,24 +115,17 @@ struct ExportView: View {
                 }
                 shape
                 quality
-                Section {
-                    Toggle("Include date and place", isOn: $model.settings.keepsDateAndPlace)
-                } footer: {
-                    if model.settings.hasOverlay, model.editor.template.showsDate {
-                        Text("The overlay shows the date in the picture, whatever is chosen here.")
-                    } else {
-                        Text("Off, the video says nothing about when, where or with what phone it was filmed.")
-                    }
+                if let run {
+                    dateAndPlace
+                    results(of: run)
                 }
-                Section {
-                    Button("Share the result as a picture", systemImage: "photo") {
-                        playback.pause()
-                        isShowingResult = true
-                    }
-                    .disabled(model.editor.run.isEmpty)
-                    .accessibilityIdentifier("result")
-                    ShareLink(item: ShotTableFile(run: model.editor.run, name: model.fileName), preview: SharePreview(model.fileName)) {
-                        Label("Share the shots as a table (CSV)", systemImage: "tablecells")
+                if let comparison {
+                    Section {
+                        ShareLink(
+                            item: ComparisonTableFile(csv: comparison.csv, name: model.fileName), preview: SharePreview(model.fileName)
+                        ) {
+                            Label("Share the shots as a table (CSV)", systemImage: "tablecells")
+                        }
                     }
                 }
             }
@@ -140,18 +135,47 @@ struct ExportView: View {
         .safeAreaInset(edge: .bottom) { exportButton }
     }
 
+    private var dateAndPlace: some View {
+        Section {
+            Toggle("Include date and place", isOn: $model.settings.keepsDateAndPlace)
+        } footer: {
+            if model.settings.hasOverlay, model.editor.template.showsDate {
+                Text("The overlay shows the date in the picture, whatever is chosen here.")
+            } else {
+                Text("Off, the video says nothing about when, where or with what phone it was filmed.")
+            }
+        }
+    }
+
+    private func results(of run: EditorModel) -> some View {
+        Section {
+            Button("Share the result as a picture", systemImage: "photo") {
+                playback.pause()
+                isShowingResult = true
+            }
+            .disabled(run.run.isEmpty)
+            .accessibilityIdentifier("result")
+            ShareLink(item: ShotTableFile(run: run.run, name: model.fileName), preview: SharePreview(model.fileName)) {
+                Label("Share the shots as a table (CSV)", systemImage: "tablecells")
+            }
+        }
+    }
+
     private var shape: some View {
         Section {
             Picker("Shape", selection: $model.settings.aspect) {
                 ForEach(ExportSettings.Aspect.allCases, id: \.self) { $0.title.tag($0) }
             }
             if model.settings.aspect != .original {
-                Picker("Picture", selection: $model.settings.fills) {
-                    Text("Fill and crop").tag(true)
-                    Text("Show everything").tag(false)
+                // Two recordings always fill their places.
+                if comparison == nil {
+                    Picker("Picture", selection: $model.settings.fills) {
+                        Text("Fill and crop").tag(true)
+                        Text("Show everything").tag(false)
+                    }
+                    .pickerStyle(.segmented)
                 }
-                .pickerStyle(.segmented)
-                if model.settings.fills {
+                if model.settings.fills || comparison != nil {
                     VStack(alignment: .leading) {
                         Text("Part to keep")
                         Slider(value: $position, in: 0...1) { Text("Part to keep") } onEditingChanged: { isEditing in

@@ -192,3 +192,14 @@ extension OverlayColour {
 
     var colour: Color { Color(.sRGB, red: red, green: green, blue: blue, opacity: opacity) }
 }
+
+extension ComparisonTemplate {
+    var name: String {
+        switch self {
+        case .clockAndLead: String(localized: "Time and lead")
+        case .latestShots: String(localized: "Latest shots")
+        case .clockOnly: String(localized: "Only the time")
+        case .result: String(localized: "Result at the end")
+        }
+    }
+}

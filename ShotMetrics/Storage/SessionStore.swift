@@ -199,7 +199,10 @@ final class SessionStore {
 
     func delete(_ session: Session) throws {
         let id = session.id
+        // Half a comparison is nothing to look at.
+        let comparisons = try comparisons().filter { $0.includes(id) }
         let didMoveFiles = try folders.moveToTrash(id)
+        comparisons.forEach(context.delete)
         context.delete(session)
         do {
             try saveOrRollBack()

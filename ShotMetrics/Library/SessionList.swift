@@ -9,6 +9,7 @@ struct SessionList: View {
     /// A run is played or described over the whole screen.
     @Binding var isCovered: Bool
     let openMatch: (MatchRecord) -> Void
+    let compare: (Session) -> Void
     let open: (Session) -> Void
     @State private var query = LibraryQuery()
     @State private var period = Period.always
@@ -66,7 +67,11 @@ struct SessionList: View {
             Button("Cancel", role: .cancel) {}
         } message: { session in
             let name = session.record.listName
-            Text("“\(name)” and its video are removed from the app. This can't be undone.")
+            if (try? store.comparisons().contains { $0.includes(session.id) }) == true {
+                Text("“\(name)”, its video and its comparisons are removed from the app. This can't be undone.")
+            } else {
+                Text("“\(name)” and its video are removed from the app. This can't be undone.")
+            }
         }
         .alert("Ungroup this match?", isPresented: isShown($ungrouping), presenting: ungrouping) { match in
             Button("Ungroup", role: .destructive) { attempt { try store.ungroup(match.id) } }
@@ -157,6 +162,9 @@ struct SessionList: View {
         Button("Play", systemImage: "play") { playing = session }
         Button("Name and details", systemImage: "pencil") { editing = session }
         MatchMenu(session: session, matches: joinable, attempt: attempt, store: store) { editedMatch = .new(startingWith: session.id) }
+        if sessions.count > 1 {
+            Button("Compare with…", systemImage: "rectangle.split.2x1") { compare(session) }
+        }
         Button("Duplicate", systemImage: "plus.square.on.square") {
             do {
                 try store.duplicate(session)

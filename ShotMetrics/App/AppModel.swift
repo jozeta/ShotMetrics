@@ -52,10 +52,12 @@ final class AppModel {
            let count = Int(arguments[flag + 1]) {
             try GeneratedSessions.add(count, to: store)
         }
-        guard let flag = arguments.firstIndex(of: "--sample-video"), flag + 1 < arguments.count else { return }
-        let copy = FileManager.default.temporaryDirectory.appending(path: "\(UUID()).mov")
-        try FileManager.default.copyItem(at: URL(filePath: arguments[flag + 1]), to: copy)
-        _ = try store.addVideo(copy, filmedAt: nil)
+        // Several can be named, for comparisons.
+        for (flag, file) in zip(arguments, arguments.dropFirst()) where flag == "--sample-video" {
+            let copy = FileManager.default.temporaryDirectory.appending(path: "\(UUID()).mov")
+            try FileManager.default.copyItem(at: URL(filePath: file), to: copy)
+            _ = try store.addVideo(copy, filmedAt: nil)
+        }
     }
     #endif
 

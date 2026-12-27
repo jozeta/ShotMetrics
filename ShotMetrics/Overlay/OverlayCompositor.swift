@@ -4,7 +4,7 @@ import ShotMetricsCore
 
 /// An overlay ready to be drawn at any time in the recording.
 struct OverlayPainting: Sendable {
-    enum Subject: Sendable {
+    enum Subject: Hashable, Sendable {
         case run(OverlayRun)
         case comparison(ComparedRuns)
     }

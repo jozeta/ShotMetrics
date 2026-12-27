@@ -43,6 +43,7 @@ struct ElementInspector: View {
         switch element.kind {
         case .shooter, .drill, .text, .tag: "It shows once there is a text."
         case .summary: "It shows after the last shot."
+        case .lead: "It shows once both have fired a shot."
         case .division: "It shows once a division is chosen."
         case .lastScore, .points, .hitCounts: "It shows once the shots are scored."
         case .hitFactor: "It shows after the last shot, once every shot is scored."
@@ -82,6 +83,14 @@ private struct LookPage: View {
     @State private var isChoosingLogo = false
 
     var body: some View {
+        if let names = model.editor.sideNames {
+            Section {
+                Picker("Run", selection: model.binding(element, \.side)) {
+                    ForEach(RunSide.allCases, id: \.self) { Text(verbatim: "\($0.letter), \(names[$0])").tag($0) }
+                }
+                .accessibilityIdentifier("element-run")
+            }
+        }
         content
         if ![.logo, .icon].contains(element.kind) { letters }
         colours
@@ -103,7 +112,8 @@ private struct LookPage: View {
                 }
             }
         case .shooter, .drill:
-            NameEditor(model: model.editor)
+            // The names of compared runs are changed where each of them is edited.
+            if let run = model.editor as? EditorModel { NameEditor(model: run) }
         case .splitList:
             Section {
                 Stepper(value: model.binding(element, \.maximumLines), in: 1...20) {

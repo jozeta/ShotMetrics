@@ -46,14 +46,23 @@ final class Playback {
     private var isSeeking = false
     private var target = 0.0
 
-    func open(_ video: URL) {
-        let item = AVPlayerItem(url: video)
+    func open(_ video: URL) { open(AVPlayerItem(url: video)) }
+
+    /// Two recordings, with both sounds turned down if they are heard at once.
+    func open(_ source: VideoSource) {
+        let item = AVPlayerItem(asset: source.asset)
+        item.audioMix = source.audioMix
+        open(item)
+    }
+
+    private func open(_ item: AVPlayerItem) {
         applyComposition(to: item)
         problem = nil
         statusWatcher = item.publisher(for: \.status).receive(on: DispatchQueue.main).sink { [weak self, weak item] status in
             MainActor.assumeIsolated { if status == .failed { self?.problem = item?.error } }
         }
         player.replaceCurrentItem(with: item)
+        isSeeking = false
         // The time updates stop just before the end, so they can't tell that it was reached.
         endWatcher?.cancel()
         endWatcher = Task { [weak self] in

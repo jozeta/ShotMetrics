@@ -3,11 +3,11 @@ import SwiftUI
 
 extension View {
     /// Keeps the player showing what an export with these settings would.
-    func previews(_ model: EditorModel, with settings: ExportSettings, in playback: Playback) -> some View {
+    func previews(_ model: any VideoProject, with settings: ExportSettings, in playback: Playback) -> some View {
         modifier(OverlayPreview(model: model, playback: playback, settings: settings))
     }
 
-    func saveErrorAlert(_ model: EditorModel) -> some View {
+    func saveErrorAlert(_ model: any VideoProject) -> some View {
         alert(
             "Your change couldn't be saved",
             isPresented: Binding { model.saveError != nil } set: { if !$0 { model.saveError = nil } },
@@ -19,20 +19,24 @@ extension View {
 }
 
 private struct OverlayPreview: ViewModifier {
-    let model: EditorModel
+    let model: any VideoProject
     let playback: Playback
     let settings: ExportSettings
 
     /// Everything that changes the picture.
     private struct Shown: Equatable {
-        let run: OverlayRun
+        let subject: OverlayPainting.Subject
         let template: OverlayTemplate
+        let layout: FrameLayout
         let settings: ExportSettings
-        let video: URL?
+        let video: ObjectIdentifier?
     }
 
     func body(content: Content) -> some View {
-        let shown = Shown(run: model.run, template: model.template, settings: settings, video: model.source == nil ? nil : model.video)
+        let shown = Shown(
+            subject: model.painting.subject, template: model.template, layout: model.previewLayout(for: settings), settings: settings,
+            video: model.source.map { ObjectIdentifier($0.asset) }
+        )
         content.onChange(of: shown, initial: true) {
             playback.composition = model.preview(settings)
         }

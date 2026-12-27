@@ -1,0 +1,138 @@
+import AVFoundation
+import Foundation
+import ShotMetricsCore
+import ShotMetricsMedia
+import Testing
+@testable import ShotMetrics
+
+/// Compares two copies of the made-up recording, with a beep at 1 s and shots at 1.50, 1.75, 2.60 and 2.85 s after it.
+@MainActor
+final class ComparisonModelTests {
+    private let root = FileManager.default.temporaryDirectory.appending(path: "ComparisonModelTests-\(UUID())")
+    private let store: SessionStore
+    private let analyser: RecordingAnalyser
+
+    init() throws {
+        store = try SessionStore(
+            container: SessionStore.makeContainer(inMemory: true), folders: SessionFolders(root: root.appending(path: "Sessions"))
+        )
+        analyser = RecordingAnalyser(cache: AnalysisCache(folder: root.appending(path: "Analysis")))
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+    }
+
+    deinit { try? FileManager.default.removeItem(at: root) }
+
+    private func addRuns() throws -> [Session] {
+        let repository = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+        return try ["Kim", "Robin"].map { name in
+            let copy = root.appending(path: "\(UUID()).mov")
+            try FileManager.default.copyItem(at: repository.appending(path: "Fixtures/Synthetic/sample.mov"), to: copy)
+            let session = try store.addVideo(copy, filmedAt: nil)
+            session.shooter = name
+            return session
+        }
+    }
+
+    private func opened() async throws -> ComparisonModel {
+        let sessions = try addRuns()
+        let model = try #require(ComparisonModel(
+            record: store.compare(sessions[0], with: sessions[1]), sessions: sessions, store: store, analyser: analyser
+        ))
+        await model.load()
+        guard case .ready = model.state else { throw CocoaError(.fileReadUnknown) }
+        return model
+    }
+
+    // MARK: Storage
+
+    @Test func aPairIsOnlyComparedOnce() throws {
+        let sessions = try addRuns()
+        let record = try store.compare(sessions[0], with: sessions[1])
+        #expect(try store.compare(sessions[1], with: sessions[0]) === record && store.comparisons().count == 1)
+        #expect(throws: SessionStore.SameRun.self) { try store.compare(sessions[0], with: sessions[0]) }
+    }
+
+    @Test func deletingARunTakesItsComparisonsAway() throws {
+        let sessions = try addRuns()
+        let record = try store.compare(sessions[0], with: sessions[1])
+        #expect(ComparisonModel(record: record, sessions: [sessions[0]], store: store) == nil)
+        try store.delete(sessions[1])
+        #expect(try store.comparisons().isEmpty && store.sessions() == [sessions[0]])
+    }
+
+    @Test func aComparisonFromANewerVersionIsNotReplaced() throws {
+        let sessions = try addRuns()
+        let record = try store.compare(sessions[0], with: sessions[1])
+        let newer = Data(#"{"version":99,"document":{}}"#.utf8)
+        record.documentData = newer
+        #expect(throws: SessionDocument.LoadingError.newerVersion(99)) { try store.save(ComparisonDocument(), to: record) }
+        #expect(record.documentData == newer)
+    }
+
+    // MARK: Model
+
+    @Test func theRunsAreAnalysedAndPaired() async throws {
+        let model = try await opened()
+        #expect(model.pairing.rows.count == 4 && model.pairing.rows.allSatisfy { $0.lead?.side == nil })
+        #expect(model.name(of: .first) == "Kim" && model.name(of: .second) == "Robin" && model.isInSync)
+        #expect(model.source?.pictures.count == 2 && model.shownRange.upperBound > 4)
+        // Both have fired their first shot.
+        #expect(abs(model.openingSeconds - 2.8) < 0.05)
+    }
+
+    @Test func twoRunsOfTheSameShooterAreToldApart() async throws {
+        let sessions = try addRuns()
+        sessions[1].shooter = "kim"
+        sessions[0].title = "Before"
+        let model = try #require(ComparisonModel(
+            record: store.compare(sessions[0], with: sessions[1]), sessions: sessions, store: store, analyser: analyser
+        ))
+        #expect(model.name(of: .first) == "Before" && model.name(of: .second) == sessions[1].createdAt.dayAndTime)
+    }
+
+    @Test func anOffsetMakesTheVideoLongerAndCanBeUndone() async throws {
+        let model = try await opened()
+        let length = model.shownRange.upperBound
+        model.change { $0.offset = 1.5 }
+        await model.waitUntilBuilt()
+        #expect(abs(model.shownRange.upperBound - length - 1.5) < 0.01 && !model.isBuilding)
+        #expect(try store.document(of: model.record).offset == 1.5)
+        model.undo()
+        await model.waitUntilBuilt()
+        #expect(abs(model.shownRange.upperBound - length) < 0.01 && model.canRedo)
+        #expect(try store.document(of: model.record).offset == 0)
+    }
+
+    @Test func draggingIsShownButNotSaved() async throws {
+        let model = try await opened()
+        model.change(isFinal: false) { $0.arrangement = .ghost }
+        #expect(model.document.arrangement == .ghost && !model.canUndo)
+        #expect(try store.document(of: model.record).arrangement == .sideBySide)
+        model.change { $0.ghost.x = 0.1 }
+        #expect(try store.document(of: model.record).arrangement == .ghost && model.canUndo)
+    }
+
+    /// The same way out as for a run, with the overlay about both.
+    @Test func itIsExportedWithItsOverlay() async throws {
+        let model = try await opened()
+        let export = ExportModel(editor: model, folder: root.appending(path: "Exports"), freeBytes: { nil }, saveToPhotos: { _ in })
+        #expect(export.fileName == "Kim vs Robin" || export.fileName.hasPrefix("Kim"))
+        export.start()
+        await export.waitUntilDone()
+        guard case .finished(let file) = export.state else { throw CocoaError(.fileWriteUnknown) }
+        let video = try await VideoSource(file)
+        #expect(abs(video.duration - model.shownRange.upperBound) < 0.1)
+        #expect(video.size.width > video.size.height)
+    }
+
+    @Test func theDesignerChangesTheOverlayOfTheArrangement() async throws {
+        let model = try await opened()
+        let designer = DesignerModel(editor: model)
+        let count = designer.template.elements.count
+        #expect(designer.boxes(at: model.openingSeconds).count == count)
+        designer.add(.shotNumber)
+        #expect(model.template.elements.count == count + 1)
+        model.change { $0.arrangement = .stacked }
+        #expect(model.template.elements.count == count)
+    }
+}
