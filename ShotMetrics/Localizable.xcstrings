@@ -1701,6 +1701,16 @@
         }
       }
     },
+    "Lead": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ledning"
+          }
+        }
+      }
+    },
     "Leave empty to use the last shot.": {
       "localizations": {
         "sv": {
@@ -2057,6 +2067,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Namn och detaljer"
+          }
+        }
+      }
+    },
+    "Name of the run": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rundans namn"
           }
         }
       }

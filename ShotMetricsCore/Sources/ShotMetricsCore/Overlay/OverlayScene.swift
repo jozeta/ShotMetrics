@@ -51,6 +51,8 @@ public struct OverlayScene: Hashable, Sendable {
         public let placement: OverlayPlacement
         public let anchor: OverlayStyle.Alignment
         public let style: OverlayStyle
+        /// As a part of the width of the frame. `nil` has no limit.
+        public let maximumWidth: Double?
         public let opacity: Double
         /// Grows and shrinks around the middle during an animation.
         public let scale: Double
@@ -63,17 +65,35 @@ public struct OverlayScene: Hashable, Sendable {
 
     /// - Parameter seconds: where in the original recording, whatever the playback speed is.
     public init(at seconds: Double, run: OverlayRun, template: OverlayTemplate, aspect: OverlayAspect) {
+        items = template.elements.compactMap { Self.item($0, at: seconds, run: run, template: template, aspect: aspect) }
+    }
+
+    /// Two runs in the same picture.
+    ///
+    /// - Parameter seconds: where in the comparison.
+    public init(at seconds: Double, runs: ComparedRuns, template: OverlayTemplate, aspect: OverlayAspect) {
+        let lead = runs.lead(atOutput: seconds)
         items = template.elements.compactMap { element in
-            guard !element.isHidden,
-                  let look = Self.look(of: element, at: seconds, run: run),
-                  let content = Self.content(of: element, at: seconds, run: run, template: template)
-            else { return nil }
-            return Item(
-                elementID: element.id, content: content, placement: element.placement(for: aspect),
-                anchor: element.anchor, style: element.style,
-                opacity: look.opacity * element.style.opacity, scale: look.scale, slide: look.slide
+            Self.item(
+                element, at: runs.seconds(of: element.side, atOutput: seconds), run: runs[element.side], template: template,
+                aspect: aspect, comparison: OverlayTextMaker.Comparison(side: element.side, lead: lead)
             )
         }
+    }
+
+    private static func item(
+        _ element: OverlayElement, at seconds: Double, run: OverlayRun, template: OverlayTemplate, aspect: OverlayAspect,
+        comparison: OverlayTextMaker.Comparison? = nil
+    ) -> Item? {
+        guard !element.isHidden,
+              let look = look(of: element, at: seconds, run: run),
+              let content = content(of: element, at: seconds, run: run, template: template, comparison: comparison)
+        else { return nil }
+        return Item(
+            elementID: element.id, content: content, placement: element.placement(for: aspect),
+            anchor: element.anchor, style: element.style, maximumWidth: element.maximumWidth,
+            opacity: look.opacity * element.style.opacity, scale: look.scale, slide: look.slide
+        )
     }
 
     // MARK: When
@@ -154,13 +174,14 @@ public struct OverlayScene: Hashable, Sendable {
     // MARK: What
 
     private static func content(
-        of element: OverlayElement, at seconds: Double, run: OverlayRun, template: OverlayTemplate
+        of element: OverlayElement, at seconds: Double, run: OverlayRun, template: OverlayTemplate,
+        comparison: OverlayTextMaker.Comparison?
     ) -> Content? {
         if element.kind == .icon { return .icon(element.icon) }
         if element.kind == .logo { return element.imageID.map(Content.image) }
         let maker = OverlayTextMaker(
             run: run, seconds: seconds, colours: template.scoreColours, showsScores: element.hasScore,
-            background: element.style.background
+            background: element.style.background, comparison: comparison
         )
         return maker.lines(for: element).map(Content.text)
     }
@@ -169,9 +190,9 @@ public struct OverlayScene: Hashable, Sendable {
 extension OverlayElement.Kind {
     var changesWithShots: Bool {
         switch self {
-        case .facts, .summary, .shotNumber, .split, .splitList, .lastScore, .points, .hitCounts: true
+        case .facts, .summary, .shotNumber, .split, .splitList, .lastScore, .points, .hitCounts, .lead: true
         case .countdown, .clock, .firstShot, .hitFactor: false
-        case .powerFactor, .shooter, .division, .drill, .date, .text, .tag, .icon, .logo: false
+        case .powerFactor, .shooter, .division, .drill, .date, .text, .tag, .icon, .logo, .runName: false
         }
     }
 }

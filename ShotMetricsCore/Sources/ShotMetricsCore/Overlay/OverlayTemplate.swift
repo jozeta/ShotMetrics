@@ -172,6 +172,9 @@ public struct OverlayTemplate: Hashable, Sendable, Codable, Identifiable {
         elements.contains { !$0.isHidden && ($0.hasScore || $0.kind.isScoring) }
     }
 
+    /// Tells about two runs, so it says too little about one.
+    public var isForComparisons: Bool { elements.contains { $0.side == .second || $0.kind.isForComparisons } }
+
     // MARK: Older designs
 
     private enum CodingKeys: String, CodingKey {
@@ -200,6 +203,8 @@ public struct OverlayTemplate: Hashable, Sendable, Codable, Identifiable {
 extension OverlayElement.Kind {
     /// Where the score of a shot can follow its time.
     public var canHaveScore: Bool { [.split, .splitList].contains(self) }
+    /// Says something only when there are two runs.
+    public var isForComparisons: Bool { [.lead, .runName].contains(self) }
     /// Says nothing but the score.
     public var isScoring: Bool { [.lastScore, .points, .hitCounts, .hitFactor].contains(self) }
 }

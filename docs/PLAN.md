@@ -373,7 +373,7 @@ the library made no measurable difference. How smooth it is on a phone is still 
 
 ## Phase 7: Comparison
 
-- [ ] 7.1 Pairing in Core: by number, gaps, difference and lead, unpaired shots never given a difference
+- [x] 7.1 Pairing in Core: by number, gaps, difference and lead, unpaired shots never given a difference
 - [ ] 7.2 Comparison project, sync on beep or any shot, fine offset, held last frame
 - [ ] 7.3 Compositor with two sources: side by side, stacked, picture in picture
 - [ ] 7.4 Ghost layout with opacity and manual alignment

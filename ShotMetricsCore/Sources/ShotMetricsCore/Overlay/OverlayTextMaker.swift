@@ -8,6 +8,14 @@ struct OverlayTextMaker {
     let showsScores: Bool
     /// What the text is written on.
     let background: OverlayColour
+    /// `nil` when there is only one run.
+    let comparison: Comparison?
+
+    struct Comparison {
+        let side: RunSide
+        /// `nil` until both have fired the same shot.
+        let lead: Lead?
+    }
 
     private var fired: ArraySlice<OverlayRun.TimedShot> { run.fired(at: seconds) }
     private var isOver: Bool { !run.shots.isEmpty && fired.count == run.shots.count }
@@ -45,6 +53,7 @@ struct OverlayTextMaker {
         case .points: plain(points)
         case .hitCounts: hitCounts
         case .hitFactor: plain(hitFactor)
+        case .lead: lead
         default: nil
         }
     }
@@ -57,6 +66,7 @@ struct OverlayTextMaker {
         case .division: plain(run.division?.rawValue)
         case .drill: plain(run.names.drill)
         case .date: plain(run.names.date)
+        case .runName: comparison.map { plain(run.names.label.isEmpty ? $0.side.letter : "\($0.side.letter)  \(run.names.label)") } ?? nil
         default: nil
         }
     }
@@ -86,6 +96,15 @@ struct OverlayTextMaker {
         let number = OverlayScene.Piece(text: text, colour: nil)
         guard missing > 0 else { return [number] }
         return [OverlayScene.Piece(text: String(repeating: "0", count: missing), colour: nil, isHidden: true), number]
+    }
+
+    /// The arrow tells who is ahead also without colours.
+    private var lead: [OverlayScene.Piece]? {
+        guard let comparison, let lead = comparison.lead else { return nil }
+        guard let leader = lead.side else { return plain("= " + text(lead.time)) }
+        let isAhead = leader == comparison.side
+        let colour = isAhead && OverlayColour.lime.isReadable(on: background) ? OverlayColour.lime : nil
+        return [OverlayScene.Piece(text: (isAhead ? "▲ " : "▼ ") + text(lead.time), colour: colour)]
     }
 
     // MARK: Times

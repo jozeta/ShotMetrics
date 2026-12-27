@@ -30,6 +30,8 @@ extension OverlayElement.Kind {
         case .icon: "Icon"
         case .tag: "Tag"
         case .logo: "Own picture or logo"
+        case .lead: "Lead"
+        case .runName: "Name of the run"
         default: "Text"
         }
     }

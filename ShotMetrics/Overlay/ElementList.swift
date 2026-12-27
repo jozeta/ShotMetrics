@@ -73,7 +73,7 @@ struct ElementList: View {
 
     private var addMenu: some View {
         Menu("Add", systemImage: "plus") {
-            ForEach(OverlayElement.Kind.allCases, id: \.self) { kind in
+            ForEach(OverlayElement.Kind.allCases.filter { !$0.isForComparisons }, id: \.self) { kind in
                 Button(kind.title) {
                     if kind == .logo { isChoosingLogo = true } else { model.add(kind) }
                 }

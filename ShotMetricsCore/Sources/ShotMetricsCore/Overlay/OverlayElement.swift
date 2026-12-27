@@ -6,6 +6,8 @@ public struct OverlayElement: Hashable, Sendable, Codable, Identifiable {
         case icon, tag, countdown, clock, facts, summary, shotNumber, split, firstShot, splitList
         case lastScore, points, hitCounts, hitFactor, powerFactor
         case shooter, division, drill, date, text, logo
+        /// Only in comparisons of two runs.
+        case lead, runName
     }
 
     public enum Showing: Hashable, Sendable, Codable {
@@ -111,6 +113,17 @@ public struct OverlayElement: Hashable, Sendable, Codable, Identifiable {
         set { labelIsShown = newValue }
     }
 
+    /// Not in designs that were saved before it existed, or that belong to the first run.
+    private var comparedRun: RunSide?
+    /// Which of two compared runs it tells about.
+    public var side: RunSide {
+        get { comparedRun ?? .first }
+        set { comparedRun = newValue == .first ? nil : newValue }
+    }
+
+    /// Longer texts are made smaller, so that they stay in their half of the picture. A part of the frame's width. `nil` has no limit.
+    public var maximumWidth: Double?
+
     public init(id: UUID = UUID(), kind: Kind, placement: OverlayPlacement) {
         self.id = id
         self.kind = kind
@@ -185,6 +198,8 @@ public struct OverlayElement: Hashable, Sendable, Codable, Identifiable {
         copy.chosenColumns = chosenColumns
         copy.scoreIsShown = scoreIsShown
         copy.chosenFacts = chosenFacts
+        copy.comparedRun = comparedRun
+        copy.maximumWidth = maximumWidth
         return copy
     }
 }
