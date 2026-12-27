@@ -48,6 +48,10 @@ final class AppModel {
     /// UI tests can't operate the system's video pickers, so they name a video to start with.
     private static func addSampleIfAsked(to store: SessionStore) throws {
         let arguments = ProcessInfo.processInfo.arguments
+        if let flag = arguments.firstIndex(of: "--generated-sessions"), flag + 1 < arguments.count,
+           let count = Int(arguments[flag + 1]) {
+            try GeneratedSessions.add(count, to: store)
+        }
         guard let flag = arguments.firstIndex(of: "--sample-video"), flag + 1 < arguments.count else { return }
         let copy = FileManager.default.temporaryDirectory.appending(path: "\(UUID()).mov")
         try FileManager.default.copyItem(at: URL(filePath: arguments[flag + 1]), to: copy)

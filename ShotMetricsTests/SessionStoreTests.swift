@@ -191,22 +191,47 @@ extension SessionStoreTests {
         details.title = "  Best one "
         details.names = RunNames(shooter: " Kim ", drill: "Bill drill")
         details.tags = ["#match", "Match", " "]
-        details.notes = String(repeating: "a", count: 9_000)
+        details.notes = "Windy"
         details.division = .open
         try store.save(details, to: session)
-        #expect(session.title == "Best one" && session.shooter == "Kim" && session.tags == ["match"] && session.notes.count == 5_000)
+        #expect(session.title == "Best one" && session.shooter == "Kim" && session.tags == ["match"] && session.notes == "Windy")
         #expect(session.result == RunResult(scoredDocument(), division: .open))
         #expect(session.record.name == "Best one")
     }
 
-    @Test func aCopyIsIndependent() throws {
+    /// Cutting them off would lose what the user wrote.
+    @Test func tooLongNotesAreRefused() throws {
+        let session = try store.createSession()
+        var details = SessionDetails(session)
+        details.title = "Name"
+        details.notes = String(repeating: "a", count: SessionDetails.longestNotes + 1)
+        #expect(throws: (any Error).self) { try self.store.save(details, to: session) }
+        #expect(session.title.isEmpty && session.notes.isEmpty)
+    }
+
+    /// One problem at launch must not hide the results of every run.
+    @Test func resultsAreFilledInAlthoughACopyCantBeRemoved() throws {
+        let session = try store.createSession()
+        try store.save(scoredDocument(), to: session)
+        session.result = RunResult()
+        session.resultVersion = 0
+        let stuck = root.appending(path: "Copies/stuck")
+        try FileManager.default.createDirectory(at: stuck, withIntermediateDirectories: true)
+        try Data().write(to: stuck.appending(path: "video.mov"))
+        try FileManager.default.setAttributes([.posixPermissions: 0o500], ofItemAtPath: stuck.path)
+        defer { try? FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: stuck.path) }
+        #expect(try store.recoverLeftovers().problems.count == 1)
+        #expect(session.result.total?.hundredths == 175)
+    }
+
+    @Test func aCopyIsIndependent() async throws {
         let session = try store.createSession(createdAt: Date(timeIntervalSince1970: 1_000))
         try addVideo(to: session.id)
         try store.save(scoredDocument(), division: .open, names: RunNames(shooter: "Kim", drill: "Bill drill"), to: session)
         let copy = try store.duplicate(session)
         #expect(copy.id != session.id && copy.createdAt == session.createdAt && copy.result == session.result)
         #expect(copy.drill == "Bill drill")
-        #expect(store.storageUsed(by: copy.id) == 5)
+        #expect(await store.storageUsed(by: copy.id) == 5)
         try store.save(SessionDocument(), to: copy)
         try store.delete(session)
         #expect(try store.originalVideo(of: copy) != nil && store.sessions().map(\.id) == [copy.id])

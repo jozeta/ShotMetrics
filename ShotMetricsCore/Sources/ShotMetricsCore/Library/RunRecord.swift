@@ -29,16 +29,19 @@ public struct RunResult: Hashable, Sendable {
     }
 
     public init(_ document: SessionDocument, division: Division?) {
-        guard let timing = document.timing, !timing.shots.isEmpty else {
+        let timing = document.timing, score = document.score(in: division)
+        // Without a beep there are no times, but the shots can be scored, and the official time be written by hand.
+        let shots = timing?.shots.count ?? document.markers.shots.count
+        guard shots > 0 else {
             self.init()
             return
         }
-        let score = document.score(in: division), splits = timing.shots.dropFirst().map(\.split.hundredths)
+        let splits = timing?.shots.dropFirst().map(\.split.hundredths) ?? []
         self.init(
-            shots: timing.shots.count, unscoredShots: score.unscoredShots, firstShot: timing.firstShot,
+            shots: shots, unscoredShots: score.unscoredShots, firstShot: timing?.firstShot,
             // Whole hundredths, rounded to the nearest.
             averageSplit: splits.isEmpty ? nil : DisplayTime(hundredths: (splits.reduce(0, +) * 2 + splits.count) / (splits.count * 2)),
-            total: document.officialTime ?? timing.total, points: score.totalPoints, hitFactor: score.hitFactor
+            total: document.officialTime ?? timing?.total, points: score.totalPoints, hitFactor: score.hitFactor
         )
     }
 }
@@ -86,19 +89,35 @@ public enum RunTags {
     public static let longest = 40
     public static let most = 20
 
-    /// Each tag once, without the "#" that some write.
+    /// Without the "#" that some write.
+    private static func trimmed(_ tag: String) -> String {
+        let words = tag.split(whereSeparator: \.isWhitespace).joined(separator: " ")
+        return words.drop { $0 == "#" }.trimmingCharacters(in: .whitespaces)
+    }
+
+    /// Each tag once, and no more or longer than there is room for.
     public static func clean(_ tags: [String]) -> [String] {
+        Array(unique(tags.map { String(trimmed($0).prefix(longest)) }).prefix(most))
+    }
+
+    private static func unique(_ tags: [String]) -> [String] {
         var kept: [String] = []
-        for tag in tags {
-            let words = tag.split(whereSeparator: \.isWhitespace).joined(separator: " ")
-            let text = String(words.drop { $0 == "#" }.prefix(longest)).trimmingCharacters(in: .whitespaces)
-            if !text.isEmpty, !kept.contains(where: { isSame($0, text) }) { kept.append(text) }
-        }
-        return Array(kept.prefix(most))
+        for tag in tags where !tag.isEmpty && !kept.contains(where: { isSame($0, tag) }) { kept.append(tag) }
+        return kept
+    }
+
+    private static func pieces(of text: String) -> [String] {
+        text.split { ",;\n".contains($0) }.map(String.init)
+    }
+
+    /// `nil` when they don't all fit, so that nothing the user wrote disappears.
+    public static func adding(_ text: String, to tags: [String]) -> [String]? {
+        let all = unique((tags + pieces(of: text)).map(trimmed))
+        return all.count <= most && all.allSatisfy { $0.count <= longest } ? all : nil
     }
 
     /// From one line of text, with commas between.
     public static func read(_ text: String) -> [String] {
-        clean(text.split { ",;\n".contains($0) }.map(String.init))
+        clean(pieces(of: text))
     }
 }

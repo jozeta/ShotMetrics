@@ -80,6 +80,7 @@ should compare them once with the PDF on ipsc.org before release.**
 
 - No open source license; all rights reserved.
 - The app gets its own look instead of Låda Glass.
+- One video holds one run. A video with several runs is trimmed or duplicated, one session for each.
 - An iOS 18 simulator for testing the minimum version. Xcode 27.3 offered none of the versions tried (18.0,
   18.1, 18.2, 18.3.1, 18.4, 18.5, 18.6), so this is **still open** and must be solved before release.
 
@@ -335,13 +336,31 @@ video that can be shared.
 
 ## Phase 6: Library and trends
 
-- [ ] 6.1 Library list with thumbnails, details and storage used
-- [ ] 6.2 Search, filter, sort, rename, duplicate, delete with confirmation
-- [ ] 6.3 Playback with overlay on or off
-- [ ] 6.4 Trend calculations in Core: same drill only, incomplete scores excluded and counted
-- [ ] 6.5 Charts with filters and tap to open
+- [x] 6.1 Library list with thumbnails, details and storage used
+- [x] 6.2 Search, filter, sort, rename, duplicate, delete with confirmation
+- [x] 6.3 Playback with overlay on or off
+- [x] 6.4 Trend calculations in Core: same drill only, incomplete scores excluded and counted
+- [x] 6.5 Charts with filters and tap to open
 
 **Done when:** the library stays smooth with 500 generated sessions.
+
+Measured in the simulator while scrolling, searching and typing: 37 late frames with 500 sessions and 35 with 20, so the size of
+the library made no measurable difference. How smooth it is on a phone is still to be seen.
+
+**Decisions**
+
+- The result of each run is saved with it (`RunResult`), so the library doesn't read documents to show, sort or draw them. Raise
+  `Session.currentResultVersion` when the way of counting changes; the next launch works them out again.
+- Only one database format is described in the code. With two, SwiftData mixed up the classes and crashed. New fields are added
+  to an older library by the system, tested with `Fixtures/Library/format-1.store`.
+- Points need a stage or drill too, not only total time and hit factor: more targets give more points.
+
+**To check on an iPhone**
+
+- [ ] The library scrolls smoothly with real recordings
+- [ ] Playing from the library, with the overlay on and off
+- [ ] Duplicating a long 4K recording is quick and takes almost no space
+- [ ] VoiceOver in the chart and the library
 
 ## Phase 7: Comparison
 

@@ -39,6 +39,21 @@ struct RunResultTests {
         #expect(found.isScoreComplete && found.points == 15 && found.hitFactor == 5 && found.total?.hundredths == 300)
     }
 
+    /// Scored by hand with the time of the official's timer.
+    @Test func anOfficialTimeIsEnoughWithoutABeep() {
+        var document = SessionDocument()
+        let audio = AudioTimeline(sampleRate: 48_000, trackStartSeconds: 0)
+        document.audio = audio
+        for shot in 1...6 {
+            document.markers.setScore(.alpha, for: document.markers.addShot(at: audio.position(atAssetSeconds: Double(shot))))
+        }
+        #expect(RunResult(document, division: nil).total == nil && RunResult(document, division: nil).shots == 6)
+        document.officialTime = DisplayTime(hundredths: 500)
+        let found = RunResult(document, division: nil)
+        #expect(found.isScoreComplete && found.points == 30 && found.hitFactor == 6 && found.total?.hundredths == 500)
+        #expect(found.firstShot == nil && found.averageSplit == nil)
+    }
+
     @Test func aRunWithoutABeepHasNoTimes() {
         let found = RunResult(SessionDocument(), division: nil)
         #expect(found == RunResult() && !found.isScoreComplete && found.total == nil)
@@ -106,6 +121,16 @@ struct TagTests {
         #expect(RunTags.read("match, #regn;  inne ,") == ["match", "regn", "inne"])
         #expect(RunTags.clean([String(repeating: "a", count: 500)])[0].count == RunTags.longest)
         #expect(RunTags.clean((0..<100).map { "\($0)" }).count == RunTags.most)
+    }
+}
+
+struct AddingTagsTests {
+    @Test func whatDoesNotFitIsRefusedAndNotDropped() {
+        let full = (1...RunTags.most).map { "\($0)" }
+        #expect(RunTags.adding("#new, old", to: ["Old"]) == ["Old", "new"])
+        #expect(RunTags.adding("  ", to: ["Old"]) == ["Old"])
+        #expect(RunTags.adding("one more", to: full) == nil && RunTags.adding("3", to: full) == full)
+        #expect(RunTags.adding(String(repeating: "a", count: RunTags.longest + 1), to: []) == nil)
     }
 }
 

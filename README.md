@@ -28,7 +28,7 @@ Older versions are listed in [CHANGELOG.md](CHANGELOG.md).
 
 <table>
   <tr>
-    <td align="center"><img src="docs/screenshots/library.png" alt="Empty library" width="260"><br>The library before the first session</td>
+    <td align="center"><img src="docs/screenshots/library.png" alt="The library with saved runs" width="260"><br>The library: results, tags and storage used (made-up runs)</td>
     <td align="center"><img src="docs/screenshots/about.png" alt="About page" width="260"><br>About: the version and how to read the times</td>
     <td align="center"><img src="docs/screenshots/editor.png" alt="Editing the markers of a run" width="260"><br>The editor: move shots on the waveform and score them (test video)</td>
   </tr>
@@ -42,11 +42,15 @@ Older versions are listed in [CHANGELOG.md](CHANGELOG.md).
     <td align="center"><img src="docs/screenshots/export.png" alt="Export settings" width="260"><br>Export: what the video is for, shape, resolution and size</td>
     <td align="center"><img src="docs/screenshots/exported-frame.png" alt="A frame of an exported video" width="260"><br>A frame of an exported video, with time, split and score</td>
   </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/trends.png" alt="Trends" width="260"><br>Trends: one number over time for the same drill (made-up runs)</td>
+    <td align="center"><img src="docs/screenshots/session-details.png" alt="Name and details" width="260"><br>Name, division, tags and notes of a run</td>
+    <td></td>
+  </tr>
 </table>
 
 ## Planned features
 
-- **Library** of saved sessions, with trends over time
 - **Compare** two runs, side by side or as a ghost
 - **Slow motion and highlights**
 
@@ -95,6 +99,14 @@ Each recording has its own detection settings, at the bottom of its Times screen
 | Echo filter | 50 % | Higher removes more of the duller sounds that closely follow a shot |
 
 Changing them never undoes what you have corrected yourself.
+
+The order of the library is chosen with the button at its top left and is remembered. Its filters are not:
+
+| Setting | Default | What it does |
+|---|---|---|
+| Sort by | Newest first | Also oldest first, name, shortest time and highest hit factor. Runs without the value come last |
+| Filter | All | Shooter, stage or drill, division, tag and date |
+| Overlay in the player | On | The button at the top right when a run is played from the library |
 
 The overlay is set per video, under **Overlay**:
 
@@ -187,6 +199,21 @@ times fit. **Undo** brings everything back.
 
 For an exact place, put it under the white line and choose **Start the video here** or **End the video here** in the
 **⋯** menu.
+
+**Find and organise your runs**
+
+1. Search at the top of the library for a name, shooter, drill, division, tag or note. Every word has to match, in any order.
+2. Tap **⋯** on a run and choose **Name and details** to write its name, shooter, drill, division, tags and notes. Runs of the
+   same drill need the same drill name to be compared.
+3. The same menu has **Play**, over the whole screen, with a button that shows or hides the overlay, **Duplicate**, which
+   copies the video too, and **Delete**, which asks first and can't be undone.
+
+**See how you are doing**
+
+1. Tap the chart button at the top of the library and choose what to show.
+2. For total time, points and hit factor, choose a stage or drill. Points and hit factor only include runs where every shot has
+   a score; the number left out is shown.
+3. Tap a point to see which run it is, and tap the run to open it.
 
 **Design the overlay**
 

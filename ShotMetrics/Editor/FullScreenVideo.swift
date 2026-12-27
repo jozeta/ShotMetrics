@@ -5,6 +5,8 @@ import SwiftUI
 struct FullScreenVideo: View {
     let playback: Playback
     let range: ClosedRange<Double>
+    /// With a button for it, where the user can choose.
+    var showsOverlay: Binding<Bool>?
     @State private var hasControls = true
     /// Touching the controls gives them more time.
     @State private var touches = 0
@@ -46,6 +48,14 @@ struct FullScreenVideo: View {
             HStack {
                 button("Close", image: "xmark") { dismiss() }.accessibilityIdentifier("full-screen-close")
                 Spacer()
+                if let showsOverlay {
+                    button("Show the overlay", image: showsOverlay.wrappedValue ? "text.below.photo.fill" : "text.below.photo") {
+                        touches += 1
+                        showsOverlay.wrappedValue.toggle()
+                    }
+                    .accessibilityValue(showsOverlay.wrappedValue ? Text("On") : Text("Off"))
+                    .accessibilityIdentifier("full-screen-overlay")
+                }
             }
             Spacer()
             HStack(spacing: 12) {

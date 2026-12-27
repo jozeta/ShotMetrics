@@ -4,6 +4,12 @@ All notable changes to ShotMetrics are listed here, newest first.
 
 ## Unreleased
 
+- The library shows a picture, the result, tags, the date and the storage used for each session.
+- Added search, filters and sorting, and names, tags and notes for each session.
+- Sessions can be duplicated, played with or without the overlay, and deleted after a question.
+- Added trends: first shot, average split, total time, points and hit factor over time. Total time, points and hit factor
+  are only shown for one stage or drill at a time, and runs that aren't fully scored are left out and counted.
+
 ## 0.2.0 (2026-12-27)
 
 - Added the requirements (`docs/SPEC.md`) and the build plan (`docs/PLAN.md`).

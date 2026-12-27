@@ -6,7 +6,7 @@ import SwiftData
 @MainActor
 final class SessionStore {
     let container: ModelContainer
-    private let folders: SessionFolders
+    let folders: SessionFolders
     private var context: ModelContext { container.mainContext }
 
     init(container: ModelContainer, folders: SessionFolders) {
@@ -117,12 +117,14 @@ final class SessionStore {
     // MARK: In the library
 
     func save(_ details: SessionDetails, to session: Session) throws {
+        // Cutting them off would lose what the user wrote.
+        guard details.notes.count <= SessionDetails.longestNotes else { throw CocoaError(.validationStringTooLong) }
         let names = details.names.trimmed
         session.title = RunNames(shooter: details.title).trimmed.shooter
         session.shooter = names.shooter
         session.drill = names.drill
         session.tags = RunTags.clean(details.tags)
-        session.notes = String(details.notes.prefix(SessionDetails.longestNotes))
+        session.notes = details.notes
         if session.division != details.division {
             session.division = details.division
             // The division decides if Major is possible, and with it the points. A document that can't be read has no result.
@@ -159,7 +161,7 @@ final class SessionStore {
     }
 
     /// In bytes. `nil` when it can't be told.
-    func storageUsed(by id: UUID) -> Int? { try? folders.size(of: id) }
+    @concurrent nonisolated func storageUsed(by id: UUID) async -> Int? { try? folders.size(of: id) }
 
     /// Fills in results that are missing or were worked out in an older way.
     private func updateResults() throws {
@@ -204,12 +206,9 @@ final class SessionStore {
     /// Every session is handled on its own, so that one bad file can't keep the other recordings from coming back.
     func recoverLeftovers() throws -> RecoveryReport {
         var report = RecoveryReport()
-        do {
-            try folders.removeUnfinishedCopies()
-            try updateResults()
-        } catch {
-            report.problems.append(error)
-        }
+        // Each on its own, so that one problem doesn't cause another.
+        do { try folders.removeUnfinishedCopies() } catch { report.problems.append(error) }
+        do { try updateResults() } catch { report.problems.append(error) }
         let known = Set(try sessions().map(\.id))
 
         for id in try folders.trashedSessions() {

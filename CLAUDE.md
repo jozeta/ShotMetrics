@@ -13,7 +13,7 @@ see the split times directly in the video and share it with friends from Photos 
 
 **Status:** phase 1 (foundation) is done. Phase 2 (detection) is done and accepted by Johan. Phase 3
 (recording) is built and waits for checks on an iPhone. Phase 4
-(editor) is built and waits for the same. Phase 5 (overlay and export) is built and waits for the same. Don't start a phase without Johan's go-ahead, and stop at the end of each
+(editor) is built and waits for the same. Phase 5 (overlay and export) and phase 6 (library and trends) are built and wait for the same. Don't start a phase without Johan's go-ahead, and stop at the end of each
 one.
 
 ## Core rules (don't break these)
@@ -51,15 +51,17 @@ ShotMetricsShare/       share extension: leaves a copy in the app group's inbox,
 ShotMetrics/            app: App, Library, Recording, Import, Editor, Overlay, Export, About, Design (colours), Storage (SwiftData),
                         Developer (test recorder, debug builds only)
 ShotMetricsCore/        local package, no UI imports; builds for iOS 18 and macOS 15
-  Sources/ShotMetricsCore/      Timing, Markers, Detection, Editing, Recording, Scoring, Overlay, Export, Sessions,
+  Sources/ShotMetricsCore/      Timing, Markers, Detection, Editing, Recording, Scoring, Overlay, Export, Sessions, Library,
                                 Purchase
   Sources/ShotMetricsMedia/     reads sound from files, checks imports, caches the analysis
   Sources/SyntheticAudio/       made-up runs and movies with known times, for tests only
   Sources/shotmetrics-report/   detection report for synthetic and range recordings
   Tests/
 ShotMetricsTests/       storage and version tests, run inside the app
-ShotMetricsUITests/     start with --in-memory-library to get an empty library, --fake-camera <video> to film
+ShotMetricsUITests/     start with --in-memory-library to get an empty library, --fake-camera <video> to film,
+                        --generated-sessions <count> for a full library
 Fixtures/Range/         correct times as JSON; the media files are not committed
+Fixtures/Library/       a library in the first database format, to test upgrades
 Fixtures/Synthetic/     small made-up movie for the app's tests (`shotmetrics-report --sample`)
 docs/
 ```
@@ -94,6 +96,8 @@ swift run --package-path ShotMetricsCore -c release shotmetrics-report Fixtures/
 - `SessionStore` is the only code that changes sessions. It saves explicitly and rolls back on failure.
 - Searchable fields are SwiftData properties; everything edited in the editor is in `SessionDocument`, which has
   a version number. Raise it when the format changes and convert older versions.
+- The result of a run is saved as fields next to the document, and `SessionStore` keeps them in step. New fields need a standard
+  value; test the upgrade with `Fixtures/Library`. Keep only one schema in the code: two crash SwiftData.
 - Deleting goes through a trash folder, and every launch repairs half-finished deletes and lost recordings.
 - The Xcode project uses synchronised folders: a new file in a target's folder is included automatically.
 

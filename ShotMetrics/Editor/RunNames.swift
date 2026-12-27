@@ -37,6 +37,7 @@ struct NameFields: View {
         LabeledContent(title) {
             TextField(title, text: text, prompt: Text(verbatim: "–"))
                 .multilineTextAlignment(.trailing)
+                .limited(text, to: RunNames.longest)
         }
         .frame(minHeight: 44)
     }
