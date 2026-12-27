@@ -26,6 +26,10 @@ public struct SessionDocument: Hashable, Sendable, Codable {
     public var officialTime: DisplayTime?
     /// The part of the recording to show, in seconds. `nil` shows all of it.
     public var trim: ClosedRange<Double>?
+    /// The design of this video. `nil` uses the standard one.
+    public var overlay: OverlayTemplate?
+    /// How it was last exported.
+    public var export: ExportSettings?
 
     public init() {}
 

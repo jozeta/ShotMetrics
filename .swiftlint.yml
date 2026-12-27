@@ -7,3 +7,6 @@ excluded:
 disabled_rules:
   - trailing_comma
 line_length: 140
+identifier_name:
+  # Coordinates.
+  excluded: [id, x, y]

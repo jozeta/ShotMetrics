@@ -1,0 +1,203 @@
+import Foundation
+
+/// A colour with opacity. Each part goes from 0 to 1.
+public struct OverlayColour: Hashable, Sendable, Codable {
+    public var red: Double
+    public var green: Double
+    public var blue: Double
+    public var opacity: Double
+
+    public init(red: Double, green: Double, blue: Double, opacity: Double = 1) {
+        self.red = red
+        self.green = green
+        self.blue = blue
+        self.opacity = opacity
+    }
+
+    public static let white = OverlayColour(red: 1, green: 1, blue: 1)
+    public static let black = OverlayColour(red: 0, green: 0, blue: 0)
+    public static let clear = OverlayColour(red: 0, green: 0, blue: 0, opacity: 0)
+    public static let lime = OverlayColour(red: 0.78, green: 0.94, blue: 0.2)
+}
+
+/// The shapes of video that can have a layout of their own.
+public enum OverlayAspect: String, Hashable, Sendable, Codable, CodingKeyRepresentable, CaseIterable {
+    /// 9:16
+    case tall
+    /// 4:5
+    case portrait
+    /// 1:1
+    case square
+    /// 16:9
+    case wide
+
+    /// Width divided by height.
+    public var ratio: Double {
+        switch self {
+        case .tall: 9.0 / 16
+        case .portrait: 4.0 / 5
+        case .square: 1
+        case .wide: 16.0 / 9
+        }
+    }
+
+    public static func nearest(width: Double, height: Double) -> OverlayAspect {
+        guard width > 0, height > 0 else { return .tall }
+        // Logarithms, so that twice as wide is as far away as twice as tall.
+        let shape = log(width / height)
+        return allCases.min { abs(log($0.ratio) - shape) < abs(log($1.ratio) - shape) } ?? .tall
+    }
+}
+
+/// Where an element is, relative to the frame, so that it works in any size of video.
+public struct OverlayPlacement: Hashable, Sendable, Codable {
+    /// The middle of the element. 0 is the left edge and 1 the right one.
+    public var x: Double
+    /// 0 is the top and 1 the bottom.
+    public var y: Double
+    /// Height of the text, or of an image, as a part of the frame's shorter side.
+    public var size: Double
+    /// Degrees clockwise.
+    public var rotation: Double
+
+    public static let sizes = 0.015...0.6
+
+    public init(x: Double, y: Double, size: Double, rotation: Double = 0) {
+        self.x = x
+        self.y = y
+        self.size = size
+        self.rotation = rotation
+    }
+}
+
+public struct OverlayStyle: Hashable, Sendable, Codable {
+    public enum Font: String, Hashable, Sendable, Codable, CaseIterable {
+        case system, condensed, technical, monospaced, serif
+    }
+
+    public enum Weight: String, Hashable, Sendable, Codable, CaseIterable {
+        case regular, semibold, bold
+    }
+
+    public enum Alignment: String, Hashable, Sendable, Codable, CaseIterable {
+        case leading, center, trailing
+    }
+
+    public var font = Font.system
+    public var weight = Weight.bold
+    public var textColour = OverlayColour.white
+    public var background = OverlayColour(red: 0, green: 0, blue: 0, opacity: 0.55)
+    /// For the whole element.
+    public var opacity = 1.0
+    // These follow the size of the text, where 1 is its full height.
+    public var cornerRadius = 0.25
+    public var padding = 0.25
+    public var outlineWidth = 0.0
+    public var outlineColour = OverlayColour.black
+    public var hasShadow = false
+    public var alignment = Alignment.center
+
+    public init() {}
+}
+
+/// One thing drawn on top of the video.
+public struct OverlayElement: Hashable, Sendable, Codable, Identifiable {
+    public enum Kind: String, Hashable, Sendable, Codable, CaseIterable {
+        case clock, shotNumber, split, firstShot, splitList, lastScore, points, hitCounts, hitFactor, powerFactor
+        case shooter, division, drill, date, text, logo
+    }
+
+    public enum Showing: Hashable, Sendable, Codable {
+        case always, fromBeep
+        case afterShot(seconds: Double)
+    }
+
+    public enum Animation: String, Hashable, Sendable, Codable, CaseIterable {
+        case none, fade, pop
+    }
+
+    public let id: UUID
+    public let kind: Kind
+    private var standardPlacement: OverlayPlacement
+    /// Only for the shapes where the user has moved something.
+    private var ownPlacements: [OverlayAspect: OverlayPlacement] = [:]
+    public var style = OverlayStyle()
+    public var showing = Showing.always
+    public var animation = Animation.none
+    public var isHidden = false
+    /// Only for `text`.
+    public var text = ""
+    /// Only for `logo`: which saved picture to show.
+    public var imageID: UUID?
+    /// Only for `splitList`.
+    public var maximumLines = 8
+
+    public init(id: UUID = UUID(), kind: Kind, placement: OverlayPlacement) {
+        self.id = id
+        self.kind = kind
+        standardPlacement = placement
+    }
+
+    public func placement(for aspect: OverlayAspect) -> OverlayPlacement {
+        ownPlacements[aspect] ?? standardPlacement
+    }
+
+    public mutating func setPlacement(_ placement: OverlayPlacement, for aspect: OverlayAspect) {
+        ownPlacements[aspect] = placement
+    }
+
+    /// The same element once more, a little beside.
+    public func duplicated() -> OverlayElement {
+        var copy = OverlayElement(kind: kind, placement: standardPlacement.beside)
+        copy.ownPlacements = ownPlacements.mapValues(\.beside)
+        copy.style = style
+        copy.showing = showing
+        copy.animation = animation
+        copy.text = text
+        copy.imageID = imageID
+        copy.maximumLines = maximumLines
+        return copy
+    }
+}
+
+extension OverlayPlacement {
+    fileprivate var beside: OverlayPlacement {
+        OverlayPlacement(x: min(x + 0.05, 1), y: min(y + 0.05, 1), size: size, rotation: rotation)
+    }
+}
+
+/// A complete design. A session has its own copy, so changing a saved template later changes no old video.
+public struct OverlayTemplate: Hashable, Sendable, Codable, Identifiable {
+    /// Colours for hits, wherever a score is shown.
+    public struct ScoreColours: Hashable, Sendable, Codable {
+        public var alpha = OverlayColour(red: 0.35, green: 0.9, blue: 0.45)
+        public var charlie = OverlayColour(red: 1, green: 0.82, blue: 0.25)
+        public var delta = OverlayColour(red: 1, green: 0.58, blue: 0.2)
+        public var miss = OverlayColour(red: 1, green: 0.36, blue: 0.36)
+
+        public init() {}
+
+        /// `nil` for scores that are drawn like other text.
+        public func colour(of score: ShotScore) -> OverlayColour? {
+            switch score {
+            case .alpha: alpha
+            case .charlie: charlie
+            case .delta: delta
+            case .miss, .noShoot: miss
+            case .steel, .extra: nil
+            }
+        }
+    }
+
+    public var id: UUID
+    public var name: String
+    /// Later ones are drawn on top.
+    public var elements: [OverlayElement]
+    public var scoreColours = ScoreColours()
+
+    public init(id: UUID = UUID(), name: String, elements: [OverlayElement]) {
+        self.id = id
+        self.name = name
+        self.elements = elements
+    }
+}
