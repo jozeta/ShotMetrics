@@ -322,7 +322,7 @@ extension EditorModelTests {
         model.select(shot(3, of: model))
         model.score(.alpha)
         let before = model.document
-        let match = try model.match(timerText: "1,52\n1,77\n2,20\n2,61").get()
+        let match = try await model.match(timerText: "1,52\n1,77\n2,20\n2,61").get()
         #expect((match.matched, match.added, match.removed, match.removedScored) == (3, 1, 1, 1))
         model.apply(match)
         #expect(times(model) == [152, 177, 220, 261])
@@ -340,16 +340,21 @@ extension EditorModelTests {
         let (_, model) = try await opened()
         model.setBeep(atSeconds: 4.5)
         #expect(times(model).isEmpty)
-        let match = try model.match(timerText: "1.50\n1.75\n2.60\n2.85").get()
+        let match = try await model.match(timerText: "1.50\n1.75\n2.60\n2.85").get()
         #expect(match.movesBeep && match.heard == 4)
         model.apply(match)
         #expect(times(model) == [150, 175, 260, 285])
+        // Searching again finds nothing that the timer didn't know.
+        model.select(shot(4, of: model))
+        model.removeSelected()
+        #expect(times(model) == [150, 175, 260])
     }
 
     @Test func timesThatCannotBeUsedChangeNothing() async throws {
         let (_, model) = try await opened()
         for text in ["", "abc", "1.50\n1.40", "1.50\n300.00"] {
-            #expect((try? model.match(timerText: text).get()) == nil)
+            let match = try? await model.match(timerText: text).get()
+            #expect(match == nil)
         }
         #expect(times(model) == [150, 175, 260, 285] && !model.canUndo)
     }

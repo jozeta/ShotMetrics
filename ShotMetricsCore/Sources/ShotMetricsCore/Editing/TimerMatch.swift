@@ -26,9 +26,13 @@ public struct TimerMatch: Hashable, Sendable {
     public let ignoredSounds: Int
     public let movesBeep: Bool
 
-    /// - Parameter otherSounds: that could be shots, but aren't in the track. Only used to find the beep.
+    /// - Parameter otherSounds: that could be shots, also those that aren't in the track. They help to find the beep.
+    /// - Parameter uncertainSounds: less like shots. Those that the timer doesn't know don't come back later.
     /// - Parameter end: the end of the video, which every shot has to be before.
-    public init(_ timer: TimerTimes, to track: MarkerTrack, otherSounds: [AudioPosition] = [], end: AudioPosition?) throws(Problem) {
+    public init(
+        _ timer: TimerTimes, to track: MarkerTrack, otherSounds: [AudioPosition] = [], uncertainSounds: [AudioPosition] = [],
+        end: AudioPosition?
+    ) throws(Problem) {
         let times = timer.times.map(\.seconds), sounds = track.shots.map { Self.seconds($0.marker.position) }
         let rate = (track.shots.first?.marker.position ?? otherSounds.first)?.sampleRate
         let all = Set(sounds + otherSounds.map(Self.seconds)).sorted()
@@ -51,6 +55,11 @@ public struct TimerMatch: Hashable, Sendable {
         // The timer has told how many shots there were, so nothing is uncertain any more.
         ignoredSounds = new.suggestions.count
         for sound in new.suggestions { new.dismissSuggestion(sound.id) }
+        // Nor do the sounds that weren't in the track, for example before the old beep. Detection runs again after most edits.
+        let used = new.shots.compactMap(\.marker.detectedPosition)
+        new.dismissedDetections += (otherSounds + uncertainSounds).filter { sound in
+            !(used + new.dismissedDetections).contains { $0.isWithin(AudioPosition.sameSoundSeconds, of: sound) }
+        }
 
         self.track = new
         matched = pairs.count
@@ -93,8 +102,10 @@ public struct TimerMatch: Hashable, Sendable {
         // It was placed by one of the shots. Now all of them have a say.
         let pairs = closestPairs(times.map { $0 + best.start }, sounds)
         let error = pairs.reduce(0) { $0 + sounds[$1.sound] - times[$1.time] - best.start } / Double(max(1, pairs.count))
-        guard let rate,
-              let index = Int64(exactly: (max(0, best.start + error) * Double(rate)).rounded()) else { return nil }
+        let average = max(0, best.start + error)
+        // But not when it leaves one of them out.
+        let start = fit(times, sounds, from: average).count < best.fit.count ? best.start : average
+        guard let rate, let index = Int64(exactly: (start * Double(rate)).rounded()) else { return nil }
         return AudioPosition(sampleIndex: index, sampleRate: rate)
     }
 

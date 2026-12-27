@@ -48,21 +48,31 @@ extension EditorModel {
         return max(min(position, end), start)
     }
 
-    /// In the whole video, also before the beep, where nothing counts as a shot.
-    private var soundsLikeShots: [AudioPosition] {
-        guard let analysis else { return [] }
-        let start = AudioPosition(sampleIndex: 0, sampleRate: analysis.timeline.sampleRate)
-        let found = detector.pickMarkers(from: analysis, settings: settings, startingAt: start)
-        return found.shots.map(\.position)
+    /// What a timer's times would do to the shots. A long video has many sounds to try, so it is worked out in the background.
+    func match(timerText: String) async -> Result<TimerMatch, TimerProblem> {
+        let end = duration > 0 ? document.audio?.position(atAssetSeconds: duration) : nil
+        let (track, analysis, settings, detector) = (document.markers, analysis, settings, detector)
+        return await Task.detached(priority: .userInitiated) {
+            Self.match(timerText, to: track, end: end) {
+                // In the whole video, also before the beep, where nothing counts as a shot.
+                analysis.map {
+                    let start = AudioPosition(sampleIndex: 0, sampleRate: $0.timeline.sampleRate)
+                    return detector.pickMarkers(from: $0, settings: settings, startingAt: start)
+                }
+            }
+        }.value
     }
 
-    /// What a timer's times would do to the shots.
-    func match(timerText: String) -> Result<TimerMatch, TimerProblem> {
+    private nonisolated static func match(
+        _ text: String, to track: MarkerTrack, end: AudioPosition?, sounds: () -> DetectionResult?
+    ) -> Result<TimerMatch, TimerProblem> {
         do {
-            let times = try TimerTimes(text: timerText)
+            let times = try TimerTimes(text: text), found = sounds()
             do {
-                let end = duration > 0 ? document.audio?.position(atAssetSeconds: duration) : nil
-                return .success(try TimerMatch(times, to: document.markers, otherSounds: soundsLikeShots, end: end))
+                return .success(try TimerMatch(
+                    times, to: track, otherSounds: found?.shots.map(\.position) ?? [],
+                    uncertainSounds: found?.uncertainShots.map(\.position) ?? [], end: end
+                ))
             } catch { return .failure(.match(error)) }
         } catch { return .failure(.text(error)) }
     }

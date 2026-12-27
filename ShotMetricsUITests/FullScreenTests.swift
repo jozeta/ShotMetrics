@@ -8,7 +8,9 @@ final class FullScreenTests: XCTestCase {
 
     private func looksInFullScreen(in app: XCUIApplication, named name: String) {
         // The screen behind has one too.
-        app.buttons.matching(identifier: "full-screen").allElementsBoundByIndex.first(where: \.isHittable)?.tap()
+        app.buttons.matching(identifier: "full-screen").allElementsBoundByIndex.first(where: \.isHittable)?
+            // At its edge, where a finger often lands.
+            .coordinate(withNormalizedOffset: CGVector(dx: 0.08, dy: 0.5)).tap()
         let video = app.descendants(matching: .any)["full-screen-video"]
         XCTAssertTrue(video.waitForExistence(timeout: 5))
         // Up to the edges, also behind the clock.

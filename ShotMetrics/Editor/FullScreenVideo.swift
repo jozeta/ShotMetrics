@@ -21,7 +21,12 @@ struct FullScreenVideo: View {
             .onTapGesture { withAnimation { hasControls.toggle() } }
             .accessibilityElement()
             .accessibilityLabel("Video")
-            .accessibilityAction { playback.toggle() }
+            // Voice Control and Switch Control can't tap the picture itself, so this brings the controls back too.
+            .accessibilityAction {
+                playback.toggle()
+                hasControls = true
+            }
+            .accessibilityAction(.escape) { dismiss() }
             .accessibilityIdentifier("full-screen-video")
             // Last, so that a tap at the edge also counts.
             .ignoresSafeArea()
@@ -76,11 +81,33 @@ struct FullScreenVideo: View {
 
 struct FullScreenButton: View {
     let playback: Playback
+    var isOnPicture = false
+
+    /// Readable on any video, and larger to touch than to look at. Inside the button, because only its label can be tapped.
+    private struct OnPicture: ViewModifier {
+        let isActive: Bool
+
+        func body(content: Content) -> some View {
+            if isActive {
+                content
+                    .foregroundStyle(.white)
+                    .frame(width: 32, height: 32)
+                    .background(.black.opacity(0.55), in: .circle)
+                    .frame(width: 44, height: 44)
+                    .contentShape(.rect)
+            } else {
+                content
+            }
+        }
+    }
 
     var body: some View {
-        Button("Full screen", systemImage: "arrow.up.left.and.arrow.down.right") { playback.isFullScreen = true }
-            .labelStyle(.iconOnly)
-            .accessibilityIdentifier("full-screen")
+        Button { playback.isFullScreen = true } label: {
+            Label("Full screen", systemImage: "arrow.up.left.and.arrow.down.right")
+                .labelStyle(.iconOnly)
+                .modifier(OnPicture(isActive: isOnPicture))
+        }
+        .accessibilityIdentifier("full-screen")
     }
 }
 
@@ -94,13 +121,7 @@ extension View {
     /// In the corner of a small picture.
     func fullScreenButton(_ playback: Playback) -> some View {
         overlay(alignment: .bottomTrailing) {
-            FullScreenButton(playback: playback)
-                .foregroundStyle(.white)
-                .frame(width: 32, height: 32)
-                .background(.black.opacity(0.55), in: .circle)
-                // Larger to touch than to look at.
-                .frame(width: 44, height: 44)
-                .contentShape(.rect)
+            FullScreenButton(playback: playback, isOnPicture: true)
         }
     }
 }

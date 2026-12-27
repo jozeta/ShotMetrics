@@ -28,7 +28,7 @@ public struct TimerTimes: Hashable, Sendable {
         let reader = Reader(isAlone: lines.count == 1, numbersShots: Self.numbersShots(lines.map(\.words)))
         var times: [DisplayTime] = []
         for line in lines {
-            for time in try reader.times(in: line.words, line: line.number) {
+            for time in try reader.times(in: line.words, line: line.number, after: times.last) {
                 guard time.hundredths > 0, time <= Self.longestTime else { throw .outOfRange(line: line.number, time: time) }
                 if let last = times.last, time <= last { throw .notRising(line: line.number, time: time) }
                 times.append(time)
@@ -76,34 +76,43 @@ public struct TimerTimes: Hashable, Sendable {
         let isAlone: Bool
         let numbersShots: Bool
 
-        func times(in words: [Substring], line: Int) throws(Problem) -> [DisplayTime] {
+        /// - Parameter previous: the last time before this line.
+        func times(in words: [Substring], line: Int, after previous: DisplayTime?) throws(Problem) -> [DisplayTime] {
             var found: [DisplayTime] = []
-            for word in words {
+            for (index, word) in words.enumerated() {
                 if let time = time(word) {
                     found.append(time)
-                } else if word.contains(/[0-9][.,][0-9]/) {
+                } else if word.contains(/[0-9][.,][0-9]|^\+?[.,][0-9]/)
+                            || (!found.isEmpty && word.contains(/^[0-9]+$/) && !words[index - 1].contains(where: \.isLetter)) {
                     // Meant as a time, so skipping it would lose a shot.
                     throw .unreadable(line: line, text: TimerTimes.short(word))
                 }
             }
-            if isAlone, isShotWithSplit(words, found) { return [found[0]] }
+            if isTimeWithSplit(words, found, after: previous) { return [found[0]] }
             // Numbers without decimals are mostly the shots' own. Where they can be times, the user has to say which.
             let number = words.first { $0.contains(/[0-9]/) && time($0) == nil }
             let isOnlyNumbers = !words.contains { $0.contains(where: \.isLetter) }
             if let number, found.isEmpty || (isAlone && isOnlyNumbers) {
                 throw .unreadable(line: line, text: TimerTimes.short(number))
             }
-            guard !isAlone, zip(found, found.dropFirst()).contains(where: { $0 >= $1 }) else { return found }
-            // After the time comes its split, which is never longer.
-            return [found[0]]
+            return found
         }
 
-        /// "Shot 1: 1.52 1.52". Without the number of the shot, two times are only that when they are the same.
-        private func isShotWithSplit(_ words: [Substring], _ found: [DisplayTime]) -> Bool {
-            guard found.count == 2, found[0] >= found[1], words.count > 1, let split = Self.parts(of: words[words.count - 1]),
-                  split.label == nil, let first = Self.parts(of: words[words.count - 2]) else { return false }
-            let isNumbered = first.label != nil || words.dropLast(2).contains { $0.contains(/[0-9]/) }
-            return isNumbered || found[0] == found[1]
+        /// "Shot 2: 1.75 0.25", or "1.75 0.25" when the split is right. Anything else that doesn't rise is a mistake.
+        private func isTimeWithSplit(_ words: [Substring], _ found: [DisplayTime], after previous: DisplayTime?) -> Bool {
+            guard found.count > 1, let first = words.firstIndex(where: { time($0) != nil }),
+                  // The times are next to each other, and only the first can have a number.
+                  words[first...].prefix(found.count).allSatisfy({ time($0) != nil }),
+                  words[(first + 1)...].allSatisfy({ Self.parts(of: $0)?.label == nil }),
+                  // A split is never longer than its time.
+                  found.dropFirst().allSatisfy({ $0 <= found[0] }) else { return false }
+            if Self.parts(of: words[first])?.label != nil || words[..<first].contains(where: { $0.contains(/[0-9]/) }) { return true }
+            guard found.count == 2 else { return false }
+            let split = found[1].hundredths
+            // The first shot has no split, or the time itself.
+            guard let previous else { return split == 0 || split == found[0].hundredths }
+            // Timers round both, so they can differ by a hundredth.
+            return abs(found[0].hundredths - previous.hundredths - split) <= 1
         }
 
         private func time(_ word: Substring) -> DisplayTime? {
@@ -115,7 +124,7 @@ public struct TimerTimes: Hashable, Sendable {
 
         /// "2.41", "2,4", "+0.39", "2.41s", "1:02.41" with minutes, or "3:2.41" with the number of the shot.
         static func parts(of word: Substring) -> Parts? {
-            guard let parts = word.wholeMatch(of: /(?:\+|([^.,]*):)?([0-9]+)[.,]([0-9]{1,2})(?:s|sec)?[,:]?/)?.output,
+            guard let parts = word.wholeMatch(of: /(?:\+|([^.,:]*):)?([0-9]+)[.,]([0-9]{1,2})(?:s|sec)?[,:]?/)?.output,
                   let time = DisplayTime(text: "\(parts.2).\(parts.3)") else { return nil }
             return Parts(label: parts.1, seconds: time, hasTwoDigits: parts.2.count == 2)
         }

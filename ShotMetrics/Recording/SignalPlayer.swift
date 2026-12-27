@@ -27,7 +27,7 @@ final class SignalPlayer: SignalPlaying {
     private let engine = AVAudioEngine()
     private let node = AVAudioPlayerNode()
     var whenInterrupted: (() -> Void)?
-    private var changes: Task<Void, Never>?
+    private var changes: [Task<Void, Never>] = []
 
     init() {
         engine.attach(node)
@@ -36,27 +36,36 @@ final class SignalPlayer: SignalPlaying {
     var isQuiet: Bool { AVAudioSession.sharedInstance().outputVolume < 0.5 }
 
     func prepare() throws {
-        let route = AVAudioSession.sharedInstance().currentRoute.outputs
-        // Not in the loudspeaker, the signal wouldn't be in the recording either, and there would be no times.
-        guard route.contains(where: { $0.portType == .builtInSpeaker }) else {
-            let isEarpiece = route.isEmpty || route.contains { $0.portType == .builtInReceiver }
-            throw isEarpiece ? SignalProblem.notPlaying : .headphones
-        }
+        try checkRoute()
         guard let format = AVAudioFormat(standardFormatWithSampleRate: Self.sampleRate, channels: 1) else {
             throw SignalProblem.notPlaying
         }
         engine.connect(node, to: engine.mainMixerNode, format: format)
         try engine.start()
-        let notices = NotificationCenter.default.notifications(named: .AVAudioEngineConfigurationChange, object: engine).map { _ in }
-        changes = Task { [weak self] in
-            for await _ in notices {
-                guard let self else { return }
-                if !engine.isRunning { whenInterrupted?() }
+        // The engine only stops when the format changes. The sound can also move to headphones while it goes on.
+        changes = [.AVAudioEngineConfigurationChange, AVAudioSession.routeChangeNotification].map { name in
+            let notices = NotificationCenter.default.notifications(named: name).map { _ in }
+            return Task { [weak self] in
+                for await _ in notices { self?.soundChanged() }
             }
         }
     }
 
+    /// Not in the loudspeaker, the signal wouldn't be in the recording either, and there would be no times.
+    private func checkRoute() throws {
+        let route = AVAudioSession.sharedInstance().currentRoute.outputs
+        guard !route.contains(where: { $0.portType == .builtInSpeaker }) else { return }
+        let isEarpiece = route.isEmpty || route.contains { $0.portType == .builtInReceiver }
+        throw isEarpiece ? SignalProblem.notPlaying : .headphones
+    }
+
+    private func soundChanged() {
+        if !engine.isRunning || (try? checkRoute()) == nil { whenInterrupted?() }
+    }
+
     func play(par: Double?) throws {
+        // Something may have been connected since the filming started.
+        try checkRoute()
         // The engine stops by itself when the headphones are taken out, for example. Playing then would crash.
         guard engine.isRunning, let start = buffer(SignalSound.start(sampleRate: Int(Self.sampleRate))) else {
             throw SignalProblem.notPlaying
@@ -71,8 +80,8 @@ final class SignalPlayer: SignalPlaying {
     }
 
     func stop() {
-        changes?.cancel()
-        changes = nil
+        changes.forEach { $0.cancel() }
+        changes = []
         node.stop()
         engine.stop()
     }

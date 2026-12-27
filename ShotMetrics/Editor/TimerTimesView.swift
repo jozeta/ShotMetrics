@@ -5,11 +5,14 @@ import SwiftUI
 struct TimerTimesView: View {
     let model: EditorModel
     @State private var text = ""
+    /// What the times would change, and the text it was worked out for.
+    @State private var answer: (text: String, result: Result<TimerMatch, TimerProblem>)?
     @FocusState private var isWriting: Bool
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        let result = model.match(timerText: text)
+        // Never of an older text, which could be applied by mistake.
+        let result = answer.flatMap { $0.text == text ? $0.result : nil }
         NavigationStack {
             Form {
                 Group {
@@ -18,6 +21,7 @@ struct TimerTimesView: View {
                         switch result {
                         case .success(let match): TimerMatchSummary(match: match)
                         case .failure(let problem): Section { warning(problem.text) }
+                        case nil: Section { ProgressView().frame(maxWidth: .infinity) }
                         }
                     }
                 }
@@ -36,11 +40,18 @@ struct TimerTimesView: View {
                         model.apply(match)
                         dismiss()
                     }
-                    .disabled((try? result.get()) == nil)
+                    .disabled((try? result?.get()) == nil)
                     .accessibilityIdentifier("apply-timer-times")
                 }
             }
             .onAppear { isWriting = true }
+            .task(id: text) {
+                // Until the user has stopped typing for a moment.
+                try? await Task.sleep(for: .milliseconds(250))
+                guard !Task.isCancelled else { return }
+                let written = text, result = await model.match(timerText: written)
+                if !Task.isCancelled { answer = (written, result) }
+            }
         }
     }
 
