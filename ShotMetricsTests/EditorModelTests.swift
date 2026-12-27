@@ -145,6 +145,22 @@ final class EditorModelTests {
         #expect(model.document.markers.shots.map(\.score) == [.alpha, nil, nil, nil])
     }
 
+    @Test func trimmingIsOneStepToUndoAndIsSaved() async throws {
+        let (session, model) = try await opened()
+        let timesBefore = times(model)
+        model.setTrim(0.5...3)
+        #expect(model.document.trim == 0.5...3)
+        #expect(try store.document(of: session).trim == 0.5...3)
+        // The beep is at 1 s and the last shot 2.85 s later, so all of this short video is near the run.
+        model.trimToRun()
+        #expect(model.document.trim == nil)
+        model.undo()
+        #expect(model.document.trim == 0.5...3)
+        model.undo()
+        #expect(model.document.trim == nil && !model.canUndo)
+        #expect(times(model) == timesBefore)
+    }
+
     @Test func addingWhereAShotIsSelectsIt() async throws {
         let (_, model) = try await opened()
         let marker = shot(1, of: model)

@@ -119,6 +119,27 @@ final class AppShellTests: XCTestCase {
         wait(for: [major], timeout: 5)
     }
 
+    func testTrimsWithTheHandles() {
+        let app = openSample()
+        app.switches["Trim"].tap()
+        let start = app.otherElements["trim-start"], end = app.otherElements["trim-end"]
+        XCTAssertTrue(start.waitForExistence(timeout: 5))
+        let full = start.value as? String
+        let grip = start.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        grip.press(forDuration: 0.1, thenDragTo: grip.withOffset(CGVector(dx: 60, dy: 0)))
+        XCTAssertNotEqual(start.value as? String, full)
+        let endGrip = end.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        endGrip.press(forDuration: 0.1, thenDragTo: endGrip.withOffset(CGVector(dx: -40, dy: 0)))
+        attachScreenshot(named: "trim")
+        app.buttons["Whole video"].tap()
+        XCTAssertEqual(start.value as? String, full)
+        app.buttons["Undo"].tap()
+        XCTAssertNotEqual(start.value as? String, full)
+        app.buttons["trim-done"].tap()
+        XCTAssertTrue(app.otherElements["timeline"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Shot 1, 1.50 seconds, split 1.50"].exists)
+    }
+
     func testTheEditorFitsSideways() {
         let app = openSample(language: "sv")
         XCUIDevice.shared.orientation = .landscapeLeft

@@ -34,6 +34,14 @@ struct WaveformTimeline: View {
     static let flagHeight = 44.0
 
     var body: some View {
+        if model.isTrimming {
+            TrimStrip(model: model, playback: playback).background(Theme.surface)
+        } else {
+            timeline
+        }
+    }
+
+    private var timeline: some View {
         GeometryReader { space in
             let width = space.size.width
             let viewport = TimelineViewport(

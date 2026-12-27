@@ -17,6 +17,7 @@ All notable changes to ShotMetrics are listed here, newest first.
   add uncertain sounds that were shots.
 - Added an editor: a waveform you can zoom, markers you can drag or nudge by milliseconds, looping, slow playback, trimming,
   and undo for every change.
+- Added a trim strip with a handle at each end of the video, and a button that fits the video to the run.
 - Added scoring of each shot, with points, hit factor, power factor, penalties and official time.
 - Added `shotmetrics-report`, which measures how accurate detection is.
 - Removed the MIT license: ShotMetrics will be a paid app, all rights reserved.

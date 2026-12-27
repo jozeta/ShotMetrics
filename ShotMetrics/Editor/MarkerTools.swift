@@ -3,7 +3,7 @@ import SwiftUI
 
 /// Play, step, loop and speed.
 struct PlaybackControls: View {
-    let model: EditorModel
+    @Bindable var model: EditorModel
     @Bindable var playback: Playback
     @Binding var isLooping: Bool
 
@@ -27,6 +27,14 @@ struct PlaybackControls: View {
                 .labelStyle(.iconOnly)
                 .modifier(ToolSize())
                 .disabled(model.selection == nil && !isLooping)
+            Toggle("Trim", systemImage: "scissors", isOn: $model.isTrimming)
+                .toggleStyle(.button)
+                .labelStyle(.iconOnly)
+                .modifier(ToolSize())
+                .onChange(of: model.isTrimming) { _, isTrimming in
+                    // A loop would keep the video away from the ends.
+                    if isTrimming { isLooping = false }
+                }
         }
     }
 
@@ -54,6 +62,8 @@ struct MarkerTools: View {
     var body: some View {
         VStack(spacing: 4) {
             switch model.selection {
+            case _ where model.isTrimming:
+                TrimTools(model: model)
             case nil:
                 HStack {
                     wide("Add shot here", "plus") { model.addShot(atSeconds: playback.seconds) }

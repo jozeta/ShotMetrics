@@ -38,6 +38,8 @@ final class EditorModel {
     private(set) var selection: MarkerReference?
     /// Counts up with every selection, so that choosing the same marker again also brings the video back to it.
     private(set) var focusRequests = 0
+    /// The timeline shows the whole video with a handle at each end.
+    var isTrimming = false
     /// Dragged markers jump to the start of a sound when they come close.
     var snaps = true
     /// Follows the sliders. The shots change at once; `saveSettings` stores them.
@@ -263,6 +265,14 @@ extension EditorModel {
 
     func trimEnd(atSeconds seconds: Double) {
         edit { document.trimEnd(at: seconds, duration: duration) }
+    }
+
+    func setTrim(_ range: ClosedRange<Double>) {
+        edit { document.setTrim(range, duration: duration) }
+    }
+
+    func trimToRun() {
+        if let range = document.runRange(duration: duration) { setTrim(range) }
     }
 
     func removeTrim() {

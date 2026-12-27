@@ -117,8 +117,15 @@ Listen closely with the speed menu (0.25× and 0.5×) and the loop button, which
 
 Points and hit factor are shown when every shot has a score.
 
-**Trim the video**: put the place under the white line and choose **Start the video here** or **End the video here** in
-the **⋯** menu. The original is kept whole.
+**Trim the video**
+
+1. Tap the scissors. The whole video is shown with a handle at each end.
+2. Drag the handles. The picture shows where the video will start or end. **Fit to the run** keeps 2 seconds before the
+   beep and 2 seconds after the last shot, and **Whole video** removes the trim.
+3. Tap **Done**. The original is kept whole, and the times don't change.
+
+For an exact place, put it under the white line and choose **Start the video here** or **End the video here** in the
+**⋯** menu.
 
 **Measure how accurate detection is** on your own recordings: see [Fixtures/Range/README.md](Fixtures/Range/README.md).
 
