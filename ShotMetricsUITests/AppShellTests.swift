@@ -64,6 +64,24 @@ final class AppShellTests: XCTestCase {
         attachScreenshot(named: "results-landscape")
     }
 
+    func testFilmsARunAndShowsItsTimes() {
+        let repository = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+        let sample = repository.appending(path: "Fixtures/Synthetic/sample.mov").path
+        let app = launch(language: "en", with: ["--fake-camera", sample])
+        XCTAssertTrue(app.buttons["record-run"].waitForExistence(timeout: 10))
+        app.buttons["record-run"].tap()
+        XCTAssertTrue(app.buttons["record"].waitForExistence(timeout: 10))
+        attachScreenshot(named: "recorder")
+        app.buttons["record"].tap()
+        let numbers = app.descendants(matching: .any)["live-numbers"]
+        XCTAssertTrue(numbers.waitForExistence(timeout: 5))
+        let counted = expectation(for: NSPredicate(format: "label CONTAINS 'Shots: 4'"), evaluatedWith: numbers)
+        wait(for: [counted], timeout: 10)
+        attachScreenshot(named: "recording")
+        app.buttons["record"].tap()
+        XCTAssertTrue(app.buttons["Shot 4, 2.85 seconds, split 0.25"].waitForExistence(timeout: 15))
+    }
+
     private func attachScreenshot(named name: String) {
         let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         attachment.name = name

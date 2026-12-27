@@ -1,11 +1,12 @@
 import SwiftData
 import SwiftUI
 
-/// The saved sessions, and where videos are imported. Searching and thumbnails come in a later phase.
+/// The saved sessions, and where new ones are filmed or imported. Searching and thumbnails come in a later phase.
 struct LibraryView: View {
     let store: SessionStore
     @Query(sort: \Session.createdAt, order: .reverse) private var sessions: [Session]
     @State private var isShowingAbout = false
+    @State private var isRecording = false
     @State private var path: [Session] = []
     @State private var importModel: ImportModel
 
@@ -38,6 +39,23 @@ struct LibraryView: View {
                 ResultsView(model: ResultsModel(session: session, store: store))
             }
             .modifier(VideoImport(model: importModel) { path = [$0] })
+            .safeAreaInset(edge: .bottom) {
+                Button { isRecording = true } label: {
+                    Label("Record a run", systemImage: "video.fill")
+                        .font(.headline)
+                        .frame(maxWidth: 400, minHeight: 44)
+                }
+                .buttonStyle(.borderedProminent)
+                .foregroundStyle(Theme.onAccent)
+                .padding()
+                .accessibilityIdentifier("record-run")
+            }
+            .fullScreenCover(isPresented: $isRecording) {
+                RecorderView(model: RecorderModel(camera: Self.makeCamera(), store: store)) { session in
+                    isRecording = false
+                    path = [session]
+                }
+            }
             .toolbar {
                 ImportMenu(model: importModel)
                 #if DEBUG
@@ -53,6 +71,17 @@ struct LibraryView: View {
             }
             .sheet(isPresented: $isShowingAbout) { AboutView() }
         }
+    }
+
+    private static func makeCamera() -> any Camera {
+        #if DEBUG
+        // UI tests run in the simulator, which has no camera.
+        let arguments = ProcessInfo.processInfo.arguments
+        if let flag = arguments.firstIndex(of: "--fake-camera"), flag + 1 < arguments.count {
+            return FakeCamera(video: URL(filePath: arguments[flag + 1]))
+        }
+        #endif
+        return PhoneCamera()
     }
 }
 

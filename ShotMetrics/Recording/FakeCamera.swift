@@ -1,0 +1,74 @@
+#if DEBUG
+import AVFoundation
+import ShotMetricsCore
+import ShotMetricsMedia
+
+/// "Films" by copying a video that already exists, for tests and for the simulator, which has no camera.
+final class FakeCamera: Camera, @unchecked Sendable {
+    let previewSession: AVCaptureSession? = nil
+    let problems: AsyncStream<CameraProblem>
+    let causeProblem: AsyncStream<CameraProblem>.Continuation
+
+    var access = CameraAccess.granted
+    var stopError: (any Error)?
+    /// How long the camera takes to answer.
+    var delay = Duration.zero
+    /// What ends up in the file. `nil` leaves no file at all.
+    var video: URL?
+    private(set) var configured: [CaptureSettings] = []
+    private(set) var isOn = false
+    private var file: URL?
+    private var sound: Task<Void, Never>?
+
+    init(video: URL?) {
+        self.video = video
+        (problems, causeProblem) = AsyncStream.makeStream()
+    }
+
+    func requestAccess() async -> CameraAccess {
+        try? await Task.sleep(for: delay)
+        return access
+    }
+
+    func capabilities() async -> CaptureCapabilities {
+        CaptureCapabilities(modes: [
+            .standard, CaptureSettings(lens: .wide, resolution: .fullHD, framesPerSecond: 30),
+            CaptureSettings(lens: .wide, resolution: .ultraHD, framesPerSecond: 30),
+            CaptureSettings(lens: .ultraWide, resolution: .fullHD, framesPerSecond: 30)
+        ])
+    }
+
+    func configure(_ settings: CaptureSettings) async throws {
+        configured.append(settings)
+        isOn = true
+    }
+
+    func setFocusAndExposureLocked(_ isLocked: Bool) async throws {}
+
+    func startRecording(to file: URL) async throws -> AsyncStream<SoundPiece> {
+        try await Task.sleep(for: delay)
+        self.file = file
+        let (stream, continuation) = AsyncStream.makeStream(of: SoundPiece.self)
+        let video = video
+        sound = Task {
+            defer { continuation.finish() }
+            guard let video, let audio = try? await AudioFileReader().readAudio(from: video) else { return }
+            for start in stride(from: 0, to: audio.samples.count, by: 1_024) where !Task.isCancelled {
+                let piece = Array(audio.samples[start..<min(start + 1_024, audio.samples.count)])
+                continuation.yield(SoundPiece(samples: piece, sampleRate: audio.timeline.sampleRate))
+            }
+        }
+        return stream
+    }
+
+    func stopRecording() async throws {
+        sound?.cancel()
+        if let video, let file {
+            try FileManager.default.copyItem(at: video, to: file)
+        }
+        if let stopError { throw stopError }
+    }
+
+    func turnOff() async { isOn = false }
+}
+#endif

@@ -31,12 +31,52 @@
         }
       }
     },
+    "Allow the camera in Settings to film your runs.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tillåt kameran i Inställningar för att filma."
+          }
+        }
+      }
+    },
+    "Camera settings": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kamerainställningar"
+          }
+        }
+      }
+    },
     "Cancel": {
       "localizations": {
         "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "Avbryt"
+          }
+        }
+      }
+    },
+    "Close": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stäng"
+          }
+        }
+      }
+    },
+    "Close other apps that use the camera, then try again.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stäng andra appar som använder kameran och försök igen."
           }
         }
       }
@@ -91,6 +131,16 @@
         }
       }
     },
+    "Frames per second": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilder per sekund"
+          }
+        }
+      }
+    },
     "From Files": {
       "localizations": {
         "sv": {
@@ -107,6 +157,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Från Bilder"
+          }
+        }
+      }
+    },
+    "Grid": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rutnät"
           }
         }
       }
@@ -151,6 +211,36 @@
         }
       }
     },
+    "Lens": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Objektiv"
+          }
+        }
+      }
+    },
+    "Listening for the beep": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lyssnar efter startsignalen"
+          }
+        }
+      }
+    },
+    "Lock focus and exposure": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lås fokus och exponering"
+          }
+        }
+      }
+    },
     "No sessions yet": {
       "localizations": {
         "sv": {
@@ -181,12 +271,32 @@
         }
       }
     },
+    "Nothing was recorded. Try again.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inget spelades in. Försök igen."
+          }
+        }
+      }
+    },
     "OK": {
       "localizations": {
         "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "OK"
+          }
+        }
+      }
+    },
+    "Open Settings": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öppna Inställningar"
           }
         }
       }
@@ -201,12 +311,52 @@
         }
       }
     },
+    "Record a run": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filma"
+          }
+        }
+      }
+    },
+    "Recording": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inspelning"
+          }
+        }
+      }
+    },
     "Recovered recording": {
       "localizations": {
         "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "Återställd inspelning"
+          }
+        }
+      }
+    },
+    "Resolution": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Upplösning"
+          }
+        }
+      }
+    },
+    "Room for about %lld minutes": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plats för ungefär %lld minuter"
           }
         }
       }
@@ -237,6 +387,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Skott %1$lld, %2$@ sekunder, split %3$@"
+          }
+        }
+      }
+    },
+    "ShotMetrics can't use the camera": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ShotMetrics får inte använda kameran"
+          }
+        }
+      }
+    },
+    "ShotMetrics can't use the microphone": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ShotMetrics får inte använda mikrofonen"
           }
         }
       }
@@ -291,6 +461,16 @@
         }
       }
     },
+    "Split: %@": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Split: %@"
+          }
+        }
+      }
+    },
     "Start beep": {
       "localizations": {
         "sv": {
@@ -301,12 +481,182 @@
         }
       }
     },
+    "Start recording": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Starta inspelningen"
+          }
+        }
+      }
+    },
+    "Stop recording": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stoppa inspelningen"
+          }
+        }
+      }
+    },
     "Tap a shot to see it in the video. Swipe left to delete it.": {
       "localizations": {
         "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "Tryck på ett skott för att se det i videon. Svep åt vänster för att ta bort det."
+          }
+        }
+      }
+    },
+    "Telephoto": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tele"
+          }
+        }
+      }
+    },
+    "The camera couldn't change its settings. Try again.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kameran kunde inte byta inställningar. Försök igen."
+          }
+        }
+      }
+    },
+    "The camera couldn't lock focus and exposure.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kameran kunde inte låsa fokus och exponering."
+          }
+        }
+      }
+    },
+    "The camera isn't available": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kameran är inte tillgänglig"
+          }
+        }
+      }
+    },
+    "The phone is level": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefonen är rak"
+          }
+        }
+      }
+    },
+    "The phone is tilted": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefonen lutar"
+          }
+        }
+      }
+    },
+    "The recording couldn't start. Try again.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inspelningen kunde inte starta. Försök igen."
+          }
+        }
+      }
+    },
+    "The recording ended because the phone is almost full. What was filmed is saved.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inspelningen avslutades eftersom telefonen nästan är full. Det som filmades är sparat."
+          }
+        }
+      }
+    },
+    "The recording ended because the phone is too hot. What was filmed is saved.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inspelningen avslutades eftersom telefonen är för varm. Det som filmades är sparat."
+          }
+        }
+      }
+    },
+    "The recording ended early. What was filmed is saved.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inspelningen avslutades i förtid. Det som filmades är sparat."
+          }
+        }
+      }
+    },
+    "The recording ended when you left the app. What was filmed is saved.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inspelningen avslutades när du lämnade appen. Det som filmades är sparat."
+          }
+        }
+      }
+    },
+    "The recording is on your phone, but couldn't be added to the library. The app tries again the next time it starts.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inspelningen finns på telefonen men kunde inte läggas till i biblioteket. Appen försöker igen nästa gång den startar."
+          }
+        }
+      }
+    },
+    "The recording was damaged and may not be playable. The file is kept in the library.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inspelningen skadades och går kanske inte att spela upp. Filen finns kvar i biblioteket."
+          }
+        }
+      }
+    },
+    "The recording was interrupted. What was filmed is saved.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inspelningen avbröts. Det som filmades är sparat."
+          }
+        }
+      }
+    },
+    "The shots are found in the sound. Allow the microphone in Settings to film your runs.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skotten hittas i ljudet. Tillåt mikrofonen i Inställningar för att filma."
           }
         }
       }
@@ -337,6 +687,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Det finns inte tillräckligt med ledigt utrymme på telefonen. Frigör utrymme och försök igen."
+          }
+        }
+      }
+    },
+    "There isn't enough free storage to film a run. Free up some space and try again.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Det finns inte tillräckligt med ledigt utrymme för att filma. Frigör utrymme och försök igen."
           }
         }
       }
@@ -451,12 +811,32 @@
         }
       }
     },
+    "Ultra wide": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ultravidvinkel"
+          }
+        }
+      }
+    },
     "Uncertain": {
       "localizations": {
         "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "Osäkra"
+          }
+        }
+      }
+    },
+    "Unlock focus and exposure": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lås upp fokus och exponering"
           }
         }
       }
@@ -477,6 +857,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Version"
+          }
+        }
+      }
+    },
+    "Wide": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vidvinkel"
           }
         }
       }

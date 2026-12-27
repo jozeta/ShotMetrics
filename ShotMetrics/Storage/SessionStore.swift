@@ -53,6 +53,32 @@ final class SessionStore {
         }
     }
 
+    /// Where to film a new session.
+    func newRecording(id: UUID) throws -> URL {
+        try folders.createFolder(for: id).appending(path: "\(SessionFolders.originalVideoName).mov")
+    }
+
+    func recordedFile(id: UUID) -> URL? {
+        try? folders.originalVideo(for: id)
+    }
+
+    /// Adds a finished recording to the library. If this fails, the video stays, and the next launch adds it.
+    func addRecording(id: UUID) throws -> Session {
+        guard try folders.originalVideo(for: id) != nil else { throw CocoaError(.fileNoSuchFile) }
+        return try createSession(id: id)
+    }
+
+    /// Clears up after a recording that never got a file. Does nothing if there is one.
+    func discardEmptyRecording(id: UUID) {
+        do {
+            // A folder that can't be read may hold a video, so an error means hands off.
+            guard try folders.originalVideo(for: id) == nil, try folders.moveToTrash(id) else { return }
+            try folders.removeFromTrash(id)
+        } catch {
+            // An empty folder does no harm, and the next launch ignores it.
+        }
+    }
+
     func originalVideo(of session: Session) throws -> URL? {
         try folders.originalVideo(for: session.id)
     }
