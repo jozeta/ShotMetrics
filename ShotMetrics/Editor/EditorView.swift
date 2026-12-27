@@ -138,15 +138,15 @@ struct EditorView: View {
             .zIndex(1)
     }
 
-    /// The next steps, once the times are right.
+    /// The next steps, once the times are right. In words, because no picture says "overlay".
     @ViewBuilder private var nextSteps: some View {
-        Button("Overlay", systemImage: "textformat.123") {
+        Button("Overlay") {
             playback.pause()
             isDesigning = true
         }
         .disabled(model.source == nil)
         .accessibilityIdentifier("design-overlay")
-        Button("Export", systemImage: "square.and.arrow.up") {
+        Button("Export") {
             playback.pause()
             isExporting = true
         }
@@ -158,9 +158,7 @@ struct EditorView: View {
         if heightClass == .compact {
             ToolbarItemGroup(placement: .topBarTrailing) { nextSteps }
         } else {
-            ToolbarItemGroup(placement: .bottomBar) {
-                nextSteps.labelStyle(.titleAndIcon)
-            }
+            ToolbarItemGroup(placement: .bottomBar) { nextSteps }
         }
         ToolbarItemGroup(placement: .topBarTrailing) {
             Button("Undo", systemImage: "arrow.uturn.backward") { model.undo() }.disabled(!model.canUndo)

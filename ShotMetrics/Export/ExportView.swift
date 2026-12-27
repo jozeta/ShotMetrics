@@ -161,14 +161,8 @@ struct ExportView: View {
                 Text("HEVC, smaller files").tag(ExportSettings.Codec.hevc)
             }
         } footer: {
-            if let exporter = model.exporter {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("\(sizeText(exporter)), about \(exporter.estimatedBytes.formatted(.byteCount(style: .file)))")
-                        .accessibilityIdentifier("export-size")
-                    if exporter.layout.isLimited {
-                        Text("The recording has fewer pixels than you chose. It isn't enlarged, because that only makes the file bigger.")
-                    }
-                }
+            if model.exporter?.layout.isLimited == true {
+                Text("The recording has fewer pixels than you chose. It isn't enlarged, because that only makes the file bigger.")
             }
         }
     }
@@ -188,6 +182,12 @@ struct ExportView: View {
                     }
                 } icon: { Image(systemName: "exclamationmark.triangle.fill") }
                     .font(.footnote)
+            }
+            if let exporter = model.exporter {
+                Text("\(sizeText(exporter)), about \(exporter.estimatedBytes.formatted(.byteCount(style: .file)))")
+                    .font(.footnote.monospacedDigit())
+                    .foregroundStyle(.secondary)
+                    .accessibilityIdentifier("export-size")
             }
             Button {
                 playback.pause()

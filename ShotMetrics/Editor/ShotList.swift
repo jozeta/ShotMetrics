@@ -5,6 +5,7 @@ import SwiftUI
 struct ShotList: View {
     @Bindable var model: EditorModel
     @Binding var isShowingDetails: Bool
+    @Environment(\.accessibilityReduceMotion) private var reducesMotion
 
     var body: some View {
         ScrollViewReader { scroller in
@@ -28,7 +29,7 @@ struct ShotList: View {
             .accessibilityIdentifier("shot-list")
             .contentMargins(.top, 4, for: .scrollContent)
             .onChange(of: model.selection) { _, marker in
-                if let marker { withAnimation { scroller.scrollTo(marker, anchor: .center) } }
+                if let marker { withAnimation(reducesMotion ? nil : .default) { scroller.scrollTo(marker, anchor: .center) } }
             }
         }
     }

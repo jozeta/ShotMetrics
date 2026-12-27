@@ -160,9 +160,9 @@ final class ExportModel {
     }
 
     var fileName: String {
-        ExportName.make(from: [
-            editor.names.drill, editor.names.shooter, editor.session.createdAt.formatted(.iso8601.year().month().day())
-        ])
+        let names = editor.names, day = editor.session.createdAt.formatted(.iso8601.year().month().day())
+        // A date alone says nothing to the one who gets the file.
+        return ExportName.make(from: [names == RunNames() ? "ShotMetrics" : names.drill, names.shooter, day])
     }
 
     nonisolated static func freeBytesOnPhone() -> Int64? {
