@@ -94,6 +94,8 @@ final class ResultsModel {
 
     func removeShot(_ id: Shot.ID) {
         document.markers.removeShot(id)
+        // A shot right after a noise only counts once the noise is gone.
+        detect()
         save()
     }
 
@@ -116,7 +118,10 @@ final class ResultsModel {
         guard let analysis else { return }
         let beep = document.markers.beep
         let chosenBeep = beep?.origin == .detected ? nil : beep?.position
-        document.markers.apply(detector.pickMarkers(from: analysis, settings: settings, startingAt: chosenBeep))
+        document.markers.apply(detector.pickMarkers(
+            from: analysis, settings: settings, startingAt: chosenBeep,
+            ignoring: document.markers.dismissedDetections
+        ))
     }
 
     private func save() {

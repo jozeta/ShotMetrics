@@ -11,7 +11,8 @@ see the split times directly in the video and share it with friends from Photos 
 - `docs/SPEC.md`: the full requirements, as Johan wrote them.
 - `docs/PLAN.md`: phases, tasks, verified facts and architecture decisions. Tick tasks off as they are done.
 
-**Status:** phase 1 (foundation) is done. Phase 2 (detection) is built and waits for Johan's verdict on real recordings. Don't start a phase without Johan's go-ahead, and stop at the end of
+**Status:** phase 1 (foundation) is done. Phase 2 (detection) is done and accepted by Johan. Phase 3
+(recording) is in progress. Don't start a phase without Johan's go-ahead, and stop at the end of
 each one.
 
 ## Core rules (don't break these)

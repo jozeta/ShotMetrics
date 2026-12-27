@@ -7,14 +7,17 @@ struct ShotPicker {
     let settings: DetectionSettings
     let fastestSplit: Double
 
-    func pick(startingAt chosenBeep: AudioPosition?) -> DetectionResult {
+    func pick(startingAt chosenBeep: AudioPosition?, ignoring dismissed: [AudioPosition]) -> DetectionResult {
         let found = analysis.beepCandidates.map { DetectedSound(position: $0.position, confidence: $0.confidence) }
         let runStart = startOfRun(after: chosenBeep)
 
         let candidates = analysis.shotCandidates.filter { candidate in
             runStart.map { candidate.position > $0 } ?? true
         }
-        let judged = judge(candidates)
+        // Deleted sounds are still part of the comparison, but no longer compete with the others.
+        let judged = judge(candidates).filter { sound in
+            !dismissed.contains { $0.isWithin(AudioPosition.sameSoundSeconds, of: sound.position) }
+        }
         // At 0.5 a sound needs a confidence of 0.5.
         let limit = 0.95 - 0.9 * min(max(settings.sensitivity, 0), 1)
         let shots = withoutTooFastSplits(judged.filter { $0.confidence >= limit })
@@ -28,11 +31,16 @@ struct ShotPicker {
     }
 
     /// Leaves out sounds that follow the last counted shot too closely. The first of them counts, because a shot comes
-    /// before the noises it causes.
+    /// before the noises it causes, unless the second one is clearly more like a shot.
     private func withoutTooFastSplits(_ sounds: [DetectedSound]) -> [DetectedSound] {
         var kept: [DetectedSound] = []
         for sound in sounds {
-            if let last = kept.last, Self.seconds(from: last.position, to: sound.position) < fastestSplit { continue }
+            if let last = kept.last, Self.seconds(from: last.position, to: sound.position) < fastestSplit {
+                if sound.confidence > last.confidence + 0.25 {
+                    kept[kept.count - 1] = sound
+                }
+                continue
+            }
             kept.append(sound)
         }
         return kept
@@ -108,9 +116,10 @@ private struct TypicalShot {
         self.echo = echo
         // A phone keeps shots and other noises far apart, but lets the shots differ in level. A camera that evens
         // out the volume does the opposite. So the limit follows how far below a shot the other noises are.
-        let missing = candidates.map { Self.missingEcho(of: $0, comparedWith: echo) }.sorted()
-        let contrast = missing[missing.count * 3 / 4]
-        allowedMissingEcho = min(max(0.3 * contrast, 2.5), 6)
+        let noises = candidates.filter { $0.sharpness < 15 || $0.ringing < 5 }
+        let missing = noises.map { Self.missingEcho(of: $0, comparedWith: echo) }.sorted()
+        // With hardly any noises there is nothing to measure, and also little that could be mistaken for a shot.
+        allowedMissingEcho = missing.count < 5 ? 6 : min(max(0.25 * missing[missing.count * 3 / 4], 2.5), 6)
     }
 
     /// 0 to 1. Every property has to fit, so the weakest one decides.

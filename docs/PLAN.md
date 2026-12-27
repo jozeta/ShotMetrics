@@ -170,7 +170,8 @@ no such test yet for phone clips or another range.
 
 **Very fast splits (decided by Johan).** A sound less than 0.13 s after a counted shot is offered as uncertain instead of
 counted. The fastest checked split is 0.134 s, and 10 false shots disappeared for one real shot that now needs a tap.
-All 13 clips together: 295 of 303 shots, 29 false. The spec's 0.10 s splits are still heard, but need that tap.
+After the review fixes, all 13 clips together: 292 of 303 shots,
+29 false. The spec's 0.10 s splits are still heard, but need that tap.
 
 **What tells a shot from other noises.** Loudness says little in the head camera clips, because the camera evens it
 out. The echo of the place 60 to 100 ms later does: a shot fills it, a reload doesn't. It is compared with the

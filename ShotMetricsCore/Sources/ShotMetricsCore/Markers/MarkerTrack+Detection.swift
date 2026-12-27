@@ -1,9 +1,6 @@
 import Foundation
 
 extension MarkerTrack {
-    /// Detections this close together are the same sound. Less than half the fastest split.
-    private static let sameSoundSeconds = 0.03
-
     /// Fills in the result of a detection.
     ///
     /// Only markers the user hasn't touched are replaced. Everything moved, added, scored or deleted stays as the
@@ -19,7 +16,7 @@ extension MarkerTrack {
         // Both where a shot is now and where it was once detected.
         let taken = dismissedDetections + kept.flatMap { [$0.marker.position, $0.marker.detectedPosition].compactMap(\.self) }
         func isNew(_ sound: DetectedSound) -> Bool {
-            !taken.contains { $0.isWithin(Self.sameSoundSeconds, of: sound.position) }
+            !taken.contains { $0.isWithin(AudioPosition.sameSoundSeconds, of: sound.position) }
         }
         // A sound found before keeps its identity, so lists on screen don't jump.
         let known = Dictionary(
@@ -50,6 +47,9 @@ extension MarkerTrack {
 }
 
 extension AudioPosition {
+    /// Detections this close together are the same sound. Less than half the fastest split.
+    static let sameSoundSeconds = 0.03
+
     func isWithin(_ seconds: Double, of other: AudioPosition) -> Bool {
         let distance = Double(sampleIndex) / Double(sampleRate) - Double(other.sampleIndex) / Double(other.sampleRate)
         return abs(distance) <= seconds

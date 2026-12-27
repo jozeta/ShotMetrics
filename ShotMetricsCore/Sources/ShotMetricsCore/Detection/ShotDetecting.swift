@@ -4,15 +4,20 @@ public protocol ShotDetecting: Sendable {
     func analyse(_ audio: MonoAudio) -> SoundAnalysis
 
     /// Decides what is a shot. Fast enough to follow a slider.
-    /// - Parameter startingAt: the user's own beep. `nil` uses the best one found.
+    /// - Parameters:
+    ///   - startingAt: the user's own beep. `nil` uses the best one found.
+    ///   - ignoring: sounds the user has deleted. They must not keep a sound close to them from counting.
     func pickMarkers(
-        from analysis: SoundAnalysis, settings: DetectionSettings, startingAt beep: AudioPosition?
+        from analysis: SoundAnalysis, settings: DetectionSettings, startingAt beep: AudioPosition?,
+        ignoring dismissed: [AudioPosition]
     ) -> DetectionResult
 }
 
 extension ShotDetecting {
-    public func pickMarkers(from analysis: SoundAnalysis, settings: DetectionSettings) -> DetectionResult {
-        pickMarkers(from: analysis, settings: settings, startingAt: nil)
+    public func pickMarkers(
+        from analysis: SoundAnalysis, settings: DetectionSettings, startingAt beep: AudioPosition? = nil
+    ) -> DetectionResult {
+        pickMarkers(from: analysis, settings: settings, startingAt: beep, ignoring: [])
     }
 }
 
@@ -79,8 +84,10 @@ public struct SignalShotDetector: ShotDetecting {
     }
 
     public func pickMarkers(
-        from analysis: SoundAnalysis, settings: DetectionSettings, startingAt beep: AudioPosition?
+        from analysis: SoundAnalysis, settings: DetectionSettings, startingAt beep: AudioPosition?,
+        ignoring dismissed: [AudioPosition]
     ) -> DetectionResult {
-        ShotPicker(analysis: analysis, settings: settings, fastestSplit: fastestSplit).pick(startingAt: beep)
+        ShotPicker(analysis: analysis, settings: settings, fastestSplit: fastestSplit)
+            .pick(startingAt: beep, ignoring: dismissed)
     }
 }
