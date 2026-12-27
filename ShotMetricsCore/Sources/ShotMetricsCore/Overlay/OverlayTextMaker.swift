@@ -187,11 +187,7 @@ struct OverlayTextMaker {
         case .firstShot: fired.first?.time
         case .bestSplit: splits.min()
         case .slowestSplit: splits.max()
-        case .averageSplit:
-            // Whole hundredths, rounded to the nearest.
-            splits.isEmpty ? nil : DisplayTime(
-                hundredths: (splits.map(\.hundredths).reduce(0, +) * 2 + splits.count) / (splits.count * 2)
-            )
+        case .averageSplit: .average(of: splits)
         }
     }
 

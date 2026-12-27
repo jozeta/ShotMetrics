@@ -52,7 +52,7 @@ public enum ShotTable {
 
 extension ShotScore {
     /// Words where the letters could be read as a formula.
-    fileprivate var table: String {
+    var table: String {
         switch self {
         case .steel: "Steel"
         case .extra: "Extra"

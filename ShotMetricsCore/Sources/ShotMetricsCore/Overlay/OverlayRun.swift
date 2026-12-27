@@ -7,21 +7,25 @@ public struct OverlayRun: Hashable, Sendable {
         public var drill: String
         /// Already written the way the user reads dates.
         public var date: String
+        /// What tells the run apart from the one it is compared with.
+        public var label: String
 
-        public init(shooter: String = "", drill: String = "", date: String = "") {
+        public init(shooter: String = "", drill: String = "", date: String = "", label: String = "") {
             self.shooter = shooter
             self.drill = drill
             self.date = date
+            self.label = label
         }
     }
 
-    struct TimedShot: Hashable, Sendable {
+    public struct TimedShot: Hashable, Sendable, Identifiable {
+        public let id: Shot.ID
         /// Where in the video.
         let seconds: Double
-        let number: Int
-        let time: DisplayTime
-        let split: DisplayTime
-        let score: ShotScore?
+        public let number: Int
+        public let time: DisplayTime
+        public let split: DisplayTime
+        public let score: ShotScore?
     }
 
     let names: Names
@@ -29,6 +33,8 @@ public struct OverlayRun: Hashable, Sendable {
     let decimalSeparator: String
     let beepSeconds: Double?
     let shots: [TimedShot]
+    /// The official time when the user entered one, and otherwise that of the last shot.
+    let total: DisplayTime?
     let summary: ScoreSummary
     let powerLevel: PowerLevel
     let powerFactor: Int?
@@ -42,10 +48,11 @@ public struct OverlayRun: Hashable, Sendable {
         shots = (document.timing?.shots ?? []).compactMap { timed in
             guard let shot = marked[timed.id], let audio = document.audio else { return nil }
             return TimedShot(
-                seconds: audio.assetSeconds(of: shot.marker.position), number: timed.number, time: timed.time,
+                id: timed.id, seconds: audio.assetSeconds(of: shot.marker.position), number: timed.number, time: timed.time,
                 split: timed.split, score: shot.score
             )
         }
+        total = document.officialTime ?? document.timing?.total
         summary = document.score(in: division)
         powerLevel = document.power.level(in: division, cylinderCapacity: document.cylinderCapacity)
         powerFactor = document.power.powerFactor?.value
