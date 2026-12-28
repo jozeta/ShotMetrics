@@ -62,9 +62,26 @@ final class FreeLimitTests {
         #expect(try store.picturesKept(replacing: nil, templates: templates.templates) == 2)
         #expect(try store.picturesKept(replacing: inVideo, templates: templates.templates) == 1)
         #expect(try store.picturesKept(replacing: inVideo, templates: [overlay(inVideo)]) == 1)
+        // Another element in the same overlay can show it too.
+        let twice = OverlayTemplate(name: "", elements: overlay(inTemplate).elements + overlay(inTemplate).elements)
+        #expect(try store.picturesKept(replacing: inTemplate, templates: [twice]) == 2)
         document.overlay = nil
         try store.save(document, division: nil, names: RunNames(session), to: session)
         #expect(try store.picturesInUse(templates: templates.templates) == [inTemplate])
+    }
+
+    /// What shows only for a moment after a shot is easily missed in a long video.
+    @Test func theMarkStaysClearOfWhatShowsBriefly() throws {
+        var element = OverlayElement(kind: .text, placement: .init(x: 0.97, y: 0.98, size: 0.06))
+        element.text = "Brief"
+        element.showing = .afterShot(seconds: 0.3)
+        let frame = CGSize(width: 1_920, height: 1_080)
+        let painting = OverlayRenderingTests.painting(OverlayTemplate(name: "", elements: [element])).marked(true)
+        let mark = try #require(painting.markPlace(seconds: 120, aspect: .wide, in: frame))
+        let shown = stride(from: 0.0, through: 6, by: 0.05).flatMap {
+            painting.renderer.boxes(of: painting.scene(at: $0, aspect: .wide), in: frame).values
+        }
+        #expect(!shown.isEmpty && shown.allSatisfy { !$0.reach.intersects(mark) })
     }
 
     /// In every template and shape it has a place of its own, or the times would be hard to read.

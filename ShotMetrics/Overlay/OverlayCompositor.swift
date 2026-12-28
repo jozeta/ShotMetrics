@@ -48,6 +48,15 @@ struct OverlayPainting: Sendable {
         return sketches.filter { $0.isShown(at: seconds) }
     }
 
+    /// Just before and after the beep and every shot, in the time of the video. What shows only briefly shows then.
+    var changes: [Double] {
+        let changes = switch subject {
+        case .run(let run): run.changes
+        case .comparison(let runs): runs.changes
+        }
+        return changes.flatMap { [$0 - 0.05, $0 + 0.05] }.compactMap { map == nil ? $0 : map?.outputTime(atSource: $0) }
+    }
+
     /// - Parameter time: where in the video. The clock shows real time, however slow the picture is.
     func scene(at time: Double, aspect: OverlayAspect) -> OverlayScene {
         let seconds = map?.sourceTime(atOutput: time) ?? time

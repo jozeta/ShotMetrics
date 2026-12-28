@@ -54,6 +54,20 @@ final class ShotCountEditingTests {
         #expect(model.countedShots == 4 && model.document.markers.shots.contains { $0.id == left.id })
     }
 
+    /// It gets a time when it is moved past the beep, so another one gives way.
+    @Test func aShotMovedPastTheBeepIsCounted() async throws {
+        let model = try await opened()
+        model.setShotCount(4)
+        let beep = try #require(model.document.markers.beep).position
+        model.addShot(atSeconds: Double(beep.sampleIndex) / Double(beep.sampleRate) - 0.5)
+        let own = try #require(model.selection)
+        #expect(model.countedShots == 4 && model.document.markers.shots.count == 5)
+        model.move(own, to: beep.moved(byMilliseconds: 800))
+        #expect(model.countedShots == 4 && model.document.markers.shots.count == 4 && model.countProblem == nil)
+        model.move(own, to: beep.moved(byMilliseconds: -500))
+        #expect(model.countedShots == 4 && model.document.markers.shots.count == 5)
+    }
+
     @Test func tellsWhenTheCountCannotBeReached() async throws {
         let model = try await opened()
         model.setShotCount(40)

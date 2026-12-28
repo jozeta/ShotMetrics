@@ -78,10 +78,19 @@ final class RecorderTests {
         #expect(recorder.state == .recording && recorder.takesPhoneButtons)
         await recorder.phoneButton(.ended)
         #expect(recorder.state == .ready && recorder.finishedSession != nil)
-        // A message has to be read first, and the buttons change the volume as usual meanwhile.
+        // The camera is about to close. A second press would start a recording that nobody saves.
+        await recorder.phoneButton(.ended)
+        #expect(recorder.state == .ready && !recorder.takesPhoneButtons)
+    }
+
+    /// The buttons change the volume as usual meanwhile.
+    @Test func aMessageHasToBeReadBeforeTheButtonsFilm() async throws {
+        let recorder = await readyRecorder()
         recorder.notice = "Something to read"
         await recorder.phoneButton(.ended)
         #expect(recorder.state == .ready && !recorder.takesPhoneButtons)
+        recorder.notice = nil
+        #expect(recorder.takesPhoneButtons)
     }
 
     private func wait(until condition: () -> Bool) async throws {

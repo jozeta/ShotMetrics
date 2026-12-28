@@ -65,7 +65,7 @@ struct SessionList: View {
         .sheet(item: $editing) { SessionDetailsView(session: $0, store: store, known: RunChoices(records)) }
         .sheet(item: $needed) { ProView(reason: $0) }
         .sheet(item: $editedMatch) { MatchView(edited: $0, sessions: sessions, store: store) }
-        .onChange(of: playing != nil || editing != nil || editedMatch != nil) { _, covers in isCovered = covers }
+        .onChange(of: playing != nil || editing != nil || editedMatch != nil || needed != nil) { _, covers in isCovered = covers }
         .alert("Delete this session?", isPresented: isShown($deleting), presenting: deleting) { session in
             Button("Delete", role: .destructive) { delete(session) }
             Button("Cancel", role: .cancel) {}

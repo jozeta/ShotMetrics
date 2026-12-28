@@ -4,6 +4,7 @@ import SwiftUI
 /// Speak and draw over the video. What is drawn shows for a while from where the video was.
 struct CommentsView: View {
     @State var model: CommentsModel
+    @State private var needed: ProReason?
     @Environment(\.dismiss) private var dismiss
     @Environment(\.verticalSizeClass) private var heightClass
     @Environment(\.scenePhase) private var scenePhase
@@ -85,7 +86,21 @@ struct CommentsView: View {
         .padding(.horizontal, 12)
     }
 
-    private var tools: some View {
+    @ViewBuilder private var tools: some View {
+        if model.canAdd {
+            makingTools
+        } else {
+            Button { needed = .feature(.comments) } label: {
+                Label("Speaking and drawing over a video is a part of Pro.", systemImage: "lock")
+                    .font(.footnote)
+                    .frame(maxWidth: .infinity, minHeight: 44)
+            }
+            .padding(.horizontal, 12)
+            .sheet(item: $needed) { ProView(reason: $0) }
+        }
+    }
+
+    private var makingTools: some View {
         VStack(spacing: 6) {
             HStack(spacing: 12) {
                 Picker("Shape", selection: $model.shape) {

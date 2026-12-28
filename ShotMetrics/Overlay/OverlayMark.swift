@@ -40,7 +40,8 @@ extension OverlayPainting {
         let steps = stride(from: 0.1, to: 0.95, by: 0.05).map { top + (bottom - top) * $0 }
         let places = [(right, bottom), (left, bottom), (right, top), (left, top), (middle, bottom), (middle, top)]
             + steps.reversed().flatMap { [(right, $0), (left, $0)] }
-        let taken = stride(from: 0, through: max(seconds, 0), by: max(seconds / 24, 0.25)).flatMap { time in
+        let times = Array(stride(from: 0, through: max(seconds, 0), by: max(seconds / 24, 0.25))) + changes
+        let taken = times.flatMap { time in
             renderer.boxes(of: scene(at: time, aspect: aspect), in: frame).values.map(\.reach)
         }
         func covered(_ place: CGRect) -> Double {

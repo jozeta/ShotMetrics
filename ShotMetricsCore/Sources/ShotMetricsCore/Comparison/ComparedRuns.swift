@@ -20,6 +20,12 @@ public struct ComparedRuns: Hashable, Sendable {
         let highest: Double
     }
 
+    /// When something new can show in the overlay, in the time of the comparison.
+    public var changes: [Double] {
+        first.changes.map { timeline.outputTime(of: .first, atSource: $0) }
+            + second.changes.map { timeline.outputTime(of: .second, atSource: $0) }
+    }
+
     public init(first: OverlayRun, second: OverlayRun, timeline: ComparisonTimeline, gaps: ShotGaps) {
         self.first = first
         self.second = second

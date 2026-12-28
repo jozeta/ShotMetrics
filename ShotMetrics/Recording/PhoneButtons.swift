@@ -7,8 +7,9 @@ enum PhoneButtons {
 }
 
 extension RecorderModel {
-    /// When it is false, the buttons do what they usually do.
-    var takesPhoneButtons: Bool { (state == .ready || state == .recording) && notice == nil }
+    /// When it is false, the buttons do what they usually do. After a recording the camera closes, and a second press must not start
+    /// another one.
+    var takesPhoneButtons: Bool { (state == .ready || state == .recording) && notice == nil && finishedSession == nil }
 
     func startOrStop() async {
         if state == .recording { await stop() } else { await start() }

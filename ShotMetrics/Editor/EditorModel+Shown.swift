@@ -102,10 +102,10 @@ extension EditorModel {
     /// Only the first time for each run is counted.
     /// - Returns: what it takes, when nothing was changed.
     func apply(_ match: TimerMatch, with pro: ProStore) -> ProReason? {
-        if document.hasTimerTimes != true, !hasCountedTimer {
+        if document.hasTimerTimes != true {
             guard pro.entitlements.allowsOneMore(.timerRuns) else { return .limit(.timerRuns) }
             pro.count(.timerRuns)
-            hasCountedTimer = true
+            rememberTimerTimes()
         }
         apply(match)
         return nil

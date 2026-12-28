@@ -9,7 +9,7 @@ struct ShotCountTests {
     }
 
     /// The lower the sharpness, the less it is like a shot.
-    private func analysis(_ sounds: [(seconds: Double, sharpness: Float)]) -> SoundAnalysis {
+    private func analysis(_ sounds: [(seconds: Double, sharpness: Float)], beep: Double? = nil) -> SoundAnalysis {
         SoundAnalysis(
             timeline: AudioTimeline(sampleRate: 48_000, trackStartSeconds: 0),
             shotCandidates: sounds.map {
@@ -18,7 +18,9 @@ struct ShotCountTests {
                     echo: [Float](repeating: 0, count: 10), boom: 10, boomRise: 20
                 )
             },
-            beepCandidates: []
+            beepCandidates: beep.map {
+                [BeepCandidate(position: position($0), durationSeconds: 0.4, frequency: 2_000, confidence: 1)]
+            } ?? []
         )
     }
 
@@ -84,6 +86,34 @@ struct ShotCountTests {
         let sounds = analysis([(1, 30), (2, 30), (2.1, 30), (3, 30), (4, 8)])
         #expect(detect(4, in: sounds, &track) == [1, 2, 3, 4])
         #expect(detect(5, in: sounds, &track) == [1, 2, 3, 4])
+    }
+
+    /// A weak noise just before a shot must not push it out when more shots are asked for.
+    @Test func aHigherCountKeepsTheShotsOfALowerOne() {
+        var track = MarkerTrack()
+        let sounds = analysis([(1, 30), (1.95, 6), (2.05, 7), (3, 30)])
+        #expect(detect(3, in: sounds, &track) == [1, 2.05, 3])
+        #expect(detect(4, in: sounds, &track) == [1, 2.05, 3])
+        var before: Set<Double> = []
+        for count in 1...9 {
+            let found = Set(detect(count, in: run, &track))
+            #expect(found.isSuperset(of: before))
+            before = found
+        }
+    }
+
+    /// It has a time, so it is one of those the user has counted, although nothing is searched for there.
+    @Test func ownShotsCountFromTheStartOfTheBeep() {
+        let sounds = analysis([(2, 30), (3, 30), (4, 30), (5, 30)], beep: 1)
+        var track = MarkerTrack()
+        #expect(detect(4, in: sounds, &track) == [2, 3, 4, 5])
+        _ = track.addShot(at: position(1.3))
+        #expect(detect(4, in: sounds, &track) == [1.3, 2, 3, 4])
+        #expect(RunTiming(track)?.shots.count == 4)
+        // Before the beep it has no time.
+        _ = track.addShot(at: position(0.5))
+        #expect(detect(4, in: sounds, &track) == [0.5, 1.3, 2, 3, 4])
+        #expect(RunTiming(track)?.shots.count == 4)
     }
 
     @Test func oldSettingsHaveNoCount() throws {

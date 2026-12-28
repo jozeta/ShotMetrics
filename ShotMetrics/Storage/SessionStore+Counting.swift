@@ -14,12 +14,12 @@ extension SessionStore {
         return Set(uses).count - (isLast ? 1 : 0)
     }
 
-    /// One for each overlay that shows a picture.
+    /// One for each element that shows a picture.
     private func pictureUses(_ templates: [OverlayTemplate]) throws -> [UUID] {
         // One that can't be read says nothing about its pictures, and must not stop anybody.
         let runs = try sessions().compactMap { (try? document(of: $0))?.overlay }
         let compared = try comparisons().flatMap { (try? document(of: $0))?.ownOverlays ?? [] }
-        return (runs + compared + templates).flatMap { Set($0.elements.compactMap(\.imageID)) }
+        return (runs + compared + templates).flatMap(\.elements).compactMap(\.imageID)
     }
 
     /// Those that are set up with shooters, and those that runs were grouped in by hand.

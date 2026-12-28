@@ -27,6 +27,7 @@ final class EditorModel {
         static func == (left: Version, right: Version) -> Bool {
             var document = left.document
             document.export = right.document.export
+            document.hasTimerTimes = right.document.hasTimerTimes
             return document == right.document && left.division == right.division && left.names == right.names
         }
     }
@@ -67,8 +68,6 @@ final class EditorModel {
         }
     }
     private var isReady: Bool { if case .ready = state { true } else { false } }
-    /// Taking the times of a timer again, after undoing it, isn't counted as another run.
-    var hasCountedTimer = false
     /// The last change is on screen but could not be stored.
     var saveError: (any Error)?
 
@@ -145,11 +144,15 @@ extension EditorModel {
     }
 
     func move(_ marker: MarkerReference, to position: AudioPosition) {
+        let countedBefore = countedShots
         edit {
             document.markers.move(marker, to: insideVideo(position))
             // A moved suggestion has become a shot.
             if case .suggestion(let id) = marker {
                 selection = .shot(id)
+                recount()
+            } else if countedShots != countedBefore {
+                // Past the beep a shot gets a time, and before it, it has none.
                 recount()
             }
             // Another beep means another start of the run, so other sounds count.
@@ -216,7 +219,6 @@ extension EditorModel {
     func apply(_ match: TimerMatch) {
         edit {
             document.markers = match.track
-            document.hasTimerTimes = true
             isRestoring = true
             settings.shotCount = nil
             isRestoring = false
@@ -294,6 +296,12 @@ extension EditorModel {
         save(currentVersion)
     }
 
+    /// Kept when the times are undone, so that a run is only counted once.
+    func rememberTimerTimes() {
+        document.hasTimerTimes = true
+        save(currentVersion)
+    }
+
     /// Stores what the sliders have changed.
     func saveSettings() {
         edit {}
@@ -337,6 +345,7 @@ extension EditorModel {
         selection = marker
         var version = history.current
         version.document.export = document.export
+        version.document.hasTimerTimes = document.hasTimerTimes
         show(version)
         save(version)
         voiced.follow(source, spoken)

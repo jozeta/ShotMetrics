@@ -234,6 +234,19 @@ extension CommentsTests {
         #expect(model.finishDrawing() && editor.document.sketches?.first?.shape == .arrow && model.drawing == nil)
     }
 
+    /// What was made with Pro stays and can be deleted, but nothing is added without it.
+    @Test func withoutProNothingIsAdded() async throws {
+        let editor = try await opened(), free = ProStore(count: nil)
+        await free.refresh()
+        let model = CommentsModel(editor: editor, recorder: FakeVoiceRecorder(), pro: free)
+        #expect(!model.canAdd)
+        for x in [0.2, 0.5, 0.8] { model.draw(to: Sketch.Point(x: x, y: x)) }
+        // As a tap, it still plays the video.
+        #expect(model.drawing == nil && !model.finishDrawing())
+        await model.startSpeaking()
+        #expect(model.speakingFrom == nil && editor.comments.isEmpty)
+    }
+
     /// The page is closed, or the app left, while the phone still asks for the microphone.
     @Test func leavingBeforeTheMicrophoneIsOnRecordsNothing() async throws {
         let editor = try await opened(), recorder = FakeVoiceRecorder(), model = CommentsModel(editor: editor, recorder: recorder)

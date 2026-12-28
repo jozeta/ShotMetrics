@@ -196,6 +196,11 @@ final class ProStoreTests {
         #expect(editor.apply(match, with: store) == nil)
         editor.undo()
         #expect(editor.apply(match, with: store) == nil)
+        // Also when the run is closed in between.
+        editor.undo()
+        let reopened = EditorModel(session: editor.session, store: editor.store)
+        await reopened.load()
+        #expect(reopened.apply(match, with: store) == nil)
         try FileManager.default.removeItem(at: root)
         let other = try #require(try await exporting(store, root).editor as? EditorModel), before = other.document
         let again = try await other.match(timerText: "1.50\n1.75").get()

@@ -17,11 +17,13 @@ final class CommentsModel {
     private var isStarting = false
     var problem: (any Error)?
     private let recorder: any VoiceRecorder
+    private let pro: ProStore
     private var file = URL.temporaryDirectory
     private let positionAtStart: Int
     private var undoneHere = 0
 
-    init(editor: EditorModel, recorder: (any VoiceRecorder)? = nil) {
+    init(editor: EditorModel, recorder: (any VoiceRecorder)? = nil, pro: ProStore = .shared) {
+        self.pro = pro
         self.editor = editor
         positionAtStart = editor.historyPosition
         self.recorder = recorder ?? Self.standardRecorder
@@ -35,9 +37,13 @@ final class CommentsModel {
         return PhoneVoiceRecorder()
     }
 
+    /// Without Pro, what is there already can be seen and deleted.
+    var canAdd: Bool { pro.entitlements.allows(.comments) }
+
     // MARK: Drawing
 
     func draw(to point: Sketch.Point) {
+        guard canAdd else { return }
         // On the last picture, it is shown from a little earlier, or the video would end before anyone sees it.
         let shown = editor.shownRange, start = min(playback.seconds, max(shown.upperBound - 1, shown.lowerBound))
         var sketch = drawing ?? Sketch(shape: shape, colour: colour, start: start)
@@ -48,7 +54,8 @@ final class CommentsModel {
     /// - Returns: `false` when it was only a tap.
     @discardableResult
     func finishDrawing() -> Bool {
-        guard let sketch = drawing else { return true }
+        // Without Pro, every touch is a tap.
+        guard let sketch = drawing else { return canAdd }
         drawing = nil
         guard sketch.isDrawable else { return false }
         editor.addSketch(sketch)
@@ -77,7 +84,7 @@ final class CommentsModel {
 
     /// The video plays without its sound meanwhile, which would otherwise be recorded too.
     func startSpeaking() async {
-        guard speakingFrom == nil, !isStarting else { return }
+        guard canAdd, speakingFrom == nil, !isStarting else { return }
         isStarting = true
         playback.pause()
         playback.speed = 1
