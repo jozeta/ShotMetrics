@@ -11,6 +11,7 @@ struct LibraryView: View {
     @State private var comparing: ComparisonRequest?
     @State private var openComparison: ComparisonRecord?
     @State private var isMakingMatch = false
+    @State private var needed: ProReason?
     @State private var openMatch: MatchRecord?
     @Environment(\.scenePhase) private var scenePhase
     @State private var isShowingSettings = false
@@ -97,7 +98,7 @@ struct LibraryView: View {
                     Button("Statistics", systemImage: "chart.bar.xaxis") { isShowingStatistics = true }
                         .accessibilityIdentifier("statistics")
                 }
-                ImportMenu(model: importModel, canCompare: canCompare) { isMakingMatch = true } compare: { comparing = .list }
+                ImportMenu(model: importModel, canCompare: canCompare, makeMatch: makeMatch) { comparing = .list }
                 Button("Settings", systemImage: "gearshape") { isShowingSettings = true }
                     .accessibilityIdentifier("settings")
             }
@@ -108,6 +109,7 @@ struct LibraryView: View {
                 request: $comparing, open: $openComparison, sessions: sessions, comparisons: comparisons, store: store
             ))
             .sheet(isPresented: $isShowingSettings) { SettingsView() }
+            .sheet(item: $needed) { ProView(reason: $0) }
             .sheet(isPresented: $isShowingStatistics) {
                 StatisticsView(records: sessions.map(\.record)) { id in
                     isShowingStatistics = false
@@ -120,7 +122,12 @@ struct LibraryView: View {
     /// Something else fills the screen, and would hide the progress and the errors of an import.
     private var isCovered: Bool {
         isRecording || isShowingSettings || isShowingStatistics || isListCovered || isMakingMatch || openMatch != nil
-            || comparing != nil || openComparison != nil
+            || comparing != nil || openComparison != nil || needed != nil
+    }
+
+    private func makeMatch() {
+        let kept = SessionStore.matchCount(sessions, matches)
+        if ProStore.shared.entitlements.allowsOneMore(.matches, kept: kept) { isMakingMatch = true } else { needed = .limit(.matches) }
     }
 
     /// - Parameter opensResult: false when the user is looking at something else that just opened.

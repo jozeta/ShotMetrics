@@ -122,8 +122,9 @@ swift run --package-path ShotMetricsCore -c release shotmetrics-report Fixtures/
 - `VideoCut` slows down and leaves out parts as `VideoEffects.timeMap` says. The overlay reads the same `TimeMap`. Never let
   AVFoundation stretch sound: on a busy phone it puts what comes after too late, without an error. `SlowSound` does it instead.
 - An export waits for its pictures, so it runs on an `ExportQueue` and not on the threads all tasks share.
-- `ExportModel.start()` is the only way to an exported video, so purchase limits belong there. `Entitlements` holds the rules, and
-  `ProStore` the purchase. Debug builds have everything open; `--free-version` closes it. Tests buy from `ShotMetrics.storekit`, and
+- `ExportModel.start()` is the only way to an exported video, so its limits belong there. Other limits are asked for where something is made, never
+  where it is opened. `OverlayPainting.hasMark` puts the mark on free videos. `Entitlements` holds the rules, and
+  `ProStore` the purchase. Debug builds have everything open; `--free-version`, or the switch at the end of Settings, closes it. Tests buy from `ShotMetrics.storekit`, and
   the app must not ask StoreKit anything before the test shop is set up.
 - The simulator's player fails with any video composition, also the system's own. `VideoPicture` shows still pictures from
   the same compositor there. The live preview can only be judged on an iPhone.

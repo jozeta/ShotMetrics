@@ -129,6 +129,7 @@ struct SettingsView: View {
                     }
                     #if DEBUG
                     Section {
+                        FreeVersionSwitch()
                         NavigationLink { TestRecorderView() } label: { Text(verbatim: "Test recorder") }
                     }
                     #endif

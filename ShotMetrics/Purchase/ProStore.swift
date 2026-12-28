@@ -22,7 +22,8 @@ final class ProStore {
         #if DEBUG
         // Builds from Xcode have no App Store to buy from, so everything is open there unless a test asks for the free version.
         let arguments = ProcessInfo.processInfo.arguments
-        return ProStore(isOpen: !arguments.contains("--free-version"), count: nil)
+        let isFree = arguments.contains("--free-version") || UserDefaults.standard.bool(forKey: triesFreeVersionKey)
+        return ProStore(isOpen: !isFree, count: nil)
         #else
         return ProStore()
         #endif
@@ -34,21 +35,21 @@ final class ProStore {
     private(set) var hasBought = false
     /// Until the phone has been asked, nobody is told that they haven't paid.
     private var isChecked = false
-    private let isOpen: Bool
-    private var exportsUsed: Int
-    private let count: FreeExportCount?
+    private var isOpen: Bool
+    private var used: [FreeAllowance: Int] = [:]
+    private let count: FreeCount?
     private var listener: Task<Void, Never>?
     private let log = Logger(subsystem: "app.shotmetrics", category: "purchase")
 
-    /// - Parameter count: where the free exports are counted. `nil` forgets them.
-    init(isOpen: Bool = false, count: FreeExportCount? = .keychain()) {
+    /// - Parameter count: where what is free a few times is counted. `nil` forgets them.
+    init(isOpen: Bool = false, count: FreeCount? = .keychain()) {
         self.isOpen = isOpen
         self.count = count
-        exportsUsed = count?.read() ?? 0
+        for allowance in FreeAllowance.allCases where allowance.isCountedInTotal { used[allowance] = count?.of(allowance).read() }
     }
 
     var entitlements: Entitlements {
-        Entitlements(hasPro: isOpen || hasBought || !isChecked, overlayExportsUsed: exportsUsed)
+        Entitlements(hasPro: isOpen || hasBought || !isChecked, used: used)
     }
 
     /// Call when the app starts. Purchases can also be made or approved outside the app, so it goes on listening.
@@ -131,10 +132,22 @@ final class ProStore {
         }
     }
 
-    /// Only finished videos count.
-    func countOverlayExport() {
-        guard !entitlements.hasPro else { return }
-        exportsUsed += 1
-        count?.save(exportsUsed)
+    /// Call when it is done, so that nothing is lost by trying.
+    func count(_ allowance: FreeAllowance) {
+        guard !entitlements.hasPro, allowance.isCountedInTotal else { return }
+        let new = (used[allowance] ?? 0) + 1
+        used[allowance] = new
+        count?.of(allowance).save(new)
     }
+
+    #if DEBUG
+    /// Shows what somebody without Pro sees, in a build from Xcode.
+    static let triesFreeVersionKey = "triesFreeVersion"
+
+    func tryFreeVersion(_ isFree: Bool) async {
+        isOpen = !isFree
+        used = [:]
+        await start()
+    }
+    #endif
 }

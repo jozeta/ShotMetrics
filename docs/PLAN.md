@@ -424,6 +424,7 @@ Chosen by Johan from the feature research on 2026-12-28.
 - [x] Remove a video and keep its times
 - [x] Say how many shots there were
 - [x] Film with the volume and camera buttons
+- [x] Limits for the free version, chosen by Johan: `Entitlements`, `FreeAllowance` and `ProFeature`
 - [ ] **[device]** The buttons, and a Bluetooth remote
 - [ ] **[device]** Recording a voice, with headphones too, and drawing on a playing video
 

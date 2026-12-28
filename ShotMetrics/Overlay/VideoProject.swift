@@ -27,6 +27,8 @@ protocol VideoProject: AnyObject, Observable {
     var moments: [VideoEffects.Moment] { get }
     /// Heard over the video.
     var spoken: [SpokenComment] { get }
+    /// Where it is saved.
+    var store: SessionStore { get }
     /// The number of a shot, with the letter of its run in a comparison.
     func title(of moment: VideoEffects.Moment) -> String
 
@@ -77,11 +79,12 @@ extension VideoProject {
     /// What the player shows: the same as an export with these settings, but with every picture of the recording.
     ///
     /// - Parameter cut: with slow motion or highlights. Otherwise the recording as it is.
-    func preview(_ settings: ExportSettings, cut: VideoCut? = nil) -> AVVideoComposition? {
+    /// - Parameter isMarked: as a free video is.
+    func preview(_ settings: ExportSettings, cut: VideoCut? = nil, isMarked: Bool = false) -> AVVideoComposition? {
         guard let source = cut?.source ?? source else { return nil }
         return .overlay(
             on: source, layout: previewLayout(for: settings), framesPerSecond: source.framesPerSecond,
-            painting: settings.hasOverlay ? painting.following(cut?.map) : nil
+            painting: settings.hasOverlay ? painting.following(cut?.map).marked(isMarked) : nil
         )
     }
 }

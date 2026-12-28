@@ -99,6 +99,18 @@ extension EditorModel {
         } catch { return .failure(.text(error)) }
     }
 
+    /// Only the first time for each run is counted.
+    /// - Returns: what it takes, when nothing was changed.
+    func apply(_ match: TimerMatch, with pro: ProStore) -> ProReason? {
+        if document.hasTimerTimes != true, !hasCountedTimer {
+            guard pro.entitlements.allowsOneMore(.timerRuns) else { return .limit(.timerRuns) }
+            pro.count(.timerRuns)
+            hasCountedTimer = true
+        }
+        apply(match)
+        return nil
+    }
+
     /// The next or previous marker, seen from the playhead.
     /// - Parameter playedAround: the video was played around the selected marker, so the playhead has gone past others.
     func step(forward: Bool, fromSeconds playhead: Double, playedAround: Bool = false) -> MarkerReference? {

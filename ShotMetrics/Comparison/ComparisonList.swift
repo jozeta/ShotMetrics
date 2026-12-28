@@ -25,6 +25,7 @@ struct ComparisonList: View {
     let open: (ComparisonRecord) -> Void
     @State private var chosen: [Session] = []
     @State private var error: (any Error)?
+    @State private var needed: ProReason?
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -37,7 +38,10 @@ struct ComparisonList: View {
                     } header: {
                         Text("Choose two runs")
                     } footer: {
-                        Text("The first one is A and the second one is B.")
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("The first one is A and the second one is B.")
+                            FreeLeft(allowance: .comparisons, kept: comparisons.count)
+                        }
                     }
                 }
                 .card()
@@ -53,6 +57,7 @@ struct ComparisonList: View {
                 }
             }
             .saveError($error)
+            .sheet(item: $needed) { ProView(reason: $0) }
         }
         .onAppear { if case .with(let session) = request, chosen.isEmpty { chosen = [session] } }
     }
@@ -122,6 +127,11 @@ struct ComparisonList: View {
 
     private func compare() {
         guard chosen.count == 2 else { return }
+        let isKnown = comparisons.contains { $0.includes(chosen[0].id) && $0.includes(chosen[1].id) }
+        guard isKnown || ProStore.shared.entitlements.allowsOneMore(.comparisons, kept: comparisons.count) else {
+            needed = .limit(.comparisons)
+            return
+        }
         do {
             open(try store.compare(chosen[0], with: chosen[1]))
         } catch {
@@ -146,11 +156,9 @@ struct ComparisonPresentation: ViewModifier {
                 if let chosen { open = chosen }
                 chosen = nil
             } content: { request in
-                ProGate(feature: .comparison) {
-                    ComparisonList(request: request, sessions: sessions, comparisons: comparisons, store: store) {
-                        chosen = $0
-                        self.request = nil
-                    }
+                ComparisonList(request: request, sessions: sessions, comparisons: comparisons, store: store) {
+                    chosen = $0
+                    self.request = nil
                 }
             }
             .fullScreenCover(item: $open) { record in

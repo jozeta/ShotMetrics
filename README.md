@@ -205,10 +205,21 @@ shoot again or use a video that was filmed with another phone. The app is for tr
 
 **Free and Pro**
 
-Filming, times, editing, scores, matches, slow motion, statistics and exporting without an overlay are free. So are the first three
-videos with an overlay. **ShotMetrics Pro** is bought once, in **Settings**, and adds unlimited videos with overlay, comparisons,
-highlights, trends and saving templates of your own. The family can share it, and **Restore a purchase** brings it back on a new
-phone. An app that you build yourself from the source has everything open.
+**ShotMetrics Pro** is bought once, in **Settings**, and can be shared with your family. It isn't a subscription.
+
+| | Free | Pro |
+|---|---|---|
+| Filming, importing, finding and correcting shots, scores, statistics | Yes | Yes |
+| Videos without an overlay, and the result as a picture | Yes | Yes |
+| Videos with the overlay | 3, with a small ShotMetrics mark | No limit, without the mark |
+| Videos in slow motion | 3 | No limit |
+| Runs with times from a real timer | 3 | No limit |
+| Comparisons of two runs | 1 at a time | No limit |
+| Matches | 1 at a time | No limit |
+| Pictures of your own in overlays | 1, in any number of videos | No limit |
+| Trends, highlights, speaking and drawing over a video, own templates, 4K videos, tables (CSV) | No | Yes |
+
+The app shows how many are left. Failed and cancelled exports don't count, and what you have already made can always be opened.
 
 **Compare two runs**
 

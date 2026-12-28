@@ -9,6 +9,7 @@ struct MatchResultsView: View {
     let plan: MatchPlan
     let runs: [MatchRun]
     /// `nil` adds up all the stages.
+    @State private var needed: ProReason?
     @State var stage: Int?
     @State private var division: Division?
 
@@ -35,13 +36,14 @@ struct MatchResultsView: View {
         .background(Theme.background)
         .navigationTitle("Results")
         .navigationBarTitleDisplayMode(.inline)
+        .sheet(item: $needed) { ProView(reason: $0) }
         .toolbar {
             Menu {
                 ShareLink(item: summary(results)) { Label("Share as text", systemImage: "text.alignleft") }
-                ShareLink(
-                    item: MatchTableFile(results: results, name: name, decimalSeparator: Locale.current.decimalSeparator ?? "."),
-                    preview: SharePreview(name)
-                ) { Label("Share as a table (CSV)", systemImage: "tablecells") }
+                ShareTable(
+                    table: MatchTableFile(results: results, name: name, decimalSeparator: Locale.current.decimalSeparator ?? "."),
+                    name: name, title: "Share as a table (CSV)", needed: $needed
+                )
             } label: {
                 Label("Share", systemImage: "square.and.arrow.up")
             }

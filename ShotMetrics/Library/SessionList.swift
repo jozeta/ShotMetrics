@@ -22,6 +22,7 @@ struct SessionList: View {
     @State private var problem: Problem?
     @State private var editedMatch: EditedMatch?
     @State private var ungrouping: RunMatch?
+    @State private var needed: ProReason?
     @AppStorage("collapsedMatches") private var collapsed = CollapsedMatches()
 
     private struct Problem {
@@ -62,6 +63,7 @@ struct SessionList: View {
         .onChange(of: query.sort) { _, sort in savedSort = sort }
         .fullScreenCover(item: $playing) { SessionPlayer(model: EditorModel(session: $0, store: store)) }
         .sheet(item: $editing) { SessionDetailsView(session: $0, store: store, known: RunChoices(records)) }
+        .sheet(item: $needed) { ProView(reason: $0) }
         .sheet(item: $editedMatch) { MatchView(edited: $0, sessions: sessions, store: store) }
         .onChange(of: playing != nil || editing != nil || editedMatch != nil) { _, covers in isCovered = covers }
         .alert("Delete this session?", isPresented: isShown($deleting), presenting: deleting) { session in
@@ -174,7 +176,7 @@ struct SessionList: View {
     @ViewBuilder private func actions(_ session: Session) -> some View {
         if !session.videoIsRemoved { Button("Play", systemImage: "play") { playing = session } }
         Button("Name and details", systemImage: "pencil") { editing = session }
-        MatchMenu(session: session, matches: joinable, attempt: attempt, store: store) { editedMatch = .new(startingWith: session.id) }
+        MatchMenu(session: session, matches: joinable, attempt: attempt, store: store) { group(session) }
         if !session.videoIsRemoved, sessions.count(where: { !$0.videoIsRemoved }) > 1 {
             Button("Compare with…", systemImage: "rectangle.split.2x1") { compare(session) }
         }
@@ -189,6 +191,16 @@ struct SessionList: View {
             Button("Remove the video", systemImage: "video.slash", role: .destructive) { losingVideo = session }
         }
         Button("Delete", systemImage: "trash", role: .destructive) { deleting = session }
+    }
+
+    /// Starts a new match with a run.
+    private func group(_ session: Session) {
+        let kept = SessionStore.matchCount(sessions, matches)
+        if ProStore.shared.entitlements.allowsOneMore(.matches, kept: kept) {
+            editedMatch = .new(startingWith: session.id)
+        } else {
+            needed = .limit(.matches)
+        }
     }
 
     private func attempt(_ change: () throws -> Void) {

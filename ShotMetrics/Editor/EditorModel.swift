@@ -67,6 +67,8 @@ final class EditorModel {
         }
     }
     private var isReady: Bool { if case .ready = state { true } else { false } }
+    /// Taking the times of a timer again, after undoing it, isn't counted as another run.
+    var hasCountedTimer = false
     /// The last change is on screen but could not be stored.
     var saveError: (any Error)?
 
@@ -214,6 +216,7 @@ extension EditorModel {
     func apply(_ match: TimerMatch) {
         edit {
             document.markers = match.track
+            document.hasTimerTimes = true
             isRestoring = true
             settings.shotCount = nil
             isRestoring = false

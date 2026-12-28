@@ -43,7 +43,7 @@ struct ElementList: View {
         // Shows the handles for changing the order.
         .environment(\.editMode, .constant(.active))
         .compactList()
-        .modifier(LogoPicker(isPresented: $isChoosingLogo) { model.add(.logo, imageID: $0) })
+        .modifier(LogoPicker(isPresented: $isChoosingLogo, store: model.editor.store) { model.add(.logo, imageID: $0) })
         .accessibilityIdentifier("element-list")
     }
 
@@ -87,9 +87,13 @@ struct ElementList: View {
 /// Lets the user choose a picture in Photos, without giving the app access to the others.
 struct LogoPicker: ViewModifier {
     @Binding var isPresented: Bool
+    let store: SessionStore
+    /// The one that the new picture takes the place of.
+    var replaced: UUID?
     let whenAdded: (UUID) -> Void
     @State private var item: PhotosPickerItem?
     @State private var hasFailed = false
+    @State private var needed: ProReason?
 
     func body(content: Content) -> some View {
         content
@@ -101,6 +105,10 @@ struct LogoPicker: ViewModifier {
                 Task {
                     do {
                         guard let data = try await chosen.loadTransferable(type: Data.self) else { throw LogoStore.NotAPicture() }
+                        guard try isAllowed(data) else {
+                            needed = .limit(.pictures)
+                            return
+                        }
                         whenAdded(try LogoStore.standard.add(data))
                     } catch {
                         hasFailed = true
@@ -110,5 +118,14 @@ struct LogoPicker: ViewModifier {
             .alert("The picture couldn't be added", isPresented: $hasFailed) {
                 Button("OK") {}
             } message: { Text("Try another picture, or free up some storage if the phone is full.") }
+            .sheet(item: $needed) { ProView(reason: $0) }
+    }
+
+    /// The same picture can be used in every video.
+    private func isAllowed(_ data: Data) throws -> Bool {
+        let templates = TemplateStore().templates
+        if let known = try LogoStore.standard.known(data), try store.picturesInUse(templates: templates).contains(known) { return true }
+        let kept = try store.picturesKept(replacing: replaced, templates: templates)
+        return ProStore.shared.entitlements.allowsOneMore(.pictures, kept: kept)
     }
 }

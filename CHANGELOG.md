@@ -14,9 +14,10 @@ All notable changes to ShotMetrics are listed here, newest first.
 - **Settings → Recording**: lens, resolution, frames per second, grid and start signal for all recordings. 1080p at 60 is still the standard.
 - To find the shots more easily: aim the microphone toward the shooter, and choose the sensitivity that new videos start with.
 - Less empty space around lists and between their sections, so that more fits on the screen.
-- **ShotMetrics Pro**, a one-time purchase: unlimited videos with overlay, comparisons, highlights, trends and templates of your own.
-  Filming, times, editing, scores, matches, slow motion and videos without an overlay are free, and so are the first three videos
-  with one.
+- **ShotMetrics Pro**, a one-time purchase that a family can share. Only in Pro: trends, highlights, speaking and drawing over a video,
+  templates of your own, 4K videos and tables (CSV). Free a few times, and without limits in Pro: three videos with the overlay, three
+  in slow motion, three runs with times from a real timer, one comparison, one match and one picture of your own. Free videos with an
+  overlay have a small ShotMetrics mark. Everything else is free, and what you have made can always be opened.
 - A welcome screen with a safety note at the first launch.
 - The library follows Reduce Motion, and VoiceOver says which stage of a match is chosen.
 - With very large text, results in the library and totals in the editor are no longer cut off.

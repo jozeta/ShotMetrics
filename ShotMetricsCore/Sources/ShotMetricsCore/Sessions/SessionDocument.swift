@@ -32,6 +32,8 @@ public struct SessionDocument: Hashable, Sendable, Codable {
     public var overlay: OverlayTemplate?
     /// How it was last exported.
     public var export: ExportSettings?
+    /// The times came from a real timer. `nil` in documents from before it was kept.
+    public var hasTimerTimes: Bool?
     /// Drawn on the video. `nil` in documents from before there were any.
     public var sketches: [Sketch]?
     /// Spoken over the video.

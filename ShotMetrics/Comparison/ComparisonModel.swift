@@ -43,7 +43,7 @@ final class ComparisonModel: VideoProject {
     let record: ComparisonRecord
     private let runs: BySide<EditorModel>
     private let sessions: BySide<Session>
-    private let store: SessionStore
+    let store: SessionStore
     private let combine: Combine
     private var history = EditHistory(Version(document: ComparisonDocument()))
     private var builder: Task<Void, Never>?

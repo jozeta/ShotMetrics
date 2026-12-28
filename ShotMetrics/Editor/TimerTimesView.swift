@@ -9,6 +9,7 @@ struct TimerTimesView: View {
     @State private var answer: (text: String, result: Result<TimerMatch, TimerProblem>)?
     /// Such a text is never shown, because laying it out would stop the app for a while.
     @State private var wasTooLong = false
+    @State private var needed: ProReason?
     @FocusState private var isWriting: Bool
     @Environment(\.dismiss) private var dismiss
 
@@ -40,14 +41,15 @@ struct TimerTimesView: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Apply") {
                         guard case .success(let match) = result else { return }
-                        model.apply(match)
-                        dismiss()
+                        needed = model.apply(match, with: .shared)
+                        if needed == nil { dismiss() }
                     }
                     .disabled((try? result?.get()) == nil)
                     .accessibilityIdentifier("apply-timer-times")
                 }
             }
             .onAppear { isWriting = true }
+            .sheet(item: $needed) { ProView(reason: $0) }
             // Also pasted from the keyboard's own menu.
             .onChange(of: text) { _, new in
                 if !new.isEmpty { take(new) }
@@ -85,7 +87,10 @@ struct TimerTimesView: View {
             }
             .foregroundStyle(Theme.onAccent)
         } footer: {
-            Text("Write or paste each shot's time since the beep, one per line. For example \(Self.example).")
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Write or paste each shot's time since the beep, one per line. For example \(Self.example).")
+                if model.document.hasTimerTimes != true { FreeLeft(allowance: .timerRuns) }
+            }
         }
     }
 

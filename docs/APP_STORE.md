@@ -21,7 +21,7 @@ What has to be true before ShotMetrics is sent to Apple. **[Johan]** needs an ac
 - [x] Price: 2.99 US dollars, paid once (Johan, 2026-12-28)
 - [ ] **[Johan]** Set that price in App Store Connect. The one in `ShotMetrics.storekit` is only for tests.
 - [ ] **[Johan]** Apply for Apple's Small Business Program, where Apple keeps 15 %.
-- [ ] **[Johan]** Decide what is in Pro, and the limits without it.
+- [x] What is in Pro, and the limits without it (Johan, 2026-12-28). The rules are in `Entitlements`, and the README lists them
 - [ ] **[Johan]** Buy and restore with a sandbox account, on a build from TestFlight. Builds from Xcode have everything open.
 
 ## The page in the App Store

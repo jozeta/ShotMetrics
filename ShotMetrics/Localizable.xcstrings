@@ -121,6 +121,16 @@
         }
       }
     },
+    "%lld free": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld gratis"
+          }
+        }
+      }
+    },
     "%lld milliseconds earlier": {
       "localizations": {
         "sv": {
@@ -147,6 +157,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld nu, %lld som mest"
+          }
+        }
+      }
+    },
+    "%lld of %lld free left": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld av %lld gratis kvar"
           }
         }
       }
@@ -1241,16 +1261,6 @@
         }
       }
     },
-    "Compare two runs in one video": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jämför två lopp i en video"
-          }
-        }
-      }
-    },
     "Compare with…": {
       "localizations": {
         "sv": {
@@ -1261,22 +1271,22 @@
         }
       }
     },
-    "Comparing runs is a part of Pro.": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Att jämföra lopp ingår i Pro."
-          }
-        }
-      }
-    },
     "Comparison": {
       "localizations": {
         "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "Jämförelse"
+          }
+        }
+      }
+    },
+    "Comparisons of two runs": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jämförelser av två lopp"
           }
         }
       }
@@ -1831,12 +1841,12 @@
         }
       }
     },
-    "Filming, times, editing, scores, matches and videos without an overlay are free, and so is slow motion.": {
+    "Filming, finding and correcting the shots, scores, statistics, videos without an overlay and results as a picture are free without limits. What you have already made can always be opened.": {
       "localizations": {
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Filmning, tider, redigering, poäng, matcher och videor utan överlägg är gratis, och slow motion också."
+            "value": "Att filma, hitta och rätta skotten, poäng, statistik, videor utan grafik och resultat som bild är gratis utan gränser. Det du redan har gjort kan alltid öppnas."
           }
         }
       }
@@ -2007,16 +2017,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bilder per sekund"
-          }
-        }
-      }
-    },
-    "Free videos with overlay left: %lld": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gratis videor med överlägg kvar: %lld"
           }
         }
       }
@@ -3001,6 +3001,16 @@
         }
       }
     },
+    "Matches": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tävlingar"
+          }
+        }
+      }
+    },
     "Measured": {
       "localizations": {
         "sv": {
@@ -3631,6 +3641,16 @@
         }
       }
     },
+    "Only in Pro": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bara i Pro"
+          }
+        }
+      }
+    },
     "Only moves the videos. The times are always counted from each run's own beep.": {
       "localizations": {
         "sv": {
@@ -3887,6 +3907,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bild"
+          }
+        }
+      }
+    },
+    "Pictures of your own in overlays": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Egna bilder i grafiken"
           }
         }
       }
@@ -4291,6 +4321,16 @@
         }
       }
     },
+    "Results as a table (CSV)": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resultat som tabell (CSV)"
+          }
+        }
+      }
+    },
     "Right": {
       "localizations": {
         "sv": {
@@ -4387,6 +4427,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Körningar"
+          }
+        }
+      }
+    },
+    "Runs with times from a real timer": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lopp med tider från en riktig timer"
           }
         }
       }
@@ -4747,6 +4797,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dela skotten som tabell (CSV)"
+          }
+        }
+      }
+    },
+    "Sharing a table is a part of Pro. You can share the result as a picture for free.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Att dela en tabell ingår i Pro. Du kan dela resultatet som bild gratis."
           }
         }
       }
@@ -5171,6 +5231,16 @@
         }
       }
     },
+    "Slow motion videos": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Videor i slow motion"
+          }
+        }
+      }
+    },
     "Slowed down": {
       "localizations": {
         "sv": {
@@ -5307,6 +5377,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tala över videon"
+          }
+        }
+      }
+    },
+    "Speaking and drawing over a video": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prata och rita över en video"
+          }
+        }
+      }
+    },
+    "Speaking and drawing over a video is a part of Pro.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Att prata och rita över en video ingår i Pro."
           }
         }
       }
@@ -7071,6 +7161,26 @@
         }
       }
     },
+    "Videos in 4K": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Videor i 4K"
+          }
+        }
+      }
+    },
+    "Videos in 4K are a part of Pro. Up to 1080p is free.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Videor i 4K ingår i Pro. Upp till 1080p är gratis."
+          }
+        }
+      }
+    },
     "Videos never leave your phone unless you share them. If one says where it was filmed, a rounded position is sent to Apple to name the town. You can turn that off in Settings.": {
       "localizations": {
         "sv": {
@@ -7101,12 +7211,22 @@
         }
       }
     },
-    "Videos with overlay, as many as you like": {
+    "Videos with the overlay": {
       "localizations": {
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Videor med överlägg, så många du vill"
+            "value": "Videor med grafiken"
+          }
+        }
+      }
+    },
+    "Videos without the ShotMetrics mark": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Videor utan ShotMetrics-märket"
           }
         }
       }
@@ -7241,6 +7361,16 @@
         }
       }
     },
+    "Without limits in Pro": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utan gränser i Pro"
+          }
+        }
+      }
+    },
     "Worst": {
       "localizations": {
         "sv": {
@@ -7271,6 +7401,36 @@
         }
       }
     },
+    "You can have one comparison for free. Delete it to make another.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du kan ha en jämförelse gratis. Radera den för att göra en ny."
+          }
+        }
+      }
+    },
+    "You can have one match for free. Ungroup it to make another.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du kan ha en tävling gratis. Dela upp den för att göra en ny."
+          }
+        }
+      }
+    },
+    "You can use one picture of your own for free, in as many videos as you like.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du kan använda en egen bild gratis, i hur många videor du vill."
+          }
+        }
+      }
+    },
     "You have ShotMetrics Pro. Thank you!": {
       "localizations": {
         "sv": {
@@ -7287,6 +7447,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Du har flyttat, lagt till eller poängsatt %lld skott. Ta bort dem som är fel."
+          }
+        }
+      }
+    },
+    "You have used your free runs with times from a timer. You can still correct the times by hand.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du har använt dina gratis lopp med tider från en timer. Du kan fortfarande rätta tiderna för hand."
+          }
+        }
+      }
+    },
+    "You have used your free videos in slow motion. At the usual speed you can go on.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du har använt dina gratis videor i slow motion. I vanlig hastighet kan du fortsätta."
           }
         }
       }

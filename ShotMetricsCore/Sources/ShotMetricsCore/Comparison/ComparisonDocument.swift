@@ -83,6 +83,9 @@ public struct ComparisonDocument: Hashable, Sendable, Codable {
     public init() {}
 
     /// The design for the chosen arrangement.
+    /// Those that the user has changed.
+    public var ownOverlays: [OverlayTemplate] { Array(overlays.values) }
+
     public var overlay: OverlayTemplate {
         if let own = overlays[arrangement] { return own }
         return arranged(ComparisonTemplate.standard.template(for: arrangement))
