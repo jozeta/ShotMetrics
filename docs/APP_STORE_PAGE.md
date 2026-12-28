@@ -5,13 +5,15 @@ Texts to paste into App Store Connect. The number is the limit; keywords and not
 ## Name (30)
 
 ```text
-ShotMetrics
+ShotMetrics: Split Times
 ```
+
+`ShotMetrics` alone was taken. On the phone the app is still called ShotMetrics.
 
 ## Subtitle (30)
 
 ```text
-Split times in your videos
+See your times in the video
 ```
 
 ## Promotional text (170)

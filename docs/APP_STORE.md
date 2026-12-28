@@ -50,7 +50,7 @@ The texts are in [APP_STORE_PAGE.md](APP_STORE_PAGE.md).
 
 ## Sending it
 
-- [ ] **[Johan]** Create the app in App Store Connect: iOS, English, `app.shotmetrics`.
+- [x] Create the app in App Store Connect, as *ShotMetrics: Split Times* (Johan, 2026-12-28)
 - [ ] Upload a build. The build number (`CURRENT_PROJECT_VERSION`) has to go up for every upload of the same version.
 - [ ] **[Johan]** Try the build from TestFlight.
 - [ ] **[Johan]** Choose the build, fill in the page and send it for review.
