@@ -42,6 +42,8 @@ struct CommentsView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { toolbar }
         }
+        // Not on the button, which goes away when Pro is bought.
+        .sheet(item: $needed) { ProView(reason: $0) }
         .previews(model.editor, with: settings, in: playback)
         .hearsComments(of: model.editor, in: playback)
         .onAppear { playback.open(model.editor) }
@@ -96,7 +98,6 @@ struct CommentsView: View {
                     .frame(maxWidth: .infinity, minHeight: 44)
             }
             .padding(.horizontal, 12)
-            .sheet(item: $needed) { ProView(reason: $0) }
         }
     }
 

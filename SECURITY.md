@@ -18,7 +18,9 @@ Only the latest version on the `main` branch receives security fixes.
 
 ### Assets
 
-The user's videos, which show and record real people, and the library with their results. Everything stays on the
+The user's videos, which show and record real people, spoken comments, which hold the user's own voice, and the library with their
+results. How many of the free exports and timer runs have been used is kept in the phone's Keychain, also after the app is deleted, and is
+never sent anywhere. The file of a deleted comment is removed the next time the app starts, so that the deletion can be undone. Everything stays on the
 phone, except the position of a video, rounded to about a kilometre, which is sent to Apple's map service to get the name of the
 town. The user can turn that off.
 

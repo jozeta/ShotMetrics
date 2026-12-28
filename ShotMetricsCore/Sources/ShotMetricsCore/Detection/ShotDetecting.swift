@@ -29,12 +29,29 @@ public struct DetectionSettings: Hashable, Sendable, Codable {
     public var echoFilter: Double
     /// How many shots there were, when the user knows. It decides instead of the sensitivity. Only for one recording.
     public var shotCount: Int?
+    /// Those that can be chosen.
+    public static let shotCounts = 1...200
 
     public init(sensitivity: Double = 0.5, echoFilter: Double = 0.5, shotCount: Int? = nil) {
         self.sensitivity = sensitivity
         self.echoFilter = echoFilter
         self.shotCount = shotCount
     }
+}
+
+extension DetectionSettings {
+    /// A damaged library can hold any number, also those that can't be counted with.
+    public init(from decoder: any Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(
+            sensitivity: try values.decode(Double.self, forKey: .sensitivity),
+            echoFilter: try values.decode(Double.self, forKey: .echoFilter),
+            shotCount: try values.decodeIfPresent(Int.self, forKey: .shotCount).map(Self.possible)
+        )
+    }
+
+    /// The closest number of shots that can be chosen.
+    public static func possible(_ count: Int) -> Int { min(max(count, shotCounts.lowerBound), shotCounts.upperBound) }
 }
 
 public struct DetectedSound: Hashable, Sendable {

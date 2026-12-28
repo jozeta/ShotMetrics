@@ -63,6 +63,7 @@ public struct SessionFolders: Sendable {
         guard let video = try originalVideo(for: source) else { throw CocoaError(.fileNoSuchFile) }
         try FileManager.default.createDirectory(at: copies, withIntermediateDirectories: true)
         let copy = copies.appending(path: UUID().uuidString).appendingPathExtension(video.pathExtension)
+        let isNew = !exists(folder(for: id))
         do {
             // The system shares the data between the two, so a copy takes almost no space.
             try FileManager.default.copyItem(at: video, to: copy)
@@ -74,6 +75,8 @@ public struct SessionFolders: Sendable {
             try moveIn(copy, for: id)
         } catch {
             try? FileManager.default.removeItem(at: copy)
+            // Or voices would stay without a run that anybody can delete.
+            if isNew { try? FileManager.default.removeItem(at: folder(for: id)) }
             throw error
         }
     }
@@ -95,6 +98,13 @@ public struct SessionFolders: Sendable {
     public func addVoice(_ file: URL, clip: UUID, to id: UUID) throws {
         try createFolder(for: id)
         try FileManager.default.moveItem(at: file, to: voice(clip, of: id))
+    }
+
+    /// Of a copy that was never finished. A folder with anything else in it is left alone.
+    public func removeLeftoverVoices(of id: UUID) throws {
+        let files = try contents(of: folder(for: id))
+        guard !files.isEmpty, files.allSatisfy({ $0.lastPathComponent.hasPrefix(Self.voicePrefix) }) else { return }
+        try FileManager.default.removeItem(at: folder(for: id))
     }
 
     public func voices(of id: UUID) throws -> Set<UUID> {

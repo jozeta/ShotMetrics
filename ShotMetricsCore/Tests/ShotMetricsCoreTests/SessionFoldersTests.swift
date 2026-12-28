@@ -122,4 +122,41 @@ struct VoiceFileTests {
         try folders.removeVoices(of: id, except: [used])
         #expect(try folders.voices(of: id) == [used] && folders.originalVideo(for: id) != nil)
     }
+
+    /// Nobody would find a voice that is left behind without its run.
+    @Test func aCopyThatFailsLeavesNoVoicesBehind() throws {
+        let root = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let folders = SessionFolders(root: root.appending(path: "Sessions")), source = UUID(), copy = UUID()
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        let video = root.appending(path: "video.mov"), voice = root.appending(path: "voice.m4a")
+        try Data("video".utf8).write(to: video)
+        try Data("voice".utf8).write(to: voice)
+        try folders.moveIn(video, for: source)
+        try folders.addVoice(voice, clip: UUID(), to: source)
+        let clip = try #require(try folders.voices(of: source).first)
+        // Nobody may read it, so it can't be copied.
+        try FileManager.default.setAttributes([.posixPermissions: 0o000], ofItemAtPath: folders.voice(clip, of: source).path)
+        #expect(throws: (any Error).self) { try folders.copyVideo(from: source, to: copy) }
+        #expect(try !folders.sessionsOnDisk().contains(copy))
+        #expect(try folders.originalVideo(for: source) != nil)
+    }
+
+    /// The app was closed in the middle of a copy.
+    @Test func onlyFoldersWithNothingButVoicesAreRemoved() throws {
+        let root = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let folders = SessionFolders(root: root.appending(path: "Sessions")), voices = UUID(), other = UUID()
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        for id in [voices, other] {
+            let voice = root.appending(path: "voice.m4a")
+            try Data("voice".utf8).write(to: voice)
+            try folders.addVoice(voice, clip: UUID(), to: id)
+        }
+        let unknown = folders.voice(UUID(), of: other).deletingLastPathComponent().appending(path: "something")
+        try Data("?".utf8).write(to: unknown)
+        for id in [voices, other] { try folders.removeLeftoverVoices(of: id) }
+        #expect(try folders.sessionsOnDisk() == [other])
+        #expect(FileManager.default.fileExists(atPath: unknown.path))
+    }
 }

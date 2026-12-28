@@ -240,7 +240,10 @@ final class SessionStore {
 
         for id in try folders.sessionsOnDisk().subtracting(known) {
             do {
-                guard let video = try folders.originalVideo(for: id) else { continue }
+                guard let video = try folders.originalVideo(for: id) else {
+                    try folders.removeLeftoverVoices(of: id)
+                    continue
+                }
                 let created = try? video.resourceValues(forKeys: [.creationDateKey]).creationDate
                 try createSession(id: id, createdAt: created ?? .now, wasRecovered: true)
                 report.recoveredSessions += 1

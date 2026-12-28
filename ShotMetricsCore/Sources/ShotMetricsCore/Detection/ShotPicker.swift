@@ -20,14 +20,13 @@ struct ShotPicker {
         }
         // At 0.5 a sound needs a confidence of 0.5.
         let limit = 0.95 - 0.9 * min(max(settings.sensitivity, 0), 1)
-        let shots = if let count = settings.shotCount {
-            // A shot before the beep has no time, and isn't one of those the user has counted. The same rule as in `RunTiming`.
-            mostLikely(count, of: judged, keeping: kept.filter { shot in
-                (chosenBeep ?? found.first?.position).map { shot.position > $0 } ?? true
-            })
-        } else {
-            withoutTooFastSplits(judged.filter { $0.confidence >= limit })
-        }
+        let usual = withoutTooFastSplits(judged.filter { $0.confidence >= limit })
+        // A shot before the beep has no time, and isn't one of those the user has counted. The same rule as in `RunTiming`.
+        let beep = chosenBeep ?? found.first?.position
+        let own = kept.count { shot in beep.map { shot.position > $0 } ?? true }
+        let shots = settings.shotCount.map { count in
+            mostLikely(DetectionSettings.possible(count) - own, usual: usual, of: judged, besides: kept)
+        } ?? usual
         let counted = Set(shots.map(\.position))
         return DetectionResult(
             beep: found.first,
@@ -40,21 +39,24 @@ struct ShotPicker {
     /// Less like a shot than this, it isn't one, however many are missing.
     private static let leastConfidence = 0.1
 
-    /// The most likely sound first, and then the next, as long as they are far enough apart to be shots. Asking for one more
-    /// therefore never takes away another.
+    /// Starts with what is found without a count, so that saying the same number changes nothing. The least likely of them go, or the
+    /// most likely of the others are added. Asking for one more therefore never takes away another.
     /// - Returns: the shots to add to those that are kept, which can be too few.
-    private func mostLikely(_ count: Int, of sounds: [DetectedSound], keeping kept: [Marker]) -> [DetectedSound] {
+    private func mostLikely(
+        _ count: Int, usual: [DetectedSound], of sounds: [DetectedSound], besides kept: [Marker]
+    ) -> [DetectedSound] {
+        guard count > 0 else { return [] }
         // Where a kept shot is now, and the sound that it was found at.
-        let own = kept.map(\.position), moved = kept.compactMap(\.detectedPosition)
-        var left = sounds.filter { sound in
-            sound.confidence >= Self.leastConfidence
-                && !own.contains { isTooFast($0, sound.position) }
-                && !moved.contains { $0.isWithin(AudioPosition.sameSoundSeconds, of: sound.position) }
+        let taken = kept.flatMap { [$0.position, $0.detectedPosition].compactMap(\.self) }
+        func isFree(_ sound: DetectedSound) -> Bool {
+            !taken.contains { $0.isWithin(AudioPosition.sameSoundSeconds, of: sound.position) }
         }
-        var found: [DetectedSound] = []
-        while found.count < count - kept.count {
-            // Several can be equally likely. Then the first one counts.
-            guard let best = left.max(by: { ($0.confidence, $1.position) < ($1.confidence, $0.position) }) else { break }
+        // Several can be equally likely. Then the first ones count.
+        var found = Array(usual.filter(isFree).sorted { ($1.confidence, $0.position) < ($0.confidence, $1.position) }.prefix(count))
+        var left = sounds.filter { sound in
+            sound.confidence >= Self.leastConfidence && isFree(sound) && !usual.contains { isTooFast($0.position, sound.position) }
+        }
+        while found.count < count, let best = left.max(by: { ($0.confidence, $1.position) < ($1.confidence, $0.position) }) {
             // A shot comes before the noises it causes, so an earlier sound that is almost as likely is the shot.
             let shot = left.first { sound in
                 sound.position < best.position && isTooFast(sound.position, best.position)

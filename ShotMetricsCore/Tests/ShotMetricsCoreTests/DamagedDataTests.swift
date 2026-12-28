@@ -41,6 +41,25 @@ struct DamagedDataTests {
         #expect(read == track)
     }
 
+    /// Numbers that no screen lets the user choose, but that a damaged library can hold.
+    @Test func extremeCommentsAndCountsAreBroughtWithinTheirLimits() throws {
+        var sketch = Sketch(shape: .line, colour: .white, start: 1)
+        sketch.add(Sketch.Point(x: 0.2, y: 0.2))
+        #expect(try JSONDecoder().decode(Sketch.self, from: JSONEncoder().encode(sketch)) == sketch)
+        var file = try #require(JSONSerialization.jsonObject(with: JSONEncoder().encode(sketch)) as? [String: Any])
+        for (length, expected) in [(1e30, 10.0), (-1e30, 1), (3, 3)] {
+            file["length"] = length
+            file["points"] = [[String: Double]](repeating: ["x": 1e300, "y": -5], count: 5_000)
+            let read = try JSONDecoder().decode(Sketch.self, from: JSONSerialization.data(withJSONObject: file))
+            #expect(read.length == expected && read.points.count == Sketch.mostPoints)
+            #expect(read.points.allSatisfy { $0 == Sketch.Point(x: 1, y: 0) })
+        }
+        for (count, expected) in [(Int.min, 1), (Int.max, 200), (7, 7)] {
+            let data = Data(#"{"sensitivity":0.5,"echoFilter":0.5,"shotCount":\#(count)}"#.utf8)
+            #expect(try JSONDecoder().decode(DetectionSettings.self, from: data).shotCount == expected)
+        }
+    }
+
     @Test func aMatchWithoutStagesIsDamaged() throws {
         let data = try MatchPlan(shooters: [MatchShooter(name: "Kim")], stages: []).encoded()
         #expect(throws: SessionDocument.LoadingError.damaged) { try MatchPlan(data: data) }

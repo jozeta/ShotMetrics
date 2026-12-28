@@ -81,6 +81,11 @@ final class RecorderTests {
         // The camera is about to close. A second press would start a recording that nobody saves.
         await recorder.phoneButton(.ended)
         #expect(recorder.state == .ready && !recorder.takesPhoneButtons)
+        // If the camera stays open, as when the run couldn't be put in its match, the next one can be ended with them.
+        await recorder.start()
+        #expect(recorder.finishedSession == nil && recorder.takesPhoneButtons)
+        await recorder.phoneButton(.ended)
+        #expect(recorder.state == .ready && recorder.finishedSession != nil)
     }
 
     /// The buttons change the volume as usual meanwhile.

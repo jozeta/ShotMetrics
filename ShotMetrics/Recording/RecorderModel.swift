@@ -184,6 +184,7 @@ final class RecorderModel {
         }
         // Set before the first pause, so that a second tap does nothing.
         state = .recording
+        finishedSession = nil
         run = nil
         beepTime = nil
         lastShot = nil

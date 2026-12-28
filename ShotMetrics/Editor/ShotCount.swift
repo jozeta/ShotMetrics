@@ -7,8 +7,6 @@ enum ShotCountProblem {
 }
 
 extension EditorModel {
-    static let shotCounts = 1...200
-
     var shotCount: Int? { settings.shotCount }
     /// Those with a time, as in the list.
     var countedShots: Int { document.timing?.shots.count ?? document.markers.shots.count }
@@ -20,7 +18,7 @@ extension EditorModel {
 
     /// - Parameter count: `nil` lets the app decide.
     func setShotCount(_ count: Int?) {
-        settings.shotCount = count.map { min(max($0, Self.shotCounts.lowerBound), Self.shotCounts.upperBound) }
+        settings.shotCount = count.map(DetectionSettings.possible)
         saveSettings()
     }
 }
@@ -36,7 +34,7 @@ struct DetectionSection: View {
             })
             .accessibilityIdentifier("knows-shot-count")
             if let count = model.shotCount {
-                Stepper(value: Binding { count } set: { model.setShotCount($0) }, in: EditorModel.shotCounts) {
+                Stepper(value: Binding { count } set: { model.setShotCount($0) }, in: DetectionSettings.shotCounts) {
                     LabeledContent("Shots") { Text(verbatim: "\(count)").monospacedDigit() }
                 }
                 .accessibilityIdentifier("shot-count")

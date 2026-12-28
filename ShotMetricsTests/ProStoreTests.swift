@@ -183,6 +183,22 @@ final class ProStoreTests {
         #expect(model.exporter?.painting?.hasMark == false)
     }
 
+    /// What was made with Pro stays and can be deleted, but nothing is added without it.
+    @Test func withoutProNoCommentsAreAdded() async throws {
+        let free = ProStore(count: count)
+        await free.refresh()
+        let root = FileManager.default.temporaryDirectory.appending(path: suite)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let editor = try #require(try await exporting(free, root).editor as? EditorModel)
+        let model = CommentsModel(editor: editor, recorder: FakeVoiceRecorder(), pro: free)
+        #expect(!model.canAdd)
+        for x in [0.2, 0.5, 0.8] { model.draw(to: Sketch.Point(x: x, y: x)) }
+        // As a tap, it still plays the video.
+        #expect(model.drawing == nil && !model.finishDrawing())
+        await model.startSpeaking()
+        #expect(model.speakingFrom == nil && editor.comments.isEmpty)
+    }
+
     /// Correcting the list of the same run isn't another run.
     @Test func aRunTakesItsTimesFromATimerOnce() async throws {
         count.of(.timerRuns).save(2)

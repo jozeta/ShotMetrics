@@ -116,6 +116,34 @@ struct ShotCountTests {
         #expect(RunTiming(track)?.shots.count == 4)
     }
 
+    /// Two quick shots, where the second one was only offered. Accepting it doesn't cost the first.
+    @Test func anAcceptedShotKeepsTheOneCloseToIt() throws {
+        let sounds = analysis([(1, 30), (2, 30), (2.1, 30), (3, 30), (4, 7)])
+        var track = MarkerTrack()
+        #expect(detect(3, in: sounds, &track) == [1, 2, 3])
+        track.acceptSuggestion(try #require(track.suggestions.first { $0.position == position(2.1) }).id)
+        #expect(detect(4, in: sounds, &track) == [1, 2, 2.1, 3])
+    }
+
+    /// The sound it was found at is used up, so another one takes its place.
+    @Test func aShotMovedBeforeTheBeepIsReplaced() throws {
+        let sounds = analysis([(2, 30), (3, 30), (4, 30), (5, 30), (6, 8)], beep: 1)
+        var track = MarkerTrack()
+        #expect(detect(4, in: sounds, &track) == [2, 3, 4, 5])
+        track.move(.shot(try #require(track.shots.first).id), to: position(0.5))
+        #expect(detect(4, in: sounds, &track) == [0.5, 3, 4, 5, 6])
+    }
+
+    /// Saying the number that was already found changes nothing.
+    @Test func theSameCountGivesTheSameShots() {
+        for (first, second) in [(7.6, 8.9), (7.6, 9.4), (9.0, 30), (7.1, 7.3), (6, 8)] as [(Float, Float)] {
+            let sounds = analysis([(1, 30), (2, first), (2.1, second), (3, 30), (4, 7.3)])
+            var track = MarkerTrack()
+            let usual = detect(nil, in: sounds, &track)
+            #expect(detect(usual.count, in: sounds, &track) == usual)
+        }
+    }
+
     @Test func oldSettingsHaveNoCount() throws {
         let old = Data(#"{"sensitivity":0.5,"echoFilter":0.5}"#.utf8)
         #expect(try JSONDecoder().decode(DetectionSettings.self, from: old) == DetectionSettings())

@@ -16,6 +16,8 @@ public struct Sketch: Hashable, Sendable, Codable, Identifiable {
             self.y = y
         }
 
+        var insidePicture: Point { Point(x: min(max(x, 0), 1), y: min(max(y, 0), 1)) }
+
         func distance(to other: Point) -> Double { hypot(x - other.x, y - other.y) }
     }
 
@@ -48,7 +50,7 @@ public struct Sketch: Hashable, Sendable, Codable, Identifiable {
     /// The finger has moved here.
     public mutating func add(_ point: Point) {
         guard point.x.isFinite, point.y.isFinite else { return }
-        let point = Point(x: min(max(point.x, 0), 1), y: min(max(point.y, 0), 1))
+        let point = point.insidePicture
         if shape != .line, points.count == 2 {
             points[1] = point
         } else if points.count < Self.mostPoints, points.last.map({ $0.distance(to: point) >= Self.closest || shape != .line }) ?? true {
@@ -65,4 +67,17 @@ public struct Sketch: Hashable, Sendable, Codable, Identifiable {
     private static let oldestPicture = 0.05
 
     public func isShown(at seconds: Double) -> Bool { seconds >= start - Self.oldestPicture && seconds < start + length }
+}
+
+extension Sketch {
+    /// A damaged library can hold anything, so what is read is brought within the limits of what can be made.
+    public init(from decoder: any Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(
+            id: try values.decode(UUID.self, forKey: .id), shape: try values.decode(Shape.self, forKey: .shape),
+            colour: try values.decode(OverlayColour.self, forKey: .colour), start: try values.decode(Double.self, forKey: .start)
+        )
+        points = try values.decode([Point].self, forKey: .points).prefix(Self.mostPoints).map(\.insidePicture)
+        length = min(max(try values.decode(Double.self, forKey: .length), Self.lengths[0]), Self.lengths[Self.lengths.count - 1])
+    }
 }
