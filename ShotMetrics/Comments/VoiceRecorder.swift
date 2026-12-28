@@ -4,8 +4,16 @@ import AVFoundation
 @MainActor
 protocol VoiceRecorder: AnyObject {
     func start(to file: URL) async throws
-    /// - Returns: how many seconds there are.
-    func stop() -> Double
+    /// Finishes the file. The system can have stopped the recording before, for example for a phone call.
+    func stop()
+}
+
+enum VoiceFile {
+    /// How long the sound in a file is. Throws when there is none that can be read.
+    static func seconds(of file: URL) throws -> Double {
+        let audio = try AVAudioFile(forReading: file)
+        return Double(audio.length) / audio.fileFormat.sampleRate
+    }
 }
 
 struct NoMicrophone: LocalizedError {
@@ -29,12 +37,9 @@ final class PhoneVoiceRecorder: VoiceRecorder {
         self.recorder = recorder
     }
 
-    func stop() -> Double {
-        guard let recorder else { return 0 }
-        let seconds = recorder.currentTime
-        recorder.stop()
-        self.recorder = nil
-        return seconds
+    func stop() {
+        recorder?.stop()
+        recorder = nil
     }
 }
 
@@ -43,20 +48,30 @@ final class PhoneVoiceRecorder: VoiceRecorder {
 final class FakeVoiceRecorder: VoiceRecorder {
     var seconds: Double?
     var error: (any Error)?
+    var delay = Duration.zero
     private var file: URL?
     private var started = Date.now
+    var isRecording: Bool { file != nil }
 
     func start(to file: URL) async throws {
+        try await Task.sleep(for: delay)
         if let error { throw error }
         (self.file, started) = (file, .now)
     }
 
-    func stop() -> Double {
-        guard let file else { return 0 }
-        let seconds = seconds ?? -started.timeIntervalSinceNow
-        try? Self.write(seconds, to: file)
+    func stop() {
+        guard let file else { return }
+        try? Self.write(seconds ?? -started.timeIntervalSinceNow, to: file)
         self.file = nil
-        return seconds
+    }
+
+    /// As the system does for a phone call.
+    func interrupt() { stop() }
+
+    /// As when the phone is full.
+    func damage() {
+        if let file { try? Data("nonsense".utf8).write(to: file) }
+        file = nil
     }
 
     static func write(_ seconds: Double, to file: URL, loudness: Float = 0.5) throws {

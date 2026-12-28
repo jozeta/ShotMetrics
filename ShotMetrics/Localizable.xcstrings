@@ -251,6 +251,16 @@
         }
       }
     },
+    "A spoken comment can't be read and is left out.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En talad kommentar kan inte läsas och utelämnas."
+          }
+        }
+      }
+    },
     "A template replaces the whole overlay of this video. You can undo it.": {
       "localizations": {
         "sv": {
@@ -917,6 +927,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kamerainställningar"
+          }
+        }
+      }
+    },
+    "Can't be played": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kan inte spelas upp"
           }
         }
       }
@@ -2541,12 +2561,32 @@
         }
       }
     },
+    "Its comparisons are removed too.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jämförelserna tas också bort."
+          }
+        }
+      }
+    },
     "Its sessions are still in the library.": {
       "localizations": {
         "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "Dess sessioner finns kvar i biblioteket."
+          }
+        }
+      }
+    },
+    "Its spoken comments are deleted, and are nowhere else.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De talade kommentarerna raderas och finns ingen annanstans."
           }
         }
       }
@@ -6401,6 +6441,16 @@
         }
       }
     },
+    "This can't be undone, so check first that you have the video in Photos if you want to keep it.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Det går inte att ångra, så kontrollera först att du har videon i Bilder om du vill behålla den."
+          }
+        }
+      }
+    },
     "This file isn't a video the app can read. It may be damaged or protected.": {
       "localizations": {
         "sv": {
@@ -7261,22 +7311,12 @@
         }
       }
     },
-    "“%@” keeps its times, scores and notes, and %@ is freed. Its comparisons are removed too. This can't be undone, so check first that you have the video in Photos if you want to keep it.": {
+    "“%@” keeps its times, scores and notes, and %@ is freed.": {
       "localizations": {
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "”%@” behåller sina tider, poäng och anteckningar, och %@ frigörs. Jämförelserna tas också bort. Det går inte att ångra, så kontrollera först att du har videon i Bilder om du vill behålla den."
-          }
-        }
-      }
-    },
-    "“%@” keeps its times, scores and notes, and %@ is freed. This can't be undone, so check first that you have the video in Photos if you want to keep it.": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "”%@” behåller sina tider, poäng och anteckningar, och %@ frigörs. Det går inte att ångra, så kontrollera först att du har videon i Bilder om du vill behålla den."
+            "value": "”%@” behåller sina tider, poäng och anteckningar, och %@ frigörs."
           }
         }
       }

@@ -25,13 +25,18 @@ final class CommentTests: XCTestCase {
         XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: 5))
         keep("comments-arrow")
 
-        // The test build makes a tone instead of listening.
+        // The test build makes a tone instead of listening. One right after the other: the first is still being mixed in, which
+        // must not end the second.
         app.buttons["speak"].tap()
         XCTAssertTrue(app.buttons["Stop"].waitForExistence(timeout: 5))
+        Thread.sleep(forTimeInterval: 0.6)
+        app.buttons["speak"].tap()
+        app.buttons["speak"].tap()
+        XCTAssertTrue(app.buttons["Stop"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Stop"].waitForNonExistence(timeout: 1.2))
         keep("comments-speaking")
-        let ended = app.buttons["Speak over the video"]
-        if !ended.waitForExistence(timeout: 1.5) { app.buttons["speak"].tap() }
-        XCTAssertTrue(ended.waitForExistence(timeout: 5))
+        // It ends by itself with the video.
+        XCTAssertTrue(app.buttons["Speak over the video"].waitForExistence(timeout: 10))
         let both = expectation(for: NSPredicate(format: "count == 2"), evaluatedWith: rows)
         wait(for: [both], timeout: 5)
         keep("comments-both")
@@ -42,6 +47,8 @@ final class CommentTests: XCTestCase {
 
         // The editor behind it has the same buttons.
         let page = app.navigationBars["Comments"]
+        // The first one gives back the comment that the second one replaced.
+        page.buttons["Undo"].tap()
         page.buttons["Undo"].tap()
         let one = expectation(for: NSPredicate(format: "count == 1"), evaluatedWith: rows)
         wait(for: [one], timeout: 5)

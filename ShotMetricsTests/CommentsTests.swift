@@ -195,9 +195,11 @@ final class CommentsTests {
         let (inside, beside) = (try await isRed(file, at: 1.5, x: 0.25 * 16 / 9, y: 0.7), try await isRed(file, at: 1.5, x: 0.2, y: 0.7))
         #expect(inside && !beside)
     }
+}
 
-    // MARK: The page
+// MARK: - The page
 
+extension CommentsTests {
     @Test func speakingRecordsFromWhereTheVideoIs() async throws {
         let editor = try await opened(), recorder = FakeVoiceRecorder(), model = CommentsModel(editor: editor, recorder: recorder)
         recorder.seconds = 0.8
@@ -208,7 +210,7 @@ final class CommentsTests {
         model.stopSpeaking()
         #expect(model.speakingFrom == nil && !model.playback.isSilent && !model.playback.isPlaying)
         let clip = try #require(editor.document.voice?.first)
-        #expect(clip.start == 1.2 && clip.length == 0.8 && editor.canUndo && model.playback.seconds == 1.2)
+        #expect(clip.start == 1.2 && abs(clip.length - 0.8) < 0.05 && editor.canUndo && model.playback.seconds == 1.2)
         model.playback.close()
     }
 
@@ -230,5 +232,87 @@ final class CommentsTests {
         model.shape = .arrow
         for x in [0.2, 0.4, 0.8] { model.draw(to: Sketch.Point(x: x, y: 0.5)) }
         #expect(model.finishDrawing() && editor.document.sketches?.first?.shape == .arrow && model.drawing == nil)
+    }
+
+    /// The page is closed, or the app left, while the phone still asks for the microphone.
+    @Test func leavingBeforeTheMicrophoneIsOnRecordsNothing() async throws {
+        let editor = try await opened(), recorder = FakeVoiceRecorder(), model = CommentsModel(editor: editor, recorder: recorder)
+        recorder.delay = .milliseconds(200)
+        let start = Task { await model.startSpeaking() }
+        try await Task.sleep(for: .milliseconds(50))
+        model.leave()
+        await start.value
+        #expect(model.speakingFrom == nil && !recorder.isRecording && !model.playback.isPlaying && !model.playback.isSilent)
+        #expect(editor.comments.isEmpty)
+    }
+
+    /// A call can stop the recorder before the app does. What was said is in the file.
+    @Test func theLengthIsThatOfTheFile() async throws {
+        let editor = try await opened(), recorder = FakeVoiceRecorder(), model = CommentsModel(editor: editor, recorder: recorder)
+        recorder.seconds = 1
+        await model.startSpeaking()
+        recorder.interrupt()
+        model.stopSpeaking()
+        #expect(try abs(#require(editor.document.voice?.first).length - 1) < 0.05)
+        // Nothing usable in it, which has to be told.
+        await model.startSpeaking()
+        recorder.damage()
+        model.stopSpeaking()
+        #expect(editor.document.voice?.count == 1 && model.problem != nil)
+    }
+
+    /// The others are still heard, and the export works.
+    @Test func aDamagedCommentIsLeftOutAndTold() async throws {
+        let model = try await opened()
+        try speak(model, at: 1.6, for: 0.5)
+        try speak(model, at: 3, for: 0.5)
+        let damaged = try #require(model.spoken.last)
+        try Data("nonsense".utf8).write(to: damaged.file)
+        let again = EditorModel(session: model.session, store: store, analyser: analyser)
+        await again.load()
+        #expect(again.voiced.source != nil && again.voiced.unreadable == [damaged.clip.id])
+        let range = try await heard(in: exported(again)), with = try #require(range)
+        #expect(abs(with.lowerBound - 1.6) < 0.11 && abs(with.upperBound - 2.1) < 0.11, "\(with)")
+    }
+
+    @Test func thePreviewIsQuietWhenTheVoiceIsLeftOut() async throws {
+        let model = try await opened(), playback = Playback()
+        try speak(model, at: 1.6, for: 0.5)
+        await model.voiced.waitUntilMade()
+        playback.openVideo(of: model)
+        let with = try await playback.player.currentItem?.asset.loadTracks(withMediaType: .audio).count
+        playback.openVideo(of: model, hasVoice: false)
+        let without = try await playback.player.currentItem?.asset.loadTracks(withMediaType: .audio).count
+        #expect(with == 2 && without == 1)
+        playback.close()
+    }
+
+    /// Undoing a score that isn't on this page would not be noticed.
+    @Test func undoStaysOnThePage() async throws {
+        let editor = try await opened()
+        editor.startScoring(editor.document.markers.shots[0].id)
+        editor.score(.alpha)
+        let model = CommentsModel(editor: editor, recorder: FakeVoiceRecorder())
+        #expect(editor.canUndo && !model.canUndo)
+        for x in [0.2, 0.8] { model.draw(to: Sketch.Point(x: x, y: 0.5)) }
+        model.finishDrawing()
+        #expect(model.canUndo)
+        model.undo()
+        model.undo()
+        #expect(!model.canUndo && model.canRedo && editor.comments.isEmpty && editor.document.markers.shots[0].score == .alpha)
+        model.redo()
+        #expect(editor.comments.count == 1)
+    }
+
+    /// Where the video stops, there is nothing after it to show the drawing in.
+    @Test func aDrawingOnTheLastPictureCanBeSeen() async throws {
+        let editor = try await opened(), model = CommentsModel(editor: editor, recorder: FakeVoiceRecorder())
+        model.playback.open(editor)
+        model.playback.seek(to: editor.shownRange.upperBound)
+        for x in [0.2, 0.8] { model.draw(to: Sketch.Point(x: x, y: 0.5)) }
+        model.finishDrawing()
+        let sketch = try #require(editor.document.sketches?.first)
+        #expect(sketch.start <= editor.shownRange.upperBound - 0.99 && sketch.isShown(at: editor.shownRange.upperBound))
+        model.playback.close()
     }
 }

@@ -61,5 +61,8 @@ public struct Sketch: Hashable, Sendable, Codable, Identifiable {
         return points.contains { $0.distance(to: first) >= Self.smallest }
     }
 
-    public func isShown(at seconds: Double) -> Bool { seconds >= start && seconds < start + length }
+    /// A paused video shows the last picture before that moment, which can be this much older.
+    private static let oldestPicture = 0.05
+
+    public func isShown(at seconds: Double) -> Bool { seconds >= start - Self.oldestPicture && seconds < start + length }
 }

@@ -45,12 +45,12 @@ struct CommentsView: View {
         .hearsComments(of: model.editor, in: playback)
         .onAppear { playback.open(model.editor) }
         .onDisappear {
-            model.stopSpeaking()
+            model.leave()
             playback.close()
         }
         // The video has ended, or a phone call has stopped it.
         .onChange(of: playback.isPlaying) { _, isPlaying in if !isPlaying { model.stopSpeaking() } }
-        .onChange(of: scenePhase) { _, phase in if phase == .background { model.stopSpeaking() } }
+        .onChange(of: scenePhase) { _, phase in if phase == .background { model.leave() } }
         .saveErrorAlert(model.editor)
         .alert(
             "The comment couldn't be recorded", isPresented: Binding { model.problem != nil } set: { if !$0 { model.problem = nil } },
@@ -161,6 +161,9 @@ struct CommentsView: View {
                 HStack {
                     Image(systemName: comment.symbol).foregroundStyle(Theme.accent).frame(width: 24)
                     comment.title
+                    if model.editor.voiced.unreadable.contains(comment.id) {
+                        Label("Can't be played", systemImage: "exclamationmark.triangle").font(.footnote).foregroundStyle(.secondary)
+                    }
                     Spacer()
                     Text(verbatim: model.editor.clock(atSeconds: comment.start)).monospacedDigit().foregroundStyle(.secondary)
                 }
@@ -190,10 +193,10 @@ struct CommentsView: View {
 
     @ToolbarContentBuilder private var toolbar: some ToolbarContent {
         ToolbarItemGroup(placement: .topBarLeading) {
-            Button("Undo", systemImage: "arrow.uturn.backward") { model.editor.undo() }
-                .disabled(!model.editor.canUndo || model.speakingFrom != nil)
-            Button("Redo", systemImage: "arrow.uturn.forward") { model.editor.redo() }
-                .disabled(!model.editor.canRedo || model.speakingFrom != nil)
+            Button("Undo", systemImage: "arrow.uturn.backward") { model.undo() }
+                .disabled(!model.canUndo || model.speakingFrom != nil)
+            Button("Redo", systemImage: "arrow.uturn.forward") { model.redo() }
+                .disabled(!model.canRedo || model.speakingFrom != nil)
         }
         ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
     }
@@ -243,12 +246,34 @@ private struct SketchCanvas: View {
 extension View {
     /// Plays the recording with its spoken comments, also when they change.
     func hearsComments(of model: EditorModel, in playback: Playback) -> some View {
-        onChange(of: model.voiced.source.map { ObjectIdentifier($0.asset) }) {
-            let seconds = playback.seconds
-            playback.pause()
-            playback.openVideo(of: model)
-            playback.seek(to: seconds)
-        }
+        modifier(HearsComments(model: model, playback: playback))
+    }
+}
+
+private struct HearsComments: ViewModifier {
+    let model: EditorModel
+    let playback: Playback
+    /// The sound that the player was opened with.
+    @State private var opened: ObjectIdentifier?
+
+    private struct Wanted: Equatable {
+        let sound: ObjectIdentifier?
+        /// Somebody is speaking, and opening the video would stop it. It is done afterwards.
+        let waits: Bool
+    }
+
+    func body(content: Content) -> some View {
+        let wanted = Wanted(sound: model.voiced.source.map { ObjectIdentifier($0.asset) }, waits: playback.isSilent)
+        content
+            .onAppear { opened = wanted.sound }
+            .onChange(of: wanted) { _, wanted in
+                guard !wanted.waits, wanted.sound != opened else { return }
+                opened = wanted.sound
+                let seconds = playback.seconds
+                playback.pause()
+                playback.openVideo(of: model)
+                playback.seek(to: seconds)
+            }
     }
 }
 

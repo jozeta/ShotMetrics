@@ -11,7 +11,8 @@ struct SketchTests {
 
     @Test func isShownFromWhereItWasDrawnForAsLongAsChosen() {
         var sketch = sketch(.line, [(0.1, 0.1), (0.5, 0.5)])
-        #expect(!sketch.isShown(at: 1.99) && sketch.isShown(at: 2) && sketch.isShown(at: 3.99) && !sketch.isShown(at: 4))
+        // The picture that is shown at a time can be a little older than the time.
+        #expect(!sketch.isShown(at: 1.94) && sketch.isShown(at: 1.96) && sketch.isShown(at: 3.99) && !sketch.isShown(at: 4))
         sketch.length = 5
         #expect(sketch.isShown(at: 6.9) && !sketch.isShown(at: 7))
     }

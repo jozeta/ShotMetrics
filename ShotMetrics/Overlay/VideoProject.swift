@@ -46,16 +46,16 @@ protocol VideoProject: AnyObject, Observable {
 
 extension Playback {
     /// The whole recording, with what is spoken over it.
-    func openVideo(of run: EditorModel) {
-        if let voiced = run.voiced.source { open(voiced) } else if let video = run.video { open(video) }
+    func openVideo(of run: EditorModel, hasVoice: Bool = true) {
+        if hasVoice, let voiced = run.voiced.source { open(voiced) } else if let video = run.video { open(video) }
     }
 
     /// Where most of its overlay can be seen.
-    func open(_ project: any VideoProject) {
+    func open(_ project: any VideoProject, hasVoice: Bool = true) {
         // A run also has its sound when the picture can't be read.
         if let run = project as? EditorModel {
             guard run.video != nil else { return }
-            openVideo(of: run)
+            openVideo(of: run, hasVoice: hasVoice)
         } else if let source = project.source {
             open(source)
         }

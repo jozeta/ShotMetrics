@@ -70,14 +70,19 @@ struct ExportView: View {
 
     private func open() {
         position = model.settings.position
-        playback.open(model.editor)
+        openRecording()
         // The settings are remembered from the last time.
         model.prepare()
     }
 
-    /// Slow motion or highlights have changed, so this is another video.
+    /// Until there is a cut. What is left out of the export isn't heard here either.
+    private func openRecording() {
+        playback.open(model.editor, hasVoice: model.settings.leavesOutVoice != true)
+    }
+
+    /// Slow motion, highlights or the voice have changed, so this is another video.
     private func reopen() {
-        guard let cut = model.cut else { return playback.open(model.editor) }
+        guard let cut = model.cut else { return openRecording() }
         playback.pause()
         playback.open(cut.source)
         playback.trim = cut.range
@@ -125,6 +130,10 @@ struct ExportView: View {
                         Toggle("Spoken comments", isOn: Binding { model.settings.leavesOutVoice != true } set: {
                             model.settings.leavesOutVoice = !$0
                         })
+                    }
+                } footer: {
+                    if model.cut?.source.unreadableVoices.isEmpty == false {
+                        Label("A spoken comment can't be read and is left out.", systemImage: "exclamationmark.triangle")
                     }
                 }
                 shape

@@ -31,6 +31,8 @@ struct VideoSource: @unchecked Sendable {
     var recording: AVAsset?
     /// Every sound in it is to be heard. Otherwise only the first one, which the times come from.
     var hasVoice = false
+    /// Spoken comments that couldn't be read, and are left out.
+    var unreadableVoices: Set<UUID> = []
 
     /// Of the first picture, as it is shown.
     var size: CGSize { pictures[0].size }

@@ -5,6 +5,7 @@ import ShotMetricsCore
 struct SpokenComment: Hashable, Sendable {
     let clip: VoiceClip
     let file: URL
+    var isReadable: Bool { (try? VoiceFile.seconds(of: file)).map { $0 > 0 } ?? false }
 }
 
 extension VideoSource {
@@ -15,9 +16,15 @@ extension VideoSource {
     /// With comments on top of its own sound. The video has to be made for it already, as `VideoCut` does.
     ///
     /// - Parameter map: how the video was cut from the recording.
-    func adding(_ spoken: [SpokenComment], in map: TimeMap) async throws -> VideoSource {
-        let places = VoiceClip.placed(spoken.map(\.clip), in: map)
-        guard !places.isEmpty else { return self }
+    /// - Returns: `unreadableVoices` tells which had to be left out.
+    func adding(_ all: [SpokenComment], in map: TimeMap) async throws -> VideoSource {
+        let spoken = all.filter(\.isReadable), places = VoiceClip.placed(spoken.map(\.clip), in: map)
+        let unreadable = Set(all.map(\.clip.id)).subtracting(spoken.map(\.clip.id))
+        guard !places.isEmpty else {
+            var source = self
+            source.unreadableVoices = unreadable
+            return source
+        }
         guard let composition = (asset as? AVComposition)?.mutableCopy() as? AVMutableComposition,
               let track = composition.addMutableTrack(withMediaType: .audio, preferredTrackID: kCMPersistentTrackID_Invalid)
         else { throw CocoaError(.featureUnsupported) }
@@ -38,7 +45,7 @@ extension VideoSource {
         var source = VideoSource(
             asset: made, pictures: pictures, framesPerSecond: framesPerSecond, duration: duration, audioMix: mix.copy() as? AVAudioMix
         )
-        (source.files, source.recording, source.hasVoice) = (files, recording, true)
+        (source.files, source.recording, source.hasVoice, source.unreadableVoices) = (files, recording, true, unreadable)
         return source
     }
 
@@ -78,6 +85,8 @@ final class VoicedVideo {
     private(set) var source: VideoSource?
     /// Why they can't be heard.
     private(set) var problem: (any Error)?
+    /// Comments whose files are damaged or gone.
+    var unreadable: Set<UUID> { source?.unreadableVoices ?? [] }
     private var spoken: [SpokenComment] = []
     private var work: Task<Void, Never>?
 

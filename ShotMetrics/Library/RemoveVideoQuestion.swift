@@ -16,22 +16,25 @@ struct RemoveVideoQuestion: ViewModifier {
             }
             Button("Cancel", role: .cancel) {}
         } message: { session in
-            let name = session.record.listName, size = size(of: session)
-            if store.hasComparisons(session) {
-                Text("""
-                    “\(name)” keeps its times, scores and notes, and \(size) is freed. Its comparisons are removed too. This can't be \
-                    undone, so check first that you have the video in Photos if you want to keep it.
-                    """)
-            } else {
-                Text("""
-                    “\(name)” keeps its times, scores and notes, and \(size) is freed. This can't be undone, so check first that you \
-                    have the video in Photos if you want to keep it.
-                    """)
-            }
+            Text(verbatim: message(session))
         }
     }
 
     private func size(of session: Session) -> String {
         Int64((try? store.folders.size(of: session.id)) ?? 0).formatted(.byteCount(style: .file))
+    }
+
+    /// Everything that is lost has to be told, also what isn't in Photos.
+    private func message(_ session: Session) -> String {
+        let name = session.record.listName, size = size(of: session)
+        var parts = [String(localized: "“\(name)” keeps its times, scores and notes, and \(size) is freed.")]
+        if (try? store.folders.voices(of: session.id).isEmpty) == false {
+            parts.append(String(localized: "Its spoken comments are deleted, and are nowhere else."))
+        }
+        if store.hasComparisons(session) { parts.append(String(localized: "Its comparisons are removed too.")) }
+        parts.append(String(localized: """
+            This can't be undone, so check first that you have the video in Photos if you want to keep it.
+            """))
+        return parts.joined(separator: " ")
     }
 }
