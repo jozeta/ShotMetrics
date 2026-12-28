@@ -4,6 +4,10 @@ All notable changes to ShotMetrics are listed here, newest first.
 
 ## Unreleased
 
+## 1.0.0 (2026-12-28)
+
+- The first version for the App Store. The app works as in 0.5.0.
+
 ## 0.5.0 (2026-12-28)
 
 - Everything is included. ShotMetrics Pro, its limits, and the ShotMetrics mark on videos are gone, and there is nothing to buy inside

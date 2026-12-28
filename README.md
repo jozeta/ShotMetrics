@@ -9,9 +9,13 @@ you share the video with your friends from Photos or Messages.
 It's for IPSC shooters who want to see what they did during each split, without matching a shot timer's list to
 the footage by hand.
 
-**Version:** 0.5.0 · **Status:** early development. It records and imports videos, and you can correct and score the shots, design the overlay, export the finished video and follow your progress. Everything is tested in the simulator only: recording, the live preview of the overlay and exporting have not been tried on a real iPhone. Started 2026-12-27.
+**Version:** 1.0.0 · **Status:** being prepared for the App Store. It records and imports videos, and you can correct and score the shots, design the overlay, export the finished video and follow your progress. Everything is tested in the simulator only: recording, the live preview of the overlay and exporting have not been tried on a real iPhone. Started 2026-12-27.
 
 ## What's new
+
+### 1.0.0
+
+- The first version for the App Store. The app works as in 0.5.0.
 
 ### 0.5.0
 

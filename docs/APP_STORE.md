@@ -18,7 +18,7 @@ What has to be true before ShotMetrics is sent to Apple. **[Johan]** needs an ac
 
 - [x] 1.99 US dollars for the app, with everything included and nothing to buy inside it (Johan, 2026-12-28)
 - [ ] **[Johan]** Accept the agreement for paid apps in App Store Connect, with bank and tax details.
-- [ ] **[Johan]** Set the price in App Store Connect.
+- [x] The price in App Store Connect, and the app for sale everywhere except mainland China, which asks for documents of its own. Not on Macs
 - [ ] **[Johan]** Apply for Apple's Small Business Program, where Apple keeps 15 %. The agreement for paid apps has to be accepted first.
 - [ ] **[Johan]** Say whether you are a trader under EU law. Apple asks everybody. A trader's address or PO box, phone number and email
       address are shown on the app's page in the EU.
@@ -30,11 +30,12 @@ The texts are in [APP_STORE_PAGE.md](APP_STORE_PAGE.md).
 - [x] Name, subtitle, description, keywords and notes for the reviewer, as a training aid for a sport
 - [x] Privacy policy: [PRIVACY.md](PRIVACY.md)
 - [x] Support page with an email address: [SUPPORT.md](SUPPORT.md)
-- [ ] **[Johan]** Screenshots without people aiming weapons, and without anybody who hasn't agreed to be shown. At least one of
-      1206 × 2622 or 1179 × 2556 pixels, and at most ten.
-- [ ] **[Johan]** App privacy: *Data Not Collected*. A rounded position is sent to Apple's own map service only to get the name of a
+- [x] The texts filled in, and a made-up video without people attached for the reviewer
+- [x] Eight screenshots of 1206 × 2622 pixels, with a drawn stage and made-up names. **[Johan]** Better: a real run, where everybody has
+      agreed to be shown and nobody aims at the camera.
+- [x] App privacy: *Data Not Collected*, published. A rounded position is sent to Apple's own map service only to get the name of a
       town, and can be turned off.
-- [ ] **[Johan]** Age rating: answer truthfully about weapons.
+- [ ] **[Johan]** Age rating: answer truthfully about weapons. Content rights are on the same page.
 - [x] Export compliance: the build says that it has no encryption of its own
 
 ## The app

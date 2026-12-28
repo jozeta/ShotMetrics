@@ -76,6 +76,8 @@ ShotMetrics is a training aid. Its times are not certified match timing, and sou
 | SKU | `shotmetrics` |
 | Category | Sports. Second: Photo & Video |
 | Price | 1.99 US dollars |
+| Countries | All except mainland China |
+| Macs | Not available |
 | Privacy policy | https://github.com/jozeta/ShotMetrics/blob/main/docs/PRIVACY.md |
 | Support | https://github.com/jozeta/ShotMetrics/blob/main/docs/SUPPORT.md |
 | Copyright | 2026 Johan Zetterström |
@@ -84,7 +86,7 @@ ShotMetrics is a training aid. Its times are not certified match timing, and sou
 
 ## Notes for the reviewer (4000)
 
-Attach `Fixtures/Synthetic/sample.mov`, a made-up video without people.
+A made-up video without people is attached in App Store Connect: a drawn stage with a beep and four shots.
 
 ```text
 ShotMetrics is a training aid for practical shooting, a sport. It films or imports a video of a run, finds the start beep and the shots in the sound, and shows the split times on the video. It doesn't sell or link to firearms or ammunition.
