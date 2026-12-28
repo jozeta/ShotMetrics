@@ -104,3 +104,20 @@ struct LiveDetectorTests {
         #expect(detector.bufferedSamples < 10 * 48_000)
     }
 }
+
+struct LiveRunTests {
+    private func at(_ seconds: Double) -> AudioPosition { AudioPosition(sampleIndex: Int64(seconds * 48_000), sampleRate: 48_000) }
+
+    /// Filming ends a while after the last shot, also when another beep is heard before that.
+    @Test func onlyAShotIsANewShot() {
+        let before = LiveRun(beep: at(1), shots: [at(2), at(3)])
+        #expect(before.hasNewShot(since: nil))
+        #expect(LiveRun(beep: at(1), shots: [at(2), at(3), at(4)]).hasNewShot(since: before))
+        #expect(!before.hasNewShot(since: before))
+        // A neighbour's timer, louder than the shooter's own.
+        #expect(!LiveRun(beep: at(7), shots: []).hasNewShot(since: before))
+        #expect(!LiveRun(beep: at(1.5), shots: [at(2), at(3)]).hasNewShot(since: before))
+        // Without a beep there is no run.
+        #expect(!LiveRun(beep: nil, shots: [at(2)]).hasNewShot(since: nil))
+    }
+}

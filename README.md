@@ -17,7 +17,7 @@ the footage by hand.
 
 - The library shows results, with search, filters, tags and notes, and you can duplicate and play runs from it.
 - Statistics: totals, best, average and worst, charts, and trends over time.
-- Settings: the overlay and the fonts that new videos start with.
+- Settings: the overlay, the fonts and the export settings that new videos start with.
 - A waveform where shots are tall and the time between them is nearly flat, and a tap on a shot to play what happened around it.
 - The town a video was filmed in, as a part of its name.
 - Open source under the GNU General Public License, version 3.
@@ -94,6 +94,7 @@ The cogwheel in the library opens **Settings**, for what applies to all of the a
 | Setting | Default | What it does |
 |---|---|---|
 | Overlay for new videos | Default | The template that a new video starts with: one of the fifteen, or one of your own. Videos whose overlay you haven't changed follow it too |
+| Export for new videos | Messaging, original shape, 1080p, H.264 | What the video is for, its shape, resolution and format when you export. Videos and comparisons whose export settings you haven't changed follow it too |
 | Times and numbers | Standard | The font that numbers in new overlays start with. Sixteen to choose from |
 | Names and text | Standard | The same for names and other words. Overlays you have already changed keep their fonts |
 | Before the shot, After the shot | 1 s | What is played when you tap the number of a shot in the timeline and then play. 0 to 15 seconds |

@@ -5,7 +5,7 @@ import ShotMetricsCore
 extension EditorModel: VideoProject {
     var template: OverlayTemplate { document.overlay ?? standardOverlay.template }
 
-    var exportSettings: ExportSettings { document.export ?? ExportSettings(preset: .messaging) }
+    var exportSettings: ExportSettings { document.export ?? StandardExport.chosen() }
 
     var run: OverlayRun { run(label: "") }
 

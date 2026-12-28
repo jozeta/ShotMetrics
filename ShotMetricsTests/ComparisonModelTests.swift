@@ -111,6 +111,17 @@ final class ComparisonModelTests {
         #expect(templates.templates(for: model).map { $0.elements.map(\.side) } == [sides, sides])
     }
 
+    /// Nothing in it tells that it was made for two runs.
+    @Test func aTemplateFromAComparisonStaysWithComparisons() async throws {
+        let model = try await opened(), templates = TemplateStore(folder: root.appending(path: "Templates"))
+        var design = model.template
+        design.elements.removeAll { $0.kind != .clock || $0.side == .second }
+        #expect(!design.elements.isEmpty)
+        try templates.save(design, name: "Clock", from: model)
+        #expect(templates.templates(for: model).map(\.name) == ["Clock"])
+        #expect(TemplateStore(folder: root.appending(path: "Templates")).templates(for: model).map(\.name) == ["Clock"])
+    }
+
     @Test func aFailedChangeCanBeTriedAgain() async throws {
         let sessions = try addRuns()
         var fails = false

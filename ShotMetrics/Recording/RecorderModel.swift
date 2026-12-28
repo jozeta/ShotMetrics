@@ -318,11 +318,7 @@ extension RecorderModel {
         if update.beep != run?.beep {
             beepTime = secondsSinceBeep.map { Date.now.addingTimeInterval(-$0) }
         }
-        if update.beep == nil {
-            lastShot = nil
-        } else if update.beep != run?.beep || update.shots.last != run?.shots.last {
-            lastShot = secondsSinceShot.map { Date.now.addingTimeInterval(-$0) }
-        }
+        if update.hasNewShot(since: run) { lastShot = secondsSinceShot.map { Date.now.addingTimeInterval(-$0) } }
         run = update
     }
 

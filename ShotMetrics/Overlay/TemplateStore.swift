@@ -44,7 +44,9 @@ final class TemplateStore {
     /// Saves a design as it is shown in a video. For a comparison whose runs have swapped places, it is turned back first.
     @discardableResult
     func save(_ template: OverlayTemplate, name: String, from editor: any VideoProject) throws -> OverlayTemplate {
-        try save(Self.arranged(template, editor), name: name)
+        var design = Self.arranged(template, editor)
+        if editor.sideNames != nil { design.isMadeForComparisons = true }
+        return try save(design, name: name)
     }
 
     /// Those that suit a video, with each run's texts where the run is. A design for two runs says too little about one, and the

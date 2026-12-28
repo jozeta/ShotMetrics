@@ -119,11 +119,7 @@ struct ExportView: View {
         Form {
             Group {
                 Section {
-                    Picker("Made for", selection: Binding { model.settings.preset } set: { model.settings.use($0) }) {
-                        Text("Messaging").tag(ExportSettings.Preset.messaging)
-                        Text("Instagram and TikTok").tag(ExportSettings.Preset.social)
-                        Text("YouTube").tag(ExportSettings.Preset.youTube)
-                    }
+                    ExportPurposePicker(settings: $model.settings)
                     Toggle("Overlay", isOn: $model.settings.hasOverlay)
                 }
                 shape
@@ -177,18 +173,10 @@ struct ExportView: View {
 
     private var shape: some View {
         Section {
-            Picker("Shape", selection: $model.settings.aspect) {
-                ForEach(ExportSettings.Aspect.allCases, id: \.self) { $0.title.tag($0) }
-            }
+            ExportShapePicker(settings: $model.settings)
             if model.settings.aspect != .original {
                 // Two recordings always fill their places.
-                if comparison == nil {
-                    Picker("Picture", selection: $model.settings.fills) {
-                        Text("Fill and crop").tag(true)
-                        Text("Show everything").tag(false)
-                    }
-                    .pickerStyle(.segmented)
-                }
+                if comparison == nil { ExportFillPicker(settings: $model.settings) }
                 if model.settings.fills || comparison != nil {
                     VStack(alignment: .leading) {
                         Text("Part to keep")
@@ -203,15 +191,7 @@ struct ExportView: View {
 
     private var quality: some View {
         Section {
-            Picker("Resolution", selection: $model.settings.resolution) {
-                Text(verbatim: "720p").tag(ExportSettings.Resolution.hd720)
-                Text(verbatim: "1080p").tag(ExportSettings.Resolution.fullHD)
-                Text(verbatim: "4K").tag(ExportSettings.Resolution.ultraHD)
-            }
-            Picker("Format", selection: $model.settings.codec) {
-                Text("H.264, plays everywhere").tag(ExportSettings.Codec.h264)
-                Text("HEVC, smaller files").tag(ExportSettings.Codec.hevc)
-            }
+            ExportQualityPickers(settings: $model.settings)
         } footer: {
             if model.exporter?.layout.isLimited == true {
                 Text("The recording has fewer pixels than you chose. It isn't enlarged, because that only makes the file bigger.")

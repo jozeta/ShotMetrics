@@ -1571,6 +1571,16 @@
         }
       }
     },
+    "Export for new videos": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export för nya videor"
+          }
+        }
+      }
+    },
     "Export video": {
       "localizations": {
         "sv": {
@@ -6581,6 +6591,16 @@
         }
       }
     },
+    "Videos and comparisons whose export settings you haven't changed follow this too. A recording is never enlarged, so one with fewer pixels gives a smaller video.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Videor och jämförelser vars exportinställningar du inte har ändrat följer också detta. En inspelning förstoras aldrig, så en med färre bildpunkter ger en mindre video."
+          }
+        }
+      }
+    },
     "Videos never leave your phone unless you share them. If one says where it was filmed, a rounded position is sent to Apple to name the town. You can turn that off in Settings.": {
       "localizations": {
         "sv": {
@@ -6667,6 +6687,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Välkommen till ShotMetrics"
+          }
+        }
+      }
+    },
+    "What the video is for, its shape, resolution and format. You can still change them for each video.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vad videon är till för, dess form, upplösning och format. Du kan fortfarande ändra dem för varje video."
           }
         }
       }

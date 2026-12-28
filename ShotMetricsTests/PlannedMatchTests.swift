@@ -72,6 +72,36 @@ struct PlannedMatchTests {
         #expect(try store.runs(in: match.id).first?.isScored == false)
     }
 
+    /// The overlay would otherwise name a match or a stage that the run isn't in.
+    @Test func theDrillFollowsTheRunOutOfAMatchAndToAnotherStage() throws {
+        let match = try store.savePlan(plan, name: "Cup"), sessions = try (0..<2).map { _ in try store.createSession() }
+        for session in sessions { try store.assign(session, to: kim, stage: 1, in: match) }
+        // The first one was replaced, and has no shooter.
+        try store.savePlan(plan, name: "Club", of: match)
+        #expect(sessions.map(\.drill) == ["Club, Stage 1", "Club, Stage 1"])
+        try store.setStage(2, of: sessions[1])
+        #expect(sessions[1].drill == "Club, Stage 2")
+        try store.saveMatch(match.id, name: "Open", stages: [sessions[0].id: 3, sessions[1].id: 2])
+        #expect(sessions.map(\.drill) == ["Open, Stage 3", "Open, Stage 2"])
+        try store.removeFromMatch(sessions[1])
+        #expect(sessions[1].drill.isEmpty)
+        sessions[0].drill = "El Presidente"
+        try store.ungroup(match.id)
+        #expect(sessions[0].drill == "El Presidente")
+    }
+
+    /// Major is chosen, but the division has none, so the load scores the same.
+    @Test mutating func aMeasuredLoadStaysWhereThereIsNoMajor() throws {
+        kim.division = .production
+        let match = try store.savePlan(plan, name: "Cup"), session = try store.createSession()
+        try store.assign(session, to: kim, stage: 1, in: match)
+        var document = try store.document(of: session)
+        document.power = .measured(bulletWeightInGrains: 124, velocity: .feetPerSecond(1_050))
+        try store.save(document, to: session)
+        try store.score(session, card: ScoreCard(alpha: 4), officialTime: time)
+        #expect(try store.document(of: session).power == document.power)
+    }
+
     /// Only what the match wrote may be replaced.
     @Test func whatTheUserWroteStaysWhenAVideoIsChosenForAMatch() throws {
         let match = try store.savePlan(plan, name: "Cup"), session = try store.createSession()

@@ -3,6 +3,12 @@ public struct LiveRun: Hashable, Sendable {
     public let beep: AudioPosition?
     public let shots: [AudioPosition]
 
+    /// Whether a shot has been fired since. A beep that is heard later, or found somewhere else, is none.
+    public func hasNewShot(since before: LiveRun?) -> Bool {
+        guard beep != nil, let last = shots.last else { return false }
+        return last != before?.shots.last
+    }
+
     /// From the beep to the last shot.
     public var lastTime: DisplayTime? {
         guard let beep, let last = shots.last else { return nil }

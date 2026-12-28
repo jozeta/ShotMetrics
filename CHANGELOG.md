@@ -21,6 +21,7 @@ All notable changes to ShotMetrics are listed here, newest first.
   app's timer and your own right on the recording screen, set your own shortest and longest delay, and let the filming end by
   itself after the last shot.
 - Group sessions into a match with a name, and give each a stage number. A match can be folded away in the library.
+- Choose in Settings how new videos are exported: what they are for, their shape, resolution and format.
 - Filming that ends by itself no longer ends because of somebody else's shots before your own start signal.
 - Choosing a video from the library for a match keeps your own title, drill and measured load.
 - Shooters you add to a match again keep Major, and the score that is saved is always the one that was shown.

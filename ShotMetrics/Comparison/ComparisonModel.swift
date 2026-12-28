@@ -176,7 +176,7 @@ final class ComparisonModel: VideoProject {
     // MARK: As a video
 
     var template: OverlayTemplate { document.overlay }
-    var exportSettings: ExportSettings { document.export ?? ExportSettings(preset: .messaging) }
+    var exportSettings: ExportSettings { document.export ?? StandardExport.chosen() }
     var painting: OverlayPainting { OverlayPainting(subject: .comparison(comparedRuns), template: template, renderer: .standard) }
     var source: VideoSource? { film?.source }
     var shownRange: ClosedRange<Double> { 0...max(film?.timeline.duration ?? 0, 0.1) }

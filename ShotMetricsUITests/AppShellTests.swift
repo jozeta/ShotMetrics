@@ -257,6 +257,13 @@ final class AppShellTests: XCTestCase {
 }
 
 extension AppShellTests {
+    private func looksAtTheStandardExport(_ app: XCUIApplication) {
+        app.buttons["standard-export"].tap()
+        XCTAssertTrue(app.buttons["resolution"].waitForExistence(timeout: 5))
+        attachScreenshot(named: "settings-export")
+        app.navigationBars["Export for new videos"].buttons.firstMatch.tap()
+    }
+
     func testAboutShowsTheVersion() {
         let app = launch(language: "en")
         app.buttons["settings"].tap()
@@ -267,6 +274,7 @@ extension AppShellTests {
         XCTAssertTrue(app.buttons["Default"].isSelected)
         attachScreenshot(named: "settings-overlay")
         app.navigationBars["Overlay for new videos"].buttons.firstMatch.tap()
+        looksAtTheStandardExport(app)
         app.buttons["number-font"].tap()
         XCTAssertTrue(app.buttons["DIN"].waitForExistence(timeout: 5))
         attachScreenshot(named: "settings-fonts")

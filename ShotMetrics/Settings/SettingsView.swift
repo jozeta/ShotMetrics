@@ -39,6 +39,7 @@ struct SettingsView: View {
     @AppStorage(OverlayFonts.textsKey) private var texts = OverlayStyle.Font.system
     @AppStorage(StandardOverlay.key) private var standardOverlay = ""
     @State private var templates = TemplateStore().templates
+    @State private var export = StandardExport.chosen()
     @AppStorage(PlayAround.beforeKey) private var secondsBefore = PlayAround.standard.before
     @AppStorage(PlayAround.afterKey) private var secondsAfter = PlayAround.standard.after
     @AppStorage(PlayAround.repeatsKey) private var repeats = PlayAround.standard.repeats
@@ -58,6 +59,21 @@ struct SettingsView: View {
                         .accessibilityIdentifier("standard-overlay")
                     } footer: {
                         Text("Videos whose overlay you haven't changed follow it too.")
+                    }
+                    Section {
+                        NavigationLink { StandardExportChoice(settings: $export) } label: {
+                            LabeledContent("Export for new videos") {
+                                // The names of shapes and resolutions are the same in every language, apart from "Original".
+                                HStack(spacing: 8) {
+                                    export.aspect.title
+                                    Text(verbatim: export.resolution.title)
+                                }
+                            }
+                            .frame(minHeight: 44)
+                        }
+                        .accessibilityIdentifier("standard-export")
+                    } footer: {
+                        Text("What the video is for, its shape, resolution and format. You can still change them for each video.")
                     }
                     Section {
                         font("Times and numbers", $numbers, sample: "12" + (Locale.current.decimalSeparator ?? ".") + "34")
@@ -116,6 +132,7 @@ struct SettingsView: View {
             .scrollContentBackground(.hidden)
             .background(Theme.background)
             .navigationTitle("Settings")
+            .onChange(of: export) { StandardExport.choose(export) }
             .sheet(isPresented: $isShowingPro) { ProView(reason: .curious) }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }

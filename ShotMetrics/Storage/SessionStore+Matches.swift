@@ -14,6 +14,7 @@ extension SessionStore {
         guard !name.isEmpty else { throw EmptyMatchName() }
         for session in try sessions() {
             if let stage = stages[session.id] {
+                moveDrill(of: session, to: stage, in: name)
                 session.matchID = id
                 session.matchName = name
                 session.stageNumber = stage
@@ -27,13 +28,16 @@ extension SessionStore {
     /// As the stage after the last one.
     func add(_ session: Session, to match: RunMatch) throws {
         let used = try sessions().filter { $0.matchID == match.id && $0.id != session.id }.map(\.stageNumber)
+        let stage = RunMatch.nextStage(after: used)
+        moveDrill(of: session, to: stage, in: match.name)
         session.matchID = match.id
         session.matchName = match.name
-        session.stageNumber = RunMatch.nextStage(after: used)
+        session.stageNumber = stage
         try saveOrRollBack()
     }
 
     func setStage(_ stage: Int?, of session: Session) throws {
+        moveDrill(of: session, to: stage, in: session.matchName)
         session.stageNumber = stage
         try saveOrRollBack()
     }
@@ -50,7 +54,14 @@ extension SessionStore {
         try saveOrRollBack()
     }
 
+    /// The match and the stage are the drill of a run in a match with shooters. What the user has written instead stays.
+    private func moveDrill(of session: Session, to stage: Int?, in match: String) {
+        guard let old = session.stageNumber, session.drill == Self.stageName(old, in: session.matchName) else { return }
+        session.drill = stage.map { Self.stageName($0, in: match) } ?? ""
+    }
+
     private func leaveMatch(_ session: Session) {
+        moveDrill(of: session, to: nil, in: "")
         session.matchID = nil
         session.matchName = ""
         session.stageNumber = nil
@@ -98,12 +109,12 @@ extension SessionStore {
     }
 
     private func update(_ session: Session, from old: (name: String, plan: MatchPlan), to new: (name: String, plan: MatchPlan)) throws {
+        // Only what the match wrote, and not what the user has changed since.
+        moveDrill(of: session, to: session.stageNumber, in: new.name)
         session.matchName = new.name
-        guard let id = session.matchShooterID, let stage = session.stageNumber,
+        guard let id = session.matchShooterID,
               let before = old.plan.shooters.first(where: { $0.id == id }),
               let after = new.plan.shooters.first(where: { $0.id == id }) else { return }
-        // Only what the match wrote, and not what the user has changed since.
-        if session.drill == Self.stageName(stage, in: old.name) { session.drill = Self.stageName(stage, in: new.name) }
         guard before != after else { return }
         if session.title == before.name { session.title = after.name }
         if session.shooter == before.name { session.shooter = after.name }
@@ -121,9 +132,9 @@ extension SessionStore {
             let isSamePlace = session.matchID == match.id && session.stageNumber == stage
                 && (session.matchShooterID == shooter.id || session.matchShooterID == nil && session.shooter == shooter.name)
             // Only what a match has written is replaced, and not what the user has.
-            let oldDrill = session.stageNumber.map { Self.stageName($0, in: session.matchName) }
+            moveDrill(of: session, to: stage, in: match.name)
             if session.title.isEmpty || session.title == session.shooter { session.title = shooter.name }
-            if session.drill.isEmpty || session.drill == oldDrill { session.drill = Self.stageName(stage, in: match.name) }
+            if session.drill.isEmpty { session.drill = Self.stageName(stage, in: match.name) }
             session.matchID = match.id
             session.matchName = match.name
             session.stageNumber = stage
@@ -180,6 +191,8 @@ extension SessionDocument {
     /// Keeps a load that was measured, if it gives the same level.
     mutating func usePower(of shooter: MatchShooter) {
         let wanted: PowerLevel = shooter.isMajor ? .major : .minor
-        if power.powerFactor == nil || level(in: shooter.division) != wanted { power = .level(wanted) }
+        // Where the division has no Major, both are scored as Minor.
+        let scored = PowerSelection.level(wanted).level(in: shooter.division, cylinderCapacity: cylinderCapacity)
+        if power.powerFactor == nil || level(in: shooter.division) != scored { power = .level(wanted) }
     }
 }

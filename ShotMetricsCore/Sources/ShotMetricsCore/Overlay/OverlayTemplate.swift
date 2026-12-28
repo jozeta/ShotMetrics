@@ -158,6 +158,8 @@ public struct OverlayTemplate: Hashable, Sendable, Codable, Identifiable {
     /// Later ones are drawn on top.
     public var elements: [OverlayElement]
     public var scoreColours = ScoreColours()
+    /// Set for a design made for two runs, which can't always be told from its elements. `nil` in older ones.
+    public var isMadeForComparisons: Bool?
     /// Whether the picture tells when it was filmed.
     public var showsDate: Bool { elements.contains { $0.kind == .date && !$0.isHidden } }
 
@@ -173,12 +175,14 @@ public struct OverlayTemplate: Hashable, Sendable, Codable, Identifiable {
     }
 
     /// Tells about two runs, so it says too little about one.
-    public var isForComparisons: Bool { elements.contains { $0.side == .second || $0.kind.isForComparisons } }
+    public var isForComparisons: Bool {
+        isMadeForComparisons ?? elements.contains { $0.side == .second || $0.kind.isForComparisons }
+    }
 
     // MARK: Older designs
 
     private enum CodingKeys: String, CodingKey {
-        case id, name, elements, scoreColours
+        case id, name, elements, scoreColours, isMadeForComparisons
     }
 
     private enum OldKeys: String, CodingKey {
@@ -191,6 +195,7 @@ public struct OverlayTemplate: Hashable, Sendable, Codable, Identifiable {
         name = try values.decode(String.self, forKey: .name)
         elements = try values.decode([OverlayElement].self, forKey: .elements)
         scoreColours = try values.decode(ScoreColours.self, forKey: .scoreColours)
+        isMadeForComparisons = try values.decodeIfPresent(Bool.self, forKey: .isMadeForComparisons)
         // There used to be one switch for all of the scoring. It moves to each element, so that the picture stays the same.
         guard let showed = try decoder.container(keyedBy: OldKeys.self).decodeIfPresent(Bool.self, forKey: .showsScores) else { return }
         for index in elements.indices {
