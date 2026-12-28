@@ -27,6 +27,8 @@ struct VideoSource: @unchecked Sendable {
     let audioMix: AVAudioMix?
     /// Files that were made for it and are kept for as long as it is used.
     var files: TemporaryFiles?
+    /// The recording that a cut was made from, which has the date and the place.
+    var recording: AVAsset?
 
     /// Of the first picture, as it is shown.
     var size: CGSize { pictures[0].size }
@@ -36,11 +38,17 @@ struct VideoSource: @unchecked Sendable {
         guard let video = try await asset.loadTracks(withMediaType: .video).first else { throw CocoaError(.fileReadCorruptFile) }
         let (size, transform, rate) = try await video.load(.naturalSize, .preferredTransform, .nominalFrameRate)
         let duration = try await asset.load(.duration).seconds
-        guard size.width >= 1, size.height >= 1, duration.isFinite, duration > 0 else { throw CocoaError(.fileReadCorruptFile) }
+        // The turn also comes from the file, and could leave nothing of the picture.
+        guard Self.isUsable(size, transform), duration.isFinite, duration > 0 else { throw CocoaError(.fileReadCorruptFile) }
         pictures = [Picture(track: video.trackID, naturalSize: size, transform: transform)]
         framesPerSecond = Self.usableRate(Double(rate))
         self.duration = duration
         audioMix = nil
+    }
+
+    static func isUsable(_ size: CGSize, _ transform: CGAffineTransform) -> Bool {
+        let shown = CGRect(origin: .zero, size: size).applying(transform).size
+        return [size.width, size.height, shown.width, shown.height].allSatisfy { $0.isFinite && (2...100_000).contains($0) }
     }
 
     /// The rate comes from the file, so it can be anything. No phone films at more than 240.

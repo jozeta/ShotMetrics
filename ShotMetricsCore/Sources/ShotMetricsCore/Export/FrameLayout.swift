@@ -54,7 +54,7 @@ public struct FrameLayout: Hashable, Sendable {
         let followsHeight = isWider == fills
         let natural = followsHeight
             ? (width: source.height * ratio, height: source.height) : (width: source.width, height: source.width / ratio)
-        let scale = min(1, Double(shortSide) / min(natural.width, natural.height))
+        let scale = min(1, Double(shortSide) / min(natural.width, natural.height), Self.longest / max(natural.width, natural.height))
         isLimited = Double(shortSide) > min(natural.width, natural.height) + 1
         // Encoders need even sizes.
         width = max(2, Int((natural.width * scale / 2).rounded()) * 2)
@@ -70,6 +70,9 @@ public struct FrameLayout: Hashable, Sendable {
         )
         panes = [Pane(source: 0, area: Frame(x: 0, y: 0, width: frame.width, height: frame.height), picture: picture)]
     }
+
+    /// The long side of 4K. A phone can't encode much more.
+    static let longest = 3_840.0
 
     init(width: Int, height: Int, panes: [Pane], isLimited: Bool) {
         self.width = width

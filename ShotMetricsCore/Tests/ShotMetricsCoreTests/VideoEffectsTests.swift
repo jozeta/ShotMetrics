@@ -58,7 +58,10 @@ struct VideoEffectsTests {
         let map = try #require(map { $0.slowing = .part; $0.part = 8...20; $0.speed = 0.5 })
         #expect(map.outputDuration == 12)
         #expect(self.map { $0.slowing = .part; $0.part = 12...20 } == nil)
-        #expect(try #require(self.map { $0.slowing = .part; $0.speed = 0.5 }).outputDuration == 20)
+        // Around the first shot until it is chosen, as all of a long video would become hours.
+        #expect(try #require(self.map { $0.slowing = .part; $0.speed = 0.5 }).segments.map(\.source) == [0...1.5, 1.5...3, 3...10])
+        #expect(VideoEffects().slowPart(in: 0...1, moments: []) == 0...1)
+        #expect(VideoEffects().slowPart(in: 5...60, moments: []) == 5...6.5)
     }
 
     /// The clock never goes backwards or stands still, whatever the settings are.

@@ -409,7 +409,8 @@ the library made no measurable difference. How smooth it is on a phone is still 
 - [ ] 9.5 Performance, memory and battery on a phone **[device]**
 - [x] 9.6 Privacy file and purpose texts. Files keep the protection iOS gives them (locked until the phone is unlocked after a
   restart): a stricter one could lose a recording when the phone locks
-- [ ] 9.6b Security review of imported files
+- [x] 9.6b Security review of imported files and saved data. Not built: remembering a shared video that ended the app, so that
+  it isn't tried at every launch. No such video is known
 - [x] 9.7 Final icon and screenshots without people aiming weapons
 - [ ] 9.8 App Store checklist: see [APP_STORE.md](APP_STORE.md)
 

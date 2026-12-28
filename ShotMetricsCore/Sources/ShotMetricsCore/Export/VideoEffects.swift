@@ -35,7 +35,7 @@ public struct VideoEffects: Hashable, Sendable, Codable {
     public var speed = 0.25
     public var slowBefore = 0.1
     public var slowAfter = 0.4
-    /// For `Slowing.part`. All of the video until it is chosen.
+    /// For `Slowing.part`. See `slowPart` for what it is until it is chosen.
     public var part: ClosedRange<Double>?
     /// Of the parts in slow motion.
     public var sound = Sound.slowed
@@ -58,12 +58,20 @@ public struct VideoEffects: Hashable, Sendable, Codable {
         let slow: [ClosedRange<Double>] = switch slowing {
         case .never: []
         case .aroundShots: Self.around(times, slowBefore, slowAfter, inside: shown)
-        case .part: [Self.common(part ?? shown, shown)].compactMap(\.self)
+        case .part: [Self.common(slowPart(in: shown, moments: moments), shown)].compactMap(\.self)
         }
         let speed = speed.isFinite ? min(max(speed, 0.05), 1) : 1
         let segments = kept.flatMap { part in Self.split(part, slow: slow, speed: speed) }
         guard segments != [TimeMap.Segment(source: shown, speed: 1)] else { return nil }
         return try? TimeMap(segments: segments)
+    }
+
+    /// The part in slow motion. Around the first shot until it is chosen, as all of a long video would become hours.
+    public func slowPart(in shown: ClosedRange<Double>, moments: [Moment]) -> ClosedRange<Double> {
+        if let part { return part }
+        let first = moments.map(\.seconds).filter(shown.contains).min() ?? shown.lowerBound
+        let start = max(first - 0.5, shown.lowerBound)
+        return start...min(start + 1.5, shown.upperBound)
     }
 
     /// Shorter than any picture.

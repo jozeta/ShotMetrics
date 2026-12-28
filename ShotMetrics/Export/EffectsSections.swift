@@ -104,7 +104,8 @@ private struct PartChoice: View {
 
     var body: some View {
         let shown = model.editor.shownRange, length = shown.upperBound - shown.lowerBound
-        let now = usable(moving ?? part ?? shown, in: shown)
+        let chosen = (model.settings.effects ?? VideoEffects()).slowPart(in: shown, moments: model.editor.moments)
+        let now = usable(moving ?? chosen, in: shown)
         if length > Self.shortest * 2 {
             slider("From", now.lowerBound, shown) { min($0, now.upperBound - Self.shortest)...now.upperBound }
             slider("To", now.upperBound, shown) { now.lowerBound...max($0, now.lowerBound + Self.shortest) }

@@ -7,6 +7,9 @@ import ShotMetricsCore
 @MainActor
 @Observable
 final class ComparisonModel: VideoProject {
+    /// Puts two recordings in one video.
+    typealias Combine = (VideoSource, VideoSource, ComparisonTimeline, ComparisonDocument.Sound) async throws -> VideoSource
+
     enum State {
         case loading
         case ready
@@ -41,15 +44,20 @@ final class ComparisonModel: VideoProject {
     private let runs: BySide<EditorModel>
     private let sessions: BySide<Session>
     private let store: SessionStore
+    private let combine: Combine
     private var history = EditHistory(Version(document: ComparisonDocument()))
     private var builder: Task<Void, Never>?
 
     /// `nil` if one of the runs isn't in the library.
-    init?(record: ComparisonRecord, sessions: [Session], store: SessionStore, analyser: RecordingAnalyser = .standard) {
+    init?(
+        record: ComparisonRecord, sessions: [Session], store: SessionStore, analyser: RecordingAnalyser = .standard,
+        combine: @escaping Combine = { try await VideoSource.comparing($0, $1, timeline: $2, sound: $3) }
+    ) {
         guard let first = sessions.first(where: { $0.id == record.firstID }),
               let second = sessions.first(where: { $0.id == record.secondID }) else { return nil }
         self.record = record
         self.store = store
+        self.combine = combine
         self.sessions = BySide(first: first, second: second)
         runs = self.sessions.map { EditorModel(session: $0, store: store, analyser: analyser) }
     }
@@ -116,7 +124,7 @@ final class ComparisonModel: VideoProject {
     private func makeFilm() async throws -> Film {
         guard let first = runs.first.source, let second = runs.second.source else { throw CocoaError(.fileReadCorruptFile) }
         let timeline = timeline
-        return Film(source: try await .comparing(first, second, timeline: timeline, sound: document.sound), timeline: timeline)
+        return Film(source: try await combine(first, second, timeline, document.sound), timeline: timeline)
     }
 
     // MARK: Changes
@@ -147,6 +155,8 @@ final class ComparisonModel: VideoProject {
                 film = made
             } catch {
                 guard !Task.isCancelled else { return }
+                // So that the next try starts over.
+                film = nil
                 state = .failed(error)
             }
             isBuilding = false
@@ -182,15 +192,26 @@ final class ComparisonModel: VideoProject {
     var moments: [VideoEffects.Moment] {
         guard let timeline = film?.timeline else { return [] }
         return RunSide.allCases.flatMap { side in
-            run(side).moments.map { .init(id: $0.id, seconds: timeline.outputTime(of: side, atSource: $0.seconds)) }
+            run(side).moments.map {
+                .init(id: Self.momentID($0.id, side), seconds: timeline.outputTime(of: side, atSource: $0.seconds))
+            }
         }
         .filter { shownRange.contains($0.seconds) }
         .sorted { $0.seconds < $1.seconds }
     }
 
+    /// A run and its copy have shots with the same IDs, so those of the second run get others that are always the same.
+    private static func momentID(_ shot: Shot.ID, _ side: RunSide) -> Shot.ID {
+        guard side == .second else { return shot }
+        var bytes = shot.uuid
+        bytes.0 = ~bytes.0
+        return UUID(uuid: bytes)
+    }
+
     func title(of moment: VideoEffects.Moment) -> String {
         for side in RunSide.allCases {
-            if let index = run(side).shotIDs.firstIndex(of: moment.id) { return "\(side.letter) \(index + 1)" }
+            let shots = run(side).shotIDs.map { Self.momentID($0, side) }
+            if let index = shots.firstIndex(of: moment.id) { return "\(side.letter) \(index + 1)" }
         }
         return ""
     }

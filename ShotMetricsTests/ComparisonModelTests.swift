@@ -71,6 +71,39 @@ final class ComparisonModelTests {
 
     // MARK: Model
 
+    @Test func aRunAndItsCopyHaveShotsOfTheirOwn() async throws {
+        let session = try addRuns()[0]
+        let editor = EditorModel(session: session, store: store, analyser: analyser)
+        await editor.load()
+        let sessions = [session, try store.duplicate(session)]
+        let model = try #require(ComparisonModel(
+            record: store.compare(sessions[0], with: sessions[1]), sessions: sessions, store: store, analyser: analyser
+        ))
+        await model.load()
+        #expect(model.moments.count == 8 && Set(model.moments.map(\.id)).count == 8)
+        #expect(Set(model.moments.map(model.title(of:))) == Set((1...4).flatMap { ["A \($0)", "B \($0)"] }))
+    }
+
+    @Test func aFailedChangeCanBeTriedAgain() async throws {
+        let sessions = try addRuns()
+        var fails = false
+        let model = try #require(ComparisonModel(
+            record: store.compare(sessions[0], with: sessions[1]), sessions: sessions, store: store, analyser: analyser
+        ) { first, second, timeline, sound in
+            if fails { throw CocoaError(.fileReadUnknown) }
+            return try await VideoSource.comparing(first, second, timeline: timeline, sound: sound)
+        })
+        await model.load()
+        fails = true
+        model.change { $0.sound = .both }
+        await model.waitUntilBuilt()
+        guard case .failed = model.state else { return #expect(Bool(false), "It didn't fail") }
+        fails = false
+        await model.load()
+        guard case .ready = model.state else { return #expect(Bool(false), "Still not ready") }
+        #expect(model.document.sound == .both && !model.isBuilding && model.source != nil)
+    }
+
     @Test func theRunsAreAnalysedAndPaired() async throws {
         let model = try await opened()
         #expect(model.pairing.rows.count == 4 && model.pairing.rows.allSatisfy { $0.lead?.side == nil })

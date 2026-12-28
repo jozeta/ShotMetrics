@@ -75,8 +75,8 @@ struct DamagedTimingDataTests {
     }
 
     @Test func theMostExtremeAcceptedPositionsCanBeMeasured() throws {
-        let start = Data(#"{"sampleIndex":-9223372036854775808,"sampleRate":768000}"#.utf8)
-        let end = Data(#"{"sampleIndex":9223372036854775807,"sampleRate":767999}"#.utf8)
+        let start = Data(#"{"sampleIndex":-1000000000000,"sampleRate":768000}"#.utf8)
+        let end = Data(#"{"sampleIndex":1000000000000,"sampleRate":767999}"#.utf8)
         let time = try DisplayTime(
             from: JSONDecoder().decode(AudioPosition.self, from: start),
             to: JSONDecoder().decode(AudioPosition.self, from: end)

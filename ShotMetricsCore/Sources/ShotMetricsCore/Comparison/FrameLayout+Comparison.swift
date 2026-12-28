@@ -1,6 +1,5 @@
 extension FrameLayout {
     /// The longest side that every phone can encode.
-    private static let longest = 3_840.0
 
     /// Two recordings in one frame. They always fill their places, and are never enlarged to do it, except for a small picture on top.
     ///

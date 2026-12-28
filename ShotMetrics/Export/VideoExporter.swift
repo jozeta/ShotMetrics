@@ -163,7 +163,7 @@ struct VideoExporter: Sendable {
     }
 
     private func dateAndPlace() async throws -> [AVMetadataItem] {
-        let all = try await source.asset.load(.metadata)
+        let all = try await (source.recording ?? source.asset).load(.metadata)
         let wanted: [AVMetadataIdentifier] = [.commonIdentifierCreationDate, .commonIdentifierLocation]
         return wanted.compactMap { AVMetadataItem.metadataItems(from: all, filteredByIdentifier: $0).first }
     }

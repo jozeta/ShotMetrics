@@ -18,8 +18,8 @@ struct WelcomeView: View {
                     times can shift slightly when the shooter moves nearer or farther away.
                     """)
                 part("Your videos stay with you", "lock.iphone", """
-                    Everything is worked out on your phone. The app asks for the camera and the microphone when you film, and for Photos \
-                    when you save a video.
+                    Videos never leave your phone unless you share them. If one says where it was filmed, a rounded position is sent to \
+                    Apple to name the town. You can turn that off in Settings.
                     """)
             }
             .padding(24)

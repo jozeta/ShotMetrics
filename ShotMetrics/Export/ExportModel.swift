@@ -46,6 +46,8 @@ final class ExportModel {
         let video: ObjectIdentifier
     }
     private(set) var isCutting = false
+    /// The user asked for the video before it was made.
+    private var startsWhenCut = false
 
     let editor: any VideoProject
     private let folder: URL
@@ -93,9 +95,11 @@ final class ExportModel {
     /// What is played and exported, in the time of the finished video.
     var range: ClosedRange<Double> { cut?.range ?? editor.shownRange }
 
-    /// Makes the video with slow motion and highlights when they have changed. Quick, as nothing is copied.
+    /// `nil` when the video is played as it is.
+    private var map: TimeMap? { settings.effects?.timeMap(for: editor.shownRange, moments: editor.moments) }
+
+    /// Makes the video with slow motion and highlights when they have changed. Only slowed sound is written to a file.
     func prepare() {
-        let map = settings.effects?.timeMap(for: editor.shownRange, moments: editor.moments)
         guard let map, let source = editor.source, let sound = settings.effects?.sound else {
             cutter?.cancel()
             (cut, wanted, isCutting) = (nil, nil, false)
@@ -108,17 +112,28 @@ final class ExportModel {
         cutter?.cancel()
         cutter = Task {
             do {
+                if sound == .slowed { try checkSpace(forSoundIn: map, of: source) }
                 let made = try await VideoCut.make(source, map, sound: sound)
                 guard wanted == new, !Task.isCancelled else { return }
                 cut = made
             } catch {
                 guard wanted == new, !Task.isCancelled else { return }
-                (cut, wanted) = (nil, nil)
-                state = .failed(.failed(error.localizedDescription))
+                (cut, wanted, startsWhenCut) = (nil, nil, false)
+                state = .failed(VideoExporter.problem(error) as? VideoExporter.Problem ?? .failed(error.localizedDescription))
             }
             isCutting = false
+            if startsWhenCut { start() }
         }
     }
+
+    private func checkSpace(forSoundIn map: TimeMap, of source: VideoSource) throws {
+        let seconds = map.segments.filter { $0.speed < 1 }.map { ($0.source.upperBound - $0.source.lowerBound) / $0.speed }.reduce(0, +)
+        let bytes = Int64(seconds * SlowSound.bytesPerSecond) * Int64(source.pictures.count)
+        if let free = freeBytes(), free < bytes + Self.spareBytes { throw VideoExporter.Problem.diskFull }
+    }
+
+    /// The phone needs some room for itself.
+    private static let spareBytes: Int64 = 100_000_000
 
     func waitUntilCut() async { await cutter?.value }
 
@@ -136,12 +151,17 @@ final class ExportModel {
         needed = missing
         guard needed == nil else { return }
         cancel()
+        // Making it failed the last time. Without it, all of the video would be exported at its usual speed.
+        if cut == nil, map != nil, editor.source != nil {
+            startsWhenCut = true
+            return prepare()
+        }
         guard let exporter else {
             state = .failed(.failed(CocoaError(.fileReadCorruptFile).localizedDescription))
             return
         }
-        // The estimate is rough, and the phone needs some room for itself.
-        if let free = freeBytes(), free < exporter.estimatedBytes * 3 / 2 + 100_000_000 {
+        // The estimate is rough.
+        if let free = freeBytes(), free < exporter.estimatedBytes * 3 / 2 + Self.spareBytes {
             state = .failed(.diskFull)
             return
         }
@@ -188,6 +208,7 @@ final class ExportModel {
     }
 
     private func stop() {
+        startsWhenCut = false
         jobNumber += 1
         job?.cancel()
         job = nil

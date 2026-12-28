@@ -50,6 +50,8 @@ struct MatchScoreView: View {
             officialTime = document.officialTime?.localizedText ?? ""
             if let card = document.scoreCard { hits = StageHits(stage: turn.stage, card: card) }
         }
+        // It can also be entered in the editor, which is opened from here.
+        .onChange(of: model.document.officialTime) { _, time in officialTime = time?.localizedText ?? "" }
         .saveError($error)
     }
 

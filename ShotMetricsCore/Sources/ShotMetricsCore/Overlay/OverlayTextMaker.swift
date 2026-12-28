@@ -236,7 +236,8 @@ struct OverlayTextMaker {
         colours.colour(of: score).flatMap { $0.isReadable(on: background) ? $0 : nil }
     }
 
-    private var hasScores: Bool { run.shots.contains { $0.score != nil } }
+    /// Hits on the targets aren't known until the run is over.
+    private var hasScores: Bool { run.isScoredOnTargets ? isOver : run.shots.contains { $0.score != nil } }
 
     private var points: String? {
         guard hasScores else { return nil }

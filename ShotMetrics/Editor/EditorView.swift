@@ -83,7 +83,9 @@ struct EditorView: View {
             playback.loop = nil
             return
         }
-        playback.loop = max(0, middle - 0.5)...min(max(model.duration, middle), middle + 0.5)
+        // A sound can start a little before the picture.
+        let start = max(0, middle - 0.5)
+        playback.loop = start...max(start, min(max(model.duration, middle), middle + 0.5))
     }
 
     @ViewBuilder private var content: some View {

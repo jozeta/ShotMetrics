@@ -16,8 +16,14 @@ public struct AudioPosition: Hashable, Sendable, Codable {
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         sampleIndex = try container.decode(Int64.self, forKey: .sampleIndex)
+        guard Self.usableIndexes.contains(sampleIndex) else {
+            throw DecodingError.dataCorruptedError(forKey: .sampleIndex, in: container, debugDescription: "Not in any recording")
+        }
         sampleRate = try container.decodeSampleRate(forKey: .sampleRate)
     }
+
+    /// More than two weeks at the highest rate. Beyond it, calculations could overflow.
+    private static let usableIndexes: ClosedRange<Int64> = -1_000_000_000_000...1_000_000_000_000
 
     private enum CodingKeys: String, CodingKey {
         case sampleIndex, sampleRate

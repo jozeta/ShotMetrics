@@ -94,6 +94,8 @@ public struct MatchPlan: Hashable, Sendable, Codable {
 
     public init(data: Data) throws(SessionDocument.LoadingError) {
         self = try VersionedFile.document(in: data, upTo: Self.currentVersion)
+        // There is always one, and the screen of the match counts on it.
+        guard !stages.isEmpty else { throw .damaged }
     }
 
     /// Those that somebody shoots in, in the order of the shooters.

@@ -11,6 +11,18 @@ public struct DisplayTime: Hashable, Sendable, Codable {
         self.hundredths = hundredths
     }
 
+    /// A damaged file can say anything, and sums of huge numbers would end the app.
+    public init(from decoder: any Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        hundredths = try values.decode(Int.self, forKey: .hundredths)
+        guard (-Self.longest...Self.longest).contains(hundredths) else {
+            throw DecodingError.dataCorruptedError(forKey: .hundredths, in: values, debugDescription: "Longer than any run")
+        }
+    }
+
+    /// Far more than can be entered.
+    private static let longest = 100_000_000
+
     /// The time between two positions, rounded half up. Whole-number arithmetic keeps it exact.
     public init(from start: AudioPosition, to end: AudioPosition) {
         let startRate = Int128(start.sampleRate)

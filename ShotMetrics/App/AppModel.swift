@@ -20,6 +20,7 @@ final class AppModel {
     private let log = Logger(subsystem: "app.shotmetrics", category: "library")
 
     func openLibrary() {
+        TemporaryFiles.removeLeftovers()
         do {
             let store = try Self.makeStore()
             // A recovery problem must not lock the user out of the sessions that are fine.

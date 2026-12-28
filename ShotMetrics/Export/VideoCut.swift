@@ -42,6 +42,7 @@ struct VideoCut: Sendable {
             audioMix: original.audioMix
         )
         source.files = files
+        source.recording = original.recording ?? original.asset
         return VideoCut(source: source, map: map)
     }
 

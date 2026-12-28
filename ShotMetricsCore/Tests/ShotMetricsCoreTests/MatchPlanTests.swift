@@ -5,14 +5,14 @@ import Testing
 struct ScoreCardTests {
     @Test func startsWithTheBestResultAndTakesHitsFromIt() {
         var hits = StageHits(stage: MatchStage(number: 1, paper: 4, steel: 2, noShoots: 1))
-        #expect(hits.card == ScoreCard(alpha: 8, steel: 2))
+        #expect(hits.card == ScoreCard(alpha: 8, steel: 2, steelLeft: 0))
         hits.set(2, of: .charlie)
         hits.set(1, of: .delta)
         hits.set(1, of: .miss)
         hits.set(1, of: .steelLeft)
         hits.set(1, of: .noShoot)
         hits.set(1, of: .procedural)
-        #expect(hits.card == ScoreCard(alpha: 4, charlie: 2, delta: 1, steel: 1, misses: 2, noShoots: 1, procedurals: 1))
+        #expect(hits.card == ScoreCard(alpha: 4, charlie: 2, delta: 1, steel: 1, misses: 2, noShoots: 1, procedurals: 1, steelLeft: 1))
     }
 
     @Test func thereAreNeverMoreHitsThanTheStageHas() {
@@ -24,13 +24,31 @@ struct ScoreCardTests {
         // At most two for each no-shoot, and there are none here.
         hits.set(1, of: .noShoot)
         #expect(StageHits(stage: MatchStage(number: 1, paper: 1, steel: 0, noShoots: 2)).limit(of: .noShoot) == 4)
-        #expect(hits.card == ScoreCard(charlie: 2, misses: 1))
+        #expect(hits.card == ScoreCard(charlie: 2, misses: 1, steelLeft: 1))
     }
 
     @Test func aSavedCardCanBeChanged() {
         let stage = MatchStage(number: 1, paper: 4, steel: 2, noShoots: 1)
-        let card = ScoreCard(alpha: 5, charlie: 1, delta: 1, steel: 1, misses: 2, noShoots: 1, procedurals: 2)
+        let card = ScoreCard(alpha: 5, charlie: 1, delta: 1, steel: 1, misses: 2, noShoots: 1, procedurals: 2, steelLeft: 1)
         #expect(StageHits(stage: stage, card: card).card == card)
+    }
+
+    /// The number of targets was wrong and is corrected after the first shooter.
+    @Test func aMissStaysAMissWhenTheStageGetsMoreSteel() {
+        var hits = StageHits(stage: MatchStage(number: 1, paper: 4, steel: 2, noShoots: 0))
+        hits.set(1, of: .miss)
+        let corrected = MatchStage(number: 1, paper: 4, steel: 4, noShoots: 0)
+        let again = StageHits(stage: corrected, card: hits.card)
+        #expect(again[.miss] == 1 && again[.steelLeft] == 0 && again.card == ScoreCard(alpha: 7, steel: 4, misses: 1, steelLeft: 0))
+    }
+
+    @Test func aCardSavedBeforeStandingSteelWasCountedCanBeOpened() throws {
+        let old = Data(#"{"alpha":7,"charlie":0,"delta":0,"steel":1,"misses":2,"noShoots":0,"procedurals":0}"#.utf8)
+        let card = try JSONDecoder().decode(ScoreCard.self, from: old)
+        let hits = StageHits(stage: MatchStage(number: 1, paper: 4, steel: 2, noShoots: 0), card: card)
+        #expect(hits[.steelLeft] == 1 && hits[.miss] == 1)
+        // More steel than there were misses was never left standing.
+        #expect(StageHits(stage: MatchStage(number: 1, paper: 4, steel: 9, noShoots: 0), card: card)[.steelLeft] == 2)
     }
 
     @Test func aCardIsTheScoreOfTheRun() throws {

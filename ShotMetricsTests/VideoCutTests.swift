@@ -86,6 +86,37 @@ final class VideoCutTests {
         #expect(shots.count == 4 && zip(shots, [2.5, 2.75, 4.8, 5.05]).allSatisfy { abs($0 - $1) < 0.03 }, "\(shots)")
     }
 
+    /// Otherwise the next try would give the whole video at its usual speed.
+    @Test func aCutThatFailedIsMadeBeforeTheNextExport() async throws {
+        let editor = try await opened(), space = FreeSpace()
+        let model = ExportModel(
+            editor: editor, folder: root.appending(path: "Exports"), freeBytes: { space.bytes }, saveToPhotos: { _ in }
+        )
+        var effects = VideoEffects()
+        effects.isHighlights = true
+        effects.slowing = .aroundShots
+        space.bytes = 1_000
+        model.settings.effects = effects
+        await model.waitUntilCut()
+        guard case .failed(.diskFull) = model.state else { return #expect(Bool(false), "\(model.state)") }
+        space.bytes = nil
+        model.start()
+        await model.waitUntilCut()
+        await model.waitUntilDone()
+        guard case .finished(let file) = model.state, let cut = model.cut else { return #expect(Bool(false), "\(model.state)") }
+        let duration = try await AVURLAsset(url: file).load(.duration).seconds
+        #expect(abs(duration - cut.map.outputDuration) < 0.1 && abs(duration - editor.shownRange.upperBound) > 0.2)
+    }
+
+    @MainActor private final class FreeSpace { var bytes: Int64? }
+
+    @Test func aPictureThatIsTurnedIntoNothingIsRefused() {
+        let size = CGSize(width: 1_920, height: 1_080)
+        #expect(VideoSource.isUsable(size, .identity) && VideoSource.isUsable(size, CGAffineTransform(rotationAngle: .pi / 2)))
+        #expect(!VideoSource.isUsable(size, CGAffineTransform(a: 0, b: 0, c: 0, d: 1, tx: 0, ty: 0)))
+        #expect(!VideoSource.isUsable(size, CGAffineTransform(scaleX: .infinity, y: 1)))
+    }
+
     /// A damaged file can say anything, and a number that is too large would end the app.
     @Test func aStrangePictureRateIsNotBelieved() async throws {
         for rate in [0, -5, .nan, .infinity] { #expect(VideoSource.usableRate(rate) == 30) }

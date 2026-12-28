@@ -1,3 +1,4 @@
+import AVFoundation
 import CoreImage
 @testable import ShotMetricsCore
 import Testing
@@ -5,6 +6,22 @@ import UIKit
 @testable import ShotMetrics
 
 extension OverlayRenderingTests {
+    /// Slow motion is made from a copy of the tracks, which has no date of its own.
+    @Test func dateAndPlaceAlsoFollowASlowVideo() async throws {
+        let source = try await VideoSource(makeMovie(width: 320, height: 240, metadata: [
+            item(.quickTimeMetadataCreationDate, "2026-05-01T12:00:00+0200"),
+            item(.quickTimeMetadataLocationISO6709, "+59.3293+018.0686+028.000/")
+        ]))
+        var settings = ExportSettings(preset: .messaging)
+        settings.keepsDateAndPlace = true
+        let map = try TimeMap(segments: [.init(source: 0...0.5, speed: 1), .init(source: 0.5...1, speed: 0.5)])
+        let cut = try await VideoCut.make(source, map, sound: .slowed), file = root.appending(path: "metadata-slow.mp4")
+        try await VideoExporter(
+            source: cut.source, range: cut.range, settings: settings, layout: Self.layout(of: source, settings), painting: nil
+        ).write(to: file) { _ in }
+        #expect(try await AVURLAsset(url: file).load(.metadata).count == 2)
+    }
+
     /// An empty box over the picture says nothing.
     @Test func aBoxOnlyReachesAsFarAsItsText() throws {
         var element = OverlayElement(kind: .splitList, placement: .init(x: 0.5, y: 0.5, size: 0.05))

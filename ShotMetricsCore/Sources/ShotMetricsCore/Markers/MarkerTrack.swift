@@ -32,10 +32,11 @@ public struct MarkerTrack: Hashable, Sendable, Codable {
 
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        // Going through the normal initialiser restores the time order whatever the file says.
+        // Going through the normal initialiser restores the time order whatever the file says. Every shot is in it once.
+        var seen: Set<Shot.ID> = []
         self.init(
             beep: try container.decodeIfPresent(Marker.self, forKey: .beep),
-            shots: try container.decode([Shot].self, forKey: .shots)
+            shots: try container.decode([Shot].self, forKey: .shots).filter { seen.insert($0.id).inserted }
         )
         dismissedDetections = try container.decode([AudioPosition].self, forKey: .dismissedDetections)
         // Absent in sessions saved before suggestions existed.

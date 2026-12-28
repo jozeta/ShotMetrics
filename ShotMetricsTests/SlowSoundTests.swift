@@ -44,6 +44,15 @@ struct SlowSoundTests {
         #expect(!FileManager.default.fileExists(atPath: folder.path))
     }
 
+    @Test func whatAnEarlierLaunchLeftIsRemoved() throws {
+        let folder = URL.temporaryDirectory.appending(path: "LeftoverTests-\(UUID())"), files = FileManager.default
+        defer { try? files.removeItem(at: folder) }
+        let names = ["Exports", "SlowSound-1", "\(UUID()).mov", "Something else.mov"]
+        for name in names { try files.createDirectory(at: folder.appending(path: name), withIntermediateDirectories: true) }
+        TemporaryFiles.removeLeftovers(in: folder)
+        #expect(try files.contentsOfDirectory(atPath: folder.path) == ["Something else.mov"])
+    }
+
     @Test func everySampleIsWhereItShouldBe() {
         // A straight line stays one, however the sound is divided into pieces.
         var stretch = SoundStretch(channels: 1, speed: 0.25, frames: 400)

@@ -18,9 +18,13 @@ struct MatchScreen: View {
     let makeRecorder: () -> RecorderModel
     @Query(sort: \Session.createdAt, order: .reverse) private var sessions: [Session]
     @State private var stageNumber = 1
+    /// Coming back from the results must not move to another stage.
+    @State private var hasChosenStage = false
     @State private var turn: Turn?
     @State private var reshooting: Turn?
     @State private var choosing: Turn?
+    /// A video was chosen for it. Scored when the list of videos has gone, as only one screen can be shown at a time.
+    @State private var chosen: Turn?
     @State private var isEditing = false
     @State private var isShowingResults = false
     @State private var error: (any Error)?
@@ -71,14 +75,21 @@ struct MatchScreen: View {
                 Button("Edit the match", systemImage: "pencil") { isEditing = true }.accessibilityIdentifier("edit-match")
             }
         }
-        .onAppear { stageNumber = firstUnfinished(plan) ?? stageNumber }
+        .onAppear {
+            guard !hasChosenStage else { return }
+            hasChosenStage = true
+            stageNumber = firstUnfinished(plan) ?? stageNumber
+        }
         .navigationDestination(isPresented: $isShowingResults) {
             MatchResultsView(name: match.name, plan: plan, runs: runs, stage: plan.stages.count == 1 ? stage.number : nil)
         }
         .sheet(isPresented: $isEditing) {
             MatchSetupView(store: store, sessions: sessions, match: match, plan: plan) { _ in }
         }
-        .sheet(item: $choosing) { turn in
+        .sheet(item: $choosing) {
+            turn = chosen
+            chosen = nil
+        } content: { turn in
             SessionChooser(sessions: free, store: store) { assign($0, turn) }
         }
         .fullScreenCover(item: $turn) { turn in
@@ -104,6 +115,7 @@ struct MatchScreen: View {
                 }
             }
             .frame(minHeight: 44)
+            .accessibilityValue(Text("Stage \(stageNumber)"))
             .accessibilityIdentifier("match-stage")
         }
     }
@@ -211,11 +223,11 @@ struct MatchScreen: View {
         if plan.stages.allSatisfy({ plan.isFinished($0.number, runs: runs) }) { isShowingResults = true }
     }
 
-    private func assign(_ session: Session, _ chosen: Turn) {
+    private func assign(_ session: Session, _ place: Turn) {
         do {
-            try store.assign(session, to: chosen.shooter, stage: chosen.stage.number, in: match)
+            try store.assign(session, to: place.shooter, stage: place.stage.number, in: match)
+            chosen = Turn(shooter: place.shooter, stage: place.stage, session: session)
             choosing = nil
-            turn = Turn(shooter: chosen.shooter, stage: chosen.stage, session: session)
         } catch {
             self.error = error
         }

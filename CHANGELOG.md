@@ -8,6 +8,7 @@ All notable changes to ShotMetrics are listed here, newest first.
   Filming, times, editing, scores, matches, slow motion and videos without an overlay are free, and so are the first three videos
   with one.
 - A welcome screen with a safety note at the first launch.
+- The library follows Reduce Motion, and VoiceOver says which stage of a match is chosen.
 - With very large text, results in the library and totals in the editor are no longer cut off.
 - Compare two runs in one video: side by side, above each other, one small on top, or one see-through over the other. They are lined
   up at the start beep or at a shot in each, and the overlay shows who is ahead and by how much. See the shots and the results next

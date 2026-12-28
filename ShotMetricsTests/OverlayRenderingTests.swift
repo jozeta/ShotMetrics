@@ -8,7 +8,7 @@ import UIKit
 
 /// Draws and exports the made-up recording, with a beep at 1 s and shots 1.50, 1.75, 2.60 and 2.85 s after it.
 final class OverlayRenderingTests {
-    private let root = FileManager.default.temporaryDirectory.appending(path: "OverlayRenderingTests-\(UUID())")
+    let root = FileManager.default.temporaryDirectory.appending(path: "OverlayRenderingTests-\(UUID())")
     private let sample = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
         .appending(path: "Fixtures/Synthetic/sample.mov")
 
@@ -30,7 +30,7 @@ final class OverlayRenderingTests {
         return OverlayPainting(run: run, template: template, renderer: OverlayRenderer { _ in nil })
     }
 
-    private static func layout(of source: VideoSource, _ settings: ExportSettings) -> FrameLayout {
+    static func layout(of source: VideoSource, _ settings: ExportSettings) -> FrameLayout {
         FrameLayout(
             sourceWidth: source.size.width, sourceHeight: source.size.height, aspect: settings.aspect,
             fills: settings.fills, position: settings.position, shortSide: settings.resolution.shortSide
@@ -38,7 +38,7 @@ final class OverlayRenderingTests {
     }
 
     /// A plain picture that is big enough to read text on, blue to the left and red to the right.
-    private func makeMovie(width: Int, height: Int, transform: CGAffineTransform = .identity, metadata: [AVMetadataItem] = [])
+    func makeMovie(width: Int, height: Int, transform: CGAffineTransform = .identity, metadata: [AVMetadataItem] = [])
         async throws -> URL {
         let url = root.appending(path: "\(UUID()).mov")
         let writer = try AVAssetWriter(outputURL: url, fileType: .mov)
@@ -240,7 +240,7 @@ final class OverlayRenderingTests {
         #expect(try Data(contentsOf: sample) == before)
     }
 
-    private func item(_ identifier: AVMetadataIdentifier, _ value: String) -> AVMetadataItem {
+    func item(_ identifier: AVMetadataIdentifier, _ value: String) -> AVMetadataItem {
         let item = AVMutableMetadataItem()
         item.identifier = identifier
         item.value = value as NSString

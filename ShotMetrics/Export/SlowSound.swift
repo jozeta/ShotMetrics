@@ -6,6 +6,17 @@ final class TemporaryFiles: Sendable {
 
     init() throws { try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true) }
 
+    /// What an earlier launch didn't get to remove. Only for the start of the app, when nothing is being imported or exported.
+    static func removeLeftovers(in folder: URL = .temporaryDirectory) {
+        let files = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
+        for file in files {
+            let name = file.deletingPathExtension().lastPathComponent
+            // Videos on their way into the library are named with an ID.
+            guard name == "Exports" || name.hasPrefix("SlowSound-") || UUID(uuidString: name) != nil else { continue }
+            try? FileManager.default.removeItem(at: file)
+        }
+    }
+
     deinit { try? FileManager.default.removeItem(at: folder) }
 }
 
@@ -78,6 +89,8 @@ struct SlowSound {
 
     private let rate = 48_000.0
     private let channels = 2
+    /// Two channels of 16 bits.
+    static let bytesPerSecond = 48_000.0 * 4
 
     init(track: AVAssetTrack, asset: AVAsset) {
         self.track = track

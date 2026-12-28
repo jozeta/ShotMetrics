@@ -3,6 +3,7 @@ import SwiftUI
 
 /// The saved runs, with search, filters and what can be done with each of them.
 struct SessionList: View {
+    @Environment(\.accessibilityReduceMotion) private var reducesMotion
     let sessions: [Session]
     let matches: [MatchRecord]
     let store: SessionStore
@@ -116,7 +117,7 @@ struct SessionList: View {
         MatchHeader(
             match: match, isPlanned: planned(match) != nil, count: runs.count, isOpen: isOpen, canCollapse: !isSearching
         ) {
-            withAnimation { collapsed.toggle(match.id) }
+            withAnimation(reducesMotion ? nil : .default) { collapsed.toggle(match.id) }
         } edit: {
             editedMatch = .existing(match)
         } open: {

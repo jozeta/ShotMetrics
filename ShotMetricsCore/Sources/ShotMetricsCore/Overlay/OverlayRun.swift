@@ -36,6 +36,8 @@ public struct OverlayRun: Hashable, Sendable {
     /// The official time when the user entered one, and otherwise that of the last shot.
     let total: DisplayTime?
     let summary: ScoreSummary
+    /// The hits were counted on the targets, so they belong to no shot.
+    let isScoredOnTargets: Bool
     let powerLevel: PowerLevel
     let powerFactor: Int?
 
@@ -54,6 +56,7 @@ public struct OverlayRun: Hashable, Sendable {
         }
         total = document.officialTime ?? document.timing?.total
         summary = document.score(in: division)
+        isScoredOnTargets = document.scoreCard != nil
         powerLevel = document.power.level(in: division, cylinderCapacity: document.cylinderCapacity)
         powerFactor = document.power.powerFactor?.value
     }

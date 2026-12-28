@@ -178,6 +178,8 @@ final class OverlayRenderer: Sendable {
     ) -> Drawing? {
         let blur = style.hasShadow ? height * 0.12 : 0
         let margin = (blur * 2 + style.outlineWidth * height + 1).rounded(.up)
+        // Larger than any video: the numbers in the template are damaged.
+        guard [box.width, box.height, margin].allSatisfy({ $0.isFinite && (0...20_000).contains($0) }) else { return nil }
         let width = Int((box.width + margin * 2).rounded(.up)), tall = Int((box.height + margin * 2).rounded(.up))
         guard let space = CGColorSpace(name: CGColorSpace.sRGB), let context = CGContext(
             data: nil, width: width, height: tall, bitsPerComponent: 8, bytesPerRow: 0, space: space,

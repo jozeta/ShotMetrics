@@ -185,7 +185,7 @@ private struct MatchTableFile: Transferable {
 
     static var transferRepresentation: some TransferRepresentation {
         DataRepresentation(exportedContentType: .commaSeparatedText) { Data($0.results.csv(decimalSeparator: $0.decimalSeparator).utf8) }
-            .suggestedFileName { "\($0.name).csv" }
+            .suggestedFileName { "\(ExportName.make(from: [$0.name])).csv" }
     }
 }
 

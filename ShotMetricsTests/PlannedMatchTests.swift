@@ -58,6 +58,20 @@ struct PlannedMatchTests {
         #expect(session.title == "My best" && session.shooter == "Kim C")
     }
 
+    /// The hits were counted on other targets.
+    @Test func aScoreDoesNotFollowARunToAnotherPlace() throws {
+        let match = try store.savePlan(plan, name: "Cup"), session = try store.createSession()
+        try store.assign(session, to: kim, stage: 1, in: match)
+        try store.score(session, card: ScoreCard(alpha: 4), officialTime: time)
+        // The same place again changes nothing.
+        try store.assign(session, to: kim, stage: 1, in: match)
+        #expect(try store.document(of: session).scoreCard == ScoreCard(alpha: 4))
+        try store.assign(session, to: robin, stage: 1, in: match)
+        let document = try store.document(of: session)
+        #expect(document.scoreCard == nil && document.officialTime == time)
+        #expect(try store.runs(in: match.id).first?.isScored == false)
+    }
+
     @Test func ungroupingTakesThePlanAwayAndKeepsTheRuns() throws {
         let match = try store.savePlan(plan, name: "Cup"), id = match.id
         let session = try store.createSession()

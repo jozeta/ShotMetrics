@@ -69,7 +69,53 @@ final class MatchTests: XCTestCase {
         keep(app, "match-total")
     }
 
-    private func launch() -> XCUIApplication {
+    /// The next shooter must not end up on another stage than the one that was chosen.
+    func testTheStageStaysAndAVideoFromTheLibraryCanBeScored() {
+        let app = launch(withVideo: true)
+        setUpMatch(app, stages: 2)
+        let stage = app.buttons["match-stage"]
+        XCTAssertTrue(stage.waitForExistence(timeout: 10))
+        stage.tap()
+        app.buttons["Stage 2"].tap()
+        XCTAssertTrue(stage.label.contains("Stage 2") || "\(stage.value ?? "")".contains("Stage 2"), stage.debugDescription)
+        app.buttons["match-results"].tap()
+        XCTAssertTrue(app.navigationBars["Results"].waitForExistence(timeout: 5))
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(stage.waitForExistence(timeout: 5))
+        XCTAssertTrue(stage.label.contains("Stage 2") || "\(stage.value ?? "")".contains("Stage 2"), stage.debugDescription)
+
+        app.buttons["match-shooter"].firstMatch.tap()
+        app.buttons["Choose a video from the library"].tap()
+        XCTAssertTrue(app.navigationBars["Choose a video"].waitForExistence(timeout: 5))
+        app.cells.firstMatch.tap()
+        XCTAssertTrue(app.buttons["save-score"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.descendants(matching: .any)["heard-time"].waitForExistence(timeout: 20))
+        keep(app, "match-chosen")
+        checkOfficialTime(app)
+    }
+
+    /// Entered in the editor, it must not be replaced by the empty field on the score screen.
+    private func checkOfficialTime(_ app: XCUIApplication) {
+        app.descendants(matching: .any)["heard-time"].firstMatch.tap()
+        let details = app.buttons["score-details"]
+        XCTAssertTrue(app.collectionViews["shot-list"].waitForExistence(timeout: 10))
+        scroll(app, to: details)
+        details.tap()
+        let time = app.textFields["Official time"]
+        XCTAssertTrue(app.navigationBars["Score details"].waitForExistence(timeout: 5))
+        for _ in 0..<6 where !time.isHittable { app.swipeUp(velocity: .slow) }
+        time.tap()
+        time.typeText("5.20")
+        app.buttons["Done"].firstMatch.tap()
+        XCTAssertTrue(app.navigationBars["Times"].waitForExistence(timeout: 5))
+        app.navigationBars["Times"].buttons.element(boundBy: 0).tap()
+        let entered = app.textFields["official-time"]
+        XCTAssertTrue(entered.waitForExistence(timeout: 5))
+        XCTAssertEqual(entered.value as? String, "5.20")
+        keep(app, "match-official-time")
+    }
+
+    private func launch(withVideo: Bool = false) -> XCUIApplication {
         let app = XCUIApplication()
         let sample = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .appending(path: "Fixtures/Synthetic/sample.mov").path
@@ -77,6 +123,7 @@ final class MatchTests: XCTestCase {
             "--in-memory-library", "--fake-camera", sample, "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
             "-NSQuitAlwaysKeepsWindows", "NO"
         ]
+        if withVideo { app.launchArguments += ["--sample-video", sample] }
         app.launch()
         return app
     }

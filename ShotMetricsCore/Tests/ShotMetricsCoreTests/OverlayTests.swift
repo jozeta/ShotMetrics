@@ -102,6 +102,15 @@ struct OverlaySceneTests {
         #expect(text(.splitList, at: 2.6, in: run)?.hasPrefix("1  1,50  \(letters)\n") == true)
     }
 
+    /// In a match the hits are counted on the targets, and no shot has a score of its own.
+    @Test func hitsCountedOnTheTargetsShowWhenTheRunIsOver() {
+        var document = comparedDocument([1, 2, 4])
+        document.scoreCard = ScoreCard(alpha: 7, charlie: 1, misses: 1)
+        let run = OverlayRun(document: document, names: .init(), division: nil, decimalSeparator: ".")
+        #expect(text(.points, at: 100, in: run) == "28 p" && text(.hitCounts, at: 100, in: run) == "A 7  C 1  D 0  M 1")
+        #expect(text(.points, at: 0, in: run) == nil && text(.hitCounts, at: 0, in: run) == nil)
+    }
+
     @Test func scoresCanBeTurnedOff() {
         #expect(text(.split, at: 2.6, showsScores: false) == "1,50")
         // Nor is there any room left for them.

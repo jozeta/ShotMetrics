@@ -1551,16 +1551,6 @@
         }
       }
     },
-    "Everything is worked out on your phone. The app asks for the camera and the microphone when you film, and for Photos when you save a video.": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Allt räknas ut i din telefon. Appen frågar efter kameran och mikrofonen när du filmar, och efter Bilder när du sparar en video."
-          }
-        }
-      }
-    },
     "Expanded": {
       "localizations": {
         "sv": {
@@ -6577,6 +6567,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Videon bakom"
+          }
+        }
+      }
+    },
+    "Videos never leave your phone unless you share them. If one says where it was filmed, a rounded position is sent to Apple to name the town. You can turn that off in Settings.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Videor lämnar aldrig din telefon om du inte delar dem. Om en video anger var den är filmad skickas en avrundad position till Apple för att få namnet på orten. Du kan stänga av det i Inställningar."
           }
         }
       }

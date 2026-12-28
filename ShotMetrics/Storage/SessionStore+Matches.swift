@@ -117,6 +117,9 @@ extension SessionStore {
                 && other.matchShooterID == shooter.id && other.id != session.id {
                 other.matchShooterID = nil
             }
+            // Hits that were counted on other targets say nothing here. A run that was replaced has no shooter, only the name.
+            let isSamePlace = session.matchID == match.id && session.stageNumber == stage
+                && (session.matchShooterID == shooter.id || session.matchShooterID == nil && session.shooter == shooter.name)
             session.matchID = match.id
             session.matchName = match.name
             session.stageNumber = stage
@@ -124,7 +127,7 @@ extension SessionStore {
             session.title = shooter.name
             session.shooter = shooter.name
             session.drill = Self.stageName(stage, in: match.name)
-            try setPower(of: session, as: shooter)
+            try setPower(of: session, as: shooter, keepsHits: isSamePlace)
         } catch {
             context.rollback()
             throw error
@@ -140,8 +143,9 @@ extension SessionStore {
         try save(document, to: session)
     }
 
-    private func setPower(of session: Session, as shooter: MatchShooter) throws {
+    private func setPower(of session: Session, as shooter: MatchShooter, keepsHits: Bool = true) throws {
         var document = try document(of: session)
+        if !keepsHits { document.scoreCard = nil }
         document.power = .level(shooter.isMajor ? .major : .minor)
         session.documentData = try document.encoded()
         session.division = shooter.division
