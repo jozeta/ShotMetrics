@@ -9,9 +9,18 @@ you share the video with your friends from Photos or Messages.
 It's for IPSC shooters who want to see what they did during each split, without matching a shot timer's list to
 the footage by hand.
 
-**Version:** 0.3.0 · **Status:** early development. It records and imports videos, and you can correct and score the shots, design the overlay, export the finished video and follow your progress. Everything is tested in the simulator only: recording, the live preview of the overlay and exporting have not been tried on a real iPhone. Started 2026-12-27.
+**Version:** 0.4.0 · **Status:** early development. It records and imports videos, and you can correct and score the shots, design the overlay, export the finished video and follow your progress. Everything is tested in the simulator only: recording, the live preview of the overlay and exporting have not been tried on a real iPhone. Started 2026-12-27.
 
 ## What's new
+
+### 0.4.0
+
+- Compare two runs in one video, and export with slow motion or only the highlights.
+- Run a match: shooters, targets, scores and results, with the runs grouped in the library.
+- The app is the timer when you film, and the volume buttons or a Bluetooth remote start and stop it.
+- Speak and draw over a video, and remove a video while its times stay.
+- Say how many shots there were, and the app keeps the sounds that are most like shots.
+- ShotMetrics Pro, a one-time purchase. Most of the app is free, some of it a few times.
 
 ### 0.3.0
 
@@ -72,7 +81,8 @@ Older versions are listed in [CHANGELOG.md](CHANGELOG.md).
 
 Everything runs on the phone, with no account, server or tracking. One thing uses the network, and can be turned off: when a
 video says where it was filmed, the position, rounded to about a kilometre, is sent to Apple's map service to get the name of
-the town. The full requirements are in
+the town. Spoken comments are only recorded while you choose to speak, and stay on the phone with the video. How much you have used of
+what is free a few times is kept in the phone's Keychain, also if you delete the app. The full requirements are in
 [docs/SPEC.md](docs/SPEC.md) and the build order is in [docs/PLAN.md](docs/PLAN.md).
 
 ## Installation

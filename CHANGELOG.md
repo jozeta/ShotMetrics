@@ -4,6 +4,8 @@ All notable changes to ShotMetrics are listed here, newest first.
 
 ## Unreleased
 
+## 0.4.0 (2026-12-28)
+
 - Say how many shots there were, under **Detection** in a run. The app keeps the sounds that are most like shots, never changes the
   shots you have corrected, and tells you if it can't find enough.
 - Start and stop filming with the volume buttons, the camera button or a Bluetooth remote that acts as one. **Settings → Recording**
