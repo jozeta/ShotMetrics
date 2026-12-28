@@ -97,14 +97,20 @@ public struct MatchResults: Hashable, Sendable {
         let rows = stages.flatMap { stage, rows in
             rows.map { row -> [String] in
                 let result = row.rank == nil ? nil : row.run?.result
-                let hits = [ShotScore.alpha, .charlie, .delta, .steel, .miss, .noShoot].map { kind in
+                let hits: [String] = [ShotScore.alpha, .charlie, .delta, .steel, .miss, .noShoot].map { kind in
                     result.map { "\($0.hits[kind] ?? 0)" } ?? ""
                 }
-                return ["\(stage.number)", row.rank.map { "\($0)" } ?? "", ShotTable.cell(row.shooter.name),
-                        ShotTable.cell(row.shooter.division?.rawValue ?? ""),
-                        result?.total?.text(decimalSeparator: decimalSeparator) ?? "", result.map { "\($0.points)" } ?? ""]
-                    + hits + [result.map { "\($0.procedurals)" } ?? "", result?.hitFactor.map { number($0, 4) } ?? "",
-                              number(row.stagePoints, 4), number(row.percent, 2)]
+                // In steps, as older compilers give up on all of it at once.
+                let rank: String = row.rank.map { "\($0)" } ?? ""
+                let total: String = result?.total?.text(decimalSeparator: decimalSeparator) ?? ""
+                let points: String = result.map { "\($0.points)" } ?? ""
+                let procedurals: String = result.map { "\($0.procedurals)" } ?? ""
+                let hitFactor: String = result?.hitFactor.map { number($0, 4) } ?? ""
+                var cells = ["\(stage.number)", rank, ShotTable.cell(row.shooter.name)]
+                cells += [ShotTable.cell(row.shooter.division?.rawValue ?? ""), total, points]
+                cells += hits
+                cells += [procedurals, hitFactor, number(row.stagePoints, 4), number(row.percent, 2)]
+                return cells
             }
         }
         // The mark at the start tells Excel that the text is UTF-8.
