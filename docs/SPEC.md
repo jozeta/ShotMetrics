@@ -14,7 +14,7 @@ You are building **ShotMetrics**, a native iPhone app to be sold on the App Stor
 ## Technical baseline
 
 - Swift 6 with strict concurrency, SwiftUI, minimum iOS 18, iPhone only. All main screens support portrait and landscape, especially the editor.
-- Apple frameworks only: AVFoundation, Accelerate, Core Image, Core Text, Metal, SwiftData, Swift Charts, PhotosUI, StoreKit 2. Ask before adding any third-party dependency.
+- Apple frameworks only: AVFoundation, Accelerate, Core Image, Core Text, Metal, SwiftData, Swift Charts, PhotosUI. Ask before adding any third-party dependency.
 - Everything runs on the device. No account, server, analytics or tracking.
 - Put the logic (detection, timing, scoring, comparison) in a local Swift package, `ShotMetricsCore`, with no UI imports so it can be tested quickly.
 - Interface in English and Swedish through a String Catalog. (Changed 2026-12-27: English only for now, with the
@@ -24,7 +24,7 @@ You are building **ShotMetrics**, a native iPhone app to be sold on the App Stor
 
 - Favour clarity over cleverness, with small types and functions that have explicit names.
 - Add inline comments that explain the intent of each meaningful step.
-- Handle errors properly for permissions, recording, storage, import, export and purchases. Never fail silently and never lose a recording.
+- Handle errors properly for permissions, recording, storage, import and export. Never fail silently and never lose a recording.
 
 ## Core design rules
 
@@ -125,9 +125,7 @@ These prevent the most likely bugs. Do not break them.
 
 ### 11. Purchase
 
-- Free download with a one-time "ShotMetrics Pro" purchase through StoreKit 2, including restore purchase and Family Sharing.
-- Free: record, detect, edit, score, and three overlay exports in total. Pro: unlimited overlay exports, comparison, highlights, trends and custom templates. Exporting the user's own video without overlay is always free.
-- Keep all access rules in one `Entitlements` type so that the model is easy to change. Include a StoreKit configuration file for local testing.
+- Changed by Johan on 2026-12-28: the app costs 1.99 US dollars, with everything included. No purchases in the app and no limits.
 
 ## Design
 
@@ -161,7 +159,7 @@ Dark by default for a sports instrument feel, high contrast that is readable in 
 6. **Library and trends.**
 7. **Comparison:** all four layouts, sync, difference table and dual export.
 8. **Slow motion and highlights.**
-9. **Release:** purchase, onboarding, Swedish, accessibility, performance, privacy file and App Store checklist.
+9. **Release:** onboarding, Swedish, accessibility, performance, privacy file and App Store checklist.
 
 ## Not in this version
 

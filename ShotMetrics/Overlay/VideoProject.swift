@@ -79,12 +79,11 @@ extension VideoProject {
     /// What the player shows: the same as an export with these settings, but with every picture of the recording.
     ///
     /// - Parameter cut: with slow motion or highlights. Otherwise the recording as it is.
-    /// - Parameter isMarked: as a free video is.
-    func preview(_ settings: ExportSettings, cut: VideoCut? = nil, isMarked: Bool = false) -> AVVideoComposition? {
+    func preview(_ settings: ExportSettings, cut: VideoCut? = nil) -> AVVideoComposition? {
         guard let source = cut?.source ?? source else { return nil }
         return .overlay(
             on: source, layout: previewLayout(for: settings), framesPerSecond: source.framesPerSecond,
-            painting: settings.hasOverlay ? painting.following(cut?.map).marked(isMarked) : nil
+            painting: settings.hasOverlay ? painting.following(cut?.map) : nil
         )
     }
 }

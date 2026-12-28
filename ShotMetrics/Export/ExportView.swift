@@ -40,11 +40,10 @@ struct ExportView: View {
             }
         }
         .interactiveDismissDisabled(model.isBusy)
-        .previews(model.editor, with: shownSettings, cut: model.cut, isMarked: model.pro.entitlements.marksVideos, in: playback)
+        .previews(model.editor, with: shownSettings, cut: model.cut, in: playback)
         .onChange(of: model.cut.map { ObjectIdentifier($0.source.asset) }) { reopen() }
         .fullScreenVideo(playback, range: model.range)
         .saveErrorAlert(model.editor)
-        .sheet(item: $model.needed) { ProView(store: model.pro, reason: $0) }
         .sheet(isPresented: $isShowingResult) {
             if let run { ResultPictureView(editor: run, name: model.fileName) }
         }
@@ -146,8 +145,8 @@ struct ExportView: View {
                 if let comparison {
                     Section {
                         ShareTable(
-                            pro: model.pro, table: ComparisonTableFile(csv: comparison.csv, name: model.fileName), name: model.fileName,
-                            title: "Share the shots as a table (CSV)", needed: $model.needed
+                            table: ComparisonTableFile(csv: comparison.csv, name: model.fileName), name: model.fileName,
+                            title: "Share the shots as a table (CSV)"
                         )
                     }
                 }
@@ -180,8 +179,8 @@ struct ExportView: View {
             .disabled(run.run.isEmpty)
             .accessibilityIdentifier("result")
             ShareTable(
-                pro: model.pro, table: ShotTableFile(run: run.run, hasDate: model.settings.keepsDateAndPlace, name: model.fileName),
-                name: model.fileName, title: "Share the shots as a table (CSV)", needed: $model.needed
+                table: ShotTableFile(run: run.run, hasDate: model.settings.keepsDateAndPlace, name: model.fileName),
+                name: model.fileName, title: "Share the shots as a table (CSV)"
             )
         }
     }
@@ -236,7 +235,6 @@ struct ExportView: View {
                     .foregroundStyle(.secondary)
                     .accessibilityIdentifier("export-size")
             }
-            FreeVideosLeft(model: model)
             Button {
                 playback.pause()
                 model.start()
@@ -251,29 +249,6 @@ struct ExportView: View {
         .padding()
         .frame(maxWidth: .infinity)
         .background(Theme.background)
-    }
-}
-
-/// What this video is counted as, without Pro.
-private struct FreeVideosLeft: View {
-    let model: ExportModel
-
-    var body: some View {
-        if !model.pro.entitlements.hasPro {
-            VStack(spacing: 2) {
-                if model.settings.hasOverlay { left("Videos with the overlay", .overlayVideos) }
-                if model.settings.effects.map({ $0.slowing != .never }) == true { left("Slow motion videos", .slowVideos) }
-            }
-            .font(.footnote)
-            .foregroundStyle(.secondary)
-        }
-    }
-
-    private func left(_ title: LocalizedStringKey, _ allowance: FreeAllowance) -> some View {
-        HStack(spacing: 4) {
-            Text(title)
-            FreeLeft(pro: model.pro, allowance: allowance)
-        }
     }
 }
 

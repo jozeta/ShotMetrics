@@ -1,7 +1,7 @@
 // Build settings shared by every target.
 
 // The version lives in the VERSION file. A test fails if this line disagrees with it.
-MARKETING_VERSION = 0.4.1
+MARKETING_VERSION = 0.5.0
 CURRENT_PROJECT_VERSION = 1
 
 SWIFT_VERSION = 6.0
@@ -23,3 +23,6 @@ BUILD_ONLY_KNOWN_LOCALIZATIONS = YES
 INFOPLIST_KEY_NSCameraUsageDescription = ShotMetrics films your run.
 INFOPLIST_KEY_NSMicrophoneUsageDescription = ShotMetrics listens for the start beep and the shots, and records what you say about a video.
 INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = ShotMetrics saves your exported videos in Photos.
+
+// The app has no encryption of its own, so App Store Connect doesn't have to ask about it for every build.
+INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO

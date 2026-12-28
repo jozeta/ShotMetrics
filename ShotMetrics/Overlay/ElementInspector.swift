@@ -134,7 +134,7 @@ private struct LookPage: View {
             Section {
                 Button("Choose another picture") { isChoosingLogo = true }
             }
-            .modifier(LogoPicker(isPresented: $isChoosingLogo, store: model.editor.store, replaced: element.imageID) { id in
+            .modifier(LogoPicker(isPresented: $isChoosingLogo) { id in
                 model.setLogo(id, for: element.id)
             })
         case .countdown:

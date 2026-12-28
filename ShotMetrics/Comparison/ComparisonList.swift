@@ -25,7 +25,6 @@ struct ComparisonList: View {
     let open: (ComparisonRecord) -> Void
     @State private var chosen: [Session] = []
     @State private var error: (any Error)?
-    @State private var needed: ProReason?
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -38,10 +37,7 @@ struct ComparisonList: View {
                     } header: {
                         Text("Choose two runs")
                     } footer: {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text("The first one is A and the second one is B.")
-                            FreeLeft(allowance: .comparisons, kept: comparisons.count)
-                        }
+                        Text("The first one is A and the second one is B.")
                     }
                 }
                 .card()
@@ -57,7 +53,6 @@ struct ComparisonList: View {
                 }
             }
             .saveError($error)
-            .sheet(item: $needed) { ProView(reason: $0) }
         }
         .onAppear { if case .with(let session) = request, chosen.isEmpty { chosen = [session] } }
     }
@@ -127,11 +122,6 @@ struct ComparisonList: View {
 
     private func compare() {
         guard chosen.count == 2 else { return }
-        let isKnown = comparisons.contains { $0.includes(chosen[0].id) && $0.includes(chosen[1].id) }
-        guard isKnown || ProStore.shared.entitlements.allowsOneMore(.comparisons, kept: comparisons.count) else {
-            needed = .limit(.comparisons)
-            return
-        }
         do {
             open(try store.compare(chosen[0], with: chosen[1]))
         } catch {

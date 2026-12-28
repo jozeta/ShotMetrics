@@ -10,7 +10,6 @@
    </TestAction>
    <LaunchAction buildConfiguration="Debug" selectedDebuggerIdentifier="Xcode.DebuggerFoundation.Debugger.LLDB" selectedLauncherIdentifier="Xcode.DebuggerFoundation.Launcher.LLDB" launchStyle="0" useCustomWorkingDirectory="NO" ignoresPersistentStateOnLaunch="NO" debugDocumentVersioning="YES" allowLocationSimulation="YES">
       <BuildableProductRunnable runnableDebuggingMode="0"><BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="50B2949CC4091493BA0064B3" BuildableName="ShotMetrics.app" BlueprintName="ShotMetrics" ReferencedContainer="container:ShotMetrics.xcodeproj"/></BuildableProductRunnable>
-      <StoreKitConfigurationFileReference identifier="../../ShotMetricsTests/ShotMetrics.storekit"></StoreKitConfigurationFileReference>
    </LaunchAction>
    <ProfileAction buildConfiguration="Release" shouldUseLaunchSchemeArgsEnv="YES" savedToolIdentifier="" useCustomWorkingDirectory="NO" debugDocumentVersioning="YES">
       <BuildableProductRunnable runnableDebuggingMode="0"><BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="50B2949CC4091493BA0064B3" BuildableName="ShotMetrics.app" BlueprintName="ShotMetrics" ReferencedContainer="container:ShotMetrics.xcodeproj"/></BuildableProductRunnable>

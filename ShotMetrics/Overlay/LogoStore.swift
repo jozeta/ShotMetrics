@@ -24,8 +24,6 @@ struct LogoStore: Sendable {
     }
 
     /// The one that was added before, if it was.
-    func known(_ data: Data) throws -> UUID? { known(made: try Self.made(from: data)) }
-
     private func known(made picture: Data) -> UUID? {
         let files = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: [.fileSizeKey])) ?? []
         return files.first { file in

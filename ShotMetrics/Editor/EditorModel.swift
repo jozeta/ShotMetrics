@@ -27,7 +27,6 @@ final class EditorModel {
         static func == (left: Version, right: Version) -> Bool {
             var document = left.document
             document.export = right.document.export
-            document.hasTimerTimes = right.document.hasTimerTimes
             return document == right.document && left.division == right.division && left.names == right.names
         }
     }
@@ -296,12 +295,6 @@ extension EditorModel {
         save(currentVersion)
     }
 
-    /// Kept when the times are undone, so that a run is only counted once.
-    func rememberTimerTimes() {
-        document.hasTimerTimes = true
-        save(currentVersion)
-    }
-
     /// Stores what the sliders have changed.
     func saveSettings() {
         edit {}
@@ -345,7 +338,6 @@ extension EditorModel {
         selection = marker
         var version = history.current
         version.document.export = document.export
-        version.document.hasTimerTimes = document.hasTimerTimes
         show(version)
         save(version)
         voiced.follow(source, spoken)

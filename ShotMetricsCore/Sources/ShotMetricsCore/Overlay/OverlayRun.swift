@@ -41,9 +41,6 @@ public struct OverlayRun: Hashable, Sendable {
     let powerLevel: PowerLevel
     let powerFactor: Int?
 
-    /// When something new can show in the overlay, in the time of the video.
-    public var changes: [Double] { (beepSeconds.map { [$0] } ?? []) + shots.map(\.seconds) }
-
     public init(document: SessionDocument, names: Names, division: Division?, decimalSeparator: String) {
         self.names = names
         self.division = division

@@ -37,7 +37,6 @@ Tasks are written test first. A task marked **[device]** can't be proven in the 
 | `AVMutableVideoComposition` | Deprecated from iOS 26 in favour of `AVVideoComposition.Configuration` (iOS 26+). With iOS 18 as minimum, both sit behind one small factory | Apple docs |
 | AAC start padding | Buffers can carry trim attachments. Use `CMSampleBufferGetOutputPresentationTimeStamp`, which includes the trim, never the buffer count | `CMSampleBuffer.h`, SDK 27.3 |
 | Export in the background | `BGContinuedProcessingTask` is iOS 26+. GPU use needs an entitlement and is not on all devices; developers report it missing on iPhone. Assume a GPU export can't continue in the background | `BGTaskRequest.h`, Apple forums |
-| Family Sharing | Supported for non-consumables. Can't be turned off again once enabled | Apple tech talk (2021), StoreKit docs |
 | Privacy file reasons | Disk space `E174.1` and `85F4.1`, UserDefaults `CA92.1`, file timestamps `C617.1` and `3B52.1`. Final list depends on the calls we end up using | Apple docs |
 
 Uncompressed PCM with movie fragments in `.mov`: a file copied before it was finished is readable up to its last
@@ -132,9 +131,6 @@ text. Not yet opened in Excel.
 **File protection.** Files being recorded stay writable when the phone locks
 (`completeUntilFirstUserAuthentication`); finished files get stricter protection. **[device]**
 
-**Free export count.** Kept in the Keychain and counted only after an export succeeds, so a failed export costs
-nothing.
-
 ## Phase 1: Foundation
 
 - [x] 1.1 Xcode project, targets, Swift 6 strict concurrency, iOS 18, iPhone only, version read from `VERSION`
@@ -146,7 +142,7 @@ nothing.
 - [x] 1.7 Scoring: Major, Minor, Steel, Extra, penalties, counters, zero floor, incomplete state, hit factor
 - [x] 1.8 `TimeMap`: identity, trim, speed ranges, mapping in both directions
 - [x] 1.9 SwiftData models, versioned document, storage folders, recovery of leftover files at launch
-- [x] 1.10 `Entitlements` type (all access open for now) and the String Catalog with English and Swedish
+- [x] 1.10 The String Catalog with English and Swedish
 - [x] 1.11 Empty app shell with an About page showing the version
 
 **Done when:** Core tests pass, and the app starts in the simulator in portrait and landscape.
@@ -402,7 +398,7 @@ the library made no measurable difference. How smooth it is on a phone is still 
 
 ## Phase 9: Release
 
-- [x] 9.1 StoreKit purchase, restore, Family Sharing, free export count, local StoreKit file
+- [x] 9.1 The app is paid for in the App Store, with everything included. A purchase inside the app was built and then removed (Johan, 2026-12-28)
 - [x] 9.2 First launch: safety note, permissions, timing disclaimer, sound delay
 - [x] 9.3 The app stays in English only. The Swedish texts are kept up to date but left out of the build
 - [x] 9.4 Accessibility review: Dynamic Type, VoiceOver, contrast, Reduce Motion
@@ -424,7 +420,6 @@ Chosen by Johan from the feature research on 2026-12-28.
 - [x] Remove a video and keep its times
 - [x] Say how many shots there were
 - [x] Film with the volume and camera buttons
-- [x] Limits for the free version, chosen by Johan: `Entitlements`, `FreeAllowance` and `ProFeature`
 - [ ] **[device]** The buttons, and a Bluetooth remote
 - [ ] **[device]** Recording a voice, with headphones too, and drawing on a playing video
 

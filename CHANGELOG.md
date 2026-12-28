@@ -4,6 +4,12 @@ All notable changes to ShotMetrics are listed here, newest first.
 
 ## Unreleased
 
+## 0.5.0 (2026-12-28)
+
+- Everything is included. ShotMetrics Pro, its limits, and the ShotMetrics mark on videos are gone, and there is nothing to buy inside
+  the app.
+- **Settings → About ShotMetrics** links to the privacy policy.
+
 ## 0.4.1 (2026-12-28)
 
 - Finding shots in several videos at the same time can no longer get stuck.

@@ -10,13 +10,7 @@ struct EffectsSections: View {
     }
 
     private var highlights: Binding<Bool> {
-        Binding { effects.wrappedValue.isHighlights } set: { isOn in
-            if isOn, !model.pro.entitlements.allows(.highlights) {
-                model.needed = .feature(.highlights)
-            } else {
-                effects.wrappedValue.isHighlights = isOn
-            }
-        }
+        Binding { effects.wrappedValue.isHighlights } set: { effects.wrappedValue.isHighlights = $0 }
     }
 
     var body: some View {

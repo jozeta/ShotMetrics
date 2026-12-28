@@ -310,6 +310,8 @@ extension AppShellTests {
         let version = app.staticTexts["version"]
         XCTAssertTrue(version.waitForExistence(timeout: 10))
         XCTAssertNotNil(version.label.firstMatch(of: /\d+\.\d+\.\d+/))
+        // Apple requires the policy to be easy to find inside the app.
+        XCTAssertTrue(app.descendants(matching: .any)["privacy-policy"].exists)
         attachScreenshot(named: "about")
     }
 }

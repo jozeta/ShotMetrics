@@ -16,8 +16,6 @@ struct OverlayPainting: Sendable {
     let renderer: OverlayRenderer
     /// Drawn on the recording by hand.
     private(set) var sketches: [Sketch] = []
-    /// The name of the app is shown in a corner, as on free videos.
-    private(set) var hasMark = false
 
     init(run: OverlayRun, template: OverlayTemplate, sketches: [Sketch] = [], renderer: OverlayRenderer) {
         self.init(subject: .run(run), template: template, renderer: renderer)
@@ -36,25 +34,10 @@ struct OverlayPainting: Sendable {
         return copy
     }
 
-    func marked(_ hasMark: Bool) -> OverlayPainting {
-        var copy = self
-        copy.hasMark = hasMark
-        return copy
-    }
-
     /// - Parameter time: where in the video.
     func sketches(at time: Double) -> [Sketch] {
         let seconds = map?.sourceTime(atOutput: time) ?? time
         return sketches.filter { $0.isShown(at: seconds) }
-    }
-
-    /// Just before and after the beep and every shot, in the time of the video. What shows only briefly shows then.
-    var changes: [Double] {
-        let changes = switch subject {
-        case .run(let run): run.changes
-        case .comparison(let runs): runs.changes
-        }
-        return changes.flatMap { [$0 - 0.05, $0 + 0.05] }.compactMap { map == nil ? $0 : map?.outputTime(atSource: $0) }
     }
 
     /// - Parameter time: where in the video. The clock shows real time, however slow the picture is.
@@ -82,8 +65,6 @@ final class OverlayInstruction: NSObject, AVVideoCompositionInstructionProtocol,
     let pictures: [VideoSource.Picture]
     let layout: FrameLayout
     let painting: OverlayPainting?
-    /// The same in every picture, so it is drawn once.
-    let mark: CIImage?
 
     init(source: VideoSource, layout: FrameLayout, painting: OverlayPainting?) {
         timeRange = CMTimeRange(start: .zero, duration: CMTime(seconds: source.duration + 1, preferredTimescale: 600))
@@ -91,7 +72,6 @@ final class OverlayInstruction: NSObject, AVVideoCompositionInstructionProtocol,
         requiredSourceTrackIDs = source.pictures.map { NSNumber(value: $0.track) }
         self.layout = layout
         self.painting = painting
-        mark = painting?.mark(seconds: source.duration, layout: layout)
     }
 
     /// From the stored picture to its place in the frame, both with the origin at the bottom left.
@@ -183,13 +163,6 @@ final class OverlayCompositor: NSObject, AVVideoCompositing {
                 }
                 let scene = painting.scene(at: request.compositionTime.seconds, aspect: instruction.layout.overlayAspect)
                 if let overlay = painting.renderer.image(of: scene, in: frame) { image = overlay.composited(over: image) }
-                if let mark = instruction.mark {
-                    // It was drawn for the size of the layout, which the player can change.
-                    let scale = CGAffineTransform(
-                        scaleX: frame.width / Double(instruction.layout.width), y: frame.height / Double(instruction.layout.height)
-                    )
-                    image = mark.transformed(by: scale).composited(over: image)
-                }
             }
             let destination = CIRenderDestination(pixelBuffer: output)
             destination.colorSpace = CGColorSpace(name: CGColorSpace.itur_709)

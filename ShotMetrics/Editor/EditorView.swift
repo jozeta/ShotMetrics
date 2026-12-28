@@ -13,7 +13,6 @@ struct EditorView: View {
     @State private var isDesigning = false
     @State private var isExporting = false
     @State private var isCommenting = false
-    @State private var needed: ProReason?
     /// The list of shots is folded away, so that the video and the sound fill the screen.
     @AppStorage("hidesShotList") private var hidesShots = false
     @State private var width = 0.0
@@ -73,7 +72,6 @@ struct EditorView: View {
             .fullScreenVideo(playback, range: model.shownRange)
             .fullScreenCover(isPresented: $isDesigning) { DesignerView(model: DesignerModel(editor: model)) }
             .fullScreenCover(isPresented: $isExporting) { ExportView(model: ExportModel(editor: model)) }
-            .sheet(item: $needed) { ProView(reason: $0) }
             .fullScreenCover(isPresented: $isCommenting) { CommentsView(model: CommentsModel(editor: model)) }
             .hearsComments(of: model, in: playback)
             .saveErrorAlert(model)
@@ -178,12 +176,7 @@ struct EditorView: View {
     @ViewBuilder private var nextSteps: some View {
         Button("Comment") {
             playback.pause()
-            // What was made with Pro can still be seen and deleted.
-            if ProStore.shared.entitlements.allows(.comments) || !model.comments.isEmpty {
-                isCommenting = true
-            } else {
-                needed = .feature(.comments)
-            }
+            isCommenting = true
         }
         .disabled(model.source == nil)
         .accessibilityIdentifier("comment")

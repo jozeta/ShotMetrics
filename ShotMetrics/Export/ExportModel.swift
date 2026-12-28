@@ -52,9 +52,6 @@ final class ExportModel {
 
     let editor: any VideoProject
     private let folder: URL
-    /// Set when something needs a purchase, which is then offered.
-    var needed: ProReason?
-    let pro: ProStore
     private let freeBytes: () -> Int64?
     private let saveToPhotos: (URL) async throws -> Void
     private var job: Task<Void, Never>?
@@ -65,9 +62,8 @@ final class ExportModel {
     init(
         editor: any VideoProject, folder: URL = .temporaryDirectory.appending(path: "Exports"),
         freeBytes: @escaping () -> Int64? = ExportModel.freeBytesOnPhone,
-        saveToPhotos: @escaping (URL) async throws -> Void = PhotoLibrary.save, pro: ProStore = .shared
+        saveToPhotos: @escaping (URL) async throws -> Void = PhotoLibrary.save
     ) {
-        self.pro = pro
         self.editor = editor
         self.folder = folder
         self.freeBytes = freeBytes
@@ -89,7 +85,7 @@ final class ExportModel {
         guard let source = cut?.source ?? editor.source else { return nil }
         return VideoExporter(
             source: source, range: range, settings: settings, layout: editor.layout(for: settings),
-            painting: settings.hasOverlay ? editor.painting.following(cut?.map).marked(pro.entitlements.marksVideos) : nil
+            painting: settings.hasOverlay ? editor.painting.following(cut?.map) : nil
         )
     }
 
@@ -144,28 +140,9 @@ final class ExportModel {
 
     func waitUntilCut() async { await cutter?.value }
 
-    /// `nil` when these settings can be exported. A video without an overlay is always free, unless it is made of something that isn't.
-    private var missing: ProReason? {
-        let entitlements = pro.entitlements
-        if settings.effects?.isHighlights == true, !entitlements.allows(.highlights) { return .feature(.highlights) }
-        if let layout = exporter?.layout, Self.takesPro(layout), !entitlements.allows(.ultraHD) { return .feature(.ultraHD) }
-        return spends.first { !entitlements.allowsOneMore($0) }.map(ProReason.limit)
-    }
-
-    /// Larger than 1080p. A small recording isn't enlarged, whatever is chosen.
-    static func takesPro(_ layout: FrameLayout) -> Bool { min(layout.width, layout.height) > 1_080 }
-
-    /// What a video with these settings is counted as.
-    private var spends: [FreeAllowance] {
-        let isSlow = map?.segments.contains { $0.speed < 1 } == true
-        return (isSlow ? [.slowVideos] : []) + (settings.hasOverlay ? [.overlayVideos] : [])
-    }
-
-    /// The only way to an exported video, and so the place where free exports are counted and limited.
+    /// The only way to an exported video.
     func start() {
         guard saving != .saving, !isCutting else { return }
-        needed = missing
-        guard needed == nil else { return }
         cancel()
         // Making it failed the last time. Without it, all of the video would be exported at its usual speed.
         if cut == nil, map != nil, editor.source != nil {
@@ -182,7 +159,7 @@ final class ExportModel {
             return
         }
         state = .working(0)
-        let number = jobNumber, spends = spends
+        let number = jobNumber
         let file = folder.appending(path: UUID().uuidString).appending(path: fileName).appendingPathExtension("mp4")
         // The screen would otherwise lock in the middle of a long export and stop it.
         UIApplication.shared.isIdleTimerDisabled = true
@@ -198,7 +175,6 @@ final class ExportModel {
                 try await exporter.write(to: file) { signal.yield($0) }
                 signal.finish()
                 await watcher.value
-                if number == jobNumber { spends.forEach(pro.count) }
                 result = .finished(file)
             } catch {
                 result = .failed(error as? VideoExporter.Problem ?? .failed(error.localizedDescription))

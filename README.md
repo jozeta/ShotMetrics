@@ -9,9 +9,14 @@ you share the video with your friends from Photos or Messages.
 It's for IPSC shooters who want to see what they did during each split, without matching a shot timer's list to
 the footage by hand.
 
-**Version:** 0.4.1 · **Status:** early development. It records and imports videos, and you can correct and score the shots, design the overlay, export the finished video and follow your progress. Everything is tested in the simulator only: recording, the live preview of the overlay and exporting have not been tried on a real iPhone. Started 2026-12-27.
+**Version:** 0.5.0 · **Status:** early development. It records and imports videos, and you can correct and score the shots, design the overlay, export the finished video and follow your progress. Everything is tested in the simulator only: recording, the live preview of the overlay and exporting have not been tried on a real iPhone. Started 2026-12-27.
 
 ## What's new
+
+### 0.5.0
+
+- Everything is included: no purchases in the app, no limits and no ShotMetrics mark on videos.
+- The privacy policy can be opened from the About page.
 
 ### 0.4.1
 
@@ -24,7 +29,6 @@ the footage by hand.
 - The app is the timer when you film, and the volume buttons or a Bluetooth remote start and stop it.
 - Speak and draw over a video, and remove a video while its times stay.
 - Say how many shots there were, and the app keeps the sounds that are most like shots.
-- ShotMetrics Pro, a one-time purchase. Most of the app is free, some of it a few times.
 
 ### 0.3.0
 
@@ -85,8 +89,8 @@ Older versions are listed in [CHANGELOG.md](CHANGELOG.md).
 
 Everything runs on the phone, with no account, server or tracking. One thing uses the network, and can be turned off: when a
 video says where it was filmed, the position, rounded to about a kilometre, is sent to Apple's map service to get the name of
-the town. Spoken comments are only recorded while you choose to speak, and stay on the phone with the video. How much you have used of
-what is free a few times is kept in the phone's Keychain, also if you delete the app. The full requirements are in
+the town. Spoken comments are only recorded while you choose to speak, and stay on the phone with the video. The [privacy policy](docs/PRIVACY.md) says it
+in full. The full requirements are in
 [docs/SPEC.md](docs/SPEC.md) and the build order is in [docs/PLAN.md](docs/PLAN.md).
 
 ## Installation
@@ -216,24 +220,6 @@ app, or the phone gets full or too hot, the recording ends and what was filmed i
 
 The runs are grouped under the match in the library, where it can be opened again. Tap a shooter in the match to change a score,
 shoot again or use a video that was filmed with another phone. The app is for training and club matches, not official scoring.
-
-**Free and Pro**
-
-**ShotMetrics Pro** is bought once, in **Settings**, and can be shared with your family. It isn't a subscription.
-
-| | Free | Pro |
-|---|---|---|
-| Filming, importing, finding and correcting shots, scores, statistics | Yes | Yes |
-| Videos without an overlay, and the result as a picture | Yes | Yes |
-| Videos with the overlay | 3, with a small ShotMetrics mark | No limit, without the mark |
-| Videos in slow motion | 3 | No limit |
-| Runs with times from a real timer | 3 | No limit |
-| Comparisons of two runs | 1 at a time | No limit |
-| Matches | 1 at a time | No limit |
-| Pictures of your own in overlays | 1, in any number of videos | No limit |
-| Trends, highlights, speaking and drawing over a video, own templates, 4K videos, tables (CSV) | No | Yes |
-
-The app shows how many are left. Failed and cancelled exports don't count, and what you have already made can always be opened.
 
 **Compare two runs**
 

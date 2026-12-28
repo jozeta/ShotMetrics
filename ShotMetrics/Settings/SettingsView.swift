@@ -44,7 +44,6 @@ struct SettingsView: View {
     @AppStorage(PlayAround.afterKey) private var secondsAfter = PlayAround.standard.after
     @AppStorage(PlayAround.repeatsKey) private var repeats = PlayAround.standard.repeats
     @AppStorage(PlaceFinder.settingKey) private var findsPlaces = true
-    @State private var isShowingPro = false
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -116,20 +115,10 @@ struct SettingsView: View {
                             """)
                     }
                     Section {
-                        Button { isShowingPro = true } label: {
-                            LabeledContent { if ProStore.shared.hasBought { Text("Bought") } } label: { Text(verbatim: "ShotMetrics Pro") }
-                                .frame(minHeight: 44)
-                                .contentShape(.rect)
-                        }
-                        .foregroundStyle(.primary)
-                        .accessibilityIdentifier("settings-pro")
-                    }
-                    Section {
                         NavigationLink("About ShotMetrics") { AboutView() }.accessibilityIdentifier("about")
                     }
                     #if DEBUG
                     Section {
-                        FreeVersionSwitch()
                         NavigationLink { TestRecorderView() } label: { Text(verbatim: "Test recorder") }
                     }
                     #endif
@@ -140,7 +129,6 @@ struct SettingsView: View {
             .background(Theme.background)
             .navigationTitle("Settings")
             .onChange(of: export) { StandardExport.choose(export) }
-            .sheet(isPresented: $isShowingPro) { ProView(reason: .curious) }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
         }

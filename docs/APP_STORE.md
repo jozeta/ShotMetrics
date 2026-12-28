@@ -14,34 +14,43 @@ What has to be true before ShotMetrics is sent to Apple. **[Johan]** needs an ac
 - [ ] **[Johan]** Film for ten minutes: heat, battery and storage.
 - [ ] Try the app on iOS 18, the oldest version it supports. Only iOS 27 has been tested.
 
-## The purchase
+## The price
 
+- [x] 1.99 US dollars for the app, with everything included and nothing to buy inside it (Johan, 2026-12-28)
 - [ ] **[Johan]** Accept the agreement for paid apps in App Store Connect, with bank and tax details.
-- [ ] **[Johan]** Create the product: type *Non-Consumable*, ID `app.shotmetrics.pro`, name *ShotMetrics Pro*, Family Sharing on.
-- [x] Price: 2.99 US dollars, paid once (Johan, 2026-12-28)
-- [ ] **[Johan]** Set that price in App Store Connect. The one in `ShotMetrics.storekit` is only for tests.
-- [ ] **[Johan]** Apply for Apple's Small Business Program, where Apple keeps 15 %.
-- [x] What is in Pro, and the limits without it (Johan, 2026-12-28). The rules are in `Entitlements`, and the README lists them
-- [ ] **[Johan]** Buy and restore with a sandbox account, on a build from TestFlight. Builds from Xcode have everything open.
+- [ ] **[Johan]** Set the price in App Store Connect.
+- [ ] **[Johan]** Apply for Apple's Small Business Program, where Apple keeps 15 %. The agreement for paid apps has to be accepted first.
+- [ ] **[Johan]** Say whether you are a trader under EU law. Apple asks everybody. A trader's address or PO box, phone number and email
+      address are shown on the app's page in the EU.
 
 ## The page in the App Store
 
-- [ ] **[Johan]** Name, subtitle, description, keywords, support address and a privacy policy address. Apple requires the last two.
-- [ ] Describe it as a training aid for a sport. Nothing about buying firearms or ammunition.
-- [ ] **[Johan]** Screenshots without people aiming weapons, and without anybody who hasn't agreed to be shown.
-- [ ] App privacy: *Data Not Collected*. A rounded position is sent to Apple's own map service only to get the name of a town, and
-      can be turned off.
-- [ ] Age rating: answer truthfully about weapons.
-- [ ] Export compliance: no encryption of its own.
-- [ ] Notes for the reviewer: a sample video with a beep and shots, as they can't make one.
+The texts are in [APP_STORE_PAGE.md](APP_STORE_PAGE.md).
+
+- [x] Name, subtitle, description, keywords and notes for the reviewer, as a training aid for a sport
+- [x] Privacy policy: [PRIVACY.md](PRIVACY.md)
+- [ ] **[Johan]** A support address. Apple wants it to lead to real contact details, such as an email address.
+- [ ] **[Johan]** Screenshots without people aiming weapons, and without anybody who hasn't agreed to be shown. At least one of
+      1206 × 2622 or 1179 × 2556 pixels, and at most ten.
+- [ ] **[Johan]** App privacy: *Data Not Collected*. A rounded position is sent to Apple's own map service only to get the name of a
+      town, and can be turned off.
+- [ ] **[Johan]** Age rating: answer truthfully about weapons.
+- [x] Export compliance: the build says that it has no encryption of its own
 
 ## The app
 
 - [x] Camera, microphone and Photos are explained when they are asked for
 - [x] `PrivacyInfo.xcprivacy` in the app and in the share extension
 - [x] Safety note, and that the times aren't for matches, at the first launch
-- [x] Restore a purchase, and what stays free, on the page that sells Pro
+- [x] The privacy policy can be opened from the About page, as Apple requires
 - [x] Its own icon
 - [ ] **[Johan]** Compare the values of the divisions with ipsc.org. *DMR* isn't an official IPSC division.
 - [ ] **[Johan]** The license: GPLv3 for the source, while the App Store has terms of its own. It works as long as nobody else owns a
       part of the code.
+
+## Sending it
+
+- [ ] **[Johan]** Create the app in App Store Connect: iOS, English, `app.shotmetrics`.
+- [ ] Upload a build. The build number (`CURRENT_PROJECT_VERSION`) has to go up for every upload of the same version.
+- [ ] **[Johan]** Try the build from TestFlight.
+- [ ] **[Johan]** Choose the build, fill in the page and send it for review.

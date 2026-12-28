@@ -20,6 +20,13 @@ struct AboutView: View {
                 """)
             }
             .card()
+            Section("Privacy") {
+                Text("Your videos stay on your phone unless you share them. The app collects nothing about you.")
+                if let policy = URL(string: "https://github.com/jozeta/ShotMetrics/blob/main/docs/PRIVACY.md") {
+                    Link("Privacy policy", destination: policy).frame(minHeight: 44).accessibilityIdentifier("privacy-policy")
+                }
+            }
+            .card()
             Section("License") {
                 Text(verbatim: "© 2026 Johan Zetterström")
                 Text("""

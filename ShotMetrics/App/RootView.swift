@@ -7,7 +7,6 @@ struct RootView: View {
 
     var body: some View {
         library
-            .task { await ProStore.shared.start() }
             .fullScreenCover(isPresented: $isWelcoming) {
                 WelcomeView {
                     UserDefaults.standard.set(true, forKey: WelcomeView.key)
