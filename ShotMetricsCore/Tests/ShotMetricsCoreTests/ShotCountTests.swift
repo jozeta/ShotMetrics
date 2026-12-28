@@ -161,16 +161,35 @@ struct ShotCountTests {
         #expect(detect(3, in: sounds, &track) == [1, 2, 3])
     }
 
-    /// The slider for it is hidden when the count is known.
-    @Test func theSensitivityMakesNoShotsUp() {
-        // The last one has a confidence between the lowest limit of the slider and what can be a shot at all.
-        let sounds = analysis([(1, 30), (2, 30), (3, 30), (4, 4.4)])
-        for sensitivity in [0, 0.5, 1] {
-            let result = SignalShotDetector().pickMarkers(
-                from: sounds, settings: DetectionSettings(sensitivity: sensitivity, shotCount: 4), startingAt: nil,
-                ignoring: [], keeping: []
-            )
-            #expect(result.shots.map(\.position) == [position(1), position(2), position(3)])
+    /// Two quiet shots, neither of them found at first.
+    @Test func anAcceptedQuietShotKeepsTheOneCloseToIt() throws {
+        let sounds = analysis([(1, 30), (2, 6), (2.1, 6), (3, 30)])
+        var track = MarkerTrack()
+        #expect(detect(3, in: sounds, &track) == [1, 2, 3])
+        track.acceptSuggestion(try #require(track.suggestions.first { $0.position == position(2.1) }).id)
+        #expect(detect(4, in: sounds, &track) == [1, 2, 2.1, 3])
+    }
+
+    /// The accepted one is already counted, so it says nothing more about its neighbour.
+    @Test func anAcceptedShotDoesNotSpeakForItsNeighbour() throws {
+        let sounds = analysis([(1, 30), (2, 7.3), (2.1, 8.7), (3, 30), (4, 7.6)])
+        var track = MarkerTrack()
+        #expect(detect(4, in: sounds, &track) == [1, 2, 3, 4])
+        track.acceptSuggestion(try #require(track.suggestions.first { $0.position == position(2.1) }).id)
+        #expect(detect(4, in: sounds, &track) == [1, 2.1, 3, 4])
+    }
+
+    /// Whatever the slider was at before the count was turned on.
+    @Test(arguments: [0, 0.25, 0.5, 0.75, 1])
+    func theNumberThatWasFoundChangesNothing(sensitivity: Double) {
+        for sounds in [run, analysis([(1, 30), (2, 30), (3, 30), (4, 4.4)]), analysis([(1, 30), (2, 4.4), (2.1, 5.8), (3, 30)])] {
+            func found(_ count: Int?) -> [AudioPosition] {
+                SignalShotDetector().pickMarkers(
+                    from: sounds, settings: DetectionSettings(sensitivity: sensitivity, shotCount: count), startingAt: nil,
+                    ignoring: [], keeping: []
+                ).shots.map(\.position)
+            }
+            #expect(found(found(nil).count) == found(nil))
         }
     }
 

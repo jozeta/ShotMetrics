@@ -141,7 +141,7 @@ Each recording has its own detection settings, at the bottom of its Times screen
 
 | Setting | Default | What it does |
 |---|---|---|
-| I know how many shots there were | Off | Keeps that many of the sounds that are most like shots, instead of using the sensitivity. Check the list anyway: the number can be right with a wrong sound in it |
+| I know how many shots there were | Off | Starts with the shots that were found, and leaves out the least likely or adds the most likely of the others until there are that many. Check the list anyway: the number can be right with a wrong sound in it |
 | Sensitivity | 50 % | Higher finds more shots, but also more sounds that aren't shots |
 | Echo filter | 50 % | Higher removes more of the duller sounds that closely follow a shot |
 

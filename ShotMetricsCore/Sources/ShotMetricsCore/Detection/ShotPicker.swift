@@ -36,7 +36,7 @@ struct ShotPicker {
         )
     }
 
-    /// Less like a shot than this, it isn't one, however many are missing.
+    /// Less like a shot than this, a sound isn't added, however many are missing.
     private static let leastConfidence = 0.1
 
     /// Starts with what is found without a count, so that saying the same number changes nothing. The least likely of them go, or the
@@ -53,15 +53,19 @@ struct ShotPicker {
         }
         /// A shot also stands for the louder noise right after it.
         func likelihood(_ shot: DetectedSound) -> Double {
-            sounds.filter { $0.position >= shot.position && isTooFast(shot.position, $0.position) }.map(\.confidence).max() ?? 0
+            sounds.filter { $0.position > shot.position && isTooFast(shot.position, $0.position) && isFree($0) }
+                .map(\.confidence).reduce(shot.confidence, max)
         }
         // Several can be equally likely. Then the first ones count.
-        var found = usual.filter { $0.confidence >= Self.leastConfidence && isFree($0) }
+        var found = usual.filter(isFree)
             .map { (shot: $0, likelihood: likelihood($0)) }
             .sorted { ($1.likelihood, $0.shot.position) < ($0.likelihood, $1.shot.position) }
             .prefix(count).map(\.shot)
-        // The user can keep two sounds close to each other, but the app doesn't add one beside another by itself.
-        let near = usual.map(\.position) + kept.map(\.position)
+        // What is right beside a shot placed where there is no sound is that shot, or a noise it caused.
+        let placed = kept.map(\.position).filter { position in
+            !sounds.contains { $0.position.isWithin(AudioPosition.sameSoundSeconds, of: position) }
+        }
+        let near = usual.map(\.position) + placed
         var left = sounds.filter { sound in
             sound.confidence >= Self.leastConfidence && isFree(sound) && !near.contains { isTooFast($0, sound.position) }
         }

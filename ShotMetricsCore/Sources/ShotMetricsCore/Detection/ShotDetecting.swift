@@ -27,7 +27,8 @@ public struct DetectionSettings: Hashable, Sendable, Codable {
     public var sensitivity: Double
     /// 0 keeps everything, 1 removes the most quieter sounds that closely follow a shot.
     public var echoFilter: Double
-    /// How many shots there were, when the user knows. It decides instead of the sensitivity. Only for one recording.
+    /// How many shots there were, when the user knows. The least likely are left out, or the most likely of the others
+    /// added, until there are that many. Only for one recording.
     public var shotCount: Int?
     /// Those that can be chosen.
     public static let shotCounts = 1...200
