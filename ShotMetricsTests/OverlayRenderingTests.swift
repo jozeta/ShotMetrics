@@ -263,12 +263,17 @@ final class OverlayRenderingTests {
                 source: source, range: 0...1, settings: settings, layout: Self.layout(of: source, settings), painting: nil
             ).write(to: file) { _ in }
             let metadata = try await AVURLAsset(url: file).load(.metadata)
+            let bytes = try Data(contentsOf: file)
             var texts: [String] = []
             for item in metadata { texts.append(try await item.load(.stringValue) ?? "") }
             #expect(texts.contains { $0.hasPrefix("+59.3293") } == keeps)
             #expect(texts.contains { $0.hasPrefix("2026-05-01") } == keeps)
-            #expect(metadata.count == (keeps ? 2 : 0))
-            #expect(try Data(contentsOf: file).range(of: Data("iPhone".utf8)) == nil)
+            #expect(metadata.count == (keeps ? 2 : 0) && bytes.range(of: Data("iPhone".utf8)) == nil)
+            // Every header also has room for when the file was made and changed, after its version and flags.
+            for header in ["mvhd", "tkhd", "mdhd"] {
+                let start = try #require(bytes.range(of: Data(header.utf8))).upperBound + 4
+                #expect(bytes[start..<start + 8].allSatisfy { $0 == 0 }, "\(header)")
+            }
         }
     }
 

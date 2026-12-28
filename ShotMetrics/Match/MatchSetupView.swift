@@ -4,6 +4,8 @@ import SwiftUI
 /// Who shoots, and what there is to hit. The only thing to fill in before a match.
 struct MatchSetupView: View {
     let store: SessionStore
+    /// For a match that isn't given a name.
+    private let standardName: String
     let sessions: [Session]
     /// `nil` makes a new match.
     let match: MatchRecord?
@@ -25,6 +27,7 @@ struct MatchSetupView: View {
         self.sessions = sessions
         self.match = match
         self.whenDone = whenDone
+        standardName = store.standardMatchName
         _name = State(initialValue: match?.name ?? "")
         _plan = State(initialValue: plan ?? MatchPlan())
     }
@@ -162,10 +165,6 @@ struct MatchSetupView: View {
     }
 
     // MARK: Saving
-
-    private var standardName: String {
-        String(localized: "Match \(Date.now.formatted(.dateTime.year().month().day()))")
-    }
 
     private var canSave: Bool {
         let hasShooters = !plan.shooters.isEmpty || !newShooter.allSatisfy(\.isWhitespace)

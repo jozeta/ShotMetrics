@@ -81,20 +81,27 @@ struct FrameLayoutTests {
 struct ShotTableTests {
     /// Spreadsheets in countries with a decimal comma expect semicolons between the cells.
     @Test func followsTheDecimalSign() {
-        #expect(ShotTable.csv(for: makeRun(decimalSeparator: ",")) == """
+        #expect(ShotTable.csv(for: makeRun(decimalSeparator: ","), withDate: true) == """
         \u{FEFF}"Shooter";"Stage or drill";"Date";"Division";"Shot";"Time";"Split";"Score"\r
         "Kim";"El Presidente";"2026-12-27";"Production";1;1,50;1,50;"A"\r
         "Kim";"El Presidente";"2026-12-27";"Production";2;1,75;0,25;"C"\r
         "Kim";"El Presidente";"2026-12-27";"Production";3;11,20;9,45;""\r
 
         """)
-        #expect(ShotTable.csv(for: makeRun(decimalSeparator: ".")) == """
+        #expect(ShotTable.csv(for: makeRun(decimalSeparator: "."), withDate: true) == """
         \u{FEFF}"Shooter","Stage or drill","Date","Division","Shot","Time","Split","Score"\r
         "Kim","El Presidente","2026-12-27","Production",1,1.50,1.50,"A"\r
         "Kim","El Presidente","2026-12-27","Production",2,1.75,0.25,"C"\r
         "Kim","El Presidente","2026-12-27","Production",3,11.20,9.45,""\r
 
         """)
+    }
+
+    /// The table is shared like the video, and must not say more about the shooter.
+    @Test func hasNoDateUnlessAsked() {
+        let table = ShotTable.csv(for: makeRun(decimalSeparator: "."), withDate: false)
+        #expect(!table.contains("2026") && !table.contains("Date"))
+        #expect(table.contains("\"Kim\",\"El Presidente\",\"Production\",1,1.50,1.50,\"A\"\r\n"))
     }
 
     /// A spreadsheet runs a cell that starts like a formula.

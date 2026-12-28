@@ -11,7 +11,7 @@ import Testing
 @Suite(.serialized)
 final class ProStoreTests {
     private let session: SKTestSession
-    private let defaults: UserDefaults
+    private let count: FreeExportCount
     private let suite = "ProStoreTests-\(UUID())"
 
     init() throws {
@@ -19,16 +19,16 @@ final class ProStoreTests {
         session.resetToDefaultState()
         session.disableDialogs = true
         session.clearTransactions()
-        defaults = try #require(UserDefaults(suiteName: suite))
+        count = .keychain(account: suite)
     }
 
     deinit {
         session.clearTransactions()
-        UserDefaults.standard.removePersistentDomain(forName: suite)
+        count.forget()
     }
 
     @Test func buyingOpensEverything() async throws {
-        let store = ProStore(defaults: defaults)
+        let store = ProStore(count: count)
         // Nobody is told that they haven't paid before the phone has been asked.
         #expect(store.entitlements.hasPro)
         await store.refresh()
@@ -38,13 +38,13 @@ final class ProStoreTests {
         await store.buy { try await $0.purchase() }
         #expect(store.hasBought && store.progress == .idle && store.entitlements.allows(.comparison))
         // The next time the app starts.
-        let later = ProStore(defaults: defaults)
+        let later = ProStore(count: count)
         await later.refresh()
         #expect(later.hasBought)
     }
 
     @Test func aRefundTakesItAway() async throws {
-        let store = ProStore(defaults: defaults)
+        let store = ProStore(count: count)
         await store.loadProduct()
         await store.buy { try await $0.purchase() }
         let bought = try #require(session.allTransactions().first)
@@ -57,7 +57,7 @@ final class ProStoreTests {
     }
 
     @Test func restoringSaysWhenThereIsNothing() async throws {
-        let store = ProStore(defaults: defaults)
+        let store = ProStore(count: count)
         await store.restore {}
         #expect(store.progress == .nothingToRestore)
         _ = try await session.buyProduct(identifier: ProStore.productID)
@@ -74,7 +74,7 @@ final class ProStoreTests {
 
     @Test func waitsForAParent() async throws {
         session.askToBuyEnabled = true
-        let store = ProStore(defaults: defaults)
+        let store = ProStore(count: count)
         await store.start()
         await store.loadProduct()
         await store.buy { try await $0.purchase() }
@@ -86,8 +86,20 @@ final class ProStoreTests {
         store.stop()
     }
 
+    /// The preferences go away with the app, and can be edited in a backup.
+    @Test func theCountIsInTheKeychain() {
+        #expect(count.read() == 0)
+        count.save(2)
+        count.save(3)
+        #expect(FreeExportCount.keychain(account: suite).read() == 3)
+        count.save(-5)
+        #expect(count.read() == 0)
+        count.forget()
+        #expect(count.read() == 0)
+    }
+
     @Test func threeVideosWithAnOverlayAreFree() async throws {
-        let store = ProStore(defaults: defaults)
+        let store = ProStore(count: count)
         await store.refresh()
         let root = FileManager.default.temporaryDirectory.appending(path: suite)
         defer { try? FileManager.default.removeItem(at: root) }
@@ -99,7 +111,7 @@ final class ProStoreTests {
             #expect(store.entitlements.remainingFreeOverlayExports == left)
         }
         // A new start of the app doesn't give more.
-        let later = ProStore(defaults: defaults)
+        let later = ProStore(count: count)
         await later.refresh()
         #expect(!later.entitlements.canExportWithOverlay)
         model.cancel()

@@ -22,7 +22,7 @@ final class ProStore {
         #if DEBUG
         // Builds from Xcode have no App Store to buy from, so everything is open there unless a test asks for the free version.
         let arguments = ProcessInfo.processInfo.arguments
-        return ProStore(isOpen: !arguments.contains("--free-version"), defaults: arguments.contains("--free-version") ? nil : .standard)
+        return ProStore(isOpen: !arguments.contains("--free-version"), count: nil)
         #else
         return ProStore()
         #endif
@@ -36,16 +36,15 @@ final class ProStore {
     private var isChecked = false
     private let isOpen: Bool
     private var exportsUsed: Int
-    private let defaults: UserDefaults?
+    private let count: FreeExportCount?
     private var listener: Task<Void, Never>?
     private let log = Logger(subsystem: "app.shotmetrics", category: "purchase")
-    private static let exportsKey = "overlayExportsUsed"
 
-    /// - Parameter defaults: where the free exports are counted. `nil` forgets them.
-    init(isOpen: Bool = false, defaults: UserDefaults? = .standard) {
+    /// - Parameter count: where the free exports are counted. `nil` forgets them.
+    init(isOpen: Bool = false, count: FreeExportCount? = .keychain()) {
         self.isOpen = isOpen
-        self.defaults = defaults
-        exportsUsed = defaults?.integer(forKey: Self.exportsKey) ?? 0
+        self.count = count
+        exportsUsed = count?.read() ?? 0
     }
 
     var entitlements: Entitlements {
@@ -136,6 +135,6 @@ final class ProStore {
     func countOverlayExport() {
         guard !entitlements.hasPro else { return }
         exportsUsed += 1
-        defaults?.set(exportsUsed, forKey: Self.exportsKey)
+        count?.save(exportsUsed)
     }
 }

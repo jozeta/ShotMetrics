@@ -1,5 +1,6 @@
 import AVFoundation
 import ShotMetricsCore
+import ShotMetricsMedia
 
 /// Writes the finished video to a new file. The recording is only read.
 struct VideoExporter: Sendable {
@@ -55,7 +56,7 @@ struct VideoExporter: Sendable {
         let writer = try AVAssetWriter(outputURL: destination, fileType: .mp4)
         // Lets a video start playing before all of it has been downloaded.
         writer.shouldOptimizeForNetworkUse = true
-        // A new file has no metadata of its own, so date, place and phone model are only there if they are put there.
+        // Date, place and phone model are only there if they are put there.
         if settings.keepsDateAndPlace { writer.metadata = try await dateAndPlace() }
 
         var copies = [try await picture(from: reader, to: writer)]
@@ -75,6 +76,8 @@ struct VideoExporter: Sendable {
         writer.endSession(atSourceTime: end)
         await writer.finishWriting()
         guard writer.status == .completed else { throw writer.error ?? CocoaError(.fileWriteUnknown) }
+        // The writer adds when the export was made, which is often the day of the run.
+        try MovieTimes.remove(from: destination)
         progress(1)
     }
 

@@ -4,14 +4,20 @@ import Foundation
 public enum ShotTable {
     /// Written the way the spreadsheet on the same phone or computer expects: semicolons between the cells where
     /// numbers have a decimal comma, and commas where they have a decimal point.
-    public static func csv(for run: OverlayRun) -> String {
+    ///
+    /// - Parameter withDate: tells when the run was filmed, which is only for those who the user wants to know it.
+    public static func csv(for run: OverlayRun, withDate: Bool) -> String {
         let decimal = run.decimalSeparator
         let delimiter = decimal == "," ? ";" : ","
-        let header = ["Shooter", "Stage or drill", "Date", "Division", "Shot", "Time", "Split", "Score"].map(cell)
+        /// The date is the third cell, where there is one.
+        func row(_ cells: [String], date: String) -> [String] { cells.prefix(2) + (withDate ? [cell(date)] : []) + cells.dropFirst(2) }
+
+        let header = row(["Shooter", "Stage or drill", "Division", "Shot", "Time", "Split", "Score"].map(cell), date: "Date")
         let rows = run.shots.map { shot in
-            [cell(run.names.shooter), cell(run.names.drill), cell(run.names.date), cell(run.division?.rawValue ?? ""),
-             "\(shot.number)", shot.time.text(decimalSeparator: decimal), shot.split.text(decimalSeparator: decimal),
-             cell(shot.score?.table ?? "")]
+            row([
+                cell(run.names.shooter), cell(run.names.drill), cell(run.division?.rawValue ?? ""), "\(shot.number)",
+                shot.time.text(decimalSeparator: decimal), shot.split.text(decimalSeparator: decimal), cell(shot.score?.table ?? "")
+            ], date: run.names.date)
         }
         // The mark at the start tells Excel that the text is UTF-8. Without it, å, ä and ö come out wrong.
         return "\u{FEFF}" + ([header] + rows).map { $0.joined(separator: delimiter) + "\r\n" }.joined()

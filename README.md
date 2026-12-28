@@ -169,7 +169,7 @@ The export is also set per video, under **Export**:
 | Shape | Original | 9:16, 4:5, 1:1 or 16:9, either filled and cropped where you choose, or with everything shown |
 | Resolution | 1080p | 720p, 1080p or 4K. A video is never enlarged; the app tells you when the recording is smaller |
 | Format | H.264 | H.264 plays everywhere, HEVC gives smaller files |
-| Include date and place | Off | Off, the file doesn't say when, where or with what phone it was filmed |
+| Include date and place | Off | Off, the video and the table (CSV) don't say when, where or with what phone it was filmed. The time of the export is left out as well |
 
 Exports have at most 60 frames per second and standard colours, also when the recording is in HDR.
 

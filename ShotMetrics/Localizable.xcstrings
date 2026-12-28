@@ -2781,12 +2781,12 @@
         }
       }
     },
-    "Match %@": {
+    "Match %lld": {
       "localizations": {
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tävling %@"
+            "value": "Tävling %lld"
           }
         }
       }
@@ -3361,12 +3361,12 @@
         }
       }
     },
-    "Off, the video says nothing about when, where or with what phone it was filmed.": {
+    "Off, the video and the table say nothing about when, where or with what phone it was filmed.": {
       "localizations": {
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Avstängt säger videon inget om när, var eller med vilken telefon den filmades."
+            "value": "Avstängt säger videon och tabellen inget om när, var eller med vilken telefon den filmades."
           }
         }
       }

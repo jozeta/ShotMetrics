@@ -148,6 +148,16 @@ struct PlannedMatchTests {
         #expect(!store.shooter(named: "Kim", from: [session]).isMajor)
     }
 
+    /// The name is in the overlay and the file name of every video, which say nothing about the day unless the user asks for it.
+    @Test func aMatchWithoutANameGetsANumberAndNoDate() throws {
+        #expect(store.standardMatchName == "Match 1")
+        try store.savePlan(plan, name: store.standardMatchName)
+        #expect(store.standardMatchName == "Match 2")
+        try store.savePlan(plan, name: "Match 2")
+        try store.savePlan(plan, name: "Cup")
+        #expect(store.standardMatchName == "Match 3")
+    }
+
     @Test func ungroupingTakesThePlanAwayAndKeepsTheRuns() throws {
         let match = try store.savePlan(plan, name: "Cup"), id = match.id
         let session = try store.createSession()

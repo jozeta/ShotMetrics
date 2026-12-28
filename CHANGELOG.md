@@ -31,6 +31,9 @@ All notable changes to ShotMetrics are listed here, newest first.
 - In comparisons, shots that are trimmed away are left out of highlights and slow motion, your own templates follow the runs when they
   swap places, and names use the font for names.
 - The town of a video isn't looked up until the welcome screen has told about it.
+- Without **Include date and place**, exported videos no longer carry the time of the export, and the table of shots has no date.
+- A match without a name is called Match 1, Match 2 and so on, so that its videos don't tell the date.
+- The free videos with an overlay are counted in the Keychain.
 - A video that only points to pictures and sound in another file is refused when it is imported, instead of being empty later.
 
 ## 0.3.0 (2026-12-27)

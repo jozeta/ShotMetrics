@@ -76,6 +76,14 @@ extension SessionStore {
         try context.fetch(FetchDescriptor<MatchRecord>(predicate: #Predicate { $0.id == match })).first
     }
 
+    /// The first number that is free. No date, because the name ends up in the overlay and the file name of the videos.
+    var standardMatchName: String {
+        let records = (try? context.fetch(FetchDescriptor<MatchRecord>()).map(\.name)) ?? []
+        let used = Set(records + ((try? sessions().map(\.matchName)) ?? []))
+        let free = (1...(used.count + 1)).lazy.map { String(localized: "Match \($0)") }.first { !used.contains($0) }
+        return free ?? String(localized: "Match \(used.count + 1)")
+    }
+
     func plan(of match: MatchRecord) throws -> MatchPlan { try MatchPlan(data: match.planData) }
 
     /// The runs that count as results.

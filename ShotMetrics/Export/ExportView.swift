@@ -152,7 +152,7 @@ struct ExportView: View {
             if model.settings.hasOverlay, model.editor.template.showsDate {
                 Text("The overlay shows the date in the picture, whatever is chosen here.")
             } else {
-                Text("Off, the video says nothing about when, where or with what phone it was filmed.")
+                Text("Off, the video and the table say nothing about when, where or with what phone it was filmed.")
             }
         }
     }
@@ -165,7 +165,10 @@ struct ExportView: View {
             }
             .disabled(run.run.isEmpty)
             .accessibilityIdentifier("result")
-            ShareLink(item: ShotTableFile(run: run.run, name: model.fileName), preview: SharePreview(model.fileName)) {
+            ShareLink(
+                item: ShotTableFile(run: run.run, hasDate: model.settings.keepsDateAndPlace, name: model.fileName),
+                preview: SharePreview(model.fileName)
+            ) {
                 Label("Share the shots as a table (CSV)", systemImage: "tablecells")
             }
         }
@@ -315,10 +318,11 @@ private struct ExportProgress: View {
 /// Written when it is shared, so that it is never out of date.
 struct ShotTableFile: Transferable {
     let run: OverlayRun
+    let hasDate: Bool
     let name: String
 
     static var transferRepresentation: some TransferRepresentation {
-        DataRepresentation(exportedContentType: .commaSeparatedText) { Data(ShotTable.csv(for: $0.run).utf8) }
+        DataRepresentation(exportedContentType: .commaSeparatedText) { Data(ShotTable.csv(for: $0.run, withDate: $0.hasDate).utf8) }
             .suggestedFileName { "\($0.name).csv" }
     }
 }
