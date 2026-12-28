@@ -7,7 +7,8 @@ extension XCTestCase {
         let resolution = app.buttons["capture-resolution"]
         XCTAssertTrue(resolution.waitForExistence(timeout: 5))
         XCTAssertTrue(resolution.label.contains("1080p") || resolution.value as? String == "1080p")
-        XCTAssertTrue(app.buttons["capture-rate"].exists && app.buttons["capture-lens"].exists && app.switches["Grid"].exists)
+        XCTAssertTrue(app.buttons["capture-rate"].exists && app.buttons["capture-lens"].exists)
+        XCTAssertTrue(app.switches["Grid"].exists && app.switches["phone-buttons"].exists)
         XCTAssertTrue(app.buttons["microphone"].exists && app.sliders.count == 1)
         let picture = XCTAttachment(screenshot: app.screenshot())
         picture.name = "settings-recording"

@@ -4,6 +4,10 @@ All notable changes to ShotMetrics are listed here, newest first.
 
 ## Unreleased
 
+- Say how many shots there were, under **Detection** in a run. The app keeps the sounds that are most like shots, never changes the
+  shots you have corrected, and tells you if it can't find enough.
+- Start and stop filming with the volume buttons, the camera button or a Bluetooth remote that acts as one. **Settings → Recording**
+  turns it off.
 - **Comment** in the editor: speak over a video, and draw lines, arrows and circles on it. Everything is also in the exported video.
   In slow motion, each spoken comment still starts at its moment and is heard at its usual speed.
 - Remove the video of a run to free space on the phone, and keep its times, scores, notes and place in the statistics.

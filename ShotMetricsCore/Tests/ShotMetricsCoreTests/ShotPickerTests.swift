@@ -23,7 +23,7 @@ struct ShotPickerTests {
             shotCandidates: sounds.sorted { $0.position < $1.position }, beepCandidates: []
         )
         let result = SignalShotDetector().pickMarkers(
-            from: analysis, settings: settings, startingAt: nil, ignoring: dismissed
+            from: analysis, settings: settings, startingAt: nil, ignoring: dismissed, keeping: []
         )
         func times(_ sounds: [DetectedSound]) -> [Double] { sounds.map { Double($0.position.sampleIndex) / 48_000 } }
         return (times(result.shots), times(result.uncertainShots))

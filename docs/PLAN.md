@@ -422,6 +422,9 @@ Chosen by Johan from the feature research on 2026-12-28.
 
 - [x] Speak and draw over a video. Kept as data in the document, with the sound next to the video. Not in comparisons
 - [x] Remove a video and keep its times
+- [x] Say how many shots there were
+- [x] Film with the volume and camera buttons
+- [ ] **[device]** The buttons, and a Bluetooth remote
 - [ ] **[device]** Recording a voice, with headphones too, and drawing on a playing video
 
 ## Biggest risks

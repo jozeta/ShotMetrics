@@ -17,6 +17,7 @@ struct SignalSettings: View {
 
 struct SignalForm: View {
     @Bindable var model: SignalModel
+    @AppStorage(PhoneButtons.key) private var filmsWithButtons = true
 
     var body: some View {
         Form {
@@ -43,6 +44,11 @@ struct SignalForm: View {
                     Label {
                         Text("The signal is only as loud as the phone. People with hearing protection may not hear it.")
                     } icon: { Image(systemName: "ear.trianglebadge.exclamationmark") }
+                    if filmsWithButtons {
+                        Label {
+                            Text("Set the volume with the buttons on this page. In the camera they start and stop filming.")
+                        } icon: { Image(systemName: "speaker.wave.2") }
+                    }
                     Label {
                         Text("It is a training aid. It doesn't replace range commands.")
                     } icon: { Image(systemName: "info.circle") }

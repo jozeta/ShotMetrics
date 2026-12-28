@@ -7,9 +7,10 @@ public protocol ShotDetecting: Sendable {
     /// - Parameters:
     ///   - startingAt: the user's own beep. `nil` uses the best one found.
     ///   - ignoring: sounds the user has deleted. They must not keep a sound close to them from counting.
+    ///   - keeping: shots that stay whatever is found. They are a part of `DetectionSettings.shotCount`.
     func pickMarkers(
         from analysis: SoundAnalysis, settings: DetectionSettings, startingAt beep: AudioPosition?,
-        ignoring dismissed: [AudioPosition]
+        ignoring dismissed: [AudioPosition], keeping kept: [Marker]
     ) -> DetectionResult
 }
 
@@ -17,7 +18,7 @@ extension ShotDetecting {
     public func pickMarkers(
         from analysis: SoundAnalysis, settings: DetectionSettings, startingAt beep: AudioPosition? = nil
     ) -> DetectionResult {
-        pickMarkers(from: analysis, settings: settings, startingAt: beep, ignoring: [])
+        pickMarkers(from: analysis, settings: settings, startingAt: beep, ignoring: [], keeping: [])
     }
 }
 
@@ -26,10 +27,13 @@ public struct DetectionSettings: Hashable, Sendable, Codable {
     public var sensitivity: Double
     /// 0 keeps everything, 1 removes the most quieter sounds that closely follow a shot.
     public var echoFilter: Double
+    /// How many shots there were, when the user knows. It decides instead of the sensitivity. Only for one recording.
+    public var shotCount: Int?
 
-    public init(sensitivity: Double = 0.5, echoFilter: Double = 0.5) {
+    public init(sensitivity: Double = 0.5, echoFilter: Double = 0.5, shotCount: Int? = nil) {
         self.sensitivity = sensitivity
         self.echoFilter = echoFilter
+        self.shotCount = shotCount
     }
 }
 
@@ -85,9 +89,9 @@ public struct SignalShotDetector: ShotDetecting {
 
     public func pickMarkers(
         from analysis: SoundAnalysis, settings: DetectionSettings, startingAt beep: AudioPosition?,
-        ignoring dismissed: [AudioPosition]
+        ignoring dismissed: [AudioPosition], keeping kept: [Marker]
     ) -> DetectionResult {
         ShotPicker(analysis: analysis, settings: settings, fastestSplit: fastestSplit)
-            .pick(startingAt: beep, ignoring: dismissed)
+            .pick(startingAt: beep, ignoring: dismissed, keeping: kept)
     }
 }

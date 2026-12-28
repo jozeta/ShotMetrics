@@ -146,7 +146,10 @@ extension EditorModel {
         edit {
             document.markers.move(marker, to: insideVideo(position))
             // A moved suggestion has become a shot.
-            if case .suggestion(let id) = marker { selection = .shot(id) }
+            if case .suggestion(let id) = marker {
+                selection = .shot(id)
+                recount()
+            }
             // Another beep means another start of the run, so other sounds count.
             if marker == .beep { detect() }
         }
@@ -158,7 +161,10 @@ extension EditorModel {
         if let existing = document.markers.shot(at: position) {
             select(.shot(existing))
         } else {
-            edit { selection = .shot(document.markers.addShot(at: position)) }
+            edit {
+                selection = .shot(document.markers.addShot(at: position))
+                recount()
+            }
         }
     }
 
@@ -196,6 +202,7 @@ extension EditorModel {
         edit {
             document.markers.acceptSuggestion(id)
             selection = .shot(id)
+            recount()
         }
     }
 
@@ -207,6 +214,9 @@ extension EditorModel {
     func apply(_ match: TimerMatch) {
         edit {
             document.markers = match.track
+            isRestoring = true
+            settings.shotCount = nil
+            isRestoring = false
             isScoring = false
         }
     }
@@ -347,13 +357,18 @@ extension EditorModel {
         if let selection, document.markers.position(of: selection) == nil { self.selection = nil }
     }
 
+    /// With a known number of shots, one that the user adds takes the place of the least likely.
+    private func recount() {
+        if settings.shotCount != nil { detect() }
+    }
+
     private func detect() {
         guard let analysis else { return }
         let beep = document.markers.beep
         let chosenBeep = beep?.origin == .detected ? nil : beep?.position
         document.markers.apply(detector.pickMarkers(
             from: analysis, settings: settings, startingAt: chosenBeep,
-            ignoring: document.markers.dismissedDetections
+            ignoring: document.markers.dismissedDetections, keeping: document.markers.shotsLeftAlone.map(\.marker)
         ))
         dropLostSelection()
     }

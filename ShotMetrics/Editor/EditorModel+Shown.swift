@@ -70,13 +70,16 @@ extension EditorModel {
     /// What a timer's times would do to the shots. A long video has many sounds to try, so it is worked out in the background.
     func match(timerText: String) async -> Result<TimerMatch, TimerProblem> {
         let end = duration > 0 ? document.audio?.position(atAssetSeconds: duration) : nil
-        let (track, analysis, settings, detector) = (document.markers, analysis, settings, detector)
+        // The timer decides how many there were.
+        var settings = settings
+        settings.shotCount = nil
+        let (track, analysis, usual, detector) = (document.markers, analysis, settings, detector)
         return await Task.detached(priority: .userInitiated) {
             Self.match(timerText, to: track, end: end) {
                 // In the whole video, also before the beep, where nothing counts as a shot.
                 analysis.map {
                     let start = AudioPosition(sampleIndex: 0, sampleRate: $0.timeline.sampleRate)
-                    return detector.pickMarkers(from: $0, settings: settings, startingAt: start)
+                    return detector.pickMarkers(from: $0, settings: usual, startingAt: start)
                 }
             }
         }.value

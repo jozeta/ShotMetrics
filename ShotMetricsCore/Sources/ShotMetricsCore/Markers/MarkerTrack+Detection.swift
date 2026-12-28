@@ -12,7 +12,7 @@ extension MarkerTrack {
             }
         }
 
-        let kept = shots.filter { $0.marker.origin != .detected || $0.score != nil }
+        let kept = shotsLeftAlone
         // Both where a shot is now and where it was once detected.
         let taken = dismissedDetections + kept.flatMap { [$0.marker.position, $0.marker.detectedPosition].compactMap(\.self) }
         func isNew(_ sound: DetectedSound) -> Bool {
@@ -30,6 +30,11 @@ extension MarkerTrack {
         }
         replaceShots(kept + result.shots.filter(isNew).map { Shot(marker: marker(for: $0)) })
         suggestions = result.uncertainShots.filter(isNew).map(marker)
+    }
+
+    /// What the user has moved, added or scored.
+    public var shotsLeftAlone: [Shot] {
+        shots.filter { $0.marker.origin != .detected || $0.score != nil }
     }
 
     /// The user confirms that an uncertain sound was a shot.

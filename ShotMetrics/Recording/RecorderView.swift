@@ -23,6 +23,7 @@ struct RecorderView: View {
             content
         }
         .task { await model.prepare() }
+        .filmsWithPhoneButtons(model, isCovered: isSettingSignal)
         .onChange(of: scenePhase) { _, phase in
             switch phase {
             case .background: Task { await model.stopForBackground() }
@@ -171,7 +172,7 @@ struct RecorderView: View {
 
     private var recordButton: some View {
         Button {
-            Task { model.state == .recording ? await model.stop() : await model.start() }
+            Task { await model.startOrStop() }
         } label: {
             ZStack {
                 Circle().stroke(.white, lineWidth: 4)

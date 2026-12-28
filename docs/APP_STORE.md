@@ -8,6 +8,7 @@ What has to be true before ShotMetrics is sent to Apple. **[Johan]** needs an ac
       what the app finds. If the second is no better, take it away.
 - [ ] **[Johan]** Film a run with the app as the timer, and one with a real shot timer. Compare the times.
 - [ ] **[Johan]** Play the preview with the overlay, compare two 4K recordings, and export slow motion filmed at 120 pictures a second.
+- [ ] **[Johan]** Film with the volume buttons, the camera button and a Bluetooth remote. See that the volume can be changed in the start signal's settings.
 - [ ] **[Johan]** Speak over a video, also with headphones and during a phone call, and listen to how loud the voice is against the shots.
 - [ ] **[Johan]** Import a video with a position, and see that it gets the name of the town.
 - [ ] **[Johan]** Film for ten minutes: heat, battery and storage.
@@ -17,7 +18,10 @@ What has to be true before ShotMetrics is sent to Apple. **[Johan]** needs an ac
 
 - [ ] **[Johan]** Accept the agreement for paid apps in App Store Connect, with bank and tax details.
 - [ ] **[Johan]** Create the product: type *Non-Consumable*, ID `app.shotmetrics.pro`, name *ShotMetrics Pro*, Family Sharing on.
-- [ ] **[Johan]** Decide the price. The 9.99 in `ShotMetrics.storekit` is only made up for tests.
+- [x] Price: 2.99 US dollars, paid once (Johan, 2026-12-28)
+- [ ] **[Johan]** Set that price in App Store Connect. The one in `ShotMetrics.storekit` is only for tests.
+- [ ] **[Johan]** Apply for Apple's Small Business Program, where Apple keeps 15 %.
+- [ ] **[Johan]** Decide what is in Pro, and the limits without it.
 - [ ] **[Johan]** Buy and restore with a sandbox account, on a build from TestFlight. Builds from Xcode have everything open.
 
 ## The page in the App Store

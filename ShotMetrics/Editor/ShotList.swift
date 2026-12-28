@@ -22,7 +22,7 @@ struct ShotList: View {
                     uncertainShots
                     summary
                     // Nothing is left to search in when the video has been removed.
-                    if model.video != nil { settings }
+                    if model.video != nil { DetectionSection(model: model) }
                 }
                 .card()
             }
@@ -197,13 +197,6 @@ struct ShotList: View {
             } footer: {
                 Text("These sounds may be shots. They don't count until you add them.")
             }
-        }
-    }
-
-    private var settings: some View {
-        Section("Detection") {
-            SettingSlider(title: "Sensitivity", value: $model.settings.sensitivity, whenDone: model.saveSettings)
-            SettingSlider(title: "Echo filter", value: $model.settings.echoFilter, whenDone: model.saveSettings)
         }
     }
 

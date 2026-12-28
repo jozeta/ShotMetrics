@@ -257,6 +257,29 @@ final class AppShellTests: XCTestCase {
 }
 
 extension AppShellTests {
+    func testSaysHowManyShotsThereWere() {
+        let app = openSample()
+        let knows = app.switches["knows-shot-count"].firstMatch
+        scroll(app, to: knows)
+        knows.switches.firstMatch.tap()
+        let fewer = app.buttons["shot-count-Decrement"], more = app.buttons["shot-count-Increment"]
+        XCTAssertTrue(fewer.waitForExistence(timeout: 5))
+        scroll(app, to: fewer)
+        attachScreenshot(named: "shot-count")
+        more.tap()
+        // The made-up run has nothing else that sounds like a shot.
+        XCTAssertTrue(app.descendants(matching: .any)["shot-count-problem"].waitForExistence(timeout: 5))
+        attachScreenshot(named: "shot-count-too-few")
+        fewer.tap()
+        fewer.tap()
+        attachScreenshot(named: "shot-count-three")
+        XCTAssertTrue(app.buttons["Undo"].isEnabled)
+        let last = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Shot 4,'")).firstMatch
+        for _ in 0..<6 { app.collectionViews["shot-list"].swipeDown() }
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Shot 3,'")).firstMatch.waitForExistence(timeout: 5))
+        XCTAssertFalse(last.exists)
+    }
+
     private func looksAtTheStandardExport(_ app: XCUIApplication) {
         app.buttons["standard-export"].tap()
         XCTAssertTrue(app.buttons["resolution"].waitForExistence(timeout: 5))

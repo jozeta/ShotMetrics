@@ -68,6 +68,22 @@ final class RecorderTests {
         #expect(await readyRecorder().notice == nil)
     }
 
+    /// The volume and camera buttons do what the red button does, when they are let go.
+    @Test func theButtonsOnThePhoneFilm() async throws {
+        let recorder = await readyRecorder()
+        await recorder.phoneButton(.began)
+        await recorder.phoneButton(.cancelled)
+        #expect(recorder.state == .ready)
+        await recorder.phoneButton(.ended)
+        #expect(recorder.state == .recording && recorder.takesPhoneButtons)
+        await recorder.phoneButton(.ended)
+        #expect(recorder.state == .ready && recorder.finishedSession != nil)
+        // A message has to be read first, and the buttons change the volume as usual meanwhile.
+        recorder.notice = "Something to read"
+        await recorder.phoneButton(.ended)
+        #expect(recorder.state == .ready && !recorder.takesPhoneButtons)
+    }
+
     private func wait(until condition: () -> Bool) async throws {
         for _ in 0..<1_000 where !condition() { try await Task.sleep(for: .milliseconds(20)) }
         #expect(condition())

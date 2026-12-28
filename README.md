@@ -91,6 +91,7 @@ The cogwheel in the library opens **Settings**, for what applies to all of the a
 | Setting | Default | What it does |
 |---|---|---|
 | Recording | Wide, 1080p, 60 | The lens, resolution and frames per second, the grid, and the start signal. The same choices as in the camera |
+| Film with the phone's buttons, under Recording | On | The volume buttons and the camera button start and stop filming, and so do many Bluetooth remotes. Not yet tried on a real iPhone |
 | Microphone, under Recording | All around | **Toward the shooter** listens through the back of the phone, and less to the sides, on iPhones that can. The app tells you if yours can't. Not yet tried at a range |
 | Sensitivity, under Recording | 50 % | What new videos start with. Videos you already have keep their own |
 | Overlay for new videos | Default | The template that a new video starts with: one of the fifteen, or one of your own. Videos whose overlay you haven't changed follow it too |
@@ -130,6 +131,7 @@ Each recording has its own detection settings, at the bottom of its Times screen
 
 | Setting | Default | What it does |
 |---|---|---|
+| I know how many shots there were | Off | Keeps that many of the sounds that are most like shots, instead of using the sensitivity. Check the list anyway: the number can be right with a wrong sound in it |
 | Sensitivity | 50 % | Higher finds more shots, but also more sounds that aren't shots |
 | Echo filter | 50 % | Higher removes more of the duller sounds that closely follow a shot |
 
@@ -181,6 +183,8 @@ Exports have at most 60 frames per second and standard colours, also when the re
 2. Choose **App timer** and tap the red button. The phone beeps after a random delay. With **Own timer**, tap it before you start your
    timer. The clock starts at the beep, and the time of the last shot, the splits and the number of shots are shown as they are heard.
    These numbers are provisional and are not part of the video.
+   The volume buttons and the camera button do the same as the red button. While they do, set how loud the phone beeps in the
+   timer's settings, beside **App timer**, where the volume buttons work as usual.
 3. Tap the button again to stop. The recording is saved, and its times are shown.
 
 A recording can be up to 19 minutes and 30 seconds, the longest the app can analyse. If a call comes in, you leave the
@@ -246,6 +250,7 @@ The clock in the overlay shows real time all the way. Film with 120 pictures a s
 2. The start beep, every shot and the splits are listed. Tap one to see that moment in the video.
 3. Hold a sound that wasn't a shot and choose **Delete shot** with its number. Under **Uncertain**, add the sounds that were shots.
    Sounds less than 0.13 s after a shot always end up there.
+   If you know how many shots there were, turn on **I know how many shots there were** under **Detection** and set the number.
 4. If the wrong tone was used as the start, choose **Use another beep**.
 
 **Correct a time**

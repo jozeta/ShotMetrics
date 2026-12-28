@@ -7,7 +7,7 @@ struct ShotPicker {
     let settings: DetectionSettings
     let fastestSplit: Double
 
-    func pick(startingAt chosenBeep: AudioPosition?, ignoring dismissed: [AudioPosition]) -> DetectionResult {
+    func pick(startingAt chosenBeep: AudioPosition?, ignoring dismissed: [AudioPosition], keeping kept: [Marker]) -> DetectionResult {
         let found = analysis.beepCandidates.map { DetectedSound(position: $0.position, confidence: $0.confidence) }
         let runStart = startOfRun(after: chosenBeep)
 
@@ -20,7 +20,12 @@ struct ShotPicker {
         }
         // At 0.5 a sound needs a confidence of 0.5.
         let limit = 0.95 - 0.9 * min(max(settings.sensitivity, 0), 1)
-        let shots = withoutTooFastSplits(judged.filter { $0.confidence >= limit })
+        let shots = if let count = settings.shotCount {
+            // A shot before the beep has no time, and isn't one of those the user has counted.
+            mostLikely(count, of: judged, keeping: kept.filter { shot in runStart.map { shot.position > $0 } ?? true })
+        } else {
+            withoutTooFastSplits(judged.filter { $0.confidence >= limit })
+        }
         let counted = Set(shots.map(\.position))
         return DetectionResult(
             beep: found.first,
@@ -28,6 +33,29 @@ struct ShotPicker {
             shots: shots,
             uncertainShots: judged.filter { !counted.contains($0.position) && $0.confidence >= limit * 0.3 }
         )
+    }
+
+    /// Less like a shot than this, it isn't one, however many are missing.
+    private static let leastConfidence = 0.1
+
+    /// Accepts less and less likely sounds until there are enough.
+    /// - Returns: the shots to add to those that are kept, which can be too few.
+    private func mostLikely(_ count: Int, of sounds: [DetectedSound], keeping kept: [Marker]) -> [DetectedSound] {
+        let missing = count - kept.count
+        guard missing > 0 else { return [] }
+        let taken = kept.flatMap { [$0.position, $0.detectedPosition].compactMap(\.self) }
+        var found: [DetectedSound] = []
+        for limit in Set(sounds.map(\.confidence)).filter({ $0 >= Self.leastConfidence }).sorted(by: >) {
+            found = withoutTooFastSplits(sounds.filter { $0.confidence >= limit }).filter { sound in
+                !taken.contains { $0.isWithin(AudioPosition.sameSoundSeconds, of: sound.position) }
+            }
+            if found.count >= missing { break }
+        }
+        // Several can be equally likely. Then the first ones count.
+        return found
+            .sorted { ($1.confidence, $0.position) < ($0.confidence, $1.position) }
+            .prefix(missing)
+            .sorted { $0.position < $1.position }
     }
 
     /// Leaves out sounds that follow the last counted shot too closely. The first of them counts, because a shot comes

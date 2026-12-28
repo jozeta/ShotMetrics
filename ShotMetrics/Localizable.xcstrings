@@ -1811,6 +1811,16 @@
         }
       }
     },
+    "Film with the phone's buttons": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filma med telefonens knappar"
+          }
+        }
+      }
+    },
     "Filmed": {
       "localizations": {
         "sv": {
@@ -2347,6 +2357,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Håll på en rad för att lämna en tom plats före ett skott, om det ena loppet har ett skott som det andra saknar."
+          }
+        }
+      }
+    },
+    "I know how many shots there were": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jag vet hur många skott det var"
           }
         }
       }
@@ -3601,6 +3621,16 @@
         }
       }
     },
+    "Only %lld were found. Add the others by hand.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bara %lld hittades. Lägg till de andra för hand."
+          }
+        }
+      }
+    },
     "Only moves the videos. The times are always counted from each run's own beep.": {
       "localizations": {
         "sv": {
@@ -4627,6 +4657,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sätt startsignal här"
+          }
+        }
+      }
+    },
+    "Set the volume with the buttons on this page. In the camera they start and stop filming.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ställ in volymen med knapparna på den här sidan. I kameran startar och stoppar de filmningen."
           }
         }
       }
@@ -5921,6 +5961,16 @@
         }
       }
     },
+    "The most likely sounds are chosen. Shots that you have moved, added or scored stay.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De troligaste ljuden väljs. Skott som du har flyttat, lagt till eller poängsatt finns kvar."
+          }
+        }
+      }
+    },
     "The new run replaces the result of %@. The earlier video stays in the library.": {
       "localizations": {
         "sv": {
@@ -6317,6 +6367,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Videon är klar"
+          }
+        }
+      }
+    },
+    "The volume buttons and the camera button start and stop filming, and so do many Bluetooth remotes. Turn it off to change the volume with the buttons while the camera is open.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volymknapparna och kameraknappen startar och stoppar filmningen, och det gör även många Bluetooth-fjärrkontroller. Stäng av det för att ändra volymen med knapparna medan kameran är öppen."
           }
         }
       }
@@ -7217,6 +7277,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Du har ShotMetrics Pro. Tack!"
+          }
+        }
+      }
+    },
+    "You have moved, added or scored %lld shots. Delete those that are wrong.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du har flyttat, lagt till eller poängsatt %lld skott. Ta bort dem som är fel."
           }
         }
       }
