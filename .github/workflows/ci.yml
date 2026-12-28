@@ -24,4 +24,4 @@ jobs:
         run: for f in $(git ls-files '*.json' '*.xcstrings'); do python3 -m json.tool "$f" > /dev/null || exit 1; done
       # The app and its UI tests need an iPhone simulator and are run on the developer's Mac.
       - name: Logic tests
-        run: .github/test.sh
+        run: python3 -u .github/test.py
