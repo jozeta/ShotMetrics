@@ -99,7 +99,7 @@ final class LibraryTests: XCTestCase {
         XCTAssertTrue(video.waitForExistence(timeout: 20))
         // The controls hide after a few seconds of playing. Paused, they stay.
         let play = app.buttons["full-screen-play"]
-        for _ in 0..<5 where play.label != "Play" {
+        for _ in 0..<5 where !play.exists || play.label != "Play" {
             if !play.waitForExistence(timeout: 1) { video.tap() }
             if play.waitForExistence(timeout: 2), play.isHittable, play.label == "Pause" { play.tap() }
         }

@@ -29,7 +29,7 @@ struct ShotList: View {
             .listSectionSpacing(.compact)
             .accessibilityIdentifier("shot-list")
             .contentMargins(.top, 4, for: .scrollContent)
-            .onChange(of: model.selection) { _, marker in
+            .onChange(of: model.selection, initial: true) { _, marker in
                 guard let marker else { return }
                 withAnimation(reducesMotion ? nil : .default) { scroller.scrollTo(row(of: marker), anchor: .center) }
             }
@@ -113,18 +113,6 @@ struct ShotList: View {
                 .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 4))
                 .listRowSeparator(.hidden)
             }
-        } header: {
-            FittingRow {
-                Text("Shots: \(model.document.timing?.shots.count ?? 0)").frame(maxWidth: .infinity, alignment: .leading)
-                Text("Scored: \(model.scoredShots) of \(model.document.timing?.shots.count ?? 0)")
-                    .frame(maxWidth: textSize.isAccessibilitySize ? .infinity : nil, alignment: .leading)
-                if let total = model.document.timing?.total {
-                    Text("Total: \(total.localizedText)").monospacedDigit()
-                        .frame(maxWidth: .infinity, alignment: textSize.isAccessibilitySize ? .leading : .trailing)
-                }
-            }
-            .lineLimit(1)
-            .minimumScaleFactor(0.7)
         } footer: {
             Text("Tap a number to score the shot. Hold a shot to delete it.")
         }

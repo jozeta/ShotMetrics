@@ -12,6 +12,9 @@ struct EditorView: View {
     @State private var isTakingTimes = false
     @State private var isDesigning = false
     @State private var isExporting = false
+    /// The list of shots is folded away, so that the video and the sound fill the screen.
+    @AppStorage("hidesShotList") private var hidesShots = false
+    @State private var width = 0.0
     @AppStorage("showsOverlayInEditor") private var showsOverlay = true
     @Environment(\.verticalSizeClass) private var heightClass
 
@@ -112,21 +115,32 @@ struct EditorView: View {
                         controls
                     }
                     VStack(spacing: 4) {
-                        timeline(magnifierIsBelow: true).frame(height: 130)
-                        MarkerTools(model: model, playback: playback)
-                        ShotList(model: model, isShowingDetails: $isShowingDetails)
+                        timeline(magnifierIsBelow: true).frame(minHeight: 130, maxHeight: hidesShots ? .infinity : 130)
+                        shots
                     }
                 }
             } else {
                 VStack(spacing: 4) {
-                    picture.containerRelativeFrame(.vertical) { height, _ in height * 0.27 }
+                    picture.containerRelativeFrame(.vertical) { height, _ in pictureHeight(of: height) }
                     controls
-                    timeline(magnifierIsBelow: false).frame(height: 150)
-                    MarkerTools(model: model, playback: playback)
-                    ShotList(model: model, isShowingDetails: $isShowingDetails)
+                    timeline(magnifierIsBelow: false).frame(minHeight: 150, maxHeight: hidesShots ? .infinity : 150)
+                    shots
                 }
+                .onGeometryChange(for: Double.self) { $0.size.width } action: { width = $0 }
             }
         }
+    }
+
+    @ViewBuilder private var shots: some View {
+        MarkerTools(model: model, playback: playback)
+        ShotListHandle(model: model, isFolded: $hidesShots)
+        if !hidesShots { ShotList(model: model, isShowingDetails: $isShowingDetails) }
+    }
+
+    /// Without the list, the picture is as large as it can be from edge to edge, and the sound gets the rest.
+    private func pictureHeight(of height: CGFloat) -> CGFloat {
+        guard hidesShots, let size = model.source?.size, size.width > 0, size.height > 0 else { return height * 0.27 }
+        return min(CGFloat(width) * size.height / size.width, height * 0.4)
     }
 
     private var picture: some View {

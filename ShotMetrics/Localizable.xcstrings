@@ -2651,6 +2651,26 @@
         }
       }
     },
+    "List hidden": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listan är dold"
+          }
+        }
+      }
+    },
+    "List shown": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listan visas"
+          }
+        }
+      }
+    },
     "Listening for the beep": {
       "localizations": {
         "sv": {

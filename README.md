@@ -251,6 +251,8 @@ The clock in the overlay shows real time all the way. Film with 120 pictures a s
 **Correct a time**
 
 1. Tap a shot in the list or its flag on the waveform. Pinch the waveform to zoom, and drag it to move through the video.
+   For a larger video and waveform, tap the line with **Shots**, **Scored** and **Total**, or drag it down. Tap it again, or drag it up, to
+   get the list back.
 2. Drag the flag, or use **−10, −1, +1 and +10**, which move it by milliseconds. A dragged flag snaps to the start of the
    nearest sound. Turn that off with **Snap to sounds** in the **⋯** menu.
 3. To add a shot, put the place under the white line and tap **Add shot here**.
