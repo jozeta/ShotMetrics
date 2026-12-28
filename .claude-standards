@@ -3,3 +3,5 @@
 baseline=2026-11              # held to the full security and UX baseline (rollout rules count as important)
 design=own                    # its own sports instrument look, not the family look (Johan, 2026-12-27)
 design_decided=2026-12-27
+waive=QA-CI-2: CI does run the logic tests, through .github/test.py, which the check doesn't recognise
+waive=HYG-PUB-2: GPLv3 instead of MIT, because the app is sold (Johan, 2026-12-27)
