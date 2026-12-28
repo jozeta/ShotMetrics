@@ -151,6 +151,18 @@ struct ShotCountTests {
         _ = detect(nil, in: sounds, &track)
         _ = track.addShot(at: position(2.05))
         #expect(detect(4, in: sounds, &track) == [1, 2.05, 3])
+        // Something else that is nothing like a shot makes no difference.
+        let more = analysis([(1, 30), (2, 6), (2.06, 4), (3, 30)])
+        #expect(detect(4, in: more, &track) == [1, 2.05, 3])
+    }
+
+    /// Scoring a quiet shot must not make a shot of the noise after it.
+    @Test func theNoiseAfterAScoredShotDoesNotFillTheCount() throws {
+        let sounds = analysis([(1, 30), (2, 6), (2.1, 6), (3, 30)])
+        var track = MarkerTrack()
+        #expect(detect(4, in: sounds, &track) == [1, 2, 3])
+        track.setScore(.alpha, for: try #require(track.shots.first { $0.marker.position == position(2) }).id)
+        #expect(detect(4, in: sounds, &track) == [1, 2, 3])
     }
 
     /// Two close sounds stand or fall together, by the one that is most like a shot.

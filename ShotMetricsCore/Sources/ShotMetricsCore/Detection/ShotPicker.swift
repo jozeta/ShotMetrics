@@ -61,13 +61,18 @@ struct ShotPicker {
             .map { (shot: $0, likelihood: likelihood($0)) }
             .sorted { ($1.likelihood, $0.shot.position) < ($0.likelihood, $1.shot.position) }
             .prefix(count).map(\.shot)
-        // What is right beside a shot placed where there is no sound is that shot, or a noise it caused.
-        let placed = kept.map(\.position).filter { position in
-            !sounds.contains { $0.position.isWithin(AudioPosition.sameSoundSeconds, of: position) }
+        let possible = sounds.filter { $0.confidence >= Self.leastConfidence }
+        /// What comes right after a kept shot is a noise it caused. What comes right before it is the shot itself, unless the kept one
+        /// has a sound of its own.
+        func belongsToKept(_ sound: DetectedSound) -> Bool {
+            kept.map(\.position).contains { shot in
+                isTooFast(shot, sound.position) && (sound.position > shot || !possible.contains {
+                    $0.position.isWithin(AudioPosition.sameSoundSeconds, of: shot)
+                })
+            }
         }
-        let near = usual.map(\.position) + placed
-        var left = sounds.filter { sound in
-            sound.confidence >= Self.leastConfidence && isFree(sound) && !near.contains { isTooFast($0, sound.position) }
+        var left = possible.filter { sound in
+            isFree(sound) && !belongsToKept(sound) && !usual.contains { isTooFast($0.position, sound.position) }
         }
         while found.count < count, let best = left.max(by: { ($0.confidence, $1.position) < ($1.confidence, $0.position) }) {
             // A shot comes before the noises it causes, so an earlier sound that is almost as likely is the shot.
