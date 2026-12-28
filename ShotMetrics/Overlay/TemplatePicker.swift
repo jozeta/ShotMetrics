@@ -151,8 +151,8 @@ struct TemplatePicture: View {
         let frame = CGSize(width: width, height: width / aspect.ratio)
         // Right after a shot, so that everything shows.
         let scene = template.isForComparisons
-            ? OverlayScene(at: 4.9, runs: Self.runs, template: template, aspect: aspect)
-            : OverlayScene(at: 4.9, run: Self.run, template: template, aspect: aspect)
+            ? OverlayScene(at: 4.9, runs: Self.runs, template: template.withoutWaiting, aspect: aspect)
+            : OverlayScene(at: 4.9, run: Self.run, template: template.withoutWaiting, aspect: aspect)
         guard let drawing = OverlayRenderer.standard.image(of: scene, in: frame) else { return nil }
         return Self.context.createCGImage(drawing, from: CGRect(origin: .zero, size: frame))
     }

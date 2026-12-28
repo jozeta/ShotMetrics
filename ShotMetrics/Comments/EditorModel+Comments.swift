@@ -36,6 +36,12 @@ extension EditorModel {
         edit { document.sketches = (document.sketches ?? []) + [sketch] }
     }
 
+    /// For a text that is written again or moved.
+    func replaceSketch(_ sketch: Sketch) {
+        guard sketch.isDrawable, let index = document.sketches?.firstIndex(where: { $0.id == sketch.id }) else { return }
+        edit { document.sketches?[index] = sketch }
+    }
+
     func showSketch(_ id: UUID, for seconds: Double) {
         edit {
             guard let index = document.sketches?.firstIndex(where: { $0.id == id }) else { return }

@@ -9,7 +9,7 @@ struct OverlayPainting: Sendable {
         case comparison(ComparedRuns)
     }
 
-    let subject: Subject
+    private(set) var subject: Subject
     let template: OverlayTemplate
     /// When the video doesn't run on the recording's own time.
     private var map: TimeMap?
@@ -31,6 +31,15 @@ struct OverlayPainting: Sendable {
     func following(_ map: TimeMap?) -> OverlayPainting {
         var copy = self
         copy.map = map
+        // Highlights can end sooner than the recording.
+        guard let end = map?.segments.last?.source.upperBound else { return copy }
+        switch subject {
+        case .run(var run):
+            run.endSeconds = end
+            copy.subject = .run(run)
+        case .comparison(let runs):
+            copy.subject = .comparison(runs.ending(atOutput: end))
+        }
         return copy
     }
 

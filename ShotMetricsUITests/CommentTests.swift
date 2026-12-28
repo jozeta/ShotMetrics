@@ -13,6 +13,30 @@ final class CommentTests: XCTestCase {
         add(screenshot)
     }
 
+    func testWritesOnTheVideo() {
+        let app = openSample()
+        app.buttons["comment"].tap()
+        let canvas = app.descendants(matching: .any)["sketch-canvas"], rows = app.buttons.matching(identifier: "comment-row")
+        XCTAssertTrue(canvas.waitForExistence(timeout: 10))
+        app.segmentedControls["sketch-shape"].buttons["Text"].tap()
+        let place = canvas.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7))
+        place.tap()
+        let field = app.alerts.textFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.typeText("Look at the next target")
+        keep("comments-writing")
+        app.buttons["Save"].tap()
+        XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(rows.firstMatch.label.contains("Look at the next target"))
+        place.press(forDuration: 0.05, thenDragTo: canvas.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3)))
+        keep("comments-text")
+        // It is where it was dragged to, so a tap there changes it.
+        canvas.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3)).tap()
+        XCTAssertTrue(app.alerts["Change the text"].waitForExistence(timeout: 5))
+        app.buttons["Cancel"].tap()
+        XCTAssertEqual(rows.count, 1)
+    }
+
     func testDrawsAndSpeaksOverTheVideo() {
         let app = openSample()
         app.buttons["comment"].tap()

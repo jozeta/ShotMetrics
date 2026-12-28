@@ -220,13 +220,6 @@ struct EditorView: View {
                     Toggle("Snap to sounds", isOn: $model.snaps)
                     Toggle("Show the overlay", isOn: $showsOverlay)
                 }
-                Section {
-                    Button("Start the video here") { model.trimStart(atSeconds: playback.seconds) }
-                    Button("End the video here") { model.trimEnd(atSeconds: playback.seconds) }
-                    if model.document.trim != nil {
-                        Button("Show the whole video") { model.removeTrim() }
-                    }
-                }
             }
         }
     }

@@ -44,10 +44,13 @@ final class EditorModel {
     private(set) var peaks: WaveformPeaks?
     private(set) var selection: MarkerReference? {
         didSet {
+            marksOtherBeeps = selection == .beep
             // Only shots have a score.
             guard case .shot = selection else { return isScoring = false }
         }
     }
+    /// While the beep is selected, and while the user then looks around for a better one.
+    private(set) var marksOtherBeeps = false
     /// Counts up with every selection, so that choosing the same marker again also brings the video back to it.
     private(set) var focusRequests = 0
     /// The timeline shows the whole video with a handle at each end.
@@ -135,6 +138,15 @@ extension EditorModel {
     func select(_ marker: MarkerReference?) {
         selection = marker
         focusRequests += 1
+    }
+
+    /// The user looks at another place in the video, so what can be done is about that place and no longer about the marker.
+    /// While shots are scored it is, and the user only looks around.
+    func leaveMarker() {
+        guard selection != nil, !isScoring else { return }
+        let marked = marksOtherBeeps
+        select(nil)
+        marksOtherBeeps = marked
     }
 
     func nudge(byMilliseconds milliseconds: Int) {

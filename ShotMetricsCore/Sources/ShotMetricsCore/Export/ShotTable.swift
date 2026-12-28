@@ -62,6 +62,7 @@ extension ShotScore {
         switch self {
         case .steel: "Steel"
         case .extra: "Extra"
+        case .retry: "Retry"
         default: letters
         }
     }

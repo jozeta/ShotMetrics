@@ -53,7 +53,7 @@ Config/                 also the share extension's Info.plist and the app group 
 Config/Shared.xcconfig  build settings; Config/Local.xcconfig (not committed) holds the signing team
 Design/AppIcon.svg      icon source; the 1024 px PNG in Assets.xcassets is made from it
 ShotMetricsShare/       share extension: leaves a copy in the app group's inbox, which the app imports
-ShotMetrics/            app: App, Library, Comments (voice and drawing), Match (shooters, targets, scores, results), Comparison, Recording, Import, Editor, Overlay, Export, Settings, About, Design (colours), Storage (SwiftData),
+ShotMetrics/            app: App, Library, Comments (voice, drawing and text), Match (shooters, targets, scores, results), Comparison, Recording, Import, Editor, Overlay, Export, Settings, About, Design (colours), Storage (SwiftData),
                         Developer (test recorder, debug builds only)
 ShotMetricsCore/        local package, no UI imports; builds for iOS 18 and macOS 15
   Sources/ShotMetricsCore/      Timing, Markers, Detection, Editing, Recording, Scoring, Overlay, Comments, Export, Sessions, Library, Match
@@ -117,7 +117,7 @@ swift run --package-path ShotMetricsCore -c release shotmetrics-report Fixtures/
 - `OverlayRenderingTests` compares preview frames with exported ones, and checks that no template's elements overlap in any
   shape. Run it after every change to a template.
 - `VideoProject` is what the designer, preview and export work with: an `EditorModel` (one run) or a `ComparisonModel` (two).
-- What is drawn by hand (`Sketch`) belongs to the recording's picture, and is drawn by `OverlayRenderer` under the overlay. Spoken comments
+- What is drawn or written on the video (`Sketch`) belongs to the recording's picture, and is drawn by `OverlayRenderer` under the overlay. Spoken comments
   (`VoiceClip`) are files next to the video. `VoiceClip.placed` says where they are heard, and `VideoSource.adding` mixes them in after a cut.
 - `VideoCut` slows down and leaves out parts as `VideoEffects.timeMap` says. The overlay reads the same `TimeMap`. Never let
   AVFoundation stretch sound: on a busy phone it puts what comes after too late, without an error. `SlowSound` does it instead.

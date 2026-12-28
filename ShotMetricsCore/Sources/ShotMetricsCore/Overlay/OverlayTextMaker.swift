@@ -18,13 +18,14 @@ struct OverlayTextMaker {
     }
 
     private var fired: ArraySlice<OverlayRun.TimedShot> { run.fired(at: seconds) }
-    private var isOver: Bool { !run.shots.isEmpty && fired.count == run.shots.count }
+    var isOver: Bool { !run.shots.isEmpty && fired.count == run.shots.count }
 
     func lines(for element: OverlayElement) -> [OverlayScene.Line]? {
         if element.kind == .splitList { return shotList(element) }
         if [.facts, .summary].contains(element.kind) {
             return facts(element.facts, leavesOutMissing: element.kind == .summary)
         }
+        if element.kind == .hitFactor { return hitFactor(element) }
         if element.kind == .countdown {
             return run.beepSeconds.flatMap { Self.countdown(to: $0, from: seconds, length: element.countdownSeconds) }
                 .map { [OverlayScene.Line(pieces: [OverlayScene.Piece(text: "\($0)", colour: nil)])] }
@@ -49,10 +50,9 @@ struct OverlayTextMaker {
         case .shotNumber: plain(fired.last.map { "\($0.number)" })
         case .split: fired.last.map { [OverlayScene.Piece(text: text($0.split), colour: nil)] + scorePieces(for: $0) }
         case .firstShot: plain(fired.first.map { text($0.time) })
-        case .lastScore: fired.last?.score.map { [piece(for: $0)] }
+        case .lastScore: fired.last?.score.flatMap { $0.isShown ? [piece(for: $0)] : nil }
         case .points: plain(points)
         case .hitCounts: hitCounts
-        case .hitFactor: plain(hitFactor)
         case .lead: lead
         default: nil
         }
@@ -86,12 +86,12 @@ struct OverlayTextMaker {
         return [OverlayScene.Piece(text: text, colour: nil)]
     }
 
-    private func text(_ time: DisplayTime) -> String {
+    func text(_ time: DisplayTime) -> String {
         time.text(decimalSeparator: run.decimalSeparator)
     }
 
     /// Hidden digits in front, so that a number keeps its place when it gets longer.
-    private func padded(_ text: String, to length: Int) -> [OverlayScene.Piece] {
+    func padded(_ text: String, to length: Int) -> [OverlayScene.Piece] {
         let missing = length - text.count
         let number = OverlayScene.Piece(text: text, colour: nil)
         guard missing > 0 else { return [number] }
@@ -126,7 +126,7 @@ struct OverlayTextMaker {
 
     /// The rows keep their places from the start, so that nothing moves when they are filled.
     private func shotList(_ element: OverlayElement) -> [OverlayScene.Line]? {
-        let hasScores = showsScores && run.shots.contains { $0.score != nil }
+        let hasScores = showsScores && run.shots.contains { $0.score?.isShown == true }
         guard !run.shots.isEmpty, !element.columns.isEmpty || hasScores else { return nil }
         let rows = min(run.shots.count, max(1, element.maximumLines)), latest = fired.suffix(rows)
         func hidden(_ shot: OverlayRun.TimedShot) -> OverlayScene.Line {
@@ -218,13 +218,15 @@ struct OverlayTextMaker {
 
     /// What follows the time of a shot. Nothing at all without a score.
     private func scorePieces(for shot: OverlayRun.TimedShot) -> [OverlayScene.Piece] {
-        guard showsScores, let score = shot.score else { return [] }
+        guard showsScores, let score = shot.score, score.isShown else { return [] }
         return [OverlayScene.Piece(text: "  ", colour: nil), piece(for: score)]
     }
 
-    /// Keeps the place of a score that isn't set, when others are.
+    /// Keeps the place of a score that isn't set or shown, when others are.
     private func scoreColumn(for shot: OverlayRun.TimedShot) -> [OverlayScene.Piece] {
-        guard showsScores, shot.score == nil, run.shots.contains(where: { $0.score != nil }) else { return scorePieces(for: shot) }
+        guard showsScores, shot.score?.isShown != true, run.shots.contains(where: { $0.score?.isShown == true }) else {
+            return scorePieces(for: shot)
+        }
         return [
             OverlayScene.Piece(text: "  ", colour: nil),
             OverlayScene.Piece(text: ShotScore.alpha.letters, colour: nil, isHidden: true, role: .score)
@@ -246,19 +248,13 @@ struct OverlayTextMaker {
         return "\(max(0, fired.compactMap { $0.score?.points(at: run.powerLevel) }.reduce(0, +))) p"
     }
 
-    private var hitCounts: [OverlayScene.Piece]? {
+    var hitCounts: [OverlayScene.Piece]? {
         guard hasScores else { return nil }
         let kinds: [ShotScore] = [.alpha, .charlie, .delta, .miss]
         return kinds.enumerated().map { index, kind in
             let count = isOver ? run.summary.count(of: kind) : fired.filter { $0.score == kind }.count
             return OverlayScene.Piece(text: "\(index == 0 ? "" : "  ")\(kind.letters) \(count)", colour: readableColour(of: kind))
         }
-    }
-
-    private var hitFactor: String? {
-        guard isOver, run.summary.isComplete, let factor = run.summary.hitFactor else { return nil }
-        let number = String(format: "%.4f", locale: Locale(identifier: "en_US_POSIX"), factor)
-        return "HF " + number.replacing(".", with: run.decimalSeparator)
     }
 
     private var power: String {
@@ -305,6 +301,7 @@ extension ShotScore {
         case .noShoot: "NS"
         case .steel: "ST"
         case .extra: "+"
+        case .retry: ""
         }
     }
 }

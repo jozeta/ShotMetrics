@@ -95,11 +95,23 @@ struct OverlaySceneTests {
         #expect(text(.points, at: 3, in: makeRun(scores: [nil, nil, nil])) == nil)
     }
 
-    @Test(arguments: zip(ShotScore.allCases, ["A", "C", "D", "ST", "M", "NS", "+"]))
+    @Test(arguments: zip(ShotScore.allCases.filter { $0 != .retry }, ["A", "C", "D", "ST", "M", "NS", "+"]))
     func everyScoreIsWrittenBesideItsSplit(score: ShotScore, letters: String) {
         let run = makeRun(scores: [score, nil, nil])
         #expect(text(.split, at: 2.6, in: run) == "1,50  \(letters)")
         #expect(text(.splitList, at: 2.6, in: run)?.hasPrefix("1  1,50  \(letters)\n") == true)
+    }
+
+    /// The next shot hit the same target, so this one is left blank instead of getting a sign of its own.
+    @Test func aShotThatWasTakenAgainIsBlank() {
+        let run = makeRun(scores: [.retry, .steel, .alpha])
+        #expect(text(.split, at: 2.6, in: run) == "1,50" && text(.split, at: 2.8, in: run) == "0,25  ST")
+        // Its place is kept, so that the scores below stand in line.
+        #expect(text(.splitList, at: 20, in: run) == "1  1,50  _\n2  0,25  ST\n3  9,45  A")
+        #expect(text(.lastScore, at: 2.6, in: run) == nil && text(.lastScore, at: 2.8, in: run) == "ST")
+        #expect(text(.points, at: 20, in: run) == "10 p" && text(.hitCounts, at: 20, in: run) == "A 1  C 0  D 0  M 0")
+        // It is scored, so the hit factor is known.
+        #expect(text(.hitFactor, at: 20, in: run) == "HF 0,8929")
     }
 
     /// In a match the hits are counted on the targets, and no shot has a score of its own.

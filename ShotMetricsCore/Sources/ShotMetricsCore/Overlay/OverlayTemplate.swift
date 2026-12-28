@@ -20,6 +20,8 @@ public struct OverlayColour: Hashable, Sendable, Codable {
     /// The dark grey of the boxes, which the picture shows through.
     public static let slate = OverlayColour(red: 0.09, green: 0.1, blue: 0.11, opacity: 0.62)
     public static let lime = OverlayColour(red: 0.78, green: 0.94, blue: 0.2)
+    /// Dark enough for white letters.
+    static let alarm = OverlayColour(red: 0.82, green: 0.06, blue: 0.09)
 
     /// Whether large text in this colour can be read on a box: a contrast of at least 3:1, as in WCAG.
     func isReadable(on box: OverlayColour) -> Bool {
@@ -148,7 +150,7 @@ public struct OverlayTemplate: Hashable, Sendable, Codable, Identifiable {
             case .charlie: charlie
             case .delta: delta
             case .miss, .noShoot: miss
-            case .steel, .extra: nil
+            case .steel, .extra, .retry: nil
             }
         }
     }
@@ -160,6 +162,17 @@ public struct OverlayTemplate: Hashable, Sendable, Codable, Identifiable {
     public var scoreColours = ScoreColours()
     /// Set for a design made for two runs, which can't always be told from its elements. `nil` in older ones.
     public var isMadeForComparisons: Bool?
+    /// For a small picture of the design: what comes some time after the last shot is there at once.
+    public var withoutWaiting: OverlayTemplate {
+        var copy = self
+        for index in copy.elements.indices where copy.elements[index].isAtTheEnd {
+            copy.elements[index].endDelay = 0
+            copy.elements[index].animation = .none
+            copy.elements[index].resultLook.countsUp = false
+        }
+        return copy
+    }
+
     /// Whether the picture tells when it was filmed.
     public var showsDate: Bool { elements.contains { $0.kind == .date && !$0.isHidden } }
 

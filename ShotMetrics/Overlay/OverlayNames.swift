@@ -15,7 +15,8 @@ extension OverlayElement.Kind {
         case .lastScore: "Last hit"
         case .points: "Points"
         case .hitCounts: "Hits by zone"
-        case .hitFactor: "Hit factor"
+        case .hitFactor: "Hit factor at the end"
+        case .disqualified: "Disqualified (DQ)"
         default: detailTitle
         }
     }
@@ -56,6 +57,16 @@ extension OverlayFact {
         case .averageSplit: "Average split"
         case .slowestSplit: "Slowest split"
         case .firstShot: "First shot"
+        }
+    }
+}
+
+extension OverlayResultLook.Label {
+    var title: LocalizedStringKey {
+        switch self {
+        case .none: "None"
+        case .short: "HF in front"
+        case .above: "Above the number"
         }
     }
 }
@@ -161,6 +172,7 @@ extension OverlayElement.Animation {
         case .fade: "Fade"
         case .pop: "Pop"
         case .grow: "Grow"
+        case .slam: "Slam"
         case .pushLeft: "Push from the left"
         case .pushRight: "Push from the right"
         case .pushTop: "Push from the top"

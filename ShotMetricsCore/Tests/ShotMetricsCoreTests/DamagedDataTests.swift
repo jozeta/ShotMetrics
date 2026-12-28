@@ -54,6 +54,13 @@ struct DamagedDataTests {
             #expect(read.length == expected && read.points.count == Sketch.mostPoints)
             #expect(read.points.allSatisfy { $0 == Sketch.Point(x: 1, y: 0) })
         }
+        // A text without letters, or with too many.
+        (file["shape"], file["length"]) = ("text", 3)
+        for (text, expected) in [(nil, 0), (" ", 0), (String(repeating: "a", count: 5_000), Sketch.longestText)] {
+            file["text"] = text
+            let read = try JSONDecoder().decode(Sketch.self, from: JSONSerialization.data(withJSONObject: file))
+            #expect(read.text?.count ?? 0 == expected && read.isDrawable == (expected > 0) && read.points.count == 1)
+        }
         for (count, expected) in [(Int.min, 1), (Int.max, 200), (7, 7)] {
             let data = Data(#"{"sensitivity":0.5,"echoFilter":0.5,"shotCount":\#(count)}"#.utf8)
             #expect(try JSONDecoder().decode(DetectionSettings.self, from: data).shotCount == expected)

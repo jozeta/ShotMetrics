@@ -29,7 +29,8 @@ struct CommentsView: View {
                     }
                 } else {
                     VStack(spacing: 4) {
-                        SketchCanvas(model: model).containerRelativeFrame(.vertical) { height, _ in height * 0.48 }
+                        // The list has at least two rows.
+                        SketchCanvas(model: model).largePreview(ratio: ratio, tools: 232)
                         place
                         tools
                         list
@@ -52,6 +53,7 @@ struct CommentsView: View {
         .onChange(of: playback.isPlaying) { _, isPlaying in if !isPlaying { model.stopSpeaking() } }
         .onChange(of: scenePhase) { _, phase in if phase == .background { model.leave() } }
         .saveErrorAlert(model.editor)
+        .writesText(model)
         .alert(
             "The comment couldn't be recorded", isPresented: Binding { model.problem != nil } set: { if !$0 { model.problem = nil } },
             presenting: model.problem
@@ -66,6 +68,10 @@ struct CommentsView: View {
         settings.aspect = .original
         settings.hasOverlay = true
         return settings
+    }
+
+    private var ratio: Double {
+        model.editor.source.map { $0.size.width / $0.size.height } ?? 0
     }
 
     private var place: some View {
@@ -142,7 +148,8 @@ struct CommentsView: View {
                         )
                     }
                     Text("""
-                        Draw on the video with a finger, also while you speak. The video plays without its sound while you speak, and is \
+                        Draw on the video with a finger, also while you speak. With the text tool, tap the video to write, tap a text \
+                        to change it, and drag it to move it. The video plays without its sound while you speak, and is \
                         turned down behind your voice afterwards. A new comment replaces those that began in the same place.
                         """)
                 }
@@ -160,7 +167,7 @@ struct CommentsView: View {
             } label: {
                 HStack {
                     Image(systemName: comment.symbol).foregroundStyle(Theme.accent).frame(width: 24)
-                    comment.title
+                    comment.title.lineLimit(1)
                     if model.editor.voiced.unreadable.contains(comment.id) {
                         Label("Can't be played", systemImage: "exclamationmark.triangle").font(.footnote).foregroundStyle(.secondary)
                     }
@@ -199,47 +206,6 @@ struct CommentsView: View {
                 .disabled(!model.canRedo || model.speakingFrom != nil)
         }
         ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
-    }
-}
-
-/// The video, with a finger drawing on it. The line under the finger is only a guide: when it is let go, it is drawn as it will be
-/// in the exported video.
-private struct SketchCanvas: View {
-    let model: CommentsModel
-    /// Goes back to false by itself, also when the system interrupts the touch, which `onEnded` doesn't tell.
-    @GestureState private var isTouching = false
-
-    var body: some View {
-        GeometryReader { space in
-            let video = model.editor.source?.size ?? CGSize(width: 16, height: 9)
-            let scale = min(space.size.width / video.width, space.size.height / video.height)
-            let size = CGSize(width: video.width * scale, height: video.height * scale)
-            ZStack {
-                VideoPicture(playback: model.playback)
-                if let sketch = model.drawing {
-                    Path(sketch.path(in: CGRect(origin: .zero, size: size))).stroke(
-                        Color(red: sketch.colour.red, green: sketch.colour.green, blue: sketch.colour.blue),
-                        style: StrokeStyle(lineWidth: Sketch.lineWidth(in: size), lineCap: .round, lineJoin: .round)
-                    )
-                }
-                Color.clear.contentShape(.rect).gesture(drawing(on: size))
-            }
-            .frame(width: size.width, height: size.height)
-            .position(x: space.size.width / 2, y: space.size.height / 2)
-        }
-        .onChange(of: isTouching) { _, isTouching in if !isTouching { model.finishDrawing() } }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Video")
-        .accessibilityHint("Draw here with a finger. A tap plays or pauses.")
-        .accessibilityAction { model.playback.toggle() }
-        .accessibilityIdentifier("sketch-canvas")
-    }
-
-    private func drawing(on size: CGSize) -> some Gesture {
-        DragGesture(minimumDistance: 0)
-            .updating($isTouching) { _, isTouching, _ in isTouching = true }
-            .onChanged { model.draw(to: Sketch.Point(x: $0.location.x / size.width, y: $0.location.y / size.height)) }
-            .onEnded { _ in if !model.finishDrawing() { model.playback.toggle() } }
     }
 }
 
@@ -283,6 +249,7 @@ extension Sketch.Shape {
         case .line: "Line"
         case .arrow: "Arrow"
         case .circle: "Circle"
+        case .text: "Text"
         }
     }
 
@@ -291,6 +258,7 @@ extension Sketch.Shape {
         case .line: "scribble"
         case .arrow: "arrow.up.right"
         case .circle: "circle"
+        case .text: "textformat"
         }
     }
 }
@@ -305,7 +273,7 @@ extension VideoComment {
 
     var title: Text {
         switch self {
-        case .sketch(let sketch): Text(sketch.shape.title)
+        case .sketch(let sketch): sketch.text.map { Text(verbatim: $0) } ?? Text(sketch.shape.title)
         case .voice(let clip): Text("Voice, \(clip.length.formatted(.number.precision(.fractionLength(1)))) s")
         }
     }

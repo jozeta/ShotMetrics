@@ -163,6 +163,43 @@ struct TrimStrip: View {
     }
 }
 
+/// Asks what to do at the white line, which is where the video has been stopped.
+struct TrimButton: View {
+    let model: EditorModel
+    let playback: Playback
+    @State private var isAsking = false
+
+    var body: some View {
+        Button {
+            // Otherwise "here" would have moved on before the question is answered.
+            playback.pause()
+            isAsking = true
+        } label: {
+            Label("Trim", systemImage: "scissors")
+                .labelStyle(.iconOnly)
+                .modifier(ToolSize())
+                .foregroundStyle(model.isTrimming ? Theme.onAccent : Theme.accent)
+                .background(model.isTrimming ? Theme.accent : .clear, in: .rect(cornerRadius: 8))
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("trim")
+        .confirmationDialog("Trim the video", isPresented: $isAsking, titleVisibility: .visible) {
+            Button("Start the video here") { model.trimStart(atSeconds: playback.seconds) }
+            Button("End the video here") { model.trimEnd(atSeconds: playback.seconds) }
+            if model.document.runRange(duration: model.duration) != nil {
+                Button("Fit to the run") { model.trimToRun() }
+            }
+            if !model.isTrimming {
+                Button("Drag the ends") { model.isTrimming = true }
+            }
+            if model.document.trim != nil {
+                Button("Show the whole video") { model.removeTrim() }
+            }
+            Button("Cancel", role: .cancel) {}
+        }
+    }
+}
+
 /// Under the strip: how much is kept, and the quick choices.
 struct TrimTools: View {
     let model: EditorModel

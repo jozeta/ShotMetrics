@@ -41,7 +41,7 @@ struct ElementInspector: View {
     private var hiddenReason: LocalizedStringKey {
         switch element.kind {
         case .shooter, .drill, .text, .tag: "It shows once there is a text."
-        case .summary: "It shows after the last shot."
+        case .summary, .disqualified: "It shows after the last shot."
         case .lead: "It shows once both have fired a shot."
         case .division: "It shows once a division is chosen."
         case .lastScore, .points, .hitCounts: "It shows once the shots are scored."
@@ -110,6 +110,20 @@ private struct LookPage: View {
                     })
                 }
             }
+        case .disqualified:
+            Section {
+                LabeledContent("Reason") {
+                    TextField("Reason", text: quick(\.text), axis: .vertical)
+                        .lineLimit(1...3)
+                        .multilineTextAlignment(.trailing)
+                        .accessibilityIdentifier("dq-reason")
+                }
+                if model.editor.sideNames == nil {
+                    Toggle("Darken the video", isOn: model.binding(element, \.darkensVideo))
+                }
+            }
+        case .hitFactor:
+            ResultLookEditor(look: model.binding(element, \.resultLook))
         case .shooter, .drill:
             // The names of compared runs are changed where each of them is edited.
             if let run = model.editor as? EditorModel { NameEditor(model: run) }
@@ -167,10 +181,12 @@ private struct LookPage: View {
             Picker("Weight", selection: model.binding(element, \.style.weight)) {
                 ForEach(OverlayStyle.Weight.allCases, id: \.self) { Text($0.title).tag($0) }
             }
-            Picker("Alignment", selection: model.binding(element, \.style.alignment)) {
-                Label("Left", systemImage: "text.alignleft").tag(OverlayStyle.Alignment.leading)
-                Label("Centred", systemImage: "text.aligncenter").tag(OverlayStyle.Alignment.center)
-                Label("Right", systemImage: "text.alignright").tag(OverlayStyle.Alignment.trailing)
+            if element.kind != .disqualified {
+                Picker("Alignment", selection: model.binding(element, \.style.alignment)) {
+                    Label("Left", systemImage: "text.alignleft").tag(OverlayStyle.Alignment.leading)
+                    Label("Centred", systemImage: "text.aligncenter").tag(OverlayStyle.Alignment.center)
+                    Label("Right", systemImage: "text.alignright").tag(OverlayStyle.Alignment.trailing)
+                }
             }
         }
     }
@@ -179,7 +195,7 @@ private struct LookPage: View {
         Section {
             if element.kind != .logo { colour(element.kind == .icon ? "Colour" : "Text colour", quick(\.style.textColour)) }
             colour("Background", quick(\.style.background))
-            if element.hasScore || [.lastScore, .hitCounts].contains(element.kind) {
+            if element.hasScore || element.showsHits {
                 // The same everywhere in the video, so that a colour always means the same thing.
                 colour("Colour for A", scoreColour(\.alpha))
                 colour("Colour for C", scoreColour(\.charlie))
@@ -194,7 +210,7 @@ private struct LookPage: View {
             AmountSlider(title: "Opacity", value: quick(\.style.opacity), range: 0.1...1)
             AmountSlider(title: "Rounded corners", value: quick(\.style.cornerRadius), range: 0...1)
             AmountSlider(title: "Space around", value: quick(\.style.padding), range: 0...1)
-            if element.kind != .logo {
+            if ![.logo, .disqualified].contains(element.kind) {
                 AmountSlider(title: "Outline", value: quick(\.style.outlineWidth), range: 0...0.15)
                 if element.style.outlineWidth > 0 { colour("Outline colour", quick(\.style.outlineColour)) }
             }

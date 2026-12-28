@@ -10,8 +10,10 @@ final class CommentsModel {
     let playback = Playback()
     var shape = Sketch.Shape.line
     var colour = Sketch.colours[0]
-    /// Under the finger.
-    private(set) var drawing: Sketch?
+    /// Under the finger. Also a text that is being moved.
+    var drawing: Sketch?
+    /// The text that is being written, before it is saved.
+    var draft: Draft?
     /// Where in the video the user began to speak.
     private(set) var speakingFrom: Double?
     private var isStarting = false
@@ -37,10 +39,14 @@ final class CommentsModel {
 
     // MARK: Drawing
 
+    /// On the last picture, a comment is shown from a little earlier, or the video would end before anyone sees it.
+    var moment: Double {
+        let shown = editor.shownRange
+        return min(playback.seconds, max(shown.upperBound - 1, shown.lowerBound))
+    }
+
     func draw(to point: Sketch.Point) {
-        // On the last picture, it is shown from a little earlier, or the video would end before anyone sees it.
-        let shown = editor.shownRange, start = min(playback.seconds, max(shown.upperBound - 1, shown.lowerBound))
-        var sketch = drawing ?? Sketch(shape: shape, colour: colour, start: start)
+        var sketch = drawing ?? Sketch(shape: shape, colour: colour, start: moment)
         sketch.add(point)
         drawing = sketch
     }
@@ -51,7 +57,8 @@ final class CommentsModel {
         guard let sketch = drawing else { return true }
         drawing = nil
         guard sketch.isDrawable else { return false }
-        editor.addSketch(sketch)
+        // Only a text that is there already can be dragged.
+        if sketch.shape == .text { editor.replaceSketch(sketch) } else { editor.addSketch(sketch) }
         return true
     }
 

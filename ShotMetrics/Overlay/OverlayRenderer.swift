@@ -26,7 +26,7 @@ final class OverlayRenderer: Sendable {
         let widest: Double
     }
 
-    private struct Drawing {
+    struct Drawing {
         let image: CIImage
         /// Without the room for outline and shadow around it.
         let box: CGSize
@@ -49,6 +49,7 @@ final class OverlayRenderer: Sendable {
     func image(of scene: OverlayScene, in frame: CGSize) -> CIImage? {
         scene.items.reduce(nil) { below, item in
             guard item.opacity > 0, let drawing = drawing(of: item, in: frame) else { return below }
+            let below = item.shade > 0 ? Self.darkened(below, by: item.shade, in: frame) : below
             let box = box(of: item, drawing: drawing, in: frame)
             let extent = drawing.image.extent
             var image = drawing.image
@@ -158,6 +159,18 @@ final class OverlayRenderer: Sendable {
             return draw(box: layout.box, filledHeight: layout.filledHeight, style: key.style, height: key.height * fit) { context, origin in
                 layout.draw(in: context, from: origin)
             }
+        case .disqualified(let reason):
+            let plate = DisqualifiedPlate(reason: reason, style: key.style)
+            let height = plate.height(
+                asLargeAs: key.height, widest: key.frame.width * key.widest, tallest: key.frame.height * Self.largestPart
+            )
+            var style = key.style
+            // The plate has its own.
+            style.background = .clear
+            style.outlineWidth = 0
+            return draw(box: plate.size(height: height), style: style, height: height) { context, origin in
+                plate.draw(in: context, from: origin, height: height)
+            }
         case .icon(let icon):
             let padding = key.style.background.opacity > 0 ? key.style.padding * key.height : 0
             let side = key.height + padding * 2
@@ -186,7 +199,7 @@ final class OverlayRenderer: Sendable {
         }
     }
 
-    private func draw(
+    func draw(
         box: CGSize, filledHeight: Double? = nil, style: OverlayStyle, height: Double, content: (CGContext, CGPoint) -> Void
     ) -> Drawing? {
         let blur = style.hasShadow ? height * 0.12 : 0

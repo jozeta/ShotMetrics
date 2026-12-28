@@ -40,6 +40,10 @@ public struct OverlayRun: Hashable, Sendable {
     let isScoredOnTargets: Bool
     let powerLevel: PowerLevel
     let powerFactor: Int?
+    /// Where in the recording the video ends. `nil` when that isn't known.
+    public var endSeconds: Double?
+    /// Also when there is no beep to count from, so that no shot has a time.
+    let lastMarkSeconds: Double?
 
     public init(document: SessionDocument, names: Names, division: Division?, decimalSeparator: String) {
         self.names = names
@@ -53,6 +57,9 @@ public struct OverlayRun: Hashable, Sendable {
                 id: timed.id, seconds: audio.assetSeconds(of: shot.marker.position), number: timed.number, time: timed.time,
                 split: timed.split, score: shot.score
             )
+        }
+        lastMarkSeconds = document.audio.flatMap { audio in
+            document.markers.shots.map { audio.assetSeconds(of: $0.marker.position) }.max()
         }
         total = document.officialTime ?? document.timing?.total
         summary = document.score(in: division)

@@ -151,6 +151,16 @@
         }
       }
     },
+    "%lld of %lld videos couldn't be imported. The first problem: %@": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld av %2$lld videor kunde inte importeras. Det första problemet: %3$@"
+          }
+        }
+      }
+    },
     "%lld points": {
       "localizations": {
         "sv": {
@@ -261,6 +271,16 @@
         }
       }
     },
+    "A tap writes on the video.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ett tryck skriver på videon."
+          }
+        }
+      }
+    },
     "A template replaces the whole overlay of this video. You can undo it.": {
       "localizations": {
         "sv": {
@@ -271,12 +291,32 @@
         }
       }
     },
+    "A text you wrote on the video is cut off in this shape.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En text du skrev på videon kapas i den här formen."
+          }
+        }
+      }
+    },
     "About ShotMetrics": {
       "localizations": {
         "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "Om ShotMetrics"
+          }
+        }
+      }
+    },
+    "Above the number": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ovanför talet"
           }
         }
       }
@@ -941,6 +981,26 @@
         }
       }
     },
+    "Change the text": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ändra texten"
+          }
+        }
+      }
+    },
+    "Change “%@”": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ändra ”%@”"
+          }
+        }
+      }
+    },
     "Checks the beep and the shots": {
       "localizations": {
         "sv": {
@@ -1251,6 +1311,16 @@
         }
       }
     },
+    "Count up from zero": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Räkna upp från noll"
+          }
+        }
+      }
+    },
     "Countdown": {
       "localizations": {
         "sv": {
@@ -1321,12 +1391,32 @@
         }
       }
     },
+    "Darken the video": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gör videon mörkare"
+          }
+        }
+      }
+    },
     "Date": {
       "localizations": {
         "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "Datum"
+          }
+        }
+      }
+    },
+    "Decimals": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Decimaler"
           }
         }
       }
@@ -1401,6 +1491,16 @@
         }
       }
     },
+    "Disqualified (DQ)": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diskvalificerad (DQ)"
+          }
+        }
+      }
+    },
     "Division": {
       "localizations": {
         "sv": {
@@ -1417,6 +1517,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Klar"
+          }
+        }
+      }
+    },
+    "Drag the ends": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dra i ändarna"
           }
         }
       }
@@ -1441,12 +1551,12 @@
         }
       }
     },
-    "Draw on the video with a finger, also while you speak. The video plays without its sound while you speak, and is turned down behind your voice afterwards. A new comment replaces those that began in the same place.": {
+    "Draw on the video with a finger, also while you speak. With the text tool, tap the video to write, tap a text to change it, and drag it to move it. The video plays without its sound while you speak, and is turned down behind your voice afterwards. A new comment replaces those that began in the same place.": {
       "localizations": {
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rita på videon med ett finger, även medan du talar. Videon spelas utan ljud medan du talar, och sänks bakom din röst efteråt. En ny kommentar ersätter dem som började på samma ställe."
+            "value": "Rita på videon med ett finger, även medan du pratar. Med textverktyget trycker du på videon för att skriva, trycker på en text för att ändra den och drar den för att flytta den. Videon spelas utan ljud medan du pratar och sänks bakom din röst efteråt. En ny kommentar ersätter dem som började på samma ställe."
           }
         }
       }
@@ -2141,6 +2251,16 @@
         }
       }
     },
+    "HF in front": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HF framför"
+          }
+        }
+      }
+    },
     "Hasn't shot yet": {
       "localizations": {
         "sv": {
@@ -2217,6 +2337,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hit factor %@"
+          }
+        }
+      }
+    },
+    "Hit factor at the end": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hit factor på slutet"
           }
         }
       }
@@ -2341,12 +2471,22 @@
         }
       }
     },
-    "Import video": {
+    "Import videos": {
       "localizations": {
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Importera video"
+            "value": "Importera videor"
+          }
+        }
+      }
+    },
+    "Importing video %lld of %lld…": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importerar video %1$lld av %2$lld…"
           }
         }
       }
@@ -2467,6 +2607,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Det visas när det finns en text."
+          }
+        }
+      }
+    },
+    "It stays until the video ends. If the video ends before that, it isn't shown.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Den visas tills videon slutar. Slutar videon innan dess visas den inte."
           }
         }
       }
@@ -2967,6 +3117,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Miss"
+          }
+        }
+      }
+    },
+    "Missed and shot again, no points": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bom som sköts om, inga poäng"
           }
         }
       }
@@ -3821,6 +3981,16 @@
         }
       }
     },
+    "Points and time": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poäng och tid"
+          }
+        }
+      }
+    },
     "Pop": {
       "localizations": {
         "sv": {
@@ -3947,6 +4117,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "In uppifrån"
+          }
+        }
+      }
+    },
+    "Reason": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Orsak"
           }
         }
       }
@@ -4167,6 +4347,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Resultat"
+          }
+        }
+      }
+    },
+    "Retry": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Omskott"
           }
         }
       }
@@ -4467,6 +4657,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sekunder"
+          }
+        }
+      }
+    },
+    "Seconds after the last shot": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sekunder efter sista skottet"
           }
         }
       }
@@ -5017,6 +5217,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Storlek"
+          }
+        }
+      }
+    },
+    "Slam": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Smäll"
           }
         }
       }
@@ -6681,6 +6891,16 @@
         }
       }
     },
+    "Trim the video": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klipp videon"
+          }
+        }
+      }
+    },
     "Trophy": {
       "localizations": {
         "sv": {
@@ -6797,6 +7017,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fram till pipet"
+          }
+        }
+      }
+    },
+    "Up to %lld characters.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Högst %lld tecken."
           }
         }
       }
@@ -7047,6 +7277,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sämst"
+          }
+        }
+      }
+    },
+    "Write on the video": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skriv på videon"
           }
         }
       }

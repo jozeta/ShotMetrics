@@ -37,6 +37,7 @@ private struct ScoreButtons: View {
                         .font(.subheadline.weight(.bold))
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
+                        .padding(.horizontal, 3)
                         .frame(maxWidth: .infinity, minHeight: 44)
                         .foregroundStyle(isChosen ? Theme.onAccent : .white)
                         .background(isChosen ? AnyShapeStyle(Theme.accent) : AnyShapeStyle(Theme.selection), in: .rect(cornerRadius: 8))
@@ -93,6 +94,7 @@ extension ShotScore {
         case .noShoot: "NS"
         case .steel: "Steel"
         case .extra: "Extra"
+        case .retry: "Retry"
         }
     }
 
@@ -105,6 +107,7 @@ extension ShotScore {
         case .noShoot: "No-shoot"
         case .steel: "Steel hit"
         case .extra: "Extra shot, no points"
+        case .retry: "Missed and shot again, no points"
         }
     }
 }

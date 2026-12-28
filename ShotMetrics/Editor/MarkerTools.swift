@@ -24,7 +24,7 @@ struct PlaybackControls: View {
             button("Next marker", "forward.end.fill") { step(forward: true) }
             toggle("Loop around the marker", "repeat", isOn: $isLooping)
                 .disabled(model.selection == nil && !isLooping)
-            toggle("Trim", "scissors", isOn: $model.isTrimming)
+            TrimButton(model: model, playback: playback)
                 .onChange(of: model.isTrimming) { _, isTrimming in
                     // A loop would keep the video away from the ends.
                     if isTrimming {

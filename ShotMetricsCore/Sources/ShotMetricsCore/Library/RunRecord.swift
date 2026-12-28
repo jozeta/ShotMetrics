@@ -52,7 +52,8 @@ public struct RunResult: Hashable, Sendable {
         fastestSplit = splits.min().map { DisplayTime(hundredths: $0) }
         slowestSplit = splits.max().map { DisplayTime(hundredths: $0) }
         procedurals = Penalties.usable(document.scoreCard?.procedurals ?? document.penalties.procedurals)
-        for kind in ShotScore.allCases where score.count(of: kind) > 0 { hits[kind] = score.count(of: kind) }
+        // A shot that was taken again says nothing about the hits.
+        for kind in ShotScore.allCases where kind != .retry && score.count(of: kind) > 0 { hits[kind] = score.count(of: kind) }
     }
 }
 

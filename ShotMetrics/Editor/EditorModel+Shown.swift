@@ -27,7 +27,7 @@ extension EditorModel {
 
     /// Marked in the timeline while the user looks for the right beep, because a steady tone hardly shows in the waveform.
     var beepsToShow: [BeepCandidate] {
-        selection == .beep ? Array(otherBeeps.prefix(5)) : []
+        marksOtherBeeps ? Array(otherBeeps.prefix(5)) : []
     }
 
     var scoreSummary: ScoreSummary { document.score(in: division) }

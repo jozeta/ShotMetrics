@@ -115,6 +115,7 @@ extension ShotScore {
         case .miss: String(localized: "Miss")
         case .noShoot: String(localized: "No-shoot")
         case .extra: String(localized: "Extra")
+        case .retry: String(localized: "Retry")
         }
     }
 }

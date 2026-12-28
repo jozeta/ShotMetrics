@@ -95,6 +95,7 @@ struct WaveformTimeline: View {
             .accessibilityLabel("Playhead")
             .accessibilityValue(Text(verbatim: model.clock(atSeconds: playback.seconds)))
             .accessibilityAdjustableAction { direction in
+                model.leaveMarker()
                 playback.seek(to: playback.seconds + (direction == .increment ? 0.1 : -0.1))
             }
     }
@@ -135,9 +136,10 @@ struct WaveformTimeline: View {
         case .ignored:
             break
         case .scrub(let start):
+            // A tap is never perfectly still.
+            if abs(value.translation.width) > 6 { model.leaveMarker() }
             playback.seek(to: min(max(start - secondsMoved, 0), model.duration))
         case .marker(let marker, let start):
-            // A tap is never perfectly still.
             guard moving != nil || abs(value.translation.width) > 6 else { return }
             guard let place = model.position(atSeconds: model.seconds(of: start) + secondsMoved) else { return }
             let reach = min(10 * viewport.secondsPerPoint(width: width), 0.05)

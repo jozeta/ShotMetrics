@@ -35,6 +35,8 @@ public struct OverlayScene: Hashable, Sendable {
         public let pieces: [Piece]
         /// Older shots fade.
         public var opacity = 1.0
+        /// Of the element's size, for small letters around a large number.
+        public var size = 1.0
 
         public var isHidden: Bool { pieces.allSatisfy(\.isHidden) }
     }
@@ -43,6 +45,8 @@ public struct OverlayScene: Hashable, Sendable {
         case text([Line])
         case image(UUID)
         case icon(OverlayIcon)
+        /// With the reason, which can be empty.
+        case disqualified(String)
     }
 
     public struct Item: Hashable, Sendable {
@@ -58,6 +62,8 @@ public struct OverlayScene: Hashable, Sendable {
         public let scale: Double
         /// On its way in or out. `nil` when it is in its place.
         public var slide: OverlaySlide?
+        /// How much of the video and the elements behind it is darkened, from 0 to 1.
+        public var shade = 0.0
     }
 
     /// Later ones are on top.
@@ -89,10 +95,13 @@ public struct OverlayScene: Hashable, Sendable {
               let look = look(of: element, at: seconds, run: run),
               let content = content(of: element, at: seconds, run: run, template: template, comparison: comparison)
         else { return nil }
+        // In a comparison it would also darken the other run.
+        let isDarkening = element.kind == .disqualified && element.darkensVideo && comparison == nil
         return Item(
             elementID: element.id, content: content, placement: element.placement(for: aspect),
             anchor: element.anchor, style: element.style, maximumWidth: element.maximumWidth,
-            opacity: look.opacity * element.style.opacity, scale: look.scale, slide: look.slide
+            opacity: look.opacity * element.style.opacity, scale: look.scale, slide: look.slide,
+            shade: isDarkening ? look.presence * element.style.opacity : 0
         )
     }
 
@@ -102,20 +111,25 @@ public struct OverlayScene: Hashable, Sendable {
         var opacity = 1.0
         var scale = 1.0
         var slide: OverlaySlide?
+        /// From 0 when it comes to 1 when it is in its place, whatever the animation is.
+        var presence = 1.0
     }
 
     /// `nil` when the element isn't there.
     private static func look(of element: OverlayElement, at seconds: Double, run: OverlayRun) -> Look? {
         guard let (start, end) = time(of: element, at: seconds, run: run) else { return nil }
-        let event = element.runsWithEveryShot && element.kind != .countdown ? run.fired(at: seconds).last?.seconds ?? start : start
-        return animated(element.animation, at: seconds, start: event, end: end)
+        let followsShots = element.runsWithEveryShot && element.kind != .countdown && !element.isAtTheEnd
+        let event = followsShots ? run.fired(at: seconds).last?.seconds ?? start : start
+        var look = animated(element.animation, at: seconds, start: event, end: end)
+        look.presence = start.map { min(max((seconds - $0) / 0.4, 0), 1) } ?? 1
+        return look
     }
 
     /// When the element came and when it goes. `nil` for those when it was there from the start or stays to the end.
     private static func time(of element: OverlayElement, at seconds: Double, run: OverlayRun) -> (start: Double?, end: Double?)? {
         let fired = run.fired(at: seconds)
         if element.kind == .countdown { return countdownTime(of: element, at: seconds, run: run) }
-        switch element.kind == .summary ? .afterLastShot : element.showing {
+        switch element.isAtTheEnd ? .afterLastShot : element.showing {
         case .always:
             return (nil, nil)
         case .untilBeep:
@@ -125,8 +139,12 @@ public struct OverlayScene: Hashable, Sendable {
             guard let beep = run.beepSeconds, seconds >= beep else { return nil }
             return (beep, nil)
         case .afterLastShot:
-            guard let last = run.shots.last?.seconds, fired.count == run.shots.count else { return nil }
-            return (last, nil)
+            // A shooter can be disqualified without a shot that has a time.
+            let nothing = element.kind == .disqualified
+                ? [run.lastMarkSeconds, run.beepSeconds].compactMap(\.self).max() ?? max(0, (run.endSeconds ?? 0) - 3) : nil
+            guard let last = run.shots.last?.seconds ?? nothing, fired.count == run.shots.count else { return nil }
+            let start = element.isAtTheEnd ? last + element.endDelay : last
+            return seconds >= start - 0.0005 ? (start, nil) : nil
         case .afterShot(let duration):
             guard let last = fired.last?.seconds, seconds < last + duration else { return nil }
             // Still there since the shot before, so it stays instead of coming in again.
@@ -164,6 +182,10 @@ public struct OverlayScene: Hashable, Sendable {
             // Only when it comes: something that swells before it goes would draw the eye to nothing.
             return Look(scale: start.map { 1 + 0.3 * (1 - min(max((seconds - $0) / 0.18, 0), 1)) } ?? 1)
         case .grow: return Look(scale: max(0.02, 1 - distance()))
+        case .slam:
+            // Towards the picture, as something heavy that is put down.
+            let left = start.map { pow(1 - min(max((seconds - $0) / 0.22, 0), 1), 2) } ?? 0
+            return Look(opacity: min(1, progress(over: 0.08)), scale: 1 + 1.6 * left)
         case .pushLeft: return pushed(from: .left)
         case .pushRight: return pushed(from: .right)
         case .pushTop: return pushed(from: .top)
@@ -179,6 +201,7 @@ public struct OverlayScene: Hashable, Sendable {
     ) -> Content? {
         if element.kind == .icon { return .icon(element.icon) }
         if element.kind == .logo { return element.imageID.map(Content.image) }
+        if element.kind == .disqualified { return .disqualified(element.text.trimmingCharacters(in: .whitespacesAndNewlines)) }
         let maker = OverlayTextMaker(
             run: run, seconds: seconds, colours: template.scoreColours, showsScores: element.hasScore,
             background: element.style.background, comparison: comparison
@@ -187,11 +210,22 @@ public struct OverlayScene: Hashable, Sendable {
     }
 }
 
+extension OverlayElement {
+    /// Has a time of its own after the last shot. A hit factor that was saved to be shown briefly still is.
+    public var isAtTheEnd: Bool {
+        if kind == .hitFactor, case .afterShot = showing { return false }
+        return kind.comesAtTheEnd
+    }
+}
+
 extension OverlayElement.Kind {
+    /// Sums up the run, so it can't be shown at any other time.
+    var comesAtTheEnd: Bool { [.summary, .hitFactor, .disqualified].contains(self) }
+
     var changesWithShots: Bool {
         switch self {
         case .facts, .summary, .shotNumber, .split, .splitList, .lastScore, .points, .hitCounts, .lead: true
-        case .countdown, .clock, .firstShot, .hitFactor: false
+        case .countdown, .clock, .firstShot, .hitFactor, .disqualified: false
         case .powerFactor, .shooter, .division, .drill, .date, .text, .tag, .icon, .logo, .runName: false
         }
     }

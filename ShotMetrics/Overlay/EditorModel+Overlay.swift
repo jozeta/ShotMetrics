@@ -11,7 +11,7 @@ extension EditorModel: VideoProject {
 
     /// - Parameter label: what tells it apart from the run it is compared with.
     func run(label: String) -> OverlayRun {
-        OverlayRun(
+        var run = OverlayRun(
             document: document,
             names: .init(
                 shooter: names.shooter, drill: names.drill,
@@ -20,6 +20,8 @@ extension EditorModel: VideoProject {
             ),
             division: division, decimalSeparator: Locale.current.decimalSeparator ?? "."
         )
+        run.endSeconds = shownRange.upperBound
+        return run
     }
 
     var painting: OverlayPainting {

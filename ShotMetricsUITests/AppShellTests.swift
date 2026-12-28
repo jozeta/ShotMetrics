@@ -129,7 +129,8 @@ final class AppShellTests: XCTestCase {
 
     func testATrimHandleNeitherSlipsNorLeavesTheEditor() {
         let app = openSample()
-        app.switches["Trim"].tap()
+        app.buttons["trim"].tap()
+        app.buttons["Drag the ends"].tap()
         let start = app.otherElements["trim-start"]
         XCTAssertTrue(start.waitForExistence(timeout: 5))
         let full = start.value as? String
@@ -171,9 +172,34 @@ final class AppShellTests: XCTestCase {
         XCTAssertTrue(app.buttons["Shot 1, 1.52 seconds, split 1.52"].exists)
     }
 
+    func testTrimsAtThePlayhead() {
+        let app = openSample()
+        app.buttons["Shot 2, 1.75 seconds, split 0.25"].tap()
+        app.buttons["trim"].tap()
+        XCTAssertTrue(app.buttons["Start the video here"].waitForExistence(timeout: 5))
+        attachScreenshot(named: "trim-question")
+        XCTAssertFalse(app.buttons["Show the whole video"].exists)
+        app.buttons["Start the video here"].tap()
+        app.buttons["Shot 4, 2.85 seconds, split 0.25"].tap()
+        app.buttons["trim"].tap()
+        app.buttons["End the video here"].tap()
+        attachScreenshot(named: "trimmed-here")
+        app.buttons["trim"].tap()
+        app.buttons["Drag the ends"].tap()
+        let start = app.otherElements["trim-start"], end = app.otherElements["trim-end"]
+        XCTAssertTrue(start.waitForExistence(timeout: 5))
+        XCTAssertNotEqual(start.value as? String, "0.00")
+        XCTAssertNotEqual(start.value as? String, end.value as? String)
+        let kept = end.value as? String
+        app.buttons["trim"].tap()
+        app.buttons["Show the whole video"].tap()
+        XCTAssertNotEqual(end.value as? String, kept)
+    }
+
     func testTrimsWithTheHandles() {
         let app = openSample()
-        app.switches["Trim"].tap()
+        app.buttons["trim"].tap()
+        app.buttons["Drag the ends"].tap()
         let start = app.otherElements["trim-start"], end = app.otherElements["trim-end"]
         XCTAssertTrue(start.waitForExistence(timeout: 5))
         let full = start.value as? String
@@ -257,6 +283,26 @@ final class AppShellTests: XCTestCase {
 }
 
 extension AppShellTests {
+    /// Several shots can be added in a row, by scrolling from one to the next.
+    func testAddsAnotherShotAfterScrolling() {
+        let app = openSample()
+        let add = app.buttons["Add shot here"], timeline = app.otherElements["timeline"]
+        XCTAssertTrue(add.waitForExistence(timeout: 5))
+        for _ in 0..<2 {
+            let grip = timeline.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.7))
+            grip.press(forDuration: 0.1, thenDragTo: grip.withOffset(CGVector(dx: -30, dy: 0)))
+            XCTAssertTrue(add.waitForExistence(timeout: 5))
+            add.tap()
+            // The new shot can be moved right away.
+            XCTAssertTrue(app.staticTexts["selected-time"].waitForExistence(timeout: 5))
+            XCTAssertFalse(add.exists)
+        }
+        attachScreenshot(named: "added-shots")
+        let last = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Shot 6,'")).firstMatch
+        for _ in 0..<4 where !last.exists { app.collectionViews["shot-list"].swipeUp() }
+        XCTAssertTrue(last.exists)
+    }
+
     func testSaysHowManyShotsThereWere() {
         let app = openSample()
         let knows = app.switches["knows-shot-count"].firstMatch

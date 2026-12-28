@@ -15,7 +15,15 @@ the footage by hand.
 
 ### 1.0.0
 
-- The first version for the App Store. The app works as in 0.5.0.
+- The first version for the App Store.
+- The scissors ask if the video should start or end where you are.
+- A dramatic **Disqualified (DQ)** plate for the overlay.
+- Import several videos at once.
+- **Retry** scores a shot that missed when the next one hit, without a mark in the video.
+- A large hit factor at the end of the video, that can count up.
+- Write on the video in **Comment**, besides drawing and speaking.
+- Larger videos when you design the overlay and comment.
+- Scroll the waveform and add several shots in a row.
 
 ### 0.5.0
 
@@ -172,7 +180,7 @@ The overlay is set per video, under **Overlay**:
 | Setting | Default | What it does |
 |---|---|---|
 | Template | As in Settings | Fifteen designs, from **Clock only** to **Everything**, or one of your own |
-| Show scoring, for Split and Split list | Off | Writes A, C, D, M (miss), NS (no-shoot), ST (steel) or + (extra) after each split. Points, hits by zone, hit factor and last hit are elements of their own |
+| Show scoring, for Split and Split list | Off | Writes A, C, D, M (miss), NS (no-shoot), ST (steel) or + (extra) after each split. A retry is left blank. Points, hits by zone, hit factor and last hit are elements of their own |
 | Shows, for Split list | Shot number, time and split | Which columns the list has |
 | Shows, for Run facts and Summary at the end | From the element | Total, number of shots, best, average and slowest split, and first shot |
 | Seconds, for Countdown to the beep | 3 | When the countdown starts, 1 to 10 seconds before the beep |
@@ -261,7 +269,8 @@ The clock in the overlay shows real time all the way. Film with 120 pictures a s
 
 **Get the times of a run**
 
-1. Record a run, or tap **+** and choose a video from Photos or Files. The original is copied and never changed.
+1. Record a run, or tap **+** and choose one or several videos from Photos or Files. When you choose several, they are added to
+   the library, and the times of each are found when you open it. The original is copied and never changed.
 2. The start beep, every shot and the splits are listed. Tap one to see that moment in the video.
 3. Hold a sound that wasn't a shot and choose **Delete shot** with its number. Under **Uncertain**, add the sounds that were shots.
    Sounds less than 0.13 s after a shot always end up there.
@@ -275,7 +284,7 @@ The clock in the overlay shows real time all the way. Film with 120 pictures a s
    get the list back.
 2. Drag the flag, or use **−10, −1, +1 and +10**, which move it by milliseconds. A dragged flag snaps to the start of the
    nearest sound. Turn that off with **Snap to sounds** in the **⋯** menu.
-3. To add a shot, put the place under the white line and tap **Add shot here**.
+3. To add a shot, scroll the waveform until the place is under the white line, and tap **Add shot here**. Scroll on to add the next one.
 4. The arrows at the top undo and redo every change until you leave the screen.
 
 Tap the number of a shot above the waveform and then play, to loop from 1 second before the shot to 1 second after it. Move to
@@ -285,8 +294,9 @@ Listen closely with the speed menu (0.25× and 0.5×) and the loop button, which
 
 **Score a run**
 
-1. Tap a shot's number in the list. The score buttons open over the timeline: A, C, D, Steel, M (miss), NS (no-shoot)
-   and Extra, a make-up shot worth nothing. The next shot is selected by itself. Tap the same score again to remove it.
+1. Tap a shot's number in the list. The score buttons open over the timeline: A, C, D, Steel, M (miss), NS (no-shoot),
+   Extra, a make-up shot worth nothing, and Retry, a shot that missed when a later one hit the same target. A retry is also worth
+   nothing, and leaves its place in the overlay blank. The next shot is selected by itself. Tap the same score again to remove it.
    A dashed number has no score yet; a filled one shows its score.
 2. Tap **Score** in the list to set division, power factor, penalties and official time. The IPSC divisions for handgun, PCC and
    Mini Rifle are there, and DMR, which is no IPSC division and has the limits of IPSC Rifle: 320 for Major and 150 for Minor.
@@ -303,13 +313,13 @@ times fit. **Undo** brings everything back.
 
 **Trim the video**
 
-1. Tap the scissors. The whole video is shown with a handle at each end.
-2. Drag the handles. The picture shows where the video will start or end. **Fit to the run** keeps 2 seconds before the
-   beep and 2 seconds after the last shot, and **Whole video** removes the trim.
-3. Tap **Done**. The original is kept whole, and the times don't change.
+1. Put the place under the white line and tap the scissors.
+2. Choose **Start the video here** or **End the video here**. **Fit to the run** keeps 2 seconds before the beep and 2 seconds after
+   the last shot, and **Show the whole video** removes the trim.
+3. **Drag the ends** shows the whole video with a handle at each end instead. The picture shows where the video will start or end.
+   Tap **Done** when you are ready.
 
-For an exact place, put it under the white line and choose **Start the video here** or **End the video here** in the
-**⋯** menu.
+The original is kept whole, and the times don't change.
 
 **Find and organise your runs**
 
@@ -339,19 +349,24 @@ For an exact place, put it under the white line and choose **Start the video her
    or drag the handles: the right one resizes and the left one turns. Tap an element to change its look, timing and place.
 3. **Add** has everything that can be shown, also a countdown, a summary at the end, a tag such as "Run 1", your own text,
    the date, ten icons, and a picture such as your own icon or logo.
-4. The element at the top of the list is in front. Drag the lines to the right of its name to change the order.
-5. To see it larger, tap the arrows next to **Done**. The editor and **Export** have the same button in the corner of the video.
+4. **Hit factor at the end** under **Add** comes in after the last shot, once every shot is scored. Under **Look**, choose the label,
+   points and time, hits, two or four decimals, and if it counts up. Under **Timing**, choose how long it waits and how it moves.
+5. **Disqualified (DQ)** under **Add** is a red plate that slams in after the last shot. Write the reason under **Look**, or leave it
+   empty for only DQ, and choose if the video behind it darkens. It doesn't change the score of the run.
+6. The element at the top of the list is in front. Drag the lines to the right of its name to change the order.
+7. To see it larger, tap the arrows next to **Done**. The editor and **Export** have the same button in the corner of the video.
    Tap the video to show or hide the controls, and turn the phone for a wide video.
-6. To use the design again, choose **Templates** and **Save this overlay as a template**.
+8. To use the design again, choose **Templates** and **Save this overlay as a template**.
 
 **Speak and draw over a video**
 
 1. Tap **Comment** under the times. Choose a line, an arrow or a circle and a colour, and draw on the video with a finger.
-2. A drawing is shown for 2 seconds from where the video was. Tap the number beside it in the list to choose 1 to 10 seconds.
+   To write instead, choose **Text** and tap the video. Tap a text to change it, and drag it to move it.
+2. A drawing is shown for 2 seconds from where the video was, and a text for 3. Tap the number beside it in the list to choose 1 to 10 seconds.
 3. Tap **Speak over the video** and talk while it plays, and draw at the same time if you like. It ends when you tap **Stop**, or
    with the video. A new comment replaces those that began while you spoke.
 4. The video's own sound is turned down behind your voice. In **Export**, turn off **Spoken comments** to leave the voice out, or
-   **Overlay** to leave out the drawings and the times. Comments are not part of a comparison of two runs.
+   **Overlay** to leave out the drawings, the texts and the times. Comments are not part of a comparison of two runs.
 
 **Export and share**
 

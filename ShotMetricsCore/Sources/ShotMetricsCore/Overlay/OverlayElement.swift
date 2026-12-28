@@ -4,7 +4,7 @@ import Foundation
 public struct OverlayElement: Hashable, Sendable, Codable, Identifiable {
     public enum Kind: String, Hashable, Sendable, Codable, CaseIterable {
         case icon, tag, countdown, clock, facts, summary, shotNumber, split, firstShot, splitList
-        case lastScore, points, hitCounts, hitFactor, powerFactor
+        case lastScore, points, hitCounts, hitFactor, powerFactor, disqualified
         case shooter, division, drill, date, text, logo
         /// Only in comparisons of two runs.
         case lead, runName
@@ -16,7 +16,7 @@ public struct OverlayElement: Hashable, Sendable, Codable, Identifiable {
     }
 
     public enum Animation: String, Hashable, Sendable, Codable, CaseIterable {
-        case none, fade, pop, grow, pushLeft, pushRight, pushTop, pushBottom
+        case none, fade, pop, grow, slam, pushLeft, pushRight, pushTop, pushBottom
     }
 
     public let id: UUID
@@ -28,7 +28,7 @@ public struct OverlayElement: Hashable, Sendable, Codable, Identifiable {
     public var showing = Showing.always
     public var animation = Animation.none
     public var isHidden = false
-    /// Only for `text` and `tag`.
+    /// Only for `text`, `tag` and `disqualified`, which has the reason here.
     public var text = ""
     /// Only for `logo`: which saved picture to show.
     public var imageID: UUID?
@@ -113,6 +113,32 @@ public struct OverlayElement: Hashable, Sendable, Codable, Identifiable {
         set { labelIsShown = newValue }
     }
 
+    /// Not in designs that were saved before it existed.
+    private var chosenResultLook: OverlayResultLook?
+    /// Only for `hitFactor`.
+    public var resultLook: OverlayResultLook {
+        get { chosenResultLook ?? OverlayResultLook() }
+        set { chosenResultLook = newValue }
+    }
+
+    /// Not in designs that were saved before it existed.
+    private var videoIsDarkened: Bool?
+    /// Only for `disqualified`: whether the video behind it gets darker.
+    public var darkensVideo: Bool {
+        get { videoIsDarkened ?? true }
+        set { videoIsDarkened = newValue }
+    }
+
+    /// Seconds to choose from.
+    public static let endDelays = 0.0...5.0
+    /// Not in designs that were saved before it existed.
+    private var secondsAfterLastShot: Double?
+    /// Only for what comes at the end: how long after the last shot.
+    public var endDelay: Double {
+        get { min(max(secondsAfterLastShot ?? 0, Self.endDelays.lowerBound), Self.endDelays.upperBound) }
+        set { secondsAfterLastShot = newValue }
+    }
+
     /// Not in designs that were saved before it existed, or that belong to the first run.
     private var comparedRun: RunSide?
     /// Which of two compared runs it tells about.
@@ -136,6 +162,8 @@ public struct OverlayElement: Hashable, Sendable, Codable, Identifiable {
         case .countdown: 0.4
         case .logo: 0.2
         case .tag: 0.05
+        case .hitFactor: 0.13
+        case .disqualified: 0.34
         default: 0.07
         }
         var element = OverlayElement(kind: kind, placement: OverlayPlacement(x: 0.5, y: 0.5, size: size))
@@ -144,6 +172,7 @@ public struct OverlayElement: Hashable, Sendable, Codable, Identifiable {
     }
 
     private mutating func dress() {
+        dressForTheEnd()
         switch kind {
         case .countdown: animation = .pop
         case .logo: style.hasShadow = false
@@ -162,6 +191,24 @@ public struct OverlayElement: Hashable, Sendable, Codable, Identifiable {
             isFeed = true
             style.useBox()
             style.alignment = .trailing
+        default: break
+        }
+    }
+
+    private mutating func dressForTheEnd() {
+        switch kind {
+        case .hitFactor:
+            resultLook = OverlayResultLook(label: .above, hasPoints: true, countsUp: true)
+            endDelay = 0.5
+            animation = .grow
+            style.useBox()
+            style.textColour = .lime
+        case .disqualified:
+            text = "Disqualified"
+            endDelay = 0.5
+            animation = .slam
+            style.background = .alarm
+            style.cornerRadius = 0.05
         default: break
         }
     }
@@ -199,6 +246,9 @@ public struct OverlayElement: Hashable, Sendable, Codable, Identifiable {
         copy.scoreIsShown = scoreIsShown
         copy.chosenFacts = chosenFacts
         copy.comparedRun = comparedRun
+        copy.chosenResultLook = chosenResultLook
+        copy.secondsAfterLastShot = secondsAfterLastShot
+        copy.videoIsDarkened = videoIsDarkened
         copy.maximumWidth = maximumWidth
         return copy
     }
@@ -213,6 +263,36 @@ extension OverlayPlacement {
 /// Ready-made pictures, drawn by the app in any size and colour.
 public enum OverlayIcon: String, CaseIterable, Codable, Hashable, Sendable {
     case stopwatch, target, trophy, star, flag, tick, bolt, pin, person, calendar
+}
+
+/// How the hit factor is written at the end of a run.
+public struct OverlayResultLook: Hashable, Sendable, Codable {
+    public enum Label: String, CaseIterable, Codable, Hashable, Sendable {
+        case none
+        /// "HF" in front of the number.
+        case short
+        /// "Hit factor" in small letters over it.
+        case above
+    }
+
+    public var label: Label
+    /// What it is worked out from.
+    public var hasPoints: Bool
+    public var hasHits: Bool
+    /// Otherwise four, as in the results of a match.
+    public var hasTwoDecimals: Bool
+    /// From zero, in a second.
+    public var countsUp: Bool
+
+    public init(
+        label: Label = .short, hasPoints: Bool = false, hasHits: Bool = false, hasTwoDecimals: Bool = false, countsUp: Bool = false
+    ) {
+        self.label = label
+        self.hasPoints = hasPoints
+        self.hasHits = hasHits
+        self.hasTwoDecimals = hasTwoDecimals
+        self.countsUp = countsUp
+    }
 }
 
 /// What can be told about a whole run, in the order it is written.

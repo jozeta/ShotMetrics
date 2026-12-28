@@ -40,9 +40,32 @@ struct SketchTests {
         #expect(sketch(.line, [(0.5, 0.5), (.nan, 0.2), (0.7, 0.7)]).points.count == 2)
     }
 
+    @Test func aTextIsWrittenInOnePlace() throws {
+        var text = try #require(Sketch(text: "  Good\n grip ", colour: .white, start: 2, at: Sketch.Point(x: 0.5, y: 1.5)))
+        #expect(text.shape == .text && text.text == "Good grip" && text.isDrawable && text.points == [Sketch.Point(x: 0.5, y: 1)])
+        // There is time to read it.
+        #expect(text.length == 3)
+        text.move(to: Sketch.Point(x: 0.2, y: 0.3))
+        text.move(to: Sketch.Point(x: .nan, y: 0.3))
+        #expect(text.points == [Sketch.Point(x: 0.2, y: 0.3)])
+        #expect(text.write("Better") && text.text == "Better")
+        #expect(!text.write(" \n") && text.text == "Better")
+        #expect(Sketch(text: " ", colour: .white, start: 2, at: Sketch.Point(x: 0.5, y: 0.5)) == nil)
+    }
+
+    @Test func aTextHasALimit() throws {
+        let place = Sketch.Point(x: 0.5, y: 0.5)
+        let long = try #require(Sketch(text: String(repeating: "a", count: 5_000), colour: .white, start: 0, at: place))
+        #expect(long.text?.count == Sketch.longestText)
+        // One letter can have any number of accents.
+        let tall = try #require(Sketch(text: "a" + String(repeating: "\u{301}", count: 5_000), colour: .white, start: 0, at: place))
+        #expect(try #require(tall.text).unicodeScalars.count <= Sketch.longestText * 10)
+    }
+
     @Test func aDocumentKeepsItsComments() throws {
         var document = SessionDocument()
-        document.sketches = [sketch(.circle, [(0.1, 0.1), (0.5, 0.5)])]
+        let text = try #require(Sketch(text: "Reload 👍", colour: .lime, start: 1, at: Sketch.Point(x: 0.4, y: 0.4)))
+        document.sketches = [sketch(.circle, [(0.1, 0.1), (0.5, 0.5)]), text]
         document.voice = [VoiceClip(id: UUID(), start: 1.5, length: 2)]
         #expect(try SessionDocument(data: document.encoded()) == document)
     }

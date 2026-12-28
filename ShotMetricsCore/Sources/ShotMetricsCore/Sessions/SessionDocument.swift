@@ -5,7 +5,8 @@ import Foundation
 /// The video itself is never changed. This document is what turns it into a result.
 public struct SessionDocument: Hashable, Sendable, Codable {
     /// Raise this when the format changes, and convert older versions in `init(data:)`.
-    public static let currentVersion = 1
+    /// 2: comments can be texts. Nothing in older ones has to be converted.
+    public static let currentVersion = 2
 
     public enum LoadingError: Error, Equatable {
         /// Saved by a newer version of the app. Opening it here could lose what this version doesn't know about.

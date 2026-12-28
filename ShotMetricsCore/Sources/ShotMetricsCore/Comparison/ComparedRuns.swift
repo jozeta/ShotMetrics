@@ -1,7 +1,7 @@
 /// What an overlay can tell about two runs. Worked out once per edit, like `OverlayRun`.
 public struct ComparedRuns: Hashable, Sendable {
-    public let first: OverlayRun
-    public let second: OverlayRun
+    public private(set) var first: OverlayRun
+    public private(set) var second: OverlayRun
     public let timeline: ComparisonTimeline
     /// In the order they are fired.
     private let pairs: [Pair]
@@ -29,6 +29,17 @@ public struct ComparedRuns: Hashable, Sendable {
             return Pair(first: one.seconds, second: other.seconds, lead: lead)
         }
         limits = BySide(first: Self.limits(of: first, timeline.clips.first), second: Self.limits(of: second, timeline.clips.second))
+        let end = timeline.duration
+        self.first.endSeconds = self.seconds(of: .first, atOutput: end)
+        self.second.endSeconds = self.seconds(of: .second, atOutput: end)
+    }
+
+    /// - Parameter seconds: where in the comparison the video ends.
+    public func ending(atOutput seconds: Double) -> ComparedRuns {
+        var copy = self
+        copy.first.endSeconds = self.seconds(of: .first, atOutput: seconds)
+        copy.second.endSeconds = self.seconds(of: .second, atOutput: seconds)
+        return copy
     }
 
     public subscript(side: RunSide) -> OverlayRun { side == .first ? first : second }

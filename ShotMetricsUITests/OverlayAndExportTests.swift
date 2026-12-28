@@ -95,6 +95,32 @@ final class OverlayAndExportTests: XCTestCase {
         attachScreenshot(named: "exported")
     }
 
+    func testShowsTheHitFactorAtTheEnd() {
+        let app = openSample()
+        app.buttons["score-shot-1"].tap()
+        for score in ["alpha", "charlie", "alpha", "alpha"] { app.buttons["score-\(score)"].tap() }
+        app.buttons["design-overlay"].tap()
+        XCTAssertTrue(app.buttons["add-element"].waitForExistence(timeout: 10))
+        // After the count, which ends 1.5 s after the last shot.
+        app.sliders.firstMatch.adjust(toNormalizedSliderPosition: 1)
+        app.buttons["add-element"].tap()
+        app.buttons["Hit factor at the end"].tap()
+        let points = app.switches["Points and time"].firstMatch
+        XCTAssertTrue(points.waitForExistence(timeout: 5))
+        XCTAssertEqual(points.value as? String, "1")
+        attachScreenshot(named: "hit-factor")
+        app.buttons["Timing"].tap()
+        XCTAssertTrue(app.staticTexts["Seconds after the last shot"].waitForExistence(timeout: 5))
+        attachScreenshot(named: "hit-factor-timing")
+        app.buttons["All elements"].tap()
+
+        app.buttons["add-element"].tap()
+        app.buttons["Disqualified (DQ)"].tap()
+        XCTAssertTrue(app.descendants(matching: .any)["dq-reason"].firstMatch.waitForExistence(timeout: 5))
+        XCTAssertEqual(app.switches["Darken the video"].firstMatch.value as? String, "1")
+        attachScreenshot(named: "disqualified")
+    }
+
     func testTheScreensFitSideways() {
         let app = openSample()
         XCUIDevice.shared.orientation = .landscapeLeft

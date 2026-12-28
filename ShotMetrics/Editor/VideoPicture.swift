@@ -1,4 +1,5 @@
 import AVFoundation
+import ShotMetricsCore
 import SwiftUI
 
 /// The picture only. The controls are the app's own.
@@ -74,3 +75,28 @@ private struct SimulatorPicture: View {
     }
 }
 #endif
+
+/// Makes a video as high as it can be with its tools below it.
+private struct LargePreview: ViewModifier {
+    let ratio: Double
+    let tools: Double
+    let margin: Double
+    @State private var width = 0.0
+
+    func body(content: Content) -> some View {
+        content
+            .containerRelativeFrame(.vertical) { height, _ in
+                CGFloat(PreviewHeight.points(ratio: ratio, width: width, screen: Double(height), tools: tools, margin: margin))
+            }
+            .onGeometryChange(for: Double.self) { $0.size.width } action: { width = $0 }
+    }
+}
+
+extension View {
+    /// - Parameters:
+    ///   - tools: points that are always left below the video.
+    ///   - margin: room above and below the picture, for handles that reach outside it.
+    func largePreview(ratio: Double, tools: Double, margin: Double = 0) -> some View {
+        modifier(LargePreview(ratio: ratio, tools: tools, margin: margin))
+    }
+}

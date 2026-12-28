@@ -13,7 +13,7 @@ struct ImportMenu: View {
             Button("New match", systemImage: "trophy", action: makeMatch)
                 .accessibilityIdentifier("new-match")
             Button("Compare runs", systemImage: "rectangle.split.2x1", action: compare).disabled(!canCompare)
-            Section("Import video") {
+            Section("Import videos") {
                 Button("From Photos", systemImage: "photo.on.rectangle") { model.isChoosingFromPhotos = true }
                 Button("From Files", systemImage: "folder") { model.isChoosingFromFiles = true }
             }
@@ -24,31 +24,35 @@ struct ImportMenu: View {
 }
 
 /// The system's pickers, the progress and the error message. The pickers need no permission, because the app only
-/// gets the video that the user chooses.
+/// gets the videos that the user chooses.
 struct VideoImport: ViewModifier {
     @Bindable var model: ImportModel
     let whenDone: (Session) -> Void
-    @State private var photo: PhotosPickerItem?
+    @State private var photos: [PhotosPickerItem] = []
 
     func body(content: Content) -> some View {
         content
             // The current encoding avoids a conversion, which could change the sound.
             .photosPicker(
-                isPresented: $model.isChoosingFromPhotos, selection: $photo, matching: .videos,
+                isPresented: $model.isChoosingFromPhotos, selection: $photos, selectionBehavior: .ordered, matching: .videos,
                 preferredItemEncoding: .current
             )
-            .onChange(of: photo) { _, chosen in
-                guard let chosen else { return }
-                photo = nil
+            .onChange(of: photos) { _, chosen in
+                guard !chosen.isEmpty else { return }
+                photos = []
                 model.importFromPhotos(chosen, whenDone: whenDone)
             }
-            .fileImporter(isPresented: $model.isChoosingFromFiles, allowedContentTypes: [.movie]) { result in
+            .fileImporter(isPresented: $model.isChoosingFromFiles, allowedContentTypes: [.movie], allowsMultipleSelection: true) { result in
                 model.importFromFiles(result, whenDone: whenDone)
             }
             .overlay {
                 if model.isImporting {
                     VStack(spacing: 16) {
-                        ProgressView("Importing video…")
+                        if let progress = model.progress {
+                            ProgressView("Importing video \(progress.number) of \(progress.count)…")
+                        } else {
+                            ProgressView("Importing video…")
+                        }
                         Button("Cancel") { model.cancel() }
                             .frame(minHeight: 44)
                     }

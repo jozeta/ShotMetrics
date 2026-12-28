@@ -185,6 +185,12 @@ struct ExportView: View {
         }
     }
 
+    /// The page for comments shows the whole recording, so it can't be seen there.
+    private var cutsOffText: Bool {
+        let layout = model.editor.layout(for: shownSettings)
+        return run?.document.sketches?.contains { $0.isTextCutOff(in: layout) } ?? false
+    }
+
     private var shape: some View {
         Section {
             ExportShapePicker(settings: $model.settings)
@@ -199,6 +205,10 @@ struct ExportView: View {
                         }
                     }
                 }
+            }
+        } footer: {
+            if cutsOffText {
+                Label("A text you wrote on the video is cut off in this shape.", systemImage: "exclamationmark.triangle")
             }
         }
     }

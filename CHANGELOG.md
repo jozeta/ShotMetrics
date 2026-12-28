@@ -6,7 +6,18 @@ All notable changes to ShotMetrics are listed here, newest first.
 
 ## 1.0.0 (2026-12-28)
 
-- The first version for the App Store. The app works as in 0.5.0.
+- The first version for the App Store.
+- **Add shot here** comes back as soon as you scroll the waveform, so that you can add several shots in a row.
+- The scissors ask what to do where you are in the video: start here, end here, fit to the run, or drag the ends as before.
+- **Disqualified (DQ)**, under **+ Add** in the overlay: a red plate with the reason under it, which slams in while the video darkens.
+  **Slam** is also a new animation for every other element.
+- Import several videos at once from Photos or Files. If one of them can't be used, the others are still imported.
+- **Retry**, a new score for a shot that missed when a later one hit the same target, such as steel. It is worth nothing, without a
+  penalty, and is left blank in the overlay.
+- **Hit factor at the end**, under **+ Add** in the overlay: a large number that comes in after the last shot. Choose the label, points and
+  time, hits, decimals, how long to wait, and if it counts up from zero. **Summary at the end** can wait too.
+- **Comment** has a text tool: tap the video to write on it, tap a text to change it, and drag it to move it.
+- The video is larger when you design the overlay and when you comment. A sideways video leaves more room for the tools instead.
 
 ## 0.5.0 (2026-12-28)
 

@@ -58,6 +58,30 @@ final class ImportAndEditorTests {
         #expect(!model.isImporting)
     }
 
+    /// One that is damaged doesn't stop the others, and none of several is opened.
+    @Test func importsSeveralVideosFromFiles() async throws {
+        let damaged = root.appending(path: "damaged.mov")
+        try Data(repeating: 1, count: 50).write(to: damaged)
+        let chosen = [try sampleCopy(), damaged, try sampleCopy()]
+        let model = ImportModel(importer: VideoImporter(store: store))
+        var opened: [Session] = []
+        model.importFromFiles(.success(chosen)) { opened.append($0) }
+        try await finish(model)
+        #expect(try store.sessions().count == 2 && opened.isEmpty && model.progress == nil)
+        let failure = String(localized: try #require(model.failure))
+        #expect(failure.hasPrefix("1 of 3 videos") && failure.contains("isn't a video"))
+        // Only the copies were moved.
+        #expect(chosen.allSatisfy { FileManager.default.fileExists(atPath: $0.path) })
+    }
+
+    @Test func opensAVideoThatWasChosenAlone() async throws {
+        let model = ImportModel(importer: VideoImporter(store: store))
+        var opened: [Session] = []
+        model.importFromFiles(.success([try sampleCopy()])) { opened.append($0) }
+        try await finish(model)
+        #expect(opened.count == 1 && model.failure == nil)
+    }
+
     @Test func cancellingAlsoForgetsTheSharedVideosThatWait() async throws {
         let inbox = SharedInbox(folder: root.appending(path: "Inbox"))
         for _ in 0..<3 { try inbox.add(try sampleCopy()) }
@@ -134,6 +158,24 @@ final class ImportAndEditorTests {
         var track = MarkerTrack(shots: shots)
         track.setBeep(at: try #require(model.document.audio?.position(atAssetSeconds: 3)))
         #expect(EditorModel.shotsWithoutTime(in: track) == Array(shots.prefix(2)))
+    }
+
+    /// To look around a shot while it is scored. Otherwise a scroll is about another place in the video.
+    @Test func scrollingWhileScoringKeepsTheShot() async throws {
+        let (_, model) = try await openedSample()
+        let id = model.document.markers.shots[1].id
+        model.startScoring(id)
+        model.leaveMarker()
+        #expect(model.isScoring && model.selection == .shot(id))
+        model.isScoring = false
+        model.leaveMarker()
+        #expect(model.selection == nil && !model.marksOtherBeeps)
+        // The other tones are what the user scrolls to look for.
+        model.select(.beep)
+        model.leaveMarker()
+        #expect(model.selection == nil && model.marksOtherBeeps)
+        model.select(.shot(id))
+        #expect(!model.marksOtherBeeps)
     }
 
     @Test func aMissingVideoIsReported() async throws {

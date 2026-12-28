@@ -15,7 +15,22 @@ struct TimingPage: View {
             }
         }
         // These have a time of their own.
-        if ![.countdown, .summary].contains(element.kind) { when }
+        if element.isAtTheEnd { afterLastShot } else if element.kind != .countdown { when }
+    }
+
+    private var afterLastShot: some View {
+        Section {
+            Stepper(value: model.binding(element, \.endDelay), in: OverlayElement.endDelays, step: 0.5) {
+                LabeledContent("Seconds after the last shot") {
+                    Text(element.endDelay, format: .number.precision(.fractionLength(1))).monospacedDigit()
+                }
+            }
+            .accessibilityIdentifier("end-delay")
+        } header: {
+            Text("When")
+        } footer: {
+            Text("It stays until the video ends. If the video ends before that, it isn't shown.")
+        }
     }
 
     private var when: some View {

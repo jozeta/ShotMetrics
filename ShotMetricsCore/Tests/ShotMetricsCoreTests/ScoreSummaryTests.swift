@@ -12,7 +12,7 @@ struct ScoreSummaryTests {
 
     @Test(arguments: [
         (ShotScore.alpha, 5, 5), (.charlie, 4, 3), (.delta, 2, 1), (.steel, 5, 5),
-        (.miss, -10, -10), (.noShoot, -10, -10), (.extra, 0, 0)
+        (.miss, -10, -10), (.noShoot, -10, -10), (.extra, 0, 0), (.retry, 0, 0)
     ])
     func valuesForMajorAndMinor(score: ShotScore, major: Int, minor: Int) {
         #expect(score.points(at: .major) == major)
@@ -24,6 +24,11 @@ struct ScoreSummaryTests {
         #expect(result.pointsBeforePenalties == 16)
         #expect(result.totalPoints == 16)
         #expect(result.isComplete)
+    }
+
+    @Test func aShotThatWasTakenAgainScoresNothingEither() {
+        let result = summary([.retry, .steel, .alpha])
+        #expect(result.totalPoints == 10 && result.isComplete)
     }
 
     @Test func extraShotsScoreNothingAndDoNotMakeTheScoreIncomplete() {

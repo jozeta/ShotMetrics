@@ -33,7 +33,7 @@ extension ShotScore {
         case .charlie: level == .major ? 4 : 3
         case .delta: level == .major ? 2 : 1
         case .miss, .noShoot: -Penalties.pointsEach
-        case .extra: 0
+        case .extra, .retry: 0
         }
     }
 }

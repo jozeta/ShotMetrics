@@ -22,9 +22,10 @@ struct DesignerView: View {
                     }
                 } else {
                     VStack(spacing: 0) {
-                        canvas
+                        // The panel has at least its headings and two rows.
+                        canvas.largePreview(ratio: model.frame.width / model.frame.height, tools: 214, margin: 28)
                         controls
-                        panel.containerRelativeFrame(.vertical) { height, _ in height * 0.42 }
+                        panel.frame(maxHeight: .infinity)
                     }
                 }
             }
