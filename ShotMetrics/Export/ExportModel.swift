@@ -49,6 +49,9 @@ final class ExportModel {
 
     let editor: any VideoProject
     private let folder: URL
+    /// Set when something needs a purchase, which is then offered.
+    var needed: ProReason?
+    let pro: ProStore
     private let freeBytes: () -> Int64?
     private let saveToPhotos: (URL) async throws -> Void
     private var job: Task<Void, Never>?
@@ -59,8 +62,9 @@ final class ExportModel {
     init(
         editor: any VideoProject, folder: URL = .temporaryDirectory.appending(path: "Exports"),
         freeBytes: @escaping () -> Int64? = ExportModel.freeBytesOnPhone,
-        saveToPhotos: @escaping (URL) async throws -> Void = PhotoLibrary.save
+        saveToPhotos: @escaping (URL) async throws -> Void = PhotoLibrary.save, pro: ProStore = .shared
     ) {
+        self.pro = pro
         self.editor = editor
         self.folder = folder
         self.freeBytes = freeBytes
@@ -118,10 +122,19 @@ final class ExportModel {
 
     func waitUntilCut() async { await cutter?.value }
 
-    /// The only way to an exported video, and so the place to ask `Entitlements` before an export with an overlay and to
-    /// count it afterwards.
+    /// `nil` when these settings can be exported. A video without an overlay is always free, unless it is made of something that isn't.
+    private var missing: ProReason? {
+        let entitlements = pro.entitlements
+        if editor.sideNames != nil, !entitlements.allows(.comparison) { return .feature(.comparison) }
+        if settings.effects?.isHighlights == true, !entitlements.allows(.highlights) { return .feature(.highlights) }
+        return settings.hasOverlay && !entitlements.canExportWithOverlay ? .overlayExports : nil
+    }
+
+    /// The only way to an exported video, and so the place where free exports are counted and limited.
     func start() {
         guard saving != .saving, !isCutting else { return }
+        needed = missing
+        guard needed == nil else { return }
         cancel()
         guard let exporter else {
             state = .failed(.failed(CocoaError(.fileReadCorruptFile).localizedDescription))
@@ -149,6 +162,7 @@ final class ExportModel {
                 try await exporter.write(to: file) { signal.yield($0) }
                 signal.finish()
                 await watcher.value
+                if number == jobNumber, exporter.painting != nil { pro.countOverlayExport() }
                 result = .finished(file)
             } catch {
                 result = .failed(error as? VideoExporter.Problem ?? .failed(error.localizedDescription))

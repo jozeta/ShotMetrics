@@ -33,7 +33,7 @@ struct SessionRow<Actions: View>: View {
                 Text(verbatim: record.listName).font(.headline).lineLimit(1)
                 if let about = about(record) { Text(verbatim: about).lineLimit(1) }
                 SessionResult(result: record.result)
-                HStack(spacing: 10) {
+                FittingRow(spacing: 10) {
                     if record.name != nil || record.stage != nil { Text(verbatim: record.date.dayAndTime) }
                     if let bytes { Text(Int64(bytes), format: .byteCount(style: .file)) }
                 }
@@ -78,7 +78,7 @@ struct SessionResult: View {
 
     var body: some View {
         if let total = result.total {
-            HStack(spacing: 10) {
+            FittingRow(spacing: 10) {
                 Text(verbatim: "\(total.localizedText) s").fontWeight(.semibold)
                 Text("Shots: \(result.shots)")
                 // An unfinished score isn't a result.

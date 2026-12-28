@@ -97,7 +97,12 @@ final class LibraryTests: XCTestCase {
         choose("Play", in: app)
         let toggle = app.buttons["full-screen-overlay"], video = app.descendants(matching: .any)["full-screen-video"]
         XCTAssertTrue(video.waitForExistence(timeout: 20))
-        if !toggle.waitForExistence(timeout: 1) { video.tap() }
+        // The controls hide after a few seconds of playing. Paused, they stay.
+        let play = app.buttons["full-screen-play"]
+        for _ in 0..<5 where play.label != "Play" {
+            if !play.waitForExistence(timeout: 1) { video.tap() }
+            if play.waitForExistence(timeout: 2), play.isHittable, play.label == "Pause" { play.tap() }
+        }
         XCTAssertTrue(toggle.waitForExistence(timeout: 5))
         let before = toggle.value as? String
         toggle.tap()

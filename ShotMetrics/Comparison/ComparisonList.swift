@@ -146,9 +146,11 @@ struct ComparisonPresentation: ViewModifier {
                 if let chosen { open = chosen }
                 chosen = nil
             } content: { request in
-                ComparisonList(request: request, sessions: sessions, comparisons: comparisons, store: store) {
-                    chosen = $0
-                    self.request = nil
+                ProGate(feature: .comparison) {
+                    ComparisonList(request: request, sessions: sessions, comparisons: comparisons, store: store) {
+                        chosen = $0
+                        self.request = nil
+                    }
                 }
             }
             .fullScreenCover(item: $open) { record in

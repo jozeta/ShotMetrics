@@ -44,6 +44,7 @@ struct ExportView: View {
         .onChange(of: model.cut.map { ObjectIdentifier($0.source.asset) }) { reopen() }
         .fullScreenVideo(playback, range: model.range)
         .saveErrorAlert(model.editor)
+        .sheet(item: $model.needed) { ProView(store: model.pro, reason: $0) }
         .sheet(isPresented: $isShowingResult) {
             if let run { ResultPictureView(editor: run, name: model.fileName) }
         }
@@ -239,6 +240,12 @@ struct ExportView: View {
                     .font(.footnote.monospacedDigit())
                     .foregroundStyle(.secondary)
                     .accessibilityIdentifier("export-size")
+            }
+            if model.settings.hasOverlay, let left = model.pro.entitlements.remainingFreeOverlayExports {
+                Text("Free videos with overlay left: \(left)")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .accessibilityIdentifier("free-exports")
             }
             Button {
                 playback.pause()

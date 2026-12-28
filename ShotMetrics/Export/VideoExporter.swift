@@ -24,7 +24,7 @@ struct VideoExporter: Sendable {
     /// - Parameter progress: from 0 to 1.
     func write(to destination: URL, progress: @escaping @Sendable (Double) -> Void) async throws {
         do {
-            try await copy(to: destination, progress: progress)
+            try await withTaskExecutorPreference(ExportQueue()) { try await copy(to: destination, progress: progress) }
         } catch {
             // Half a video is of no use to anyone.
             try? FileManager.default.removeItem(at: destination)
@@ -155,7 +155,6 @@ struct VideoExporter: Sendable {
             AVLinearPCMIsNonInterleaved: false
         ])
         output.audioMix = source.audioMix
-        if let algorithm = source.slowSound { output.audioTimePitchAlgorithm = algorithm }
         let input = AVAssetWriterInput(mediaType: .audio, outputSettings: [
             AVFormatIDKey: kAudioFormatMPEG4AAC, AVNumberOfChannelsKey: 2, AVSampleRateKey: 48_000,
             AVEncoderBitRateKey: ExportSettings.soundBitsPerSecond

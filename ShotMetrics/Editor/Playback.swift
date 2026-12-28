@@ -52,7 +52,6 @@ final class Playback {
     func open(_ source: VideoSource) {
         let item = AVPlayerItem(asset: source.asset)
         item.audioMix = source.audioMix
-        if let algorithm = source.slowSound { item.audioTimePitchAlgorithm = algorithm }
         open(item)
     }
 

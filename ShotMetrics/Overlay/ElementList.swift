@@ -24,6 +24,8 @@ struct ElementList: View {
             } header: {
                 HStack {
                     Button("Templates", systemImage: "square.grid.2x2") { isChoosingTemplate = true }
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
                     Spacer()
                     addMenu
                 }

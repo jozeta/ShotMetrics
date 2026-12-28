@@ -19,7 +19,7 @@ struct TrimStrip: View {
     /// Goes back to false also when the system cancels the drag.
     @GestureState private var isDragging = false
 
-    private static let handleWidth = 22.0
+    private nonisolated static let handleWidth = 22.0
 
     var body: some View {
         GeometryReader { space in

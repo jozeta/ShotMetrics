@@ -9,10 +9,20 @@ struct EffectsSections: View {
         Binding { model.settings.effects ?? VideoEffects() } set: { model.settings.effects = $0 }
     }
 
+    private var highlights: Binding<Bool> {
+        Binding { effects.wrappedValue.isHighlights } set: { isOn in
+            if isOn, !model.pro.entitlements.allows(.highlights) {
+                model.needed = .feature(.highlights)
+            } else {
+                effects.wrappedValue.isHighlights = isOn
+            }
+        }
+    }
+
     var body: some View {
         let chosen = effects.wrappedValue
         Section {
-            Picker("Show", selection: effects.isHighlights) {
+            Picker("Show", selection: highlights) {
                 Text("All of the video").tag(false)
                 Text("Highlights").tag(true)
             }

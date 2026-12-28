@@ -3,8 +3,20 @@ import SwiftUI
 /// Shows the library, or why it can't be shown.
 struct RootView: View {
     @Bindable var model: AppModel
+    @State private var isWelcoming = WelcomeView.isWanted
 
     var body: some View {
+        library
+            .task { await ProStore.shared.start() }
+            .fullScreenCover(isPresented: $isWelcoming) {
+                WelcomeView {
+                    UserDefaults.standard.set(true, forKey: WelcomeView.key)
+                    isWelcoming = false
+                }
+            }
+    }
+
+    @ViewBuilder private var library: some View {
         switch model.library {
         case .opening:
             ProgressView()

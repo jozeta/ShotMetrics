@@ -25,8 +25,8 @@ struct VideoSource: @unchecked Sendable {
     let duration: Double
     /// Only when two sounds are heard at once.
     let audioMix: AVAudioMix?
-    /// How sound in slow motion is played.
-    var slowSound: AVAudioTimePitchAlgorithm?
+    /// Files that were made for it and are kept for as long as it is used.
+    var files: TemporaryFiles?
 
     /// Of the first picture, as it is shown.
     var size: CGSize { pictures[0].size }
@@ -38,9 +38,14 @@ struct VideoSource: @unchecked Sendable {
         let duration = try await asset.load(.duration).seconds
         guard size.width >= 1, size.height >= 1, duration.isFinite, duration > 0 else { throw CocoaError(.fileReadCorruptFile) }
         pictures = [Picture(track: video.trackID, naturalSize: size, transform: transform)]
-        framesPerSecond = rate > 0 ? Double(rate) : 30
+        framesPerSecond = Self.usableRate(Double(rate))
         self.duration = duration
         audioMix = nil
+    }
+
+    /// The rate comes from the file, so it can be anything. No phone films at more than 240.
+    static func usableRate(_ rate: Double) -> Double {
+        rate.isFinite && rate > 0 ? min(max(rate, 1), 1_000) : 30
     }
 
     init(asset: AVAsset, pictures: [Picture], framesPerSecond: Double, duration: Double, audioMix: AVAudioMix?) {

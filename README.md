@@ -59,7 +59,12 @@ Older versions are listed in [CHANGELOG.md](CHANGELOG.md).
   <tr>
     <td align="center"><img src="docs/screenshots/session-details.png" alt="Name and details" width="260"><br>Name, division, tags and notes of a run</td>
     <td align="center"><img src="docs/screenshots/settings.png" alt="Settings" width="260"><br>Settings: standard overlay, fonts and places</td>
-    <td></td>
+    <td align="center"><img src="docs/screenshots/comparison.png" alt="Comparing two runs" width="260"><br>Two runs side by side, with the lead (drawn test video)</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/highlights.png" alt="Highlights" width="260"><br>Export only the shots, in slow motion if you like (drawn test video)</td>
+    <td align="center"><img src="docs/screenshots/match-score.png" alt="Scores in a match" width="260"><br>A match: hits counted on the targets after a run</td>
+    <td align="center"><img src="docs/screenshots/match-results.png" alt="Results of a match" width="260"><br>The results of a stage, best hit factor first (made-up names)</td>
   </tr>
 </table>
 
@@ -192,6 +197,13 @@ app, or the phone gets full or too hot, the recording ends and what was filmed i
 
 The runs are grouped under the match in the library, where it can be opened again. Tap a shooter in the match to change a score,
 shoot again or use a video that was filmed with another phone. The app is for training and club matches, not official scoring.
+
+**Free and Pro**
+
+Filming, times, editing, scores, matches, slow motion, statistics and exporting without an overlay are free. So are the first three
+videos with an overlay. **ShotMetrics Pro** is bought once, in **Settings**, and adds unlimited videos with overlay, comparisons,
+highlights, trends and saving templates of your own. The family can share it, and **Restore a purchase** brings it back on a new
+phone. An app that you build yourself from the source has everything open.
 
 **Compare two runs**
 

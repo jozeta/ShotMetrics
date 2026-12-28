@@ -114,12 +114,14 @@ struct ShotList: View {
                 .listRowSeparator(.hidden)
             }
         } header: {
-            HStack {
-                Text("Shots: \(model.document.timing?.shots.count ?? 0)")
-                Spacer()
+            FittingRow {
+                Text("Shots: \(model.document.timing?.shots.count ?? 0)").frame(maxWidth: .infinity, alignment: .leading)
                 Text("Scored: \(model.scoredShots) of \(model.document.timing?.shots.count ?? 0)")
-                Spacer()
-                if let total = model.document.timing?.total { Text("Total: \(total.localizedText)").monospacedDigit() }
+                    .frame(maxWidth: textSize.isAccessibilitySize ? .infinity : nil, alignment: .leading)
+                if let total = model.document.timing?.total {
+                    Text("Total: \(total.localizedText)").monospacedDigit()
+                        .frame(maxWidth: .infinity, alignment: textSize.isAccessibilitySize ? .leading : .trailing)
+                }
             }
             .lineLimit(1)
             .minimumScaleFactor(0.7)

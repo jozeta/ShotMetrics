@@ -402,14 +402,16 @@ the library made no measurable difference. How smooth it is on a phone is still 
 
 ## Phase 9: Release
 
-- [ ] 9.1 StoreKit purchase, restore, Family Sharing, free export count, local StoreKit file
-- [ ] 9.2 First launch: safety note, permissions, timing disclaimer, sound delay
-- [ ] 9.3 Decide whether Swedish comes back (left out of the build 2026-12-27), and if so have the text reviewed by Johan
-- [ ] 9.4 Accessibility review: Dynamic Type, VoiceOver, contrast, Reduce Motion
+- [x] 9.1 StoreKit purchase, restore, Family Sharing, free export count, local StoreKit file
+- [x] 9.2 First launch: safety note, permissions, timing disclaimer, sound delay
+- [x] 9.3 The app stays in English only. The Swedish texts are kept up to date but left out of the build
+- [x] 9.4 Accessibility review: Dynamic Type, VoiceOver, contrast, Reduce Motion
 - [ ] 9.5 Performance, memory and battery on a phone **[device]**
-- [ ] 9.6 Privacy file, purpose texts, security review of imported files
-- [ ] 9.7 Final icon and screenshots without people aiming weapons
-- [ ] 9.8 App Store checklist, division values confirmed against ipsc.org
+- [x] 9.6 Privacy file and purpose texts. Files keep the protection iOS gives them (locked until the phone is unlocked after a
+  restart): a stricter one could lose a recording when the phone locks
+- [ ] 9.6b Security review of imported files
+- [x] 9.7 Final icon and screenshots without people aiming weapons
+- [ ] 9.8 App Store checklist: see [APP_STORE.md](APP_STORE.md)
 
 **Done when:** the checklist is complete. Uploading to App Store Connect is Johan's step.
 

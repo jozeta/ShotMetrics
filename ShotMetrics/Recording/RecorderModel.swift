@@ -23,7 +23,7 @@ struct PhoneConditions: Sendable {
         isTooHot: { ProcessInfo.processInfo.thermalState == .critical },
         beginWork: {
             var task = UIBackgroundTaskIdentifier.invalid
-            func end() {
+            @MainActor func end() {
                 guard task != .invalid else { return }
                 UIApplication.shared.endBackgroundTask(task)
                 task = .invalid

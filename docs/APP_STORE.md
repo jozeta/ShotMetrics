@@ -1,0 +1,40 @@
+# App Store checklist
+
+What has to be true before ShotMetrics is sent to Apple. **[Johan]** needs an account, a decision or a real phone.
+
+## Try on an iPhone first
+
+- [ ] **[Johan]** Film a run with the app as the timer, and one with a real shot timer. Compare the times.
+- [ ] **[Johan]** Play the preview with the overlay, compare two 4K recordings, and export slow motion filmed at 120 pictures a second.
+- [ ] **[Johan]** Import a video with a position, and see that it gets the name of the town.
+- [ ] **[Johan]** Film for ten minutes: heat, battery and storage.
+- [ ] Try the app on iOS 18, the oldest version it supports. Only iOS 27 has been tested.
+
+## The purchase
+
+- [ ] **[Johan]** Accept the agreement for paid apps in App Store Connect, with bank and tax details.
+- [ ] **[Johan]** Create the product: type *Non-Consumable*, ID `app.shotmetrics.pro`, name *ShotMetrics Pro*, Family Sharing on.
+- [ ] **[Johan]** Decide the price. The 9.99 in `ShotMetrics.storekit` is only made up for tests.
+- [ ] **[Johan]** Buy and restore with a sandbox account, on a build from TestFlight. Builds from Xcode have everything open.
+
+## The page in the App Store
+
+- [ ] **[Johan]** Name, subtitle, description, keywords, support address and a privacy policy address. Apple requires the last two.
+- [ ] Describe it as a training aid for a sport. Nothing about buying firearms or ammunition.
+- [ ] **[Johan]** Screenshots without people aiming weapons, and without anybody who hasn't agreed to be shown.
+- [ ] App privacy: *Data Not Collected*. A rounded position is sent to Apple's own map service only to get the name of a town, and
+      can be turned off.
+- [ ] Age rating: answer truthfully about weapons.
+- [ ] Export compliance: no encryption of its own.
+- [ ] Notes for the reviewer: a sample video with a beep and shots, as they can't make one.
+
+## The app
+
+- [x] Camera, microphone and Photos are explained when they are asked for
+- [x] `PrivacyInfo.xcprivacy` in the app and in the share extension
+- [x] Safety note, and that the times aren't for matches, at the first launch
+- [x] Restore a purchase, and what stays free, on the page that sells Pro
+- [x] Its own icon
+- [ ] **[Johan]** Compare the values of the divisions with ipsc.org. *DMR* isn't an official IPSC division.
+- [ ] **[Johan]** The license: GPLv3 for the source, while the App Store has terms of its own. It works as long as nobody else owns a
+      part of the code.

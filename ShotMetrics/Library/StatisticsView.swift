@@ -7,6 +7,7 @@ struct StatisticsView: View {
     let open: (UUID) -> Void
     @State private var filter = RunFilter()
     @State private var period = Period.always
+    @State private var isShowingPro = false
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -24,7 +25,15 @@ struct StatisticsView: View {
                         Extremes(statistics: statistics, hasDrill: filter.drill != nil, open: open)
                         StatisticsCharts(statistics: statistics)
                         FunFacts(statistics: statistics)
-                        TrendSections(records: records, filter: $filter, drills: choices.drills, open: open)
+                        if ProStore.shared.entitlements.allows(.trends) {
+                            TrendSections(records: records, filter: $filter, drills: choices.drills, open: open)
+                        } else {
+                            Section("Trend") {
+                                Button("See how your numbers change over time", systemImage: "chart.xyaxis.line") { isShowingPro = true }
+                                    .frame(minHeight: 44)
+                                    .accessibilityIdentifier("trends-pro")
+                            }
+                        }
                     }
                 }
                 .listRowBackground(Theme.surface)
@@ -34,6 +43,7 @@ struct StatisticsView: View {
             .navigationTitle("Statistics")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } } }
+            .sheet(isPresented: $isShowingPro) { ProView(reason: .feature(.trends)) }
         }
     }
 }

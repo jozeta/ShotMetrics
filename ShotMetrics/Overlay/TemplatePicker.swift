@@ -9,6 +9,7 @@ struct TemplatePicker: View {
     @State private var naming: Naming?
     @State private var name = ""
     @State private var problem: String?
+    @State private var isShowingPro = false
     @State private var deleting: OverlayTemplate?
     @Environment(\.dismiss) private var dismiss
 
@@ -56,6 +57,7 @@ struct TemplatePicker: View {
                 Button("Cancel", role: .cancel) {}
             }
         }
+        .sheet(isPresented: $isShowingPro) { ProView(reason: .feature(.customTemplates)) }
         .alert(
             "Delete the overlay for new videos?",
             isPresented: Binding { deleting != nil } set: { if !$0 { deleting = nil } }, presenting: deleting
@@ -107,6 +109,11 @@ struct TemplatePicker: View {
     }
 
     private func ask(_ purpose: Naming, _ start: String) {
+        // Those that are saved already can be used, renamed and deleted by everybody.
+        if case .save = purpose, !ProStore.shared.entitlements.allows(.customTemplates) {
+            isShowingPro = true
+            return
+        }
         name = start
         naming = purpose
     }

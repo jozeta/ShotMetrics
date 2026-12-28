@@ -86,6 +86,36 @@ final class VideoCutTests {
         #expect(shots.count == 4 && zip(shots, [2.5, 2.75, 4.8, 5.05]).allSatisfy { abs($0 - $1) < 0.03 }, "\(shots)")
     }
 
+    /// A damaged file can say anything, and a number that is too large would end the app.
+    @Test func aStrangePictureRateIsNotBelieved() async throws {
+        for rate in [0, -5, .nan, .infinity] { #expect(VideoSource.usableRate(rate) == 30) }
+        for rate in [0.000_01, 29.97, 240, 90_000_000] {
+            let source = try await VideoSource(sample), usable = VideoSource.usableRate(rate)
+            let layout = FrameLayout(sourceWidth: 64, sourceHeight: 64, aspect: .original, fills: true, position: 0.5, shortSide: 64)
+            let composition = AVVideoComposition.overlay(on: source, layout: layout, framesPerSecond: usable, painting: nil)
+            #expect(composition.frameDuration.isNumeric && composition.frameDuration.seconds > 0)
+        }
+        #expect(VideoSource.usableRate(29.97) == 29.97)
+    }
+
+    /// Each one waits for its pictures, which must not take the threads that make them.
+    @Test func moreExportsAtOnceThanThereAreCores() async throws {
+        let source = try await VideoSource(sample), folder = root
+        let settings = ExportSettings(preset: .messaging)
+        let layout = FrameLayout(
+            sourceWidth: source.size.width, sourceHeight: source.size.height, aspect: .original, fills: true, position: 0.5, shortSide: 720
+        )
+        let exporter = VideoExporter(source: source, range: 0...1, settings: settings, layout: layout, painting: nil)
+        let count = ProcessInfo.processInfo.activeProcessorCount + 4
+        try await withThrowingTaskGroup(of: Void.self) { group in
+            for number in 0..<count {
+                group.addTask { try await exporter.write(to: folder.appending(path: "\(number).mp4")) { _ in } }
+            }
+            try await group.waitForAll()
+        }
+        #expect((0..<count).allSatisfy { FileManager.default.fileExists(atPath: folder.appending(path: "\($0).mp4").path) })
+    }
+
     /// The preview is what is exported, and its clock shows real time.
     @Test func theOverlayFollowsRealTime() async throws {
         let editor = try await opened()

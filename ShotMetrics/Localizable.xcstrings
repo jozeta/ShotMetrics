@@ -761,6 +761,16 @@
         }
       }
     },
+    "Bought": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Köpt"
+          }
+        }
+      }
+    },
     "Briefly after each shot": {
       "localizations": {
         "sv": {
@@ -787,6 +797,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kulvikt (grains)"
+          }
+        }
+      }
+    },
+    "Buy": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Köp"
+          }
+        }
+      }
+    },
+    "Buy for %@": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Köp för %@"
           }
         }
       }
@@ -1111,12 +1141,32 @@
         }
       }
     },
+    "Compare two runs in one video": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jämför två lopp i en video"
+          }
+        }
+      }
+    },
     "Compare with…": {
       "localizations": {
         "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "Jämför med…"
+          }
+        }
+      }
+    },
+    "Comparing runs is a part of Pro.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Att jämföra lopp ingår i Pro."
           }
         }
       }
@@ -1501,6 +1551,16 @@
         }
       }
     },
+    "Everything is worked out on your phone. The app asks for the camera and the microphone when you film, and for Photos when you save a video.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allt räknas ut i din telefon. Appen frågar efter kameran och mikrofonen när du filmar, och efter Bilder när du sparar en video."
+          }
+        }
+      }
+    },
     "Expanded": {
       "localizations": {
         "sv": {
@@ -1641,6 +1701,16 @@
         }
       }
     },
+    "Filming, times, editing, scores, matches and videos without an overlay are free, and so is slow motion.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filmning, tider, redigering, poäng, matcher och videor utan överlägg är gratis, och slow motion också."
+          }
+        }
+      }
+    },
     "Filter": {
       "localizations": {
         "sv": {
@@ -1731,6 +1801,16 @@
         }
       }
     },
+    "Follow the rules of the range and the range officer. Set up the phone before anybody handles a firearm, and leave it alone until the run is over.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Följ skjutbanans regler och skjutledaren. Ställ upp telefonen innan någon hanterar ett vapen, och rör den inte förrän loppet är över."
+          }
+        }
+      }
+    },
     "Font": {
       "localizations": {
         "sv": {
@@ -1751,6 +1831,26 @@
         }
       }
     },
+    "For those who train often.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "För dig som tränar ofta."
+          }
+        }
+      }
+    },
+    "For training": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "För träning"
+          }
+        }
+      }
+    },
     "Format": {
       "localizations": {
         "sv": {
@@ -1767,6 +1867,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bilder per sekund"
+          }
+        }
+      }
+    },
+    "Free videos with overlay left: %lld": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gratis videor med överlägg kvar: %lld"
           }
         }
       }
@@ -2031,6 +2141,26 @@
         }
       }
     },
+    "Highlights are a part of Pro.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Höjdpunkter ingår i Pro."
+          }
+        }
+      }
+    },
+    "Highlights of the shots you choose": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Höjdpunkter med skotten du väljer"
+          }
+        }
+      }
+    },
     "Hit factor": {
       "localizations": {
         "sv": {
@@ -2087,6 +2217,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Håll på en rad för att lämna en tom plats före ett skott, om det ena loppet har ett skott som det andra saknar."
+          }
+        }
+      }
+    },
+    "I understand": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jag förstår"
           }
         }
       }
@@ -2187,6 +2327,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Instagram och TikTok"
+          }
+        }
+      }
+    },
+    "It didn't work: %@": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Det gick inte: %@"
           }
         }
       }
@@ -2931,6 +3081,16 @@
         }
       }
     },
+    "No purchase was found for this Apple Account.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inget köp hittades för det här Apple-kontot."
+          }
+        }
+      }
+    },
     "No results yet": {
       "localizations": {
         "sv": {
@@ -3441,6 +3601,16 @@
         }
       }
     },
+    "Pay once. It isn't a subscription, and your family can share it.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Betala en gång. Det är ingen prenumeration, och familjen kan dela det."
+          }
+        }
+      }
+    },
     "Penalties": {
       "localizations": {
         "sv": {
@@ -3791,6 +3961,16 @@
         }
       }
     },
+    "Restore a purchase": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Återställ ett köp"
+          }
+        }
+      }
+    },
     "Result": {
       "localizations": {
         "sv": {
@@ -3931,6 +4111,16 @@
         }
       }
     },
+    "Safety first": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Säkerheten först"
+          }
+        }
+      }
+    },
     "Save": {
       "localizations": {
         "sv": {
@@ -3987,6 +4177,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sparad i Bilder"
+          }
+        }
+      }
+    },
+    "Saving your own templates is a part of Pro. You can change the overlay of every video for free.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Att spara egna mallar ingår i Pro. Du kan ändra överlägget i varje video gratis."
           }
         }
       }
@@ -4107,6 +4307,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sekunder"
+          }
+        }
+      }
+    },
+    "See how your numbers change over time": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se hur dina siffror ändras över tid"
           }
         }
       }
@@ -5211,6 +5421,16 @@
         }
       }
     },
+    "Templates of your own": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Egna mallar"
+          }
+        }
+      }
+    },
     "Tenths": {
       "localizations": {
         "sv": {
@@ -5477,6 +5697,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bilden kunde inte göras. Prova utan videon bakom."
+          }
+        }
+      }
+    },
+    "The price shows when the App Store can be reached.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Priset visas när App Store kan nås."
           }
         }
       }
@@ -6021,6 +6251,16 @@
         }
       }
     },
+    "Times are for training and are not certified match timing. Sound takes about 3 ms per metre to reach the phone, so times can shift slightly when the shooter moves nearer or farther away.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiderna är för träning och är inte certifierad tidtagning för match. Ljudet tar cirka 3 ms per meter att nå telefonen, så tiderna kan ändras lite när skytten rör sig närmare eller längre bort."
+          }
+        }
+      }
+    },
     "Times from a timer": {
       "localizations": {
         "sv": {
@@ -6127,6 +6367,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Trend"
+          }
+        }
+      }
+    },
+    "Trends are a part of Pro.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trender ingår i Pro."
+          }
+        }
+      }
+    },
+    "Trends over time": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trender över tid"
           }
         }
       }
@@ -6341,12 +6601,32 @@
         }
       }
     },
+    "Videos with overlay, as many as you like": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Videor med överlägg, så många du vill"
+          }
+        }
+      }
+    },
     "Waiting for a score": {
       "localizations": {
         "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "Väntar på resultat"
+          }
+        }
+      }
+    },
+    "Waiting for approval. Pro opens by itself when the purchase is approved.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Väntar på godkännande. Pro öppnas av sig självt när köpet är godkänt."
           }
         }
       }
@@ -6367,6 +6647,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tjocklek"
+          }
+        }
+      }
+    },
+    "Welcome to ShotMetrics": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Välkommen till ShotMetrics"
           }
         }
       }
@@ -6451,6 +6741,26 @@
         }
       }
     },
+    "You have ShotMetrics Pro. Thank you!": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du har ShotMetrics Pro. Tack!"
+          }
+        }
+      }
+    },
+    "You have used your free videos with an overlay. Without the overlay you can export as many as you like.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du har använt dina gratis videor med överlägg. Utan överlägg kan du exportera så många du vill."
+          }
+        }
+      }
+    },
     "YouTube": {
       "localizations": {
         "sv": {
@@ -6497,6 +6807,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dina inspelade och importerade körningar visas här."
+          }
+        }
+      }
+    },
+    "Your videos stay with you": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dina videor stannar hos dig"
           }
         }
       }
