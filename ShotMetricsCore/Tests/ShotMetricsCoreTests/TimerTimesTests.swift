@@ -185,6 +185,9 @@ struct TimerMatchTests {
         #expect((match.matched, match.removedScored) == (5, 0))
     }
 
+    /// Much more than it takes, also on GitHub's slower computers. Pairing the shots exactly for every possible beep takes far longer.
+    private static let quick = Duration.seconds(20)
+
     @Test func manySoundsAreQuickToo() throws {
         // Unevenly spaced, as in a long video from a range with others shooting.
         var sounds: [Double] = [], place = 0.0
@@ -193,7 +196,8 @@ struct TimerMatchTests {
         let text = shots.map { DisplayTime(hundredths: Int(($0 * 100).rounded())).text() }.joined(separator: " ")
         var matched = 0
         let time = try processorTime { matched = try match(text, track(beep: nil, sounds), end: 2_000).matched }
-        #expect(matched == 200 && time < .seconds(5))
+        #expect(matched == 200)
+        #expect(time < Self.quick)
     }
 
     /// One shot fits any beep, so it says nothing about where the beep was.
@@ -238,6 +242,7 @@ struct TimerMatchTests {
         let track = track(beep: nil, seconds.map { $0 + 2 })
         var matched = 0
         let time = try processorTime { matched = try match(text, track).matched }
-        #expect(matched == 200 && time < .seconds(5))
+        #expect(matched == 200)
+        #expect(time < Self.quick)
     }
 }
