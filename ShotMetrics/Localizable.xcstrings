@@ -6321,6 +6321,16 @@
         }
       }
     },
+    "To check: %lld": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Att kontrollera: %lld"
+          }
+        }
+      }
+    },
     "To use an icon of your own, add it as a picture. One with a transparent background looks best.": {
       "localizations": {
         "sv": {

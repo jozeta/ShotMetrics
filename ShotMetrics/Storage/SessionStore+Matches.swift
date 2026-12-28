@@ -56,8 +56,10 @@ extension SessionStore {
 
     /// The match and the stage are the drill of a run in a match with shooters. What the user has written instead stays.
     private func moveDrill(of session: Session, to stage: Int?, in match: String) {
-        guard let old = session.stageNumber, session.drill == Self.stageName(old, in: session.matchName) else { return }
-        session.drill = stage.map { Self.stageName($0, in: match) } ?? ""
+        // Without a stage it is only the match.
+        func written(_ stage: Int?, _ match: String) -> String { stage.map { Self.stageName($0, in: match) } ?? match }
+        guard !session.drill.isEmpty, session.drill == written(session.stageNumber, session.matchName) else { return }
+        session.drill = written(stage, match)
     }
 
     private func leaveMatch(_ session: Session) {

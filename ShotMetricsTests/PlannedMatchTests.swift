@@ -83,6 +83,11 @@ struct PlannedMatchTests {
         #expect(sessions[1].drill == "Club, Stage 2")
         try store.saveMatch(match.id, name: "Open", stages: [sessions[0].id: 3, sessions[1].id: 2])
         #expect(sessions.map(\.drill) == ["Open, Stage 3", "Open, Stage 2"])
+        // Without a stage it is still in the match.
+        try store.setStage(nil, of: sessions[1])
+        #expect(sessions[1].drill == "Open")
+        try store.setStage(4, of: sessions[1])
+        #expect(sessions[1].drill == "Open, Stage 4")
         try store.removeFromMatch(sessions[1])
         #expect(sessions[1].drill.isEmpty)
         sessions[0].drill = "El Presidente"

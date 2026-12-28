@@ -11,6 +11,9 @@ extension EditorModel {
         Self.shotsWithoutTime(in: document.markers)
     }
 
+    /// Sounds that may be shots, and shots that have no time.
+    var soundsToCheck: Int { document.markers.suggestions.count + shotsWithoutTime.count }
+
     static func shotsWithoutTime(in track: MarkerTrack) -> [Shot] {
         guard let timing = RunTiming(track) else { return track.shots }
         let early = Set(timing.shotsBeforeBeep)
