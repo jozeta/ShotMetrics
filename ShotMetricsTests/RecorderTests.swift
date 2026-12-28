@@ -55,6 +55,19 @@ final class RecorderTests {
         #expect(DetectionSettings.chosen(in: defaults) == indoors && MicrophoneDirection.chosen(in: defaults) == .towardTheShooter)
     }
 
+    /// The user must not believe that the microphone is aimed when it isn't.
+    @Test func tellsWhenTheMicrophoneCannotBeAimed() async {
+        #expect(await readyRecorder().notice == nil)
+        defaults.set(MicrophoneDirection.towardTheShooter.rawValue, forKey: MicrophoneDirection.key)
+        #expect(await readyRecorder().notice == nil && camera.microphone == .towardTheShooter)
+        camera.canAim = false
+        let recorder = await readyRecorder()
+        #expect(recorder.notice != nil && recorder.state == .ready)
+        // Told once, and the setting says what is true.
+        #expect(MicrophoneDirection.chosen(in: defaults) == .allAround)
+        #expect(await readyRecorder().notice == nil)
+    }
+
     private func wait(until condition: () -> Bool) async throws {
         for _ in 0..<1_000 where !condition() { try await Task.sleep(for: .milliseconds(20)) }
         #expect(condition())

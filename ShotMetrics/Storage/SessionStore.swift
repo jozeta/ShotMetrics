@@ -7,6 +7,8 @@ import SwiftData
 final class SessionStore {
     let container: ModelContainer
     let folders: SessionFolders
+    /// What the shots of new videos are found with.
+    var standardDetection: () -> DetectionSettings = { .chosen() }
     var context: ModelContext { container.mainContext }
 
     init(container: ModelContainer, folders: SessionFolders) {
@@ -30,9 +32,11 @@ final class SessionStore {
 
     @discardableResult
     func createSession(id: UUID = UUID(), createdAt: Date = .now, wasRecovered: Bool = false) throws -> Session {
-        let session = Session(
-            id: id, createdAt: createdAt, wasRecovered: wasRecovered, documentData: try SessionDocument().encoded()
-        )
+        var document = SessionDocument()
+        let detection = standardDetection()
+        // Kept from the start, so that a later change in Settings leaves this one alone.
+        if detection != DetectionSettings() { document.detection = detection }
+        let session = Session(id: id, createdAt: createdAt, wasRecovered: wasRecovered, documentData: try document.encoded())
         context.insert(session)
         try saveOrRollBack()
         return session

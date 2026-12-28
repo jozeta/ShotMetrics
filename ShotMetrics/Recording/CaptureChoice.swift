@@ -78,6 +78,8 @@ struct RecordingSettings: View {
         .task {
             // The simulator has no camera, but the choices are still there to look at.
             let possible = await PhoneCamera.capabilities()
+            // This page is made before it is opened, and may have been changed since.
+            settings = .chosen()
             guard let closest = possible.closest(to: settings) else { return }
             capabilities = possible
             settings = closest

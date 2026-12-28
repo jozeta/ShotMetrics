@@ -23,6 +23,7 @@ final class PhoneCamera: NSObject, Camera, @unchecked Sendable {
     /// Knows how the phone is held, also when the screen's rotation is locked.
     private var rotation: AVCaptureDevice.RotationCoordinator?
     private var recording: Recording?
+    private var microphone = MicrophoneDirection.allAround
 
     /// One file being written.
     private struct Recording {
@@ -238,7 +239,7 @@ final class PhoneCamera: NSObject, Camera, @unchecked Sendable {
             // The capture session doesn't choose a microphone when we set up the sound ourselves. Headphones would be
             // close to the wrong person.
             if let phoneMicrophone = audio.availableInputs?.first(where: { $0.portType == .builtInMic }) {
-                MicrophoneDirection.chosen().aim(phoneMicrophone)
+                microphone.aim(phoneMicrophone)
                 try audio.setPreferredInput(phoneMicrophone)
             }
             try audio.setActive(true)
@@ -305,6 +306,18 @@ final class PhoneCamera: NSObject, Camera, @unchecked Sendable {
 }
 
 extension PhoneCamera {
+    func aimMicrophone(_ direction: MicrophoneDirection) async -> Bool {
+        let works = try? await onQueue {
+            self.microphone = direction
+            self.configureAudioSession()
+            if direction.isUsed(by: .sharedInstance()) { return true }
+            self.microphone = .allAround
+            self.configureAudioSession()
+            return false
+        }
+        return works ?? false
+    }
+
     /// Can be asked without turning the camera on.
     static func capabilities() async -> CaptureCapabilities {
         var modes: Set<CaptureSettings> = []

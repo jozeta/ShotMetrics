@@ -20,6 +20,8 @@ final class FakeCamera: Camera, @unchecked Sendable {
     var video: URL?
     private(set) var configured: [CaptureSettings] = []
     private(set) var isOn = false
+    var canAim = true
+    private(set) var microphone = MicrophoneDirection.allAround
     private(set) var isForSignals = false
     private var file: URL?
     private var sound: Task<Void, Never>?
@@ -45,6 +47,12 @@ final class FakeCamera: Camera, @unchecked Sendable {
     func configure(_ settings: CaptureSettings) async throws {
         configured.append(settings)
         isOn = true
+    }
+
+    func aimMicrophone(_ direction: MicrophoneDirection) async -> Bool {
+        guard canAim else { return direction == .allAround }
+        microphone = direction
+        return true
     }
 
     func setFocusAndExposureLocked(_ isLocked: Bool) async throws {}

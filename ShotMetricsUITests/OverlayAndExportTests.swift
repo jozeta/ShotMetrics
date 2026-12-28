@@ -22,7 +22,14 @@ final class OverlayAndExportTests: XCTestCase {
 
     private func looksAtTheResult(in app: XCUIApplication) {
         let result = app.buttons["result"]
-        for _ in 0..<4 where !result.isHittable { app.collectionViews.firstMatch.swipeUp() }
+        let list = app.collectionViews["export-settings"], limit = app.buttons["export-video"]
+        // The button lies over the end of the list, so the row has to come up above it.
+        for _ in 0..<8 where !(result.exists && result.frame.maxY < limit.frame.minY - 20) {
+            let from = list.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.4))
+            from.press(
+                forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: 0, dy: -80)), withVelocity: .slow, thenHoldForDuration: 0.2
+            )
+        }
         result.tap()
         XCTAssertTrue(app.images["result-picture"].waitForExistence(timeout: 15))
         XCTAssertTrue(app.buttons["share-result"].isHittable)

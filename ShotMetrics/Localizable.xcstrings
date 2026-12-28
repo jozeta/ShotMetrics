@@ -6191,6 +6191,16 @@
         }
       }
     },
+    "This iPhone can't aim its microphone toward the shooter, so it listens all around. The setting has been changed back.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Den här iPhonen kan inte rikta mikrofonen mot skytten, så den lyssnar runtom. Inställningen har ändrats tillbaka."
+          }
+        }
+      }
+    },
     "This match can't be opened": {
       "localizations": {
         "sv": {

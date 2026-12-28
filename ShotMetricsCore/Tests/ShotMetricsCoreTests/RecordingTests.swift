@@ -123,6 +123,18 @@ struct LiveDetectorTests {
         }
         #expect(shots == [2, 3])
     }
+
+    /// A low sensitivity must not end the filming while somebody is still shooting.
+    @Test func aLowSensitivityStillHearsThatTheRunGoesOn() throws {
+        let audio = SyntheticRun(seed: 11, shotSeconds: [2, 2.5]).audio, start = Int(2.49 * Double(audio.timeline.sampleRate))
+        var samples = audio.samples
+        for index in start..<samples.count { samples[index] *= 0.6 }
+        var live = LiveDetector(sampleRate: audio.timeline.sampleRate, settings: DetectionSettings(sensitivity: 0))
+        let heard = live.append(samples), run = try #require(heard)
+        #expect(run.shots.count == 1 && Int(run.lastSign?.sampleIndex ?? 0) >= start)
+        let before = LiveRun(beep: run.beep, shots: run.shots)
+        #expect(run.hasNewShot(since: before) && !run.hasNewShot(since: run))
+    }
 }
 
 struct LiveRunTests {

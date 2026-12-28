@@ -142,6 +142,7 @@ struct ExportView: View {
             .card()
         }
         .compactList()
+        .accessibilityIdentifier("export-settings")
         .safeAreaInset(edge: .bottom) { exportButton }
     }
 

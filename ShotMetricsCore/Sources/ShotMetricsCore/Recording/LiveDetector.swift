@@ -2,11 +2,19 @@
 public struct LiveRun: Hashable, Sendable {
     public let beep: AudioPosition?
     public let shots: [AudioPosition]
+    /// The last sound that tells that the run goes on. A shot with the standard settings, also when the user's own don't count it.
+    public let lastSign: AudioPosition?
+
+    init(beep: AudioPosition?, shots: [AudioPosition], lastSign: AudioPosition? = nil) {
+        self.beep = beep
+        self.shots = shots
+        self.lastSign = lastSign ?? shots.last
+    }
 
     /// Whether a shot has been fired since. A beep that is heard later, or found somewhere else, is none.
     public func hasNewShot(since before: LiveRun?) -> Bool {
-        guard beep != nil, let last = shots.last else { return false }
-        return last != before?.shots.last
+        guard beep != nil, let lastSign else { return false }
+        return lastSign != before?.lastSign
     }
 
     /// From the beep to the last shot.
@@ -64,7 +72,9 @@ public struct LiveDetector: Sendable {
         sinceLastRound = 0
         let analysis = SoundAnalysis(timeline: timeline, shotCandidates: shotCandidates, beepCandidates: beepCandidates)
         let result = detector.pickMarkers(from: analysis, settings: settings)
-        return LiveRun(beep: result.beep?.position, shots: result.shots.map(\.position))
+        let standard = DetectionSettings()
+        let usual = settings == standard ? result : detector.pickMarkers(from: analysis, settings: standard)
+        return LiveRun(beep: result.beep?.position, shots: result.shots.map(\.position), lastSign: usual.shots.last?.position)
     }
 
     private var timeline: AudioTimeline {

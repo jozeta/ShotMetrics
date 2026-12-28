@@ -21,12 +21,12 @@ final class EditorModelTests {
 
     deinit { try? FileManager.default.removeItem(at: root) }
 
-    private func opened(_ detection: DetectionSettings = .init()) async throws -> (Session, EditorModel) {
+    private func opened() async throws -> (Session, EditorModel) {
         let repository = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
         let copy = root.appending(path: "\(UUID()).mov")
         try FileManager.default.copyItem(at: repository.appending(path: "Fixtures/Synthetic/sample.mov"), to: copy)
         let session = try store.addVideo(copy, filmedAt: nil)
-        let model = EditorModel(session: session, store: store, analyser: analyser, newVideos: detection)
+        let model = EditorModel(session: session, store: store, analyser: analyser)
         await model.load()
         return (session, model)
     }
@@ -296,15 +296,21 @@ final class EditorModelTests {
 }
 
 extension EditorModelTests {
-    /// Changing the standard later must not move the shots of a video that the user has checked.
-    @Test func aNewVideoKeepsTheDetectionItStartedWith() async throws {
-        let indoors = DetectionSettings(sensitivity: 0.3, echoFilter: 0.8)
-        let (session, model) = try await opened(indoors)
+    /// Changing the standard later must not move the shots of a video that is in the library, opened or not.
+    @Test func aVideoKeepsTheDetectionItWasAddedWith() async throws {
+        let indoors = DetectionSettings(sensitivity: 0.3)
+        store.standardDetection = { indoors }
+        let (session, model) = try await opened()
         #expect(model.settings == indoors && !model.canUndo)
-        #expect(try store.document(of: session).detection == indoors)
-        let later = EditorModel(session: session, store: store, analyser: analyser, newVideos: DetectionSettings(sensitivity: 1))
+        let unopened = try store.createSession()
+        store.standardDetection = { DetectionSettings(sensitivity: 1) }
+        #expect(try store.document(of: session).detection == indoors && store.document(of: unopened).detection == indoors)
+        let later = EditorModel(session: session, store: store, analyser: analyser)
         await later.load()
         #expect(later.settings == indoors && later.document == model.document)
+        // Nothing to store when it is the usual.
+        store.standardDetection = { DetectionSettings() }
+        #expect(try store.document(of: store.createSession()).detection == nil)
     }
 }
 

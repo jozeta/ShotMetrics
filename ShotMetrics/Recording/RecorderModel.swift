@@ -130,12 +130,21 @@ final class RecorderModel {
             // Setting up the camera also unlocks it.
             isFocusLocked = false
             updateSecondsLeft()
+            await aimMicrophone()
             state = .ready
         } catch {
             log.error("The camera could not be started: \(error.localizedDescription)")
             state = .notAvailable
         }
         watchForProblems()
+    }
+
+    private func aimMicrophone() async {
+        let direction = MicrophoneDirection.chosen(in: defaults)
+        guard await !camera.aimMicrophone(direction), direction != .allAround else { return }
+        // Told once. After that the setting says what is true.
+        defaults.set(MicrophoneDirection.allAround.rawValue, forKey: MicrophoneDirection.key)
+        notice = "This iPhone can't aim its microphone toward the shooter, so it listens all around. The setting has been changed back."
     }
 
     func change(to wanted: CaptureSettings) async {
@@ -299,7 +308,7 @@ extension RecorderModel {
                     let end = heard
                     func secondsSince(_ position: AudioPosition) -> Double { Double(end - position.sampleIndex) / Double(piece.sampleRate) }
                     await self?.show(
-                        update, secondsSinceBeep: update.beep.map(secondsSince), secondsSinceShot: update.shots.last.map(secondsSince)
+                        update, secondsSinceBeep: update.beep.map(secondsSince), secondsSinceShot: update.lastSign.map(secondsSince)
                     )
                 }
             }

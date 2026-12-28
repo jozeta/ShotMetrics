@@ -38,16 +38,25 @@ enum MicrophoneDirection: String, CaseIterable {
     /// Filming goes on with the usual microphone when the phone can't do it.
     func aim(_ microphone: AVAudioSessionPortDescription) {
         do {
-            guard self == .towardTheShooter, let back = microphone.dataSources?.first(where: { $0.orientation == .back }) else {
+            // Hears less of what is beside and behind the phone. Without that, the back microphone is no better than the usual one.
+            guard self == .towardTheShooter, let back = microphone.dataSources?.first(where: { $0.orientation == .back }),
+                  back.supportedPolarPatterns?.contains(.cardioid) == true else {
                 // The choice would otherwise stay from the last time.
                 return try microphone.setPreferredDataSource(nil)
             }
-            // Hears less of what is beside and behind the phone.
-            if back.supportedPolarPatterns?.contains(.cardioid) == true { try back.setPreferredPolarPattern(.cardioid) }
+            try back.setPreferredPolarPattern(.cardioid)
             try microphone.setPreferredDataSource(back)
         } catch {
             Self.log.error("The microphone could not be aimed: \(error.localizedDescription)")
         }
+    }
+
+    /// What the system really does, which can be something else than what was asked for.
+    func isUsed(by audio: AVAudioSession) -> Bool {
+        let source = audio.inputDataSource
+        let pattern = source?.selectedPolarPattern?.rawValue ?? "none"
+        Self.log.info("Microphone: \(source?.dataSourceName ?? "usual", privacy: .public), pattern \(pattern, privacy: .public)")
+        return self == .allAround || (source?.orientation == .back && source?.selectedPolarPattern == .cardioid)
     }
 }
 
@@ -57,12 +66,19 @@ struct SoundSettings: View {
     @State private var detection = DetectionSettings.chosen()
 
     var body: some View {
+        section
+            .onAppear { detection = .chosen() }
+            // Also when it is changed with VoiceOver, which doesn't drag the slider.
+            .onChange(of: detection) { DetectionSettings.choose(detection) }
+    }
+
+    private var section: some View {
         Section {
             Picker("Microphone", selection: $microphone) {
                 ForEach(MicrophoneDirection.allCases, id: \.self) { Text($0.title).tag($0) }
             }
             .accessibilityIdentifier("microphone")
-            SettingSlider(title: "Sensitivity", value: $detection.sensitivity) { DetectionSettings.choose(detection) }
+            SettingSlider(title: "Sensitivity", value: $detection.sensitivity) {}
         } header: {
             Text("Finding the shots")
         } footer: {

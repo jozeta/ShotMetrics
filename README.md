@@ -91,7 +91,7 @@ The cogwheel in the library opens **Settings**, for what applies to all of the a
 | Setting | Default | What it does |
 |---|---|---|
 | Recording | Wide, 1080p, 60 | The lens, resolution and frames per second, the grid, and the start signal. The same choices as in the camera |
-| Microphone, under Recording | All around | **Toward the shooter** listens through the back of the phone, and less to the sides, on iPhones that can. Not yet tried at a range |
+| Microphone, under Recording | All around | **Toward the shooter** listens through the back of the phone, and less to the sides, on iPhones that can. The app tells you if yours can't. Not yet tried at a range |
 | Sensitivity, under Recording | 50 % | What new videos start with. Videos you already have keep their own |
 | Overlay for new videos | Default | The template that a new video starts with: one of the fifteen, or one of your own. Videos whose overlay you haven't changed follow it too |
 | Export for new videos | Messaging, original shape, 1080p, H.264 | What the video is for, its shape, resolution and format when you export. Videos and comparisons whose export settings you haven't changed follow it too |
