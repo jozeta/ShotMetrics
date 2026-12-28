@@ -6,7 +6,7 @@ import ShotMetricsCore
 /// The frame rate isn't checked. All times come from the sound, so an uneven frame rate changes nothing.
 public struct VideoInspector: Sendable {
     public enum Problem: Error, Equatable {
-        /// Something else than a video, or damaged, or protected against copying.
+        /// Something else than a video, or damaged, or protected against copying, or only a pointer to another file.
         case notAVideo
         /// Without sound there is nothing to find shots in.
         case noSound
@@ -47,6 +47,11 @@ public struct VideoInspector: Sendable {
             let (isPlayable, isProtected, length) = try await asset.load(.isPlayable, .hasProtectedContent, .duration)
             guard isPlayable, !isProtected, length.seconds.isFinite, length.seconds > 0 else { throw Problem.notAVideo }
             duration = length.seconds
+            // A file can point to pictures and sound in another one, which may be gone tomorrow or none of its business.
+            // `AVURLAssetReferenceRestrictionsKey` doesn't stop that for local files.
+            for track in try await asset.load(.tracks) {
+                guard try await track.load(.isSelfContained) else { throw Problem.notAVideo }
+            }
             hasPicture = try await !asset.loadTracks(withMediaType: .video).isEmpty
             hasSound = try await !asset.loadTracks(withMediaType: .audio).isEmpty
             // The date is a nicety. A file with a strange one is still a good video.

@@ -34,7 +34,7 @@ Files picked by the user → the app's parsers. The app's storage → the editor
 ### Top risks
 
 - A crafted or damaged file crashes the app: values are checked when they are read, and times and counts can't
-  overflow.
+  overflow. A video that points to another file is refused.
 - A recording is lost: deletes go through a trash folder, saves roll back on failure, and leftovers are recovered
   at launch.
 - A shared video or file reveals more than intended: location and device data are left out of exports unless the

@@ -21,6 +21,7 @@ All notable changes to ShotMetrics are listed here, newest first.
   app's timer and your own right on the recording screen, set your own shortest and longest delay, and let the filming end by
   itself after the last shot.
 - Group sessions into a match with a name, and give each a stage number. A match can be folded away in the library.
+- A video that only points to pictures and sound in another file is refused when it is imported, instead of being empty later.
 
 ## 0.3.0 (2026-12-27)
 

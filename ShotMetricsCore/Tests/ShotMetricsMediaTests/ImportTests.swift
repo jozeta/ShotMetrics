@@ -1,3 +1,4 @@
+import AVFoundation
 import Foundation
 import ShotMetricsCore
 import SyntheticAudio
@@ -45,6 +46,18 @@ final class ImportTests {
         await #expect(throws: VideoInspector.Problem.tooLong(maximumSeconds: 1)) {
             try await VideoInspector(maximumSeconds: 1).inspect(long)
         }
+    }
+
+    /// It would be empty as soon as the other file is gone, and could show a file that the user didn't choose.
+    @Test func refusesAVideoWhosePictureAndSoundAreInAnotherFile() async throws {
+        let whole = folder.appending(path: "whole.mov"), pointer = folder.appending(path: "pointer.mov")
+        try await SyntheticMovie().write(run.audio, to: whole)
+        let source = AVURLAsset(url: whole)
+        let movie = try AVMutableMovie(settingsFrom: AVMovie(url: whole), options: nil)
+        let all = CMTimeRange(start: .zero, duration: try await source.load(.duration))
+        try movie.insertTimeRange(all, of: source, at: .zero, copySampleData: false)
+        try movie.writeHeader(to: pointer, fileType: .mov, options: .addMovieHeaderToDestination)
+        await #expect(throws: VideoInspector.Problem.notAVideo) { try await VideoInspector().inspect(pointer) }
     }
 
     @Test func theCacheReturnsWhatWasSaved() throws {
