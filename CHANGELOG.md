@@ -4,6 +4,9 @@ All notable changes to ShotMetrics are listed here, newest first.
 
 ## Unreleased
 
+- **Settings → Recording**: lens, resolution, frames per second, grid and start signal for all recordings. 1080p at 60 is still the standard.
+- To find the shots more easily: aim the microphone toward the shooter, and choose the sensitivity that new videos start with.
+- Less empty space around lists and between their sections, so that more fits on the screen.
 - **ShotMetrics Pro**, a one-time purchase: unlimited videos with overlay, comparisons, highlights, trends and templates of your own.
   Filming, times, editing, scores, matches, slow motion and videos without an overlay are free, and so are the first three videos
   with one.

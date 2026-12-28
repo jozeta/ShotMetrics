@@ -28,9 +28,9 @@ struct TimerTimesView: View {
                         }
                     }
                 }
-                .listRowBackground(Theme.surface)
+                .card()
             }
-            .scrollContentBackground(.hidden)
+            .compactList()
             .scrollDismissesKeyboard(.interactively)
             .background(Theme.background)
             .navigationTitle("Times from a timer")

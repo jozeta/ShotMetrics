@@ -7,7 +7,7 @@ struct WelcomeView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
+            VStack(alignment: .leading, spacing: 18) {
                 Text("Welcome to ShotMetrics").font(.largeTitle.weight(.bold)).accessibilityAddTraits(.isHeader)
                 part("Safety first", "exclamationmark.shield", """
                     Follow the rules of the range and the range officer. Set up the phone before anybody handles a firearm, and leave it \
@@ -22,7 +22,7 @@ struct WelcomeView: View {
                     Apple to name the town. You can turn that off in Settings.
                     """)
             }
-            .padding(24)
+            .padding(20)
             .frame(maxWidth: 560, alignment: .leading)
             .frame(maxWidth: .infinity)
         }

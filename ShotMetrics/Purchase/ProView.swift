@@ -43,9 +43,9 @@ struct ProView: View {
                         Text("Pay once. It isn't a subscription, and your family can share it.")
                     }
                 }
-                .listRowBackground(Theme.surface)
+                .card()
             }
-            .scrollContentBackground(.hidden)
+            .compactList()
             .background(Theme.background)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } } }

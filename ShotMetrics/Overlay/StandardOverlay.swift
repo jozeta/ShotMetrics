@@ -58,7 +58,7 @@ struct StandardOverlayChoice: View {
                 Section("Your own") { ForEach(templates) { row($0, Text(verbatim: $0.name)) } }
             }
         }
-        .scrollContentBackground(.hidden)
+        .compactList()
         .background(Theme.background)
         .navigationTitle("Overlay for new videos")
         .navigationBarTitleDisplayMode(.inline)
@@ -76,7 +76,7 @@ struct StandardOverlayChoice: View {
         }
         .foregroundStyle(.primary)
         .accessibilityAddTraits(isChosen ? .isSelected : [])
-        .listRowBackground(Theme.surface)
+        .card()
     }
 
     private var current: UUID {

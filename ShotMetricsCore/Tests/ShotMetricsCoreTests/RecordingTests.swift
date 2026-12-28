@@ -37,6 +37,13 @@ struct CaptureSettingsTests {
         #expect(phone.resolutions(for: .ultraWide) == [.fullHD])
         #expect(phone.frameRates(for: .wide, .fullHD) == [30, 60, 120])
     }
+
+    /// A wish that is made before the camera is known, such as in the simulator.
+    @Test func everythingIncludesTheStandard() {
+        let all = CaptureCapabilities.everything
+        #expect(all.lenses == CaptureSettings.Lens.allCases && all.resolutions(for: .wide) == [.fullHD, .ultraHD])
+        #expect(all.frameRates(for: .wide, .ultraHD) == [30, 60, 120] && all.closest(to: .standard) == .standard)
+    }
 }
 
 struct StorageLimitTests {
@@ -102,6 +109,19 @@ struct LiveDetectorTests {
         var detector = LiveDetector(sampleRate: 48_000)
         for _ in 0..<60 { _ = detector.append([Float](repeating: 0, count: 48_000)) }
         #expect(detector.bufferedSamples < 10 * 48_000)
+    }
+
+    /// The numbers while filming follow the same settings as the finished recording.
+    @Test func followsTheDetectionSettings() {
+        let audio = SyntheticRun(seed: 11, shotSeconds: [2, 2.5, 3.2]).audio, rate = Double(audio.timeline.sampleRate)
+        var samples = audio.samples
+        // The second shot is so quiet that only a high sensitivity counts it.
+        for index in Int(2.49 * rate)..<Int(3.1 * rate) { samples[index] *= 0.4 }
+        let shots = [0.5, 1].map { sensitivity in
+            var live = LiveDetector(sampleRate: audio.timeline.sampleRate, settings: DetectionSettings(sensitivity: sensitivity))
+            return live.append(samples)?.shots.count
+        }
+        #expect(shots == [2, 3])
     }
 }
 

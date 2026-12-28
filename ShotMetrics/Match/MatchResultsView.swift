@@ -29,9 +29,9 @@ struct MatchResultsView: View {
                     }
                 }
             }
-            .listRowBackground(Theme.surface)
+            .card()
         }
-        .scrollContentBackground(.hidden)
+        .compactList()
         .background(Theme.background)
         .navigationTitle("Results")
         .navigationBarTitleDisplayMode(.inline)

@@ -21,12 +21,12 @@ final class EditorModelTests {
 
     deinit { try? FileManager.default.removeItem(at: root) }
 
-    private func opened() async throws -> (Session, EditorModel) {
+    private func opened(_ detection: DetectionSettings = .init()) async throws -> (Session, EditorModel) {
         let repository = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
         let copy = root.appending(path: "\(UUID()).mov")
         try FileManager.default.copyItem(at: repository.appending(path: "Fixtures/Synthetic/sample.mov"), to: copy)
         let session = try store.addVideo(copy, filmedAt: nil)
-        let model = EditorModel(session: session, store: store, analyser: analyser)
+        let model = EditorModel(session: session, store: store, analyser: analyser, newVideos: detection)
         await model.load()
         return (session, model)
     }
@@ -292,6 +292,19 @@ final class EditorModelTests {
         await again.load()
         #expect(again.peaks == model.peaks)
         #expect(again.document == model.document)
+    }
+}
+
+extension EditorModelTests {
+    /// Changing the standard later must not move the shots of a video that the user has checked.
+    @Test func aNewVideoKeepsTheDetectionItStartedWith() async throws {
+        let indoors = DetectionSettings(sensitivity: 0.3, echoFilter: 0.8)
+        let (session, model) = try await opened(indoors)
+        #expect(model.settings == indoors && !model.canUndo)
+        #expect(try store.document(of: session).detection == indoors)
+        let later = EditorModel(session: session, store: store, analyser: analyser, newVideos: DetectionSettings(sensitivity: 1))
+        await later.load()
+        #expect(later.settings == indoors && later.document == model.document)
     }
 }
 

@@ -71,6 +71,8 @@ final class EditorModel {
     let session: Session
     private let store: SessionStore
     private let analyser: RecordingAnalyser
+    /// What the shots are found with the first time.
+    private let newVideos: DetectionSettings
     let detector = SignalShotDetector()
     /// Until the video gets a design of its own. Read once, as the user's templates are files.
     let standardOverlay = StandardOverlay.chosen
@@ -79,7 +81,8 @@ final class EditorModel {
     /// The settings come from a saved version, whose shots are already right.
     private var isRestoring = false
 
-    init(session: Session, store: SessionStore, analyser: RecordingAnalyser = .standard) {
+    init(session: Session, store: SessionStore, analyser: RecordingAnalyser = .standard, newVideos: DetectionSettings = .chosen()) {
+        self.newVideos = newVideos
         self.session = session
         self.store = store
         self.analyser = analyser
@@ -95,6 +98,7 @@ final class EditorModel {
             let length = try await AVURLAsset(url: video).load(.duration).seconds
             let isFirstTime = loaded.audio == nil
             loaded.audio = measurements.analysis.timeline
+            if isFirstTime, newVideos != DetectionSettings() { loaded.detection = loaded.detection ?? newVideos }
             analysis = measurements.analysis
             peaks = measurements.peaks
             duration = length.isFinite ? length : 0

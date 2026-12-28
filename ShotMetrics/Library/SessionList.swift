@@ -39,7 +39,7 @@ struct SessionList: View {
                 }
                 ForEach(LibraryEntry.entries(of: found.map(\.record))) { entry in
                     switch entry {
-                    case .run(let record): known[record.id].map { row($0).listRowBackground(Theme.surface) }
+                    case .run(let record): known[record.id].map { row($0).card() }
                     case .match(let match, let runs): matchRows(match, runs.compactMap { known[$0.id] })
                     }
                 }
@@ -47,7 +47,7 @@ struct SessionList: View {
                 if !found.isEmpty { Text("Sessions: \(found.count) of \(sessions.count)").accessibilityIdentifier("session-count") }
             }
         }
-        .scrollContentBackground(.hidden)
+        .compactList()
         .overlay { if found.isEmpty, isSearching { nothingFound } }
         // At the top, because the bottom belongs to the record button.
         .searchable(text: $query.text, placement: .navigationBarDrawer(displayMode: .always),
@@ -132,18 +132,19 @@ struct SessionList: View {
         } ungroup: {
             ungrouping = match
         }
-        .listRowBackground(Theme.surface)
+        .card()
         if isOpen, let planned = planned(match) {
             Button { openMatch(planned) } label: {
                 Label("Shoot, score and results", systemImage: "list.number")
                     .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             }
+            .compactRow()
             .listRowBackground(Theme.surface.overlay(alignment: .leading) { Theme.accent.frame(width: 4) })
             .accessibilityIdentifier("open-match")
         }
         if isOpen {
             ForEach(runs) { session in
-                row(session).listRowBackground(
+                row(session).compactRow().listRowBackground(
                     // Tells which rows belong to the match.
                     Theme.surface.overlay(alignment: .leading) { Theme.accent.frame(width: 4) }
                 )

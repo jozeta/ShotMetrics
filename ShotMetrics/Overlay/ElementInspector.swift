@@ -31,10 +31,9 @@ struct ElementInspector: View {
                     case .place: PlacePage(model: model, element: element)
                     }
                 }
-                .listRowBackground(Theme.surface)
+                .card()
             }
-            .scrollContentBackground(.hidden)
-            .contentMargins(.top, 4)
+            .compactList()
         }
     }
 

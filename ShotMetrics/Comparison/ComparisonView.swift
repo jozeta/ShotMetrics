@@ -152,10 +152,9 @@ struct ComparisonView: View {
                 case .result: ResultPage(model: model)
                 }
             }
-            .listRowBackground(Theme.surface)
+            .card()
         }
-        .scrollContentBackground(.hidden)
-        .contentMargins(.top, 6, for: .scrollContent)
+        .compactList()
     }
 }
 

@@ -8,46 +8,53 @@ struct SignalSettings: View {
 
     var body: some View {
         NavigationStack {
-            Form {
-                Group {
-                    Section {
-                        Toggle("The app gives the start signal", isOn: $model.settings.isOn).accessibilityIdentifier("start-signal")
-                        if model.settings.isOn {
-                            Picker("Delay", selection: $model.settings.delay) {
-                                ForEach(StartSignal.Delay.allCases, id: \.self) { $0.title.tag($0) }
-                            }
-                            if model.settings.delay == .custom { ownDelay }
-                        }
-                    } footer: {
-                        Text("""
-                        The phone beeps after a random delay when you have started filming, and the times are counted from there. With the \
-                        same shortest and longest delay it isn't random.
-                        """)
-                    }
-                    if model.settings.isOn {
-                        par
-                        automaticStop
-                    }
-                    Section {
-                        Label {
-                            Text("The signal is only as loud as the phone. People with hearing protection may not hear it.")
-                        } icon: { Image(systemName: "ear.trianglebadge.exclamationmark") }
-                        Label {
-                            Text("It is a training aid. It doesn't replace range commands.")
-                        } icon: { Image(systemName: "info.circle") }
-                    }
-                    .font(.footnote)
-                }
-                .listRowBackground(Theme.surface)
-            }
-            .scrollContentBackground(.hidden)
-            .background(Theme.background)
-            .navigationTitle("Timer")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
+            SignalForm(model: model).toolbar {
                 ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
             }
         }
+    }
+}
+
+struct SignalForm: View {
+    @Bindable var model: SignalModel
+
+    var body: some View {
+        Form {
+            Group {
+                Section {
+                    Toggle("The app gives the start signal", isOn: $model.settings.isOn).accessibilityIdentifier("start-signal")
+                    if model.settings.isOn {
+                        Picker("Delay", selection: $model.settings.delay) {
+                            ForEach(StartSignal.Delay.allCases, id: \.self) { $0.title.tag($0) }
+                        }
+                        if model.settings.delay == .custom { ownDelay }
+                    }
+                } footer: {
+                    Text("""
+                    The phone beeps after a random delay when you have started filming, and the times are counted from there. With the \
+                    same shortest and longest delay it isn't random.
+                    """)
+                }
+                if model.settings.isOn {
+                    par
+                    automaticStop
+                }
+                Section {
+                    Label {
+                        Text("The signal is only as loud as the phone. People with hearing protection may not hear it.")
+                    } icon: { Image(systemName: "ear.trianglebadge.exclamationmark") }
+                    Label {
+                        Text("It is a training aid. It doesn't replace range commands.")
+                    } icon: { Image(systemName: "info.circle") }
+                }
+                .font(.footnote)
+            }
+            .card()
+        }
+        .compactList()
+        .background(Theme.background)
+        .navigationTitle("Timer")
+        .navigationBarTitleDisplayMode(.inline)
     }
 
     @ViewBuilder private var ownDelay: some View {

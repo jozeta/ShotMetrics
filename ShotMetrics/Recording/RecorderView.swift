@@ -13,7 +13,7 @@ struct RecorderView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.openURL) private var openURL
-    @AppStorage("showsGrid") private var showsGrid = true
+    @AppStorage(CaptureSettings.gridKey) private var showsGrid = true
     @State private var level = LevelModel()
     @State private var isSettingSignal = false
 
@@ -125,7 +125,7 @@ struct RecorderView: View {
                 if model.state == .ready { TimerChoice(signal: model.signal) { isSettingSignal = true } }
                 recordButton
             }
-            .padding()
+            .padding(12)
         }
     }
 
@@ -153,19 +153,9 @@ struct RecorderView: View {
 
     private var settingsMenu: some View {
         Menu {
-            Picker("Lens", selection: setting(\.lens)) {
-                ForEach(model.capabilities.lenses, id: \.self) { Text($0.name).tag($0) }
-            }
-            Picker("Resolution", selection: setting(\.resolution)) {
-                ForEach(model.capabilities.resolutions(for: model.settings.lens), id: \.self) {
-                    Text(verbatim: $0.name).tag($0)
-                }
-            }
-            Picker("Frames per second", selection: setting(\.framesPerSecond)) {
-                ForEach(model.capabilities.frameRates(for: model.settings.lens, model.settings.resolution), id: \.self) {
-                    Text(verbatim: "\($0)").tag($0)
-                }
-            }
+            CapturePickers(capabilities: model.capabilities, settings: Binding { model.settings } set: { wanted in
+                Task { await model.change(to: wanted) }
+            })
             Toggle("Grid", isOn: $showsGrid)
             if let seconds = model.secondsLeft {
                 Text("Room for about \(Int(seconds / 60)) minutes")
@@ -177,14 +167,6 @@ struct RecorderView: View {
         }
         .accessibilityLabel("Camera settings")
         .accessibilityIdentifier("camera-settings")
-    }
-
-    private func setting<Value>(_ path: WritableKeyPath<CaptureSettings, Value>) -> Binding<Value> {
-        Binding { model.settings[keyPath: path] } set: { value in
-            var wanted = model.settings
-            wanted[keyPath: path] = value
-            Task { await model.change(to: wanted) }
-        }
     }
 
     private var recordButton: some View {

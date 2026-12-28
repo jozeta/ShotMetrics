@@ -181,6 +181,16 @@
         }
       }
     },
+    "1080p at 60 suits most runs. 4K is sharper, but takes about four times the storage, and 120 is for slow motion. The times are just as exact with all of them, because they come from the sound.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1080p i 60 passar de flesta körningar. 4K är skarpare men tar ungefär fyra gånger så mycket plats, och 120 är för slow motion. Tiderna är lika exakta med alla, eftersom de kommer från ljudet."
+          }
+        }
+      }
+    },
     "A": {
       "localizations": {
         "sv": {
@@ -397,6 +407,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Alla"
+          }
+        }
+      }
+    },
+    "All around": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Runtom"
           }
         }
       }
@@ -857,6 +877,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kalender"
+          }
+        }
+      }
+    },
+    "Camera": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kamera"
           }
         }
       }
@@ -1731,6 +1761,16 @@
         }
       }
     },
+    "Finding the shots": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hitta skotten"
+          }
+        }
+      }
+    },
     "Finished stages: %lld of %lld": {
       "localizations": {
         "sv": {
@@ -2581,6 +2621,16 @@
         }
       }
     },
+    "Lens, resolution, frames per second and the start signal.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Objektiv, upplösning, bilder per sekund och startsignalen."
+          }
+        }
+      }
+    },
     "License": {
       "localizations": {
         "sv": {
@@ -2837,6 +2887,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Meddelanden"
+          }
+        }
+      }
+    },
+    "Microphone": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mikrofon"
           }
         }
       }
@@ -5191,6 +5251,16 @@
         }
       }
     },
+    "Start signal, par time and automatic stop": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Startsignal, partid och automatiskt stopp"
+          }
+        }
+      }
+    },
     "Start the video here": {
       "localizations": {
         "sv": {
@@ -6391,6 +6461,16 @@
         }
       }
     },
+    "Toward the shooter": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mot skytten"
+          }
+        }
+      }
+    },
     "Training days": {
       "localizations": {
         "sv": {
@@ -6447,6 +6527,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pokal"
+          }
+        }
+      }
+    },
+    "Try Toward the shooter when others shoot beside you. Raise the sensitivity if the app misses shots, and lower it if it finds shots that aren't there. 50 % suits most. New videos start with this value, and you can change it for each video.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prova Mot skytten när andra skjuter bredvid dig. Höj känsligheten om appen missar skott, och sänk den om den hittar skott som inte finns. 50 % passar de flesta. Nya videor börjar med det här värdet, och du kan ändra det för varje video."
           }
         }
       }

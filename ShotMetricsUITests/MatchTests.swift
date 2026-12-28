@@ -161,6 +161,8 @@ final class MatchTests: XCTestCase {
     /// Films until the four shots have been heard, and waits for the times.
     private func shoot(_ app: XCUIApplication, name: String) {
         app.buttons["record-next"].tap()
+        // A tap while the match is still sliding in can be lost, and then the next one must work.
+        if !app.buttons["record"].waitForExistence(timeout: 4) { app.buttons["record-next"].tap() }
         XCTAssertTrue(app.buttons["record"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.staticTexts[name].firstMatch.exists)
         if name == "Kim" { keep(app, "match-recorder") }

@@ -4,6 +4,8 @@ What has to be true before ShotMetrics is sent to Apple. **[Johan]** needs an ac
 
 ## Try on an iPhone first
 
+- [ ] **[Johan]** Film the same run with the microphone **All around** and **Toward the shooter**, with others shooting beside you, and compare
+      what the app finds. If the second is no better, take it away.
 - [ ] **[Johan]** Film a run with the app as the timer, and one with a real shot timer. Compare the times.
 - [ ] **[Johan]** Play the preview with the overlay, compare two 4K recordings, and export slow motion filmed at 120 pictures a second.
 - [ ] **[Johan]** Import a video with a position, and see that it gets the name of the town.

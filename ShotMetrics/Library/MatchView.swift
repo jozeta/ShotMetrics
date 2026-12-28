@@ -83,9 +83,9 @@ struct MatchView: View {
                         }
                     }
                 }
-                .listRowBackground(Theme.surface)
+                .card()
             }
-            .scrollContentBackground(.hidden)
+            .compactList()
             .scrollDismissesKeyboard(.interactively)
             .background(Theme.background)
             .navigationTitle(isNew ? "New match" : "Edit the match")

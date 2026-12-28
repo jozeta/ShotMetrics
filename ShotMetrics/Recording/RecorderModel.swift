@@ -84,8 +84,6 @@ final class RecorderModel {
     private var watchers: [Task<Void, Never>] = []
     private var problemWatcher: Task<Void, Never>?
 
-    private static let settingsKey = "captureSettings"
-
     init(
         camera: any Camera, store: SessionStore, phone: PhoneConditions = .current, defaults: UserDefaults = .standard,
         maximumSeconds: Double = AudioFileReader.defaultMaximumSeconds - 30, signal: SignalModel? = nil
@@ -96,8 +94,7 @@ final class RecorderModel {
         self.defaults = defaults
         self.maximumSeconds = maximumSeconds
         self.signal = signal ?? SignalModel(player: SignalPlayer(), defaults: defaults)
-        let saved = defaults.data(forKey: Self.settingsKey)
-        settings = saved.flatMap { try? JSONDecoder().decode(CaptureSettings.self, from: $0) } ?? .standard
+        settings = .chosen(in: defaults)
     }
 
     var previewSession: AVCaptureSession? { camera.previewSession }
@@ -148,7 +145,7 @@ final class RecorderModel {
             settings = possible
             isFocusLocked = false
             updateSecondsLeft()
-            defaults.set(try JSONEncoder().encode(possible), forKey: Self.settingsKey)
+            CaptureSettings.choose(possible, in: defaults)
         } catch {
             log.error("The camera settings could not be changed: \(error.localizedDescription)")
             notice = "The camera couldn't change its settings. Try again."
@@ -286,12 +283,13 @@ final class RecorderModel {
 extension RecorderModel {
     private func listen(to sound: AsyncStream<SoundPiece>) -> Task<Void, Never> {
         // Away from the main actor, so that the picture and the buttons stay smooth.
-        Task.detached(priority: .userInitiated) { [weak self] in
+        let settings = DetectionSettings.chosen(in: defaults)
+        return Task.detached(priority: .userInitiated) { [weak self] in
             var detector: LiveDetector?
             var heard: Int64 = 0
             for await piece in sound {
                 guard !Task.isCancelled else { return }
-                var current = detector ?? LiveDetector(sampleRate: piece.sampleRate)
+                var current = detector ?? LiveDetector(sampleRate: piece.sampleRate, settings: settings)
                 let update = current.append(piece.samples)
                 detector = current
                 heard += Int64(piece.samples.count)

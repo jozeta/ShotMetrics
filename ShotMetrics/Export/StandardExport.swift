@@ -36,9 +36,9 @@ struct StandardExportChoice: View {
                         """)
                 }
             }
-            .listRowBackground(Theme.surface)
+            .card()
         }
-        .scrollContentBackground(.hidden)
+        .compactList()
         .background(Theme.background)
         .navigationTitle("Export for new videos")
         .navigationBarTitleDisplayMode(.inline)

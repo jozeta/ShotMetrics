@@ -66,9 +66,9 @@ struct MatchScreen: View {
                     ForEach(plan.shooters) { shooter in row(shooter, stage, plan) }
                 }
             }
-            .listRowBackground(Theme.surface)
+            .card()
         }
-        .scrollContentBackground(.hidden)
+        .compactList()
         .toolbar {
             ToolbarItemGroup(placement: .primaryAction) {
                 Button("Results", systemImage: "list.number") { isShowingResults = true }.accessibilityIdentifier("match-results")
@@ -322,10 +322,10 @@ private struct SessionChooser: View {
                     .contentShape(.rect)
                 }
                 .buttonStyle(.plain)
-                .listRowBackground(Theme.surface)
+                .card()
             }
             .overlay { if sessions.isEmpty { ContentUnavailableView("No other videos in the library", systemImage: "film") } }
-            .scrollContentBackground(.hidden)
+            .compactList()
             .background(Theme.background)
             .navigationTitle("Choose a video")
             .navigationBarTitleDisplayMode(.inline)

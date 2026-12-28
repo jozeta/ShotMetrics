@@ -38,13 +38,11 @@ struct ElementList: View {
                     In the video, drag an element to move it, and pinch to resize and turn it.
                     """)
             }
-            .listRowBackground(Theme.surface)
+            .card()
         }
         // Shows the handles for changing the order.
         .environment(\.editMode, .constant(.active))
-        .scrollContentBackground(.hidden)
-        .listSectionSpacing(.compact)
-        .contentMargins(.top, 0)
+        .compactList()
         .modifier(LogoPicker(isPresented: $isChoosingLogo) { model.add(.logo, imageID: $0) })
         .accessibilityIdentifier("element-list")
     }

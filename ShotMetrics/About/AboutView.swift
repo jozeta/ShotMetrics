@@ -11,7 +11,7 @@ struct AboutView: View {
                         .accessibilityIdentifier("version")
                 }
             }
-            .listRowBackground(Theme.surface)
+            .card()
             Section("Accuracy") {
                 Text("Times are for training and are not certified match timing.")
                 Text("""
@@ -19,7 +19,7 @@ struct AboutView: View {
                 the shooter moves nearer or farther away.
                 """)
             }
-            .listRowBackground(Theme.surface)
+            .card()
             Section("License") {
                 Text(verbatim: "© 2026 Johan Zetterström")
                 Text("""
@@ -30,9 +30,9 @@ struct AboutView: View {
                     Link("Source code on GitHub", destination: source).frame(minHeight: 44)
                 }
             }
-            .listRowBackground(Theme.surface)
+            .card()
         }
-        .scrollContentBackground(.hidden)
+        .compactList()
         .background(Theme.background)
         .navigationTitle("About ShotMetrics")
         .navigationBarTitleDisplayMode(.inline)

@@ -46,9 +46,9 @@ struct MatchSetupView: View {
                     ForEach($plan.stages) { StageSection(stage: $0, isOnly: plan.stages.count == 1) }
                     stageButtons
                 }
-                .listRowBackground(Theme.surface)
+                .card()
             }
-            .scrollContentBackground(.hidden)
+            .compactList()
             .scrollDismissesKeyboard(.interactively)
             .background(Theme.background)
             .navigationTitle(match == nil ? "New match" : "Edit the match")

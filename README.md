@@ -68,10 +68,7 @@ Older versions are listed in [CHANGELOG.md](CHANGELOG.md).
   </tr>
 </table>
 
-## Planned features
-
-- **Compare** two runs, side by side or as a ghost
-- **Slow motion and highlights**
+## Privacy
 
 Everything runs on the phone, with no account, server or tracking. One thing uses the network, and can be turned off: when a
 video says where it was filmed, the position, rounded to about a kilometre, is sent to Apple's map service to get the name of
@@ -93,6 +90,9 @@ The cogwheel in the library opens **Settings**, for what applies to all of the a
 
 | Setting | Default | What it does |
 |---|---|---|
+| Recording | Wide, 1080p, 60 | The lens, resolution and frames per second, the grid, and the start signal. The same choices as in the camera |
+| Microphone, under Recording | All around | **Toward the shooter** listens through the back of the phone, and less to the sides, on iPhones that can. Not yet tried at a range |
+| Sensitivity, under Recording | 50 % | What new videos start with. Videos you already have keep their own |
 | Overlay for new videos | Default | The template that a new video starts with: one of the fifteen, or one of your own. Videos whose overlay you haven't changed follow it too |
 | Export for new videos | Messaging, original shape, 1080p, H.264 | What the video is for, its shape, resolution and format when you export. Videos and comparisons whose export settings you haven't changed follow it too |
 | Times and numbers | Standard | The font that numbers in new overlays start with. Sixteen to choose from |
@@ -101,7 +101,7 @@ The cogwheel in the library opens **Settings**, for what applies to all of the a
 | At the end | Loop | Or **Stop**, after the shot |
 | Show the place in the name | On | Adds the town to the name of a run when the video has a position. The position, rounded to about a kilometre, is sent to Apple's map service. Off, nothing is sent |
 
-The camera is set in the menu at the top of the recording screen. Only what your iPhone can do is listed, and the
+The camera is set in the menu at the top of the recording screen, or under **Settings → Recording**. Only what your iPhone can do is listed, and the
 lens, resolution and frame rate are remembered:
 
 | Setting | Default | What it does |

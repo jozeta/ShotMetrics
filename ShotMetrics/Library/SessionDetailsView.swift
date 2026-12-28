@@ -67,9 +67,9 @@ struct SessionDetailsView: View {
                         }
                     }
                 }
-                .listRowBackground(Theme.surface)
+                .card()
             }
-            .scrollContentBackground(.hidden)
+            .compactList()
             .scrollDismissesKeyboard(.interactively)
             .background(Theme.background)
             .navigationTitle("Name and details")

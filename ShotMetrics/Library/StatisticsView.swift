@@ -36,9 +36,9 @@ struct StatisticsView: View {
                         }
                     }
                 }
-                .listRowBackground(Theme.surface)
+                .card()
             }
-            .scrollContentBackground(.hidden)
+            .compactList()
             .background(Theme.background)
             .navigationTitle("Statistics")
             .navigationBarTitleDisplayMode(.inline)
@@ -54,7 +54,7 @@ private struct Glance: View {
 
     var body: some View {
         Section {
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 130), alignment: .leading)], alignment: .leading, spacing: 16) {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 130), alignment: .leading)], alignment: .leading, spacing: 10) {
                 number("Shots", statistics.shots.formatted())
                 number("Runs", statistics.runs.formatted())
                 number("Training days", statistics.days.formatted())

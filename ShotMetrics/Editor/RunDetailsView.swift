@@ -21,9 +21,9 @@ struct RunDetailsView: View {
                     if let card = details.scoreCard { counted(card) } else { penalties }
                     time
                 }
-                .listRowBackground(Theme.surface)
+                .card()
             }
-            .scrollContentBackground(.hidden)
+            .compactList()
             .background(Theme.background)
             .navigationTitle("Score details")
             .navigationBarTitleDisplayMode(.inline)

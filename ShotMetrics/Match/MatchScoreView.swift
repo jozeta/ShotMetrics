@@ -30,11 +30,9 @@ struct MatchScoreView: View {
                     time
                     targets
                 }
-                .listRowBackground(Theme.surface)
+                .card()
             }
-            .listSectionSpacing(.compact)
-            .contentMargins(.top, 8, for: .scrollContent)
-            .scrollContentBackground(.hidden)
+            .compactList()
             .scrollDismissesKeyboard(.interactively)
             .background(Theme.background)
             .navigationTitle(Text("\(turn.shooter.name), stage \(turn.stage.number)"))

@@ -45,7 +45,7 @@ struct TemplatePicker: View {
                         .frame(minHeight: 44)
                 }
             }
-            .scrollContentBackground(.hidden)
+            .compactList()
             .background(Theme.background)
             .navigationTitle("Templates")
             .navigationBarTitleDisplayMode(.inline)
@@ -98,7 +98,7 @@ struct TemplatePicker: View {
                 .frame(minWidth: 44, minHeight: 44)
         }
         .buttonStyle(.borderless)
-        .listRowBackground(Theme.surface)
+        .card()
     }
 
     private func delete(_ template: OverlayTemplate) {

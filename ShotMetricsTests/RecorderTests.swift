@@ -36,6 +36,25 @@ final class RecorderTests {
         return recorder
     }
 
+    /// Settings and the menu in the camera are two ways to the same choice.
+    @Test func filmsAsChosenInSettings() async {
+        #expect(CaptureSettings.chosen(in: defaults) == .standard)
+        let chosen = CaptureSettings(lens: .wide, resolution: .ultraHD, framesPerSecond: 30)
+        CaptureSettings.choose(chosen, in: defaults)
+        let recorder = await readyRecorder()
+        #expect(recorder.settings == chosen && camera.configured == [chosen])
+        await recorder.change(to: .standard)
+        #expect(CaptureSettings.chosen(in: defaults) == .standard)
+    }
+
+    @Test func soundChoicesAreKept() {
+        #expect(DetectionSettings.chosen(in: defaults) == DetectionSettings() && MicrophoneDirection.chosen(in: defaults) == .allAround)
+        let indoors = DetectionSettings(sensitivity: 0.3, echoFilter: 0.8)
+        DetectionSettings.choose(indoors, in: defaults)
+        defaults.set(MicrophoneDirection.towardTheShooter.rawValue, forKey: MicrophoneDirection.key)
+        #expect(DetectionSettings.chosen(in: defaults) == indoors && MicrophoneDirection.chosen(in: defaults) == .towardTheShooter)
+    }
+
     private func wait(until condition: () -> Bool) async throws {
         for _ in 0..<1_000 where !condition() { try await Task.sleep(for: .milliseconds(20)) }
         #expect(condition())

@@ -52,6 +52,12 @@ struct SettingsView: View {
             Form {
                 Group {
                     Section {
+                        NavigationLink { RecordingSettings() } label: { Text("Recording").frame(minHeight: 44) }
+                            .accessibilityIdentifier("recording-settings")
+                    } footer: {
+                        Text("Lens, resolution, frames per second and the start signal.")
+                    }
+                    Section {
                         NavigationLink { StandardOverlayChoice() } label: {
                             LabeledContent("Overlay for new videos") { StandardOverlay.title(of: standardOverlay, in: templates) }
                                 .frame(minHeight: 44)
@@ -127,9 +133,9 @@ struct SettingsView: View {
                     }
                     #endif
                 }
-                .listRowBackground(Theme.surface)
+                .card()
             }
-            .scrollContentBackground(.hidden)
+            .compactList()
             .background(Theme.background)
             .navigationTitle("Settings")
             .onChange(of: export) { StandardExport.choose(export) }
@@ -177,9 +183,9 @@ private struct FontChoice: View {
             }
             .foregroundStyle(.primary)
             .accessibilityAddTraits(font == choice ? .isSelected : [])
-            .listRowBackground(Theme.surface)
+            .card()
         }
-        .scrollContentBackground(.hidden)
+        .compactList()
         .background(Theme.background)
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)

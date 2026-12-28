@@ -37,6 +37,7 @@ public struct LiveDetector: Sendable {
 
     private let sampleRate: Int
     private let detector = SignalShotDetector()
+    private let settings: DetectionSettings
     private var recent: [Float] = []
     /// Where `recent` starts in the whole recording.
     private var recentStart = 0
@@ -48,8 +49,9 @@ public struct LiveDetector: Sendable {
 
     var bufferedSamples: Int { recent.count }
 
-    public init(sampleRate: Int) {
+    public init(sampleRate: Int, settings: DetectionSettings = DetectionSettings()) {
         precondition(sampleRate > 0, "A sample rate must be positive")
+        self.settings = settings
         self.sampleRate = sampleRate
     }
 
@@ -61,7 +63,7 @@ public struct LiveDetector: Sendable {
         measure()
         sinceLastRound = 0
         let analysis = SoundAnalysis(timeline: timeline, shotCandidates: shotCandidates, beepCandidates: beepCandidates)
-        let result = detector.pickMarkers(from: analysis, settings: DetectionSettings())
+        let result = detector.pickMarkers(from: analysis, settings: settings)
         return LiveRun(beep: result.beep?.position, shots: result.shots.map(\.position))
     }
 

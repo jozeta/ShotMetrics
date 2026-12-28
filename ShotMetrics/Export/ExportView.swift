@@ -139,9 +139,9 @@ struct ExportView: View {
                     }
                 }
             }
-            .listRowBackground(Theme.surface)
+            .card()
         }
-        .scrollContentBackground(.hidden)
+        .compactList()
         .safeAreaInset(edge: .bottom) { exportButton }
     }
 

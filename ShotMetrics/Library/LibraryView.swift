@@ -63,7 +63,8 @@ struct LibraryView: View {
                 }
                 .buttonStyle(.borderedProminent)
                 .foregroundStyle(Theme.onAccent)
-                .padding()
+                .padding(.horizontal, 12)
+                .padding(.vertical, 8)
                 // Its progress and errors would be hidden behind the camera.
                 .disabled(importModel.isImporting)
                 .accessibilityIdentifier("record-run")

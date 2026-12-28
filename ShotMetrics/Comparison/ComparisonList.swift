@@ -40,9 +40,9 @@ struct ComparisonList: View {
                         Text("The first one is A and the second one is B.")
                     }
                 }
-                .listRowBackground(Theme.surface)
+                .card()
             }
-            .scrollContentBackground(.hidden)
+            .compactList()
             .background(Theme.background)
             .navigationTitle("Compare runs")
             .navigationBarTitleDisplayMode(.inline)

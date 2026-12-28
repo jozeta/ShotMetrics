@@ -37,6 +37,13 @@ public struct CaptureCapabilities: Hashable, Sendable {
         self.modes = modes
     }
 
+    /// For choosing before the camera is known. What a phone can't do becomes the closest it can.
+    public static let everything = CaptureCapabilities(modes: Set(CaptureSettings.Lens.allCases.flatMap { lens in
+        CaptureSettings.Resolution.allCases.flatMap { resolution in
+            CaptureSettings.frameRates.map { CaptureSettings(lens: lens, resolution: resolution, framesPerSecond: $0) }
+        }
+    }))
+
     public var lenses: [CaptureSettings.Lens] {
         CaptureSettings.Lens.allCases.filter { lens in modes.contains { $0.lens == lens } }
     }

@@ -23,12 +23,10 @@ struct ShotList: View {
                     summary
                     settings
                 }
-                .listRowBackground(Theme.surface)
+                .card()
             }
-            .scrollContentBackground(.hidden)
-            .listSectionSpacing(.compact)
+            .compactList()
             .accessibilityIdentifier("shot-list")
-            .contentMargins(.top, 4, for: .scrollContent)
             .onChange(of: model.selection, initial: true) { _, marker in
                 guard let marker else { return }
                 withAnimation(reducesMotion ? nil : .default) { scroller.scrollTo(row(of: marker), anchor: .center) }
@@ -285,7 +283,7 @@ private struct ShotCell: View {
     }
 }
 
-private struct SettingSlider: View {
+struct SettingSlider: View {
     let title: LocalizedStringKey
     @Binding var value: Double
     let whenDone: () -> Void

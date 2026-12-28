@@ -56,19 +56,7 @@ final class PhoneCamera: NSObject, Camera, @unchecked Sendable {
         return .granted
     }
 
-    func capabilities() async -> CaptureCapabilities {
-        var modes: Set<CaptureSettings> = []
-        for lens in CaptureSettings.Lens.allCases {
-            guard let device = Self.device(for: lens) else { continue }
-            for resolution in CaptureSettings.Resolution.allCases {
-                for rate in CaptureSettings.frameRates {
-                    let settings = CaptureSettings(lens: lens, resolution: resolution, framesPerSecond: rate)
-                    if Self.format(for: settings, on: device) != nil { modes.insert(settings) }
-                }
-            }
-        }
-        return CaptureCapabilities(modes: modes)
-    }
+    func capabilities() async -> CaptureCapabilities { await Self.capabilities() }
 
     func configure(_ settings: CaptureSettings) async throws {
         try await onQueue { try self.applyConfiguration(settings) }
@@ -250,6 +238,7 @@ final class PhoneCamera: NSObject, Camera, @unchecked Sendable {
             // The capture session doesn't choose a microphone when we set up the sound ourselves. Headphones would be
             // close to the wrong person.
             if let phoneMicrophone = audio.availableInputs?.first(where: { $0.portType == .builtInMic }) {
+                MicrophoneDirection.chosen().aim(phoneMicrophone)
                 try audio.setPreferredInput(phoneMicrophone)
             }
             try audio.setActive(true)
@@ -312,6 +301,23 @@ final class PhoneCamera: NSObject, Camera, @unchecked Sendable {
         let error = notification.userInfo?[AVCaptureSessionErrorKey] as? NSError
         log.error("The camera failed: \(error?.localizedDescription ?? "unknown")")
         reportProblem.yield(.interrupted)
+    }
+}
+
+extension PhoneCamera {
+    /// Can be asked without turning the camera on.
+    static func capabilities() async -> CaptureCapabilities {
+        var modes: Set<CaptureSettings> = []
+        for lens in CaptureSettings.Lens.allCases {
+            guard let device = Self.device(for: lens) else { continue }
+            for resolution in CaptureSettings.Resolution.allCases {
+                for rate in CaptureSettings.frameRates {
+                    let settings = CaptureSettings(lens: lens, resolution: resolution, framesPerSecond: rate)
+                    if Self.format(for: settings, on: device) != nil { modes.insert(settings) }
+                }
+            }
+        }
+        return CaptureCapabilities(modes: modes)
     }
 }
 

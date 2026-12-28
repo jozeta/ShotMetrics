@@ -275,6 +275,7 @@ extension AppShellTests {
         attachScreenshot(named: "settings-overlay")
         app.navigationBars["Overlay for new videos"].buttons.firstMatch.tap()
         looksAtTheStandardExport(app)
+        looksAtTheRecordingSettings(app)
         app.buttons["number-font"].tap()
         XCTAssertTrue(app.buttons["DIN"].waitForExistence(timeout: 5))
         attachScreenshot(named: "settings-fonts")
