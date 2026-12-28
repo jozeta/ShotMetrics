@@ -44,10 +44,44 @@ struct DisqualifiedTests {
         #expect(item(.new(.disqualified), at: 2.9, in: run) == nil && item(.new(.disqualified), at: 5, in: run) != nil)
     }
 
+    @Test func comesAndGoesWhenItIsToldTo() throws {
+        var element = OverlayElement.new(.disqualified)
+        // In the middle of the run, whatever the delay after the last shot is.
+        element.startSeconds = 4
+        element.endDelay = 3
+        #expect(item(element, at: 3.9) == nil && item(element, at: 5) != nil && item(element, at: 60) != nil)
+        element.shownSeconds = 2
+        let there = try #require(item(element, at: 5)), going = try #require(item(element, at: 5.9))
+        #expect(there.shade == 1 && going.shade > 0 && going.shade < 0.5 && going.scale == 1)
+        #expect(item(element, at: 6.01) == nil)
+        // After the last shot, for a while.
+        element.startSeconds = nil
+        #expect(item(element, at: 5) == nil && item(element, at: 15.3) != nil && item(element, at: 17.3) == nil)
+        #expect(element.duplicated().shownSeconds == 2)
+        #expect(try JSONDecoder().decode(OverlayElement.self, from: JSONEncoder().encode(element)) == element)
+        // From a damaged file.
+        element.shownSeconds = -5
+        #expect(element.shownSeconds == OverlayElement.shownLengths.lowerBound)
+    }
+
+    /// The moment belongs to one video, but how long it is shown belongs to the design.
+    @Test func aTemplateDoesNotKeepTheMoment() {
+        var element = OverlayElement.new(.disqualified)
+        element.startSeconds = 4
+        element.shownSeconds = 2
+        let template = OverlayTemplate(name: "", elements: [element])
+        #expect(template.withoutMoments.elements[0].startSeconds == nil && template.withoutMoments.elements[0].shownSeconds == 2)
+        #expect(template.withoutWaiting.elements[0].startSeconds == nil && template.withoutWaiting.elements[0].shownSeconds == nil)
+    }
+
+    @Test func tellsTheMomentFromTheBeep() {
+        #expect(makeRun().secondsFromBeep(4) == 3 && makeRun(beep: false).secondsFromBeep(4) == nil)
+    }
+
     /// Without a beep no shot has a time, but it is still known where they are.
     @Test func waitsForTheLastShotAlsoWithoutABeep() {
         let run = makeRun(beep: false)
-        #expect(item(.new(.disqualified), at: 12, in: run) == nil && item(.new(.disqualified), at: 13, in: run) != nil)
+        #expect(item(.new(.disqualified), at: 12, in: run) == nil && item(.new(.disqualified), at: 14.5, in: run) != nil)
         var empty = OverlayRun(document: SessionDocument(), names: .init(), division: nil, decimalSeparator: ".")
         empty.endSeconds = 20
         #expect(item(.new(.disqualified), at: 10, in: empty) == nil && item(.new(.disqualified), at: 18, in: empty) != nil)
@@ -61,7 +95,7 @@ struct DisqualifiedTests {
         document.markers.addShot(at: timeline.position(atAssetSeconds: 3))
         document.markers.setBeep(at: timeline.position(atAssetSeconds: 10))
         let run = OverlayRun(document: document, names: .init(), division: nil, decimalSeparator: ".")
-        #expect(item(.new(.disqualified), at: 9, in: run) == nil && item(.new(.disqualified), at: 11, in: run) != nil)
+        #expect(item(.new(.disqualified), at: 9, in: run) == nil && item(.new(.disqualified), at: 12.5, in: run) != nil)
     }
 
     /// Something heavy doesn't grow when it is taken away.

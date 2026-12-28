@@ -80,9 +80,18 @@ public struct OverlayScene: Hashable, Sendable {
     public init(at seconds: Double, runs: ComparedRuns, template: OverlayTemplate, aspect: OverlayAspect) {
         let lead = runs.lead(atOutput: seconds)
         items = template.elements.compactMap { element in
-            Self.item(
-                element, at: runs.seconds(of: element.side, atOutput: seconds), run: runs[element.side], template: template,
-                aspect: aspect, comparison: OverlayTextMaker.Comparison(side: element.side, lead: lead)
+            let side = element.side, comparison = OverlayTextMaker.Comparison(side: side, lead: lead)
+            guard element.hasChosenTime, let start = element.startSeconds else {
+                return Self.item(
+                    element, at: runs.seconds(of: side, atOutput: seconds), run: runs[side], template: template, aspect: aspect,
+                    comparison: comparison
+                )
+            }
+            var placed = element
+            placed.startSeconds = runs.timeline.sourceTime(of: side, atOutput: start)
+            return Self.item(
+                placed, at: runs.timeline.sourceTime(of: side, atOutput: seconds), run: runs.goingOn(side), template: template,
+                aspect: aspect, comparison: comparison
             )
         }
     }
@@ -121,7 +130,8 @@ public struct OverlayScene: Hashable, Sendable {
         let followsShots = element.runsWithEveryShot && element.kind != .countdown && !element.isAtTheEnd
         let event = followsShots ? run.fired(at: seconds).last?.seconds ?? start : start
         var look = animated(element.animation, at: seconds, start: event, end: end)
-        look.presence = start.map { min(max((seconds - $0) / 0.4, 0), 1) } ?? 1
+        let come = start.map { min(max((seconds - $0) / 0.4, 0), 1) } ?? 1, left = end.map { min(max(($0 - seconds) / 0.4, 0), 1) } ?? 1
+        look.presence = min(come, left)
         return look
     }
 
@@ -129,7 +139,8 @@ public struct OverlayScene: Hashable, Sendable {
     private static func time(of element: OverlayElement, at seconds: Double, run: OverlayRun) -> (start: Double?, end: Double?)? {
         let fired = run.fired(at: seconds)
         if element.kind == .countdown { return countdownTime(of: element, at: seconds, run: run) }
-        switch element.isAtTheEnd ? .afterLastShot : element.showing {
+        if element.isAtTheEnd { return endTime(of: element, at: seconds, run: run) }
+        switch element.showing {
         case .always:
             return (nil, nil)
         case .untilBeep:
@@ -139,18 +150,25 @@ public struct OverlayScene: Hashable, Sendable {
             guard let beep = run.beepSeconds, seconds >= beep else { return nil }
             return (beep, nil)
         case .afterLastShot:
-            // A shooter can be disqualified without a shot that has a time.
-            let nothing = element.kind == .disqualified
-                ? [run.lastMarkSeconds, run.beepSeconds].compactMap(\.self).max() ?? max(0, (run.endSeconds ?? 0) - 3) : nil
-            guard let last = run.shots.last?.seconds ?? nothing, fired.count == run.shots.count else { return nil }
-            let start = element.isAtTheEnd ? last + element.endDelay : last
-            return seconds >= start - 0.0005 ? (start, nil) : nil
+            guard let last = run.shots.last?.seconds, fired.count == run.shots.count else { return nil }
+            return (last, nil)
         case .afterShot(let duration):
-            guard let last = fired.last?.seconds, seconds < last + duration else { return nil }
-            // Still there since the shot before, so it stays instead of coming in again.
-            let stays = fired.dropLast().last.map { $0.seconds + duration > last } ?? false
-            return (stays ? nil : last, last + duration)
+            return shotTime(at: seconds, lasting: duration, fired: fired)
         }
+    }
+
+    private static func shotTime(
+        at seconds: Double, lasting duration: Double, fired: ArraySlice<OverlayRun.TimedShot>
+    ) -> (start: Double?, end: Double?)? {
+        guard let last = fired.last?.seconds, seconds < last + duration else { return nil }
+        // Still there since the shot before, so it stays instead of coming in again.
+        let stays = fired.dropLast().last.map { $0.seconds + duration > last } ?? false
+        return (stays ? nil : last, last + duration)
+    }
+
+    private static func endTime(of element: OverlayElement, at seconds: Double, run: OverlayRun) -> (start: Double?, end: Double?)? {
+        guard let (start, end) = element.timeAtTheEnd(in: run), seconds >= start - 0.0005 else { return nil }
+        return end.map { seconds < $0 } ?? true ? (start, end) : nil
     }
 
     /// Each number is a new event.
@@ -207,14 +225,6 @@ public struct OverlayScene: Hashable, Sendable {
             background: element.style.background, comparison: comparison
         )
         return maker.lines(for: element).map(Content.text)
-    }
-}
-
-extension OverlayElement {
-    /// Has a time of its own after the last shot. A hit factor that was saved to be shown briefly still is.
-    public var isAtTheEnd: Bool {
-        if kind == .hitFactor, case .afterShot = showing { return false }
-        return kind.comesAtTheEnd
     }
 }
 

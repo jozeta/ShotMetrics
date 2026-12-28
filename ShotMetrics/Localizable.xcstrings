@@ -581,6 +581,16 @@
         }
       }
     },
+    "Appears": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visas"
+          }
+        }
+      }
+    },
     "Apply": {
       "localizations": {
         "sv": {
@@ -607,6 +617,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pil"
+          }
+        }
+      }
+    },
+    "At a time you choose": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vid en tid du väljer"
           }
         }
       }
@@ -2391,6 +2411,16 @@
         }
       }
     },
+    "How long": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hur länge"
+          }
+        }
+      }
+    },
     "I know how many shots there were": {
       "localizations": {
         "sv": {
@@ -2427,6 +2457,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Om den skiljer sig"
+          }
+        }
+      }
+    },
+    "If the video ends soon after the last shot, it comes earlier.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slutar videon strax efter sista skottet kommer den tidigare."
           }
         }
       }
@@ -2571,6 +2611,16 @@
         }
       }
     },
+    "It shows at the time you chose, once every shot is scored.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Den visas vid tiden du valde, när alla skott har poäng."
+          }
+        }
+      }
+    },
     "It shows once a division is chosen.": {
       "localizations": {
         "sv": {
@@ -2611,12 +2661,12 @@
         }
       }
     },
-    "It stays until the video ends. If the video ends before that, it isn't shown.": {
+    "It stays until the video ends. If that is soon after the last shot, it comes earlier.": {
       "localizations": {
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Den visas tills videon slutar. Slutar videon innan dess visas den inte."
+            "value": "Den visas tills videon slutar. Är det strax efter sista skottet kommer den tidigare."
           }
         }
       }
@@ -3951,6 +4001,16 @@
         }
       }
     },
+    "Play or drag to the right place in the video, and tap the button.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spela eller dra till rätt plats i videon och tryck på knappen."
+          }
+        }
+      }
+    },
     "Playhead": {
       "localizations": {
         "sv": {
@@ -4661,12 +4721,42 @@
         }
       }
     },
+    "Seconds after the beep": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sekunder efter pipet"
+          }
+        }
+      }
+    },
     "Seconds after the last shot": {
       "localizations": {
         "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "Sekunder efter sista skottet"
+          }
+        }
+      }
+    },
+    "Seconds into the video": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sekunder in i videon"
+          }
+        }
+      }
+    },
+    "Seconds shown": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sekunder den visas"
           }
         }
       }
@@ -7021,6 +7111,16 @@
         }
       }
     },
+    "Until the video ends": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tills videon slutar"
+          }
+        }
+      }
+    },
     "Up to %lld characters.": {
       "localizations": {
         "sv": {
@@ -7047,6 +7147,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Använd skottens poäng i stället"
+          }
+        }
+      }
+    },
+    "Use this place in the video": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Använd den här platsen i videon"
           }
         }
       }

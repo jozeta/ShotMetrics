@@ -162,11 +162,20 @@ public struct OverlayTemplate: Hashable, Sendable, Codable, Identifiable {
     public var scoreColours = ScoreColours()
     /// Set for a design made for two runs, which can't always be told from its elements. `nil` in older ones.
     public var isMadeForComparisons: Bool?
+    /// To use for other videos, where a place in this one means nothing.
+    public var withoutMoments: OverlayTemplate {
+        var copy = self
+        for index in copy.elements.indices { copy.elements[index].startSeconds = nil }
+        return copy
+    }
+
     /// For a small picture of the design: what comes some time after the last shot is there at once.
     public var withoutWaiting: OverlayTemplate {
         var copy = self
         for index in copy.elements.indices where copy.elements[index].isAtTheEnd {
             copy.elements[index].endDelay = 0
+            copy.elements[index].startSeconds = nil
+            copy.elements[index].shownSeconds = nil
             copy.elements[index].animation = .none
             copy.elements[index].resultLook.countsUp = false
         }

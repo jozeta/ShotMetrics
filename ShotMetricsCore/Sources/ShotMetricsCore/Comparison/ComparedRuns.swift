@@ -7,6 +7,8 @@ public struct ComparedRuns: Hashable, Sendable {
     private let pairs: [Pair]
     /// The parts of the recordings that the overlay may tell about.
     private let limits: BySide<Limits>
+    /// Of the comparison, those that are in the video.
+    private(set) var parts: [ClosedRange<Double>]
 
     private struct Pair: Hashable, Sendable {
         /// In each recording.
@@ -24,22 +26,30 @@ public struct ComparedRuns: Hashable, Sendable {
         self.first = first
         self.second = second
         self.timeline = timeline
+        parts = [0...max(0, timeline.duration)]
         pairs = ShotPairing(first: first, second: second, gaps: gaps).rows.compactMap { row in
             guard let one = row.first, let other = row.second, let lead = row.lead else { return nil }
             return Pair(first: one.seconds, second: other.seconds, lead: lead)
         }
         limits = BySide(first: Self.limits(of: first, timeline.clips.first), second: Self.limits(of: second, timeline.clips.second))
-        let end = timeline.duration
-        self.first.endSeconds = self.seconds(of: .first, atOutput: end)
-        self.second.endSeconds = self.seconds(of: .second, atOutput: end)
+        followParts()
     }
 
-    /// - Parameter seconds: where in the comparison the video ends.
-    public func ending(atOutput seconds: Double) -> ComparedRuns {
+    /// - Parameter parts: of the comparison, those that are in the video, in order.
+    public func showing(_ parts: [ClosedRange<Double>]) -> ComparedRuns {
+        guard !parts.isEmpty else { return self }
         var copy = self
-        copy.first.endSeconds = self.seconds(of: .first, atOutput: seconds)
-        copy.second.endSeconds = self.seconds(of: .second, atOutput: seconds)
+        copy.parts = parts
+        copy.followParts()
         return copy
+    }
+
+    /// The runs come with the parts of their own recordings.
+    private mutating func followParts() {
+        let ofFirst = parts.map { seconds(of: .first, atOutput: $0.lowerBound)...seconds(of: .first, atOutput: $0.upperBound) }
+        let ofSecond = parts.map { seconds(of: .second, atOutput: $0.lowerBound)...seconds(of: .second, atOutput: $0.upperBound) }
+        first.follow(ofFirst)
+        second.follow(ofSecond)
     }
 
     public subscript(side: RunSide) -> OverlayRun { side == .first ? first : second }
@@ -48,6 +58,20 @@ public struct ComparedRuns: Hashable, Sendable {
     /// something of the run was trimmed away there: that never happens.
     public func seconds(of side: RunSide, atOutput seconds: Double) -> Double {
         min(max(timeline.sourceTime(of: side, atOutput: seconds), limits[side].lowest), limits[side].highest)
+    }
+
+    /// One of the runs as if its recording never stood still, for what has a place in the comparison and not in a recording.
+    func goingOn(_ side: RunSide) -> OverlayRun {
+        var run = self[side]
+        run.follow(parts.map {
+            timeline.sourceTime(of: side, atOutput: $0.lowerBound)...timeline.sourceTime(of: side, atOutput: $0.upperBound)
+        })
+        return run
+    }
+
+    /// - Returns: `nil` when the run has no beep.
+    public func secondsFromBeep(of side: RunSide, atOutput seconds: Double) -> Double? {
+        self[side].secondsFromBeep(timeline.sourceTime(of: side, atOutput: seconds))
     }
 
     /// Known when both have fired the shot.

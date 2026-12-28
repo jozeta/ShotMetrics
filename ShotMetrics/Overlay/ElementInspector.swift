@@ -7,7 +7,7 @@ struct ElementInspector: View {
 
     let model: DesignerModel
     let element: OverlayElement
-    let isVisible: Bool
+    let playback: Playback
     @State private var page = Page.look
 
     var body: some View {
@@ -20,14 +20,14 @@ struct ElementInspector: View {
             }
             .pickerStyle(.segmented)
             .padding(.horizontal)
-            if !isVisible, !element.isHidden {
+            if !element.isHidden, !model.isVisible(element.id, at: playback.seconds) {
                 Text(hiddenReason).font(.footnote).foregroundStyle(.secondary).padding(.horizontal)
             }
             Form {
                 Group {
                     switch page {
                     case .look: LookPage(model: model, element: element)
-                    case .timing: TimingPage(model: model, element: element)
+                    case .timing: TimingPage(model: model, element: element, playback: playback)
                     case .place: PlacePage(model: model, element: element)
                     }
                 }
@@ -41,10 +41,12 @@ struct ElementInspector: View {
     private var hiddenReason: LocalizedStringKey {
         switch element.kind {
         case .shooter, .drill, .text, .tag: "It shows once there is a text."
-        case .summary, .disqualified: "It shows after the last shot."
+        case .summary: "It shows after the last shot."
+        case .disqualified where element.startSeconds == nil: "It shows after the last shot."
         case .lead: "It shows once both have fired a shot."
         case .division: "It shows once a division is chosen."
         case .lastScore, .points, .hitCounts: "It shows once the shots are scored."
+        case .hitFactor where element.startSeconds != nil: "It shows at the time you chose, once every shot is scored."
         case .hitFactor: "It shows after the last shot, once every shot is scored."
         default: "It isn't visible at this moment in the video."
         }

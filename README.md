@@ -349,10 +349,13 @@ The original is kept whole, and the times don't change.
    or drag the handles: the right one resizes and the left one turns. Tap an element to change its look, timing and place.
 3. **Add** has everything that can be shown, also a countdown, a summary at the end, a tag such as "Run 1", your own text,
    the date, ten icons, and a picture such as your own icon or logo.
-4. **Hit factor at the end** under **Add** comes in after the last shot, once every shot is scored. Under **Look**, choose the label,
-   points and time, hits, two or four decimals, and if it counts up. Under **Timing**, choose how long it waits and how it moves.
-5. **Disqualified (DQ)** under **Add** is a red plate that slams in after the last shot. Write the reason under **Look**, or leave it
-   empty for only DQ, and choose if the video behind it darkens. It doesn't change the score of the run.
+4. **Hit factor at the end** under **Add** shows the result, once every shot is scored. Under **Look**, choose the label, points and
+   time, hits, two or four decimals, and if it counts up.
+5. **Disqualified (DQ)** under **Add** is a red plate that slams in. Write the reason under **Look**, or leave it empty for only DQ, and
+   choose if the video behind it darkens. It doesn't change the score of the run.
+
+   Both come 2 seconds after the last shot, or sooner if the video ends before that. Under **Timing**, change the wait, or choose
+   **At a time you choose** to show them where you are in the video, and set how long they stay.
 6. The element at the top of the list is in front. Drag the lines to the right of its name to change the order.
 7. To see it larger, tap the arrows next to **Done**. The editor and **Export** have the same button in the corner of the video.
    Tap the video to show or hide the controls, and turn the phone for a wide video.

@@ -11,6 +11,8 @@ All notable changes to ShotMetrics are listed here, newest first.
 - The scissors ask what to do where you are in the video: start here, end here, fit to the run, or drag the ends as before.
 - **Disqualified (DQ)**, under **+ Add** in the overlay: a red plate with the reason under it, which slams in while the video darkens.
   **Slam** is also a new animation for every other element.
+- Choose when the hit factor and the disqualification appear, also in the middle of a run, and how long they stay. They come 2 seconds
+  after the last shot unless you change it, or sooner in a video that ends before that.
 - Import several videos at once from Photos or Files. If one of them can't be used, the others are still imported.
 - **Retry**, a new score for a shot that missed when a later one hit the same target, such as steel. It is worth nothing, without a
   penalty, and is left blank in the overlay.

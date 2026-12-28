@@ -17,7 +17,10 @@ struct ResultPicture: Sendable {
     let source: VideoSource?
 
     var scene: OverlayScene {
-        OverlayScene(at: run.end, run: run, template: .results(of: run, showsScores: showsScores).using(.chosen), aspect: .portrait)
+        // It tells the whole result, also when the video is trimmed.
+        var run = run
+        run.follow([])
+        return OverlayScene(at: run.end, run: run, template: .results(of: run, showsScores: showsScores).using(.chosen), aspect: .portrait)
     }
 
     /// Made from nothing, so the file says nothing about when or where the video was filmed.

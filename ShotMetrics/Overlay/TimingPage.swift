@@ -7,29 +7,29 @@ struct TimingPage: View {
 
     let model: DesignerModel
     let element: OverlayElement
+    let playback: Playback
 
     var body: some View {
+        // What it is about comes first, as there is little room under the video.
+        if element.hasChosenTime { ChosenTiming(model: model, element: element, playback: playback) }
         Section("Animation") {
             Picker("Animation", selection: model.binding(element, \.animation)) {
                 ForEach(OverlayElement.Animation.allCases, id: \.self) { Text($0.title).tag($0) }
             }
         }
         // These have a time of their own.
-        if element.isAtTheEnd { afterLastShot } else if element.kind != .countdown { when }
+        if element.isAtTheEnd {
+            if !element.hasChosenTime { afterLastShot }
+        } else if element.kind != .countdown { when }
     }
 
     private var afterLastShot: some View {
         Section {
-            Stepper(value: model.binding(element, \.endDelay), in: OverlayElement.endDelays, step: 0.5) {
-                LabeledContent("Seconds after the last shot") {
-                    Text(element.endDelay, format: .number.precision(.fractionLength(1))).monospacedDigit()
-                }
-            }
-            .accessibilityIdentifier("end-delay")
+            EndDelayStepper(model: model, element: element)
         } header: {
             Text("When")
         } footer: {
-            Text("It stays until the video ends. If the video ends before that, it isn't shown.")
+            Text("It stays until the video ends. If that is soon after the last shot, it comes earlier.")
         }
     }
 

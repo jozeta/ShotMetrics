@@ -34,6 +34,14 @@ struct ResultPictureTests {
         }
     }
 
+    /// The result is the same whichever part of the video is kept.
+    @Test func aTrimLeavesNothingOut() {
+        var trimmed = Self.run(shots: 3)
+        let whole = ResultPicture(run: trimmed, showsScores: true, source: nil).scene.items.count
+        trimmed.follow([20...30])
+        #expect(ResultPicture(run: trimmed, showsScores: true, source: nil).scene.items.count == whole)
+    }
+
     @Test func theVideoCanBeBehind() async throws {
         let repository = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
         let source = try await VideoSource(repository.appending(path: "Fixtures/Synthetic/sample.mov"))

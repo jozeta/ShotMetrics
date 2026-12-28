@@ -42,6 +42,8 @@ public struct OverlayRun: Hashable, Sendable {
     let powerFactor: Int?
     /// Where in the recording the video ends. `nil` when that isn't known.
     public var endSeconds: Double?
+    /// The parts of the recording that are in the video, in order. Empty when nothing is known to be left out.
+    private(set) var parts: [ClosedRange<Double>] = []
     /// Also when there is no beep to count from, so that no shot has a time.
     let lastMarkSeconds: Double?
 
@@ -76,6 +78,39 @@ public struct OverlayRun: Hashable, Sendable {
     public var moments: [VideoEffects.Moment] { shots.map { .init(id: $0.id, seconds: $0.seconds) } }
     /// Where in the recording.
     public var firstShotSeconds: Double? { shots.first?.seconds }
+
+    /// - Parameter seconds: where in the recording. `nil` without a beep.
+    public func secondsFromBeep(_ seconds: Double) -> Double? { beepSeconds.map { seconds - $0 } }
+
+    /// - Parameter parts: of the recording, those that are in the video, in order.
+    public mutating func follow(_ parts: [ClosedRange<Double>]) {
+        self.parts = parts
+        endSeconds = parts.last?.upperBound
+    }
+
+    /// A place that is left out of the video becomes the next that is shown.
+    func nextShown(from seconds: Double) -> Double {
+        guard let part = parts.first(where: { $0.upperBound > seconds }) else { return seconds }
+        return max(seconds, part.lowerBound)
+    }
+
+    /// - Returns: where in the recording this much more of it has been shown. What is left out doesn't count.
+    func place(_ length: Double, after start: Double) -> Double {
+        var left = length, position = start
+        for part in parts where part.upperBound > position {
+            position = max(position, part.lowerBound)
+            guard left > part.upperBound - position else { return position + left }
+            left -= part.upperBound - position
+            position = part.upperBound
+        }
+        return position + left
+    }
+
+    /// How much is shown between two places.
+    func shownLength(from start: Double, to end: Double) -> Double {
+        guard !parts.isEmpty else { return end - start }
+        return parts.reduce(0) { $0 + max(0, min(end, $1.upperBound) - max(start, $1.lowerBound)) }
+    }
 
     /// The shots that have been fired at a point in the video.
     func fired(at seconds: Double) -> ArraySlice<TimedShot> {

@@ -20,7 +20,7 @@ extension EditorModel: VideoProject {
             ),
             division: division, decimalSeparator: Locale.current.decimalSeparator ?? "."
         )
-        run.endSeconds = shownRange.upperBound
+        run.follow([shownRange])
         return run
     }
 

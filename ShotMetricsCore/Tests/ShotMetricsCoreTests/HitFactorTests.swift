@@ -120,6 +120,35 @@ struct HitFactorOverlayTests {
         #expect(try JSONDecoder().decode(OverlayElement.self, from: JSONEncoder().encode(new)) == new)
     }
 
+    @Test(arguments: [OverlayElement.Kind.hitFactor, .disqualified])
+    func comesTwoSecondsAfterTheLastShotUnlessTheVideoEnds(kind: OverlayElement.Kind) {
+        let new = OverlayElement.new(kind)
+        #expect(new.endDelay == 2 && item(new, at: 14.1) == nil && item(new, at: 14.3) != nil)
+        // Fitted to the run, the video ends 2 s after the last shot. Highlights can end sooner.
+        for end in [14.2, 13.2, 12.5] {
+            var short = run
+            short.endSeconds = end
+            #expect(item(new, at: 12.15, in: short) == nil && item(new, at: 12.25, in: short) != nil, "\(end)")
+        }
+        var longer = run
+        longer.endSeconds = 15.2
+        #expect(item(new, at: 13.1, in: longer) == nil && item(new, at: 13.3, in: longer) != nil)
+    }
+
+    /// The scores are known all the time, so it can be told before the run is over.
+    @Test func canBeShownAtAChosenTimeForAWhile() {
+        var chosen = element(.init(hasHits: true, countsUp: true))
+        chosen.startSeconds = 5
+        chosen.shownSeconds = 2
+        #expect(item(chosen, at: 4.9) == nil && item(chosen, at: 7.1) == nil)
+        #expect(rows(item(chosen, at: 5)) == ["HF 0,0000", "A 2  C 1  D 0  M 0"])
+        #expect(rows(item(chosen, at: 6.6)).first == "HF 1,1607")
+        chosen.shownSeconds = 1
+        #expect(rows(item(chosen, at: 5.95)).first == "HF 1,1607")
+        chosen.startSeconds = nil
+        #expect(item(chosen, at: 13) != nil && item(chosen, at: 13.3) == nil)
+    }
+
     @Test func theSummaryCanWaitToo() {
         var summary = OverlayElement.new(.summary)
         summary.endDelay = 2

@@ -31,14 +31,14 @@ struct OverlayPainting: Sendable {
     func following(_ map: TimeMap?) -> OverlayPainting {
         var copy = self
         copy.map = map
-        // Highlights can end sooner than the recording.
-        guard let end = map?.segments.last?.source.upperBound else { return copy }
+        // Highlights leave out parts and can end sooner than the recording.
+        guard let parts = map?.segments.map(\.source) else { return copy }
         switch subject {
         case .run(var run):
-            run.endSeconds = end
+            run.follow(parts)
             copy.subject = .run(run)
         case .comparison(let runs):
-            copy.subject = .comparison(runs.ending(atOutput: end))
+            copy.subject = .comparison(runs.showing(parts))
         }
         return copy
     }

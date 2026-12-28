@@ -52,7 +52,7 @@ struct OverlayTextMaker {
         case .firstShot: plain(fired.first.map { text($0.time) })
         case .lastScore: fired.last?.score.flatMap { $0.isShown ? [piece(for: $0)] : nil }
         case .points: plain(points)
-        case .hitCounts: hitCounts
+        case .hitCounts: hitCounts()
         case .lead: lead
         default: nil
         }
@@ -248,11 +248,12 @@ struct OverlayTextMaker {
         return "\(max(0, fired.compactMap { $0.score?.points(at: run.powerLevel) }.reduce(0, +))) p"
     }
 
-    var hitCounts: [OverlayScene.Piece]? {
-        guard hasScores else { return nil }
+    /// - Parameter ofAll: also of the shots that are still to come.
+    func hitCounts(ofAll: Bool = false) -> [OverlayScene.Piece]? {
+        guard hasScores || ofAll else { return nil }
         let kinds: [ShotScore] = [.alpha, .charlie, .delta, .miss]
         return kinds.enumerated().map { index, kind in
-            let count = isOver ? run.summary.count(of: kind) : fired.filter { $0.score == kind }.count
+            let count = isOver || ofAll ? run.summary.count(of: kind) : fired.filter { $0.score == kind }.count
             return OverlayScene.Piece(text: "\(index == 0 ? "" : "  ")\(kind.letters) \(count)", colour: readableColour(of: kind))
         }
     }

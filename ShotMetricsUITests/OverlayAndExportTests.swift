@@ -119,6 +119,34 @@ final class OverlayAndExportTests: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any)["dq-reason"].firstMatch.waitForExistence(timeout: 5))
         XCTAssertEqual(app.switches["Darken the video"].firstMatch.value as? String, "1")
         attachScreenshot(named: "disqualified")
+
+        // In the middle of the run, for a while.
+        app.buttons["Timing"].tap()
+        app.sliders.firstMatch.adjust(toNormalizedSliderPosition: 0.4)
+        app.buttons["timing-appears"].firstMatch.tap()
+        app.buttons["At a time you choose"].tap()
+        let start = app.steppers["timing-start"].firstMatch
+        XCTAssertTrue(start.waitForExistence(timeout: 5))
+        let here = app.buttons["timing-here"].firstMatch
+        scrollPanel(of: app, to: here)
+        XCTAssertFalse(here.isEnabled)
+        attachScreenshot(named: "disqualified-when")
+        app.sliders.firstMatch.adjust(toNormalizedSliderPosition: 0.6)
+        XCTAssertTrue(here.isEnabled)
+        here.tap()
+        let length = app.switches["timing-until-end"].firstMatch
+        scrollPanel(of: app, to: length)
+        length.switches.firstMatch.tap()
+        scrollPanel(of: app, to: app.steppers["timing-length"].firstMatch)
+        XCTAssertTrue(app.steppers["timing-length"].firstMatch.exists)
+        attachScreenshot(named: "disqualified-length")
+    }
+
+    /// There is only room for a few rows under the video.
+    private func scrollPanel(of app: XCUIApplication, to element: XCUIElement) {
+        for _ in 0..<5 where !element.waitForExistence(timeout: 1) || !element.isHittable {
+            app.collectionViews.firstMatch.swipeUp(velocity: .slow)
+        }
     }
 
     func testTheScreensFitSideways() {

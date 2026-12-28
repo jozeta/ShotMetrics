@@ -94,7 +94,7 @@ struct DesignerView: View {
 
     @ViewBuilder private var panel: some View {
         if let element = model.selected {
-            ElementInspector(model: model, element: element, isVisible: model.isVisible(element.id, at: playback.seconds))
+            ElementInspector(model: model, element: element, playback: playback)
                 // Text being typed belongs to one element.
                 .id(element.id)
         } else {

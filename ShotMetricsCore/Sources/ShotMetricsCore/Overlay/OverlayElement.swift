@@ -139,6 +139,19 @@ public struct OverlayElement: Hashable, Sendable, Codable, Identifiable {
         set { secondsAfterLastShot = newValue }
     }
 
+    /// Only for `hitFactor` and `disqualified`: where in the recording it comes, or in a comparison
+    /// where in that. `nil` is `endDelay` after the last shot.
+    public var startSeconds: Double?
+
+    /// Seconds to choose from.
+    public static let shownLengths = 0.5...30.0
+    private var secondsShown: Double?
+    /// Only for `hitFactor` and `disqualified`: how long it stays. `nil` is until the video ends.
+    public var shownSeconds: Double? {
+        get { secondsShown.map { min(max($0, Self.shownLengths.lowerBound), Self.shownLengths.upperBound) } }
+        set { secondsShown = newValue }
+    }
+
     /// Not in designs that were saved before it existed, or that belong to the first run.
     private var comparedRun: RunSide?
     /// Which of two compared runs it tells about.
@@ -199,13 +212,13 @@ public struct OverlayElement: Hashable, Sendable, Codable, Identifiable {
         switch kind {
         case .hitFactor:
             resultLook = OverlayResultLook(label: .above, hasPoints: true, countsUp: true)
-            endDelay = 0.5
+            endDelay = 2
             animation = .grow
             style.useBox()
             style.textColour = .lime
         case .disqualified:
             text = "Disqualified"
-            endDelay = 0.5
+            endDelay = 2
             animation = .slam
             style.background = .alarm
             style.cornerRadius = 0.05
@@ -249,6 +262,8 @@ public struct OverlayElement: Hashable, Sendable, Codable, Identifiable {
         copy.chosenResultLook = chosenResultLook
         copy.secondsAfterLastShot = secondsAfterLastShot
         copy.videoIsDarkened = videoIsDarkened
+        copy.startSeconds = startSeconds
+        copy.secondsShown = secondsShown
         copy.maximumWidth = maximumWidth
         return copy
     }
