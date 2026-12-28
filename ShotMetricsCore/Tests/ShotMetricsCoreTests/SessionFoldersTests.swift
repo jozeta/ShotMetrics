@@ -91,3 +91,35 @@ final class SessionFoldersTests {
         #expect(try folders.trashedSessions() == [id])
     }
 }
+
+struct VoiceFileTests {
+    private let root = FileManager.default.temporaryDirectory.appending(path: "VoiceFileTests-\(UUID())")
+
+    private func file(_ text: String, _ type: String) throws -> URL {
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        let file = root.appending(path: "\(UUID()).\(type)")
+        try Data(text.utf8).write(to: file)
+        return file
+    }
+
+    @Test func liesNextToTheVideoAndIsCopiedWithIt() throws {
+        defer { try? FileManager.default.removeItem(at: root) }
+        let folders = SessionFolders(root: root.appending(path: "Sessions")), id = UUID(), copy = UUID(), clip = UUID()
+        try folders.moveIn(file("video", "mov"), for: id)
+        try folders.addVoice(file("voice", "m4a"), clip: clip, to: id)
+        #expect(try folders.originalVideo(for: id)?.lastPathComponent == "original.mov")
+        #expect(try String(contentsOf: folders.voice(clip, of: id), encoding: .utf8) == "voice")
+        try folders.copyVideo(from: id, to: copy)
+        #expect(try String(contentsOf: folders.voice(clip, of: copy), encoding: .utf8) == "voice")
+    }
+
+    @Test func thoseNobodyNeedsAreRemoved() throws {
+        defer { try? FileManager.default.removeItem(at: root) }
+        let folders = SessionFolders(root: root.appending(path: "Sessions")), id = UUID(), used = UUID(), unused = UUID()
+        try folders.moveIn(file("video", "mov"), for: id)
+        for clip in [used, unused] { try folders.addVoice(file("voice", "m4a"), clip: clip, to: id) }
+        #expect(try folders.voices(of: id) == [used, unused])
+        try folders.removeVoices(of: id, except: [used])
+        #expect(try folders.voices(of: id) == [used] && folders.originalVideo(for: id) != nil)
+    }
+}

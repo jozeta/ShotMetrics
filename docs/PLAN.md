@@ -416,6 +416,14 @@ the library made no measurable difference. How smooth it is on a phone is still 
 
 **Done when:** the checklist is complete. Uploading to App Store Connect is Johan's step.
 
+## After phase 9
+
+Chosen by Johan from the feature research on 2026-12-28.
+
+- [x] Speak and draw over a video. Kept as data in the document, with the sound next to the video. Not in comparisons
+- [x] Remove a video and keep its times
+- [ ] **[device]** Recording a voice, with headphones too, and drawing on a playing video
+
 ## Biggest risks
 
 | Risk | What we do about it |

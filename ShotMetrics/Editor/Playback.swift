@@ -30,6 +30,11 @@ final class Playback {
     /// Playing stays inside this part.
     var trim: ClosedRange<Double>?
 
+    /// The microphone is on, so the video must not be heard, and the sound settings are not the player's to change.
+    var isSilent = false {
+        didSet { player.isMuted = isSilent }
+    }
+
     /// What is drawn on top of the video, and its shape. A new one also redraws a paused picture.
     var composition: AVVideoComposition? {
         didSet { player.currentItem.map(applyComposition) }
@@ -102,7 +107,7 @@ final class Playback {
 
     func play() {
         // Heard also when the phone is set to silent, since the sound is the point.
-        try? AVAudioSession.sharedInstance().setCategory(.playback)
+        if !isSilent { try? AVAudioSession.sharedInstance().setCategory(.playback) }
         let part = loop ?? clip?.range ?? trim
         let end = min(part?.upperBound ?? .infinity, player.currentItem?.duration.seconds ?? .infinity)
         let startsOver = loop == nil && startsClipOver

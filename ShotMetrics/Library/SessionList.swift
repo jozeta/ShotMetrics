@@ -18,6 +18,7 @@ struct SessionList: View {
     @State private var playing: Session?
     @State private var editing: Session?
     @State private var deleting: Session?
+    @State private var losingVideo: Session?
     @State private var problem: Problem?
     @State private var editedMatch: EditedMatch?
     @State private var ungrouping: RunMatch?
@@ -68,12 +69,15 @@ struct SessionList: View {
             Button("Cancel", role: .cancel) {}
         } message: { session in
             let name = session.record.listName
-            if (try? store.comparisons().contains { $0.includes(session.id) }) == true {
+            if store.hasComparisons(session) {
                 Text("“\(name)”, its video and its comparisons are removed from the app. This can't be undone.")
             } else {
                 Text("“\(name)” and its video are removed from the app. This can't be undone.")
             }
         }
+        .modifier(RemoveVideoQuestion(session: $losingVideo, store: store) { error in
+            problem = Problem(title: "The video couldn't be removed", error: error)
+        })
         .alert("Ungroup this match?", isPresented: isShown($ungrouping), presenting: ungrouping) { match in
             Button("Ungroup", role: .destructive) { attempt { try store.ungroup(match.id) } }
             Button("Cancel", role: .cancel) {}
@@ -168,10 +172,10 @@ struct SessionList: View {
     }
 
     @ViewBuilder private func actions(_ session: Session) -> some View {
-        Button("Play", systemImage: "play") { playing = session }
+        if !session.videoIsRemoved { Button("Play", systemImage: "play") { playing = session } }
         Button("Name and details", systemImage: "pencil") { editing = session }
         MatchMenu(session: session, matches: joinable, attempt: attempt, store: store) { editedMatch = .new(startingWith: session.id) }
-        if sessions.count > 1 {
+        if !session.videoIsRemoved, sessions.count(where: { !$0.videoIsRemoved }) > 1 {
             Button("Compare with…", systemImage: "rectangle.split.2x1") { compare(session) }
         }
         Button("Duplicate", systemImage: "plus.square.on.square") {
@@ -180,6 +184,9 @@ struct SessionList: View {
             } catch {
                 problem = Problem(title: "The session couldn't be copied", error: error)
             }
+        }
+        if session.canLoseVideo {
+            Button("Remove the video", systemImage: "video.slash", role: .destructive) { losingVideo = session }
         }
         Button("Delete", systemImage: "trash", role: .destructive) { deleting = session }
     }

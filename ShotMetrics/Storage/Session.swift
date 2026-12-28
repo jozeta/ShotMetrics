@@ -2,16 +2,17 @@ import Foundation
 import ShotMetricsCore
 import SwiftData
 
-typealias Session = SessionSchemaV3.Session
+typealias Session = SessionSchemaV4.Session
 
 /// The database format. The second one added a name of the user's own, and what each run came to, so that the library can
-/// show, sort and draw hundreds of runs without reading their documents. The third one added places, hits, matches and penalties.
+/// show, sort and draw hundreds of runs without reading their documents. The third one added places, hits, matches and penalties,
+/// and the fourth one videos that were removed to save space.
 ///
 /// New fields with a standard value are added to an older library by the system. There is no copy of the earlier formats here,
 /// because SwiftData then mixes up the two classes and crashes. A change that needs more than new fields needs a migration
 /// plan, tested with a library in every earlier format (`Fixtures/Library`).
-enum SessionSchemaV3: VersionedSchema {
-    static let versionIdentifier = Schema.Version(3, 0, 0)
+enum SessionSchemaV4: VersionedSchema {
+    static let versionIdentifier = Schema.Version(4, 0, 0)
     static let models: [any PersistentModel.Type] = [Session.self, MatchRecord.self, ComparisonRecord.self]
 
     /// One saved run. The fields here are the ones the library searches and sorts by; everything edited in the
@@ -39,6 +40,8 @@ enum SessionSchemaV3: VersionedSchema {
         var matchShooterID: UUID?
         /// Found on disk at launch after an interrupted recording or save.
         var wasRecovered: Bool
+        /// The user removed the video to save space. The times are all that is left.
+        var videoIsRemoved: Bool = false
         /// A `SessionDocument`. Read and written through `SessionStore`.
         var documentData: Data
 

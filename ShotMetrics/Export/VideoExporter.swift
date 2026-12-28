@@ -150,7 +150,7 @@ struct VideoExporter: Sendable {
     private func sound(from reader: AVAssetReader, to writer: AVAssetWriter) async throws -> TrackCopy? {
         // The same track as the times come from. A comparison only has the ones that are to be heard.
         let all = try await source.asset.loadTracks(withMediaType: .audio)
-        let tracks = source.pictures.count == 1 ? Array(all.prefix(1)) : all
+        let tracks = source.pictures.count == 1 && !source.hasVoice ? Array(all.prefix(1)) : all
         guard !tracks.isEmpty else { return nil }
         let output = AVAssetReaderAudioMixOutput(audioTracks: tracks, audioSettings: [
             AVFormatIDKey: kAudioFormatLinearPCM, AVNumberOfChannelsKey: 2, AVSampleRateKey: 48_000,

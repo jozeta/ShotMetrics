@@ -32,7 +32,8 @@ final class EditorModel {
     }
 
     private(set) var state = State.analysing
-    private(set) var document = SessionDocument()
+    /// Changed through `edit`, which saves it.
+    var document = SessionDocument()
     private(set) var division: Division?
     private(set) var names = RunNames()
     private(set) var video: URL?
@@ -65,11 +66,13 @@ final class EditorModel {
             if settings != oldValue, !isRestoring { detect() }
         }
     }
+    private var isReady: Bool { if case .ready = state { true } else { false } }
     /// The last change is on screen but could not be stored.
     var saveError: (any Error)?
 
     let session: Session
-    private let store: SessionStore
+    let store: SessionStore
+    let voiced = VoicedVideo()
     private let analyser: RecordingAnalyser
     let detector = SignalShotDetector()
     /// Until the video gets a design of its own. Read once, as the user's templates are files.
@@ -86,10 +89,17 @@ final class EditorModel {
     }
 
     func load() async {
-        guard analysis == nil else { return }
+        guard analysis == nil, !isReady else { return }
         state = .analysing
         do {
             var loaded = try store.document(of: session)
+            // The times are all there is.
+            if session.videoIsRemoved {
+                show(Version(document: loaded, division: session.division, names: RunNames(session)))
+                history = EditHistory(currentVersion)
+                state = .ready
+                return
+            }
             guard let video = try store.originalVideo(of: session) else { throw CocoaError(.fileNoSuchFile) }
             let measurements = try await analyser.measure(video, id: session.id)
             let length = try await AVURLAsset(url: video).load(.duration).seconds
@@ -106,6 +116,8 @@ final class EditorModel {
             }
             // Finding the shots isn't something the user did, so it can't be undone.
             history = EditHistory(currentVersion)
+            voiced.follow(source, spoken)
+            await voiced.waitUntilMade()
             self.video = video
             state = .ready
         } catch is CancellationError {
@@ -275,7 +287,7 @@ extension EditorModel {
     }
 
     /// Every change goes through here, so that all of them are saved and can be undone.
-    private func edit(_ change: () -> Void) {
+    func edit(_ change: () -> Void) {
         let before = selection
         change()
         if settings != document.detection ?? DetectionSettings() { document.detection = settings }
@@ -286,6 +298,7 @@ extension EditorModel {
         guard version != history.current else { return }
         history.record(version)
         save(version)
+        voiced.follow(source, spoken)
     }
 
     // MARK: Undo
@@ -313,6 +326,7 @@ extension EditorModel {
         version.document.export = document.export
         show(version)
         save(version)
+        voiced.follow(source, spoken)
     }
 
     // MARK: Keeping it together

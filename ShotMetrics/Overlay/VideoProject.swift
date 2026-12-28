@@ -25,6 +25,8 @@ protocol VideoProject: AnyObject, Observable {
 
     /// The shots that can be shown slowly or kept as highlights, in the order they are seen.
     var moments: [VideoEffects.Moment] { get }
+    /// Heard over the video.
+    var spoken: [SpokenComment] { get }
     /// The number of a shot, with the letter of its run in a comparison.
     func title(of moment: VideoEffects.Moment) -> String
 
@@ -43,12 +45,17 @@ protocol VideoProject: AnyObject, Observable {
 }
 
 extension Playback {
+    /// The whole recording, with what is spoken over it.
+    func openVideo(of run: EditorModel) {
+        if let voiced = run.voiced.source { open(voiced) } else if let video = run.video { open(video) }
+    }
+
     /// Where most of its overlay can be seen.
     func open(_ project: any VideoProject) {
         // A run also has its sound when the picture can't be read.
         if let run = project as? EditorModel {
-            guard let video = run.video else { return }
-            open(video)
+            guard run.video != nil else { return }
+            openVideo(of: run)
         } else if let source = project.source {
             open(source)
         }
@@ -60,6 +67,8 @@ extension Playback {
 extension VideoProject {
     /// Enough pixels for the sharpest phone screen. Everything is relative to the frame, so the size changes nothing else.
     static var previewShortSide: Int { 1_080 }
+
+    var spoken: [SpokenComment] { [] }
 
     func setOverlay(_ template: OverlayTemplate) { setOverlay(template, isFinal: true) }
     func layout(for settings: ExportSettings) -> FrameLayout { layout(for: settings, shortSide: nil) }

@@ -54,6 +54,8 @@ public struct ExportSettings: Hashable, Sendable, Codable {
     public var keepsDateAndPlace = false
     /// `nil` in settings that were saved before there were any.
     public var effects: VideoEffects?
+    /// `nil` in settings from before there were spoken comments.
+    public var leavesOutVoice: Bool?
 
     public init(preset: Preset) {
         self.preset = preset
@@ -71,6 +73,7 @@ public struct ExportSettings: Hashable, Sendable, Codable {
         new.hasOverlay = hasOverlay
         new.keepsDateAndPlace = keepsDateAndPlace
         new.effects = effects
+        new.leavesOutVoice = leavesOutVoice
         self = new
     }
 

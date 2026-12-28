@@ -29,6 +29,8 @@ struct LibraryView: View {
         _placeFinder = State(initialValue: Self.makePlaceFinder(store: store))
     }
 
+    private var canCompare: Bool { sessions.count { !$0.videoIsRemoved } > 1 }
+
     var body: some View {
         NavigationStack(path: $path) {
             Group {
@@ -95,7 +97,7 @@ struct LibraryView: View {
                     Button("Statistics", systemImage: "chart.bar.xaxis") { isShowingStatistics = true }
                         .accessibilityIdentifier("statistics")
                 }
-                ImportMenu(model: importModel, canCompare: sessions.count > 1) { isMakingMatch = true } compare: { comparing = .list }
+                ImportMenu(model: importModel, canCompare: canCompare) { isMakingMatch = true } compare: { comparing = .list }
                 Button("Settings", systemImage: "gearshape") { isShowingSettings = true }
                     .accessibilityIdentifier("settings")
             }

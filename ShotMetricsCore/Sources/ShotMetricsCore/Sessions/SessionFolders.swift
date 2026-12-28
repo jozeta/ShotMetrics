@@ -66,6 +66,11 @@ public struct SessionFolders: Sendable {
         do {
             // The system shares the data between the two, so a copy takes almost no space.
             try FileManager.default.copyItem(at: video, to: copy)
+            // Before the video, which makes the folder count as a session.
+            for clip in try voices(of: source) {
+                try createFolder(for: id)
+                try FileManager.default.copyItem(at: voice(clip, of: source), to: voice(clip, of: id))
+            }
             try moveIn(copy, for: id)
         } catch {
             try? FileManager.default.removeItem(at: copy)
@@ -76,6 +81,32 @@ public struct SessionFolders: Sendable {
     /// Only at launch, when no copy is being made.
     public func removeUnfinishedCopies() throws {
         if exists(copies) { try FileManager.default.removeItem(at: copies) }
+    }
+
+    // MARK: Spoken comments
+
+    private static let voicePrefix = "voice-"
+
+    /// Where a comment is, or would be.
+    public func voice(_ clip: UUID, of id: UUID) -> URL {
+        folder(for: id).appending(path: "\(Self.voicePrefix)\(clip.uuidString).m4a")
+    }
+
+    public func addVoice(_ file: URL, clip: UUID, to id: UUID) throws {
+        try createFolder(for: id)
+        try FileManager.default.moveItem(at: file, to: voice(clip, of: id))
+    }
+
+    public func voices(of id: UUID) throws -> Set<UUID> {
+        Set(try contents(of: folder(for: id)).compactMap { file in
+            let name = file.deletingPathExtension().lastPathComponent
+            return name.hasPrefix(Self.voicePrefix) ? UUID(uuidString: String(name.dropFirst(Self.voicePrefix.count))) : nil
+        })
+    }
+
+    /// Only when nothing can be undone any more, as undo may bring one back.
+    public func removeVoices(of id: UUID, except needed: Set<UUID>) throws {
+        for clip in try voices(of: id).subtracting(needed) { try FileManager.default.removeItem(at: voice(clip, of: id)) }
     }
 
     // MARK: Deleting

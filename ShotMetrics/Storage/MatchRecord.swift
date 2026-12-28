@@ -2,9 +2,9 @@ import Foundation
 import ShotMetricsCore
 import SwiftData
 
-typealias MatchRecord = SessionSchemaV3.MatchRecord
+typealias MatchRecord = SessionSchemaV4.MatchRecord
 
-extension SessionSchemaV3 {
+extension SessionSchemaV4 {
     /// A match that was set up with shooters and targets. Its runs are the sessions with the same `matchID`.
     @Model
     final class MatchRecord {

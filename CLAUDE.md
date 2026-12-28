@@ -52,10 +52,10 @@ Config/                 also the share extension's Info.plist and the app group 
 Config/Shared.xcconfig  build settings; Config/Local.xcconfig (not committed) holds the signing team
 Design/AppIcon.svg      icon source; the 1024 px PNG in Assets.xcassets is made from it
 ShotMetricsShare/       share extension: leaves a copy in the app group's inbox, which the app imports
-ShotMetrics/            app: App, Library, Match (shooters, targets, scores, results), Comparison, Purchase, Recording, Import, Editor, Overlay, Export, Settings, About, Design (colours), Storage (SwiftData),
+ShotMetrics/            app: App, Library, Comments (voice and drawing), Match (shooters, targets, scores, results), Comparison, Purchase, Recording, Import, Editor, Overlay, Export, Settings, About, Design (colours), Storage (SwiftData),
                         Developer (test recorder, debug builds only)
 ShotMetricsCore/        local package, no UI imports; builds for iOS 18 and macOS 15
-  Sources/ShotMetricsCore/      Timing, Markers, Detection, Editing, Recording, Scoring, Overlay, Export, Sessions, Library, Match,
+  Sources/ShotMetricsCore/      Timing, Markers, Detection, Editing, Recording, Scoring, Overlay, Comments, Export, Sessions, Library, Match,
                                 Purchase
   Sources/ShotMetricsMedia/     reads sound from files, checks imports, caches the analysis
   Sources/SyntheticAudio/       made-up runs and movies with known times, for tests only
@@ -106,6 +106,7 @@ swift run --package-path ShotMetricsCore -c release shotmetrics-report Fixtures/
   results are worked out from the sessions (`MatchResults`), never stored. Hits counted on the targets are in
   `SessionDocument.scoreCard`, which replaces the scores of the shots.
 - A `ComparisonRecord` points to two sessions and holds a `ComparisonDocument`. Deleting one of the sessions deletes it.
+- A session with `videoIsRemoved` has no files, only its document and result. Check it before anything that needs the video.
 - Deleting goes through a trash folder, and every launch repairs half-finished deletes and lost recordings.
 - The Xcode project uses synchronised folders: a new file in a target's folder is included automatically.
 
@@ -116,6 +117,8 @@ swift run --package-path ShotMetricsCore -c release shotmetrics-report Fixtures/
 - `OverlayRenderingTests` compares preview frames with exported ones, and checks that no template's elements overlap in any
   shape. Run it after every change to a template.
 - `VideoProject` is what the designer, preview and export work with: an `EditorModel` (one run) or a `ComparisonModel` (two).
+- What is drawn by hand (`Sketch`) belongs to the recording's picture, and is drawn by `OverlayRenderer` under the overlay. Spoken comments
+  (`VoiceClip`) are files next to the video. `VoiceClip.placed` says where they are heard, and `VideoSource.adding` mixes them in after a cut.
 - `VideoCut` slows down and leaves out parts as `VideoEffects.timeMap` says. The overlay reads the same `TimeMap`. Never let
   AVFoundation stretch sound: on a busy phone it puts what comes after too late, without an error. `SlowSound` does it instead.
 - An export waits for its pictures, so it runs on an `ExportQueue` and not on the threads all tasks share.

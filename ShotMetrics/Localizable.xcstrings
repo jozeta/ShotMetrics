@@ -551,6 +551,16 @@
         }
       }
     },
+    "Arrow": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pil"
+          }
+        }
+      }
+    },
     "At least %lld rounds, %lld points": {
       "localizations": {
         "sv": {
@@ -727,6 +737,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Stor split"
+          }
+        }
+      }
+    },
+    "Blue": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blå"
           }
         }
       }
@@ -1041,6 +1061,16 @@
         }
       }
     },
+    "Circle": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cirkel"
+          }
+        }
+      }
+    },
     "Clock": {
       "localizations": {
         "sv": {
@@ -1147,6 +1177,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Färg för M"
+          }
+        }
+      }
+    },
+    "Comment": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kommentera"
+          }
+        }
+      }
+    },
+    "Comments": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kommentarer"
           }
         }
       }
@@ -1407,6 +1457,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dra, nyp och vrid bilden för att lägga det ena loppet över det andra. Det fungerar bäst när båda är filmade från samma plats, med telefonen på stativ."
+          }
+        }
+      }
+    },
+    "Draw here with a finger. A tap plays or pauses.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rita här med ett finger. Ett tryck spelar upp eller pausar."
+          }
+        }
+      }
+    },
+    "Draw on the video with a finger, also while you speak. The video plays without its sound while you speak, and is turned down behind your voice afterwards. A new comment replaces those that began in the same place.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rita på videon med ett finger, även medan du talar. Videon spelas utan ljud medan du talar, och sänks bakom din röst efteråt. En ny kommentar ersätter dem som började på samma ställe."
           }
         }
       }
@@ -2661,6 +2731,26 @@
         }
       }
     },
+    "Lime": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lime"
+          }
+        }
+      }
+    },
+    "Line": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Linje"
+          }
+        }
+      }
+    },
     "Line %lld: %@ isn't between 0 and %@ seconds.": {
       "localizations": {
         "sv": {
@@ -3521,6 +3611,16 @@
         }
       }
     },
+    "Open the session first, so that its times are found.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öppna passet först, så att tiderna hittas."
+          }
+        }
+      }
+    },
     "Opens division, power factor, penalties and official time": {
       "localizations": {
         "sv": {
@@ -3931,6 +4031,16 @@
         }
       }
     },
+    "Red": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Röd"
+          }
+        }
+      }
+    },
     "Redo": {
       "localizations": {
         "sv": {
@@ -4007,6 +4117,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ta bort förskjutningen"
+          }
+        }
+      }
+    },
+    "Remove the video": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta bort videon"
+          }
+        }
+      }
+    },
+    "Remove the video?": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta bort videon?"
+          }
+        }
+      }
+    },
+    "Removed": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Borttagen"
           }
         }
       }
@@ -4701,6 +4841,16 @@
         }
       }
     },
+    "ShotMetrics isn't allowed to use the microphone. You can change that in the Settings app.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ShotMetrics får inte använda mikrofonen. Du kan ändra det i appen Inställningar."
+          }
+        }
+      }
+    },
     "Shots": {
       "localizations": {
         "sv": {
@@ -4877,6 +5027,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Visas efter var i videon de finns."
+          }
+        }
+      }
+    },
+    "Shown for": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visas i"
           }
         }
       }
@@ -5061,6 +5221,16 @@
         }
       }
     },
+    "Speak over the video": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tala över videon"
+          }
+        }
+      }
+    },
     "Speed": {
       "localizations": {
         "sv": {
@@ -5107,6 +5277,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Split: %@"
+          }
+        }
+      }
+    },
+    "Spoken comments": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Talade kommentarer"
           }
         }
       }
@@ -5661,6 +5841,16 @@
         }
       }
     },
+    "The comment couldn't be recorded": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kommentaren kunde inte spelas in"
+          }
+        }
+      }
+    },
     "The export failed: %@": {
       "localizations": {
         "sv": {
@@ -5981,6 +6171,16 @@
         }
       }
     },
+    "The spoken comments can't be played: %@": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De talade kommentarerna kan inte spelas upp: %@"
+          }
+        }
+      }
+    },
     "The tag wasn't added": {
       "localizations": {
         "sv": {
@@ -6031,12 +6231,32 @@
         }
       }
     },
+    "The video couldn't be removed": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Videon kunde inte tas bort"
+          }
+        }
+      }
+    },
     "The video couldn't be saved: %@": {
       "localizations": {
         "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "Videon kunde inte sparas: %@"
+          }
+        }
+      }
+    },
+    "The video has been removed": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Videon har tagits bort"
           }
         }
       }
@@ -6721,6 +6941,16 @@
         }
       }
     },
+    "Video removed": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Videon borttagen"
+          }
+        }
+      }
+    },
     "Videos and comparisons whose export settings you haven't changed follow this too. A recording is never enlarged, so one with fewer pixels gives a smaller video.": {
       "localizations": {
         "sv": {
@@ -6767,6 +6997,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Videor med överlägg, så många du vill"
+          }
+        }
+      }
+    },
+    "Voice, %@ s": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Röst, %@ s"
           }
         }
       }
@@ -6857,6 +7097,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "När en video anger var den är filmad skickas den positionen, avrundad till ungefär en kilometer, till Apple för att få namnet på orten. Inget annat lämnar din telefon. Stäng av detta för att inte skicka något."
+          }
+        }
+      }
+    },
+    "White": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vit"
           }
         }
       }
@@ -7007,6 +7257,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "”%@” och dess video tas bort från appen. Det går inte att ångra."
+          }
+        }
+      }
+    },
+    "“%@” keeps its times, scores and notes, and %@ is freed. Its comparisons are removed too. This can't be undone, so check first that you have the video in Photos if you want to keep it.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "”%@” behåller sina tider, poäng och anteckningar, och %@ frigörs. Jämförelserna tas också bort. Det går inte att ångra, så kontrollera först att du har videon i Bilder om du vill behålla den."
+          }
+        }
+      }
+    },
+    "“%@” keeps its times, scores and notes, and %@ is freed. This can't be undone, so check first that you have the video in Photos if you want to keep it.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "”%@” behåller sina tider, poäng och anteckningar, och %@ frigörs. Det går inte att ångra, så kontrollera först att du har videon i Bilder om du vill behålla den."
           }
         }
       }

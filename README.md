@@ -298,6 +298,9 @@ For an exact place, put it under the white line and choose **Start the video her
    same drill need the same drill name to be compared.
 3. The same menu has **Play**, over the whole screen, with a button that shows or hides the overlay, **Duplicate**, which
    copies the video too, and **Delete**, which asks first and can't be undone.
+4. To free space, choose **Remove the video** in the same menu. The times, scores and notes stay, and the run still counts in the
+   statistics and can be scored. It can't be undone, and its comparisons and spoken comments go with the video. Runs without times
+   don't have this choice.
 
 **See how you are doing**
 
@@ -320,6 +323,15 @@ For an exact place, put it under the white line and choose **Start the video her
 5. To see it larger, tap the arrows next to **Done**. The editor and **Export** have the same button in the corner of the video.
    Tap the video to show or hide the controls, and turn the phone for a wide video.
 6. To use the design again, choose **Templates** and **Save this overlay as a template**.
+
+**Speak and draw over a video**
+
+1. Tap **Comment** under the times. Choose a line, an arrow or a circle and a colour, and draw on the video with a finger.
+2. A drawing is shown for 2 seconds from where the video was. Tap the number beside it in the list to choose 1 to 10 seconds.
+3. Tap **Speak over the video** and talk while it plays, and draw at the same time if you like. It ends when you tap **Stop**, or
+   with the video. A new comment replaces those that began while you spoke.
+4. The video's own sound is turned down behind your voice. In **Export**, turn off **Spoken comments** to leave the voice out, or
+   **Overlay** to leave out the drawings and the times. Comments are not part of a comparison of two runs.
 
 **Export and share**
 

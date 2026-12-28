@@ -28,6 +28,7 @@ private struct OverlayPreview: ViewModifier {
     private struct Shown: Equatable {
         let subject: OverlayPainting.Subject
         let template: OverlayTemplate
+        let sketches: [Sketch]
         let layout: FrameLayout
         let settings: ExportSettings
         let video: ObjectIdentifier?
@@ -35,7 +36,8 @@ private struct OverlayPreview: ViewModifier {
 
     func body(content: Content) -> some View {
         let shown = Shown(
-            subject: model.painting.subject, template: model.template, layout: model.previewLayout(for: settings), settings: settings,
+            subject: model.painting.subject, template: model.template, sketches: model.painting.sketches,
+            layout: model.previewLayout(for: settings), settings: settings,
             video: (cut?.source ?? model.source).map { ObjectIdentifier($0.asset) }
         )
         content.onChange(of: shown, initial: true) {

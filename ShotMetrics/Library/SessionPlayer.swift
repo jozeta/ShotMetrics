@@ -30,9 +30,9 @@ struct SessionPlayer: View {
             playback.isFullScreen = true
             await model.load()
             // Closed while loading: the sound would otherwise start behind the library.
-            guard !Task.isCancelled, case .ready = model.state, let video = model.video else { return }
+            guard !Task.isCancelled, case .ready = model.state else { return }
             playback.trim = model.document.trim
-            playback.open(video)
+            playback.openVideo(of: model)
             playback.seek(to: model.shownRange.lowerBound)
             playback.play()
         }

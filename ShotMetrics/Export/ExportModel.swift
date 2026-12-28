@@ -44,6 +44,7 @@ final class ExportModel {
         let map: TimeMap
         let sound: VideoEffects.Sound
         let video: ObjectIdentifier
+        let spoken: [SpokenComment]
     }
     private(set) var isCutting = false
     /// The user asked for the video before it was made.
@@ -95,17 +96,23 @@ final class ExportModel {
     /// What is played and exported, in the time of the finished video.
     var range: ClosedRange<Double> { cut?.range ?? editor.shownRange }
 
-    /// `nil` when the video is played as it is.
-    private var map: TimeMap? { settings.effects?.timeMap(for: editor.shownRange, moments: editor.moments) }
+    private var spoken: [SpokenComment] { settings.leavesOutVoice == true ? [] : editor.spoken }
 
-    /// Makes the video with slow motion and highlights when they have changed. Only slowed sound is written to a file.
+    /// `nil` when the video is played as it is.
+    private var map: TimeMap? {
+        let shown = editor.shownRange
+        return settings.effects?.timeMap(for: shown, moments: editor.moments) ?? (spoken.isEmpty ? nil : try? TimeMap(trimmedTo: shown))
+    }
+
+    /// Makes the video with slow motion, highlights and spoken comments when they have changed. Only slowed sound is written to a file.
     func prepare() {
-        guard let map, let source = editor.source, let sound = settings.effects?.sound else {
+        guard let map, let source = editor.source else {
             cutter?.cancel()
             (cut, wanted, isCutting) = (nil, nil, false)
             return
         }
-        let new = Wanted(map: map, sound: sound, video: ObjectIdentifier(source.asset))
+        let sound = settings.effects?.sound ?? .slowed, spoken = spoken
+        let new = Wanted(map: map, sound: sound, video: ObjectIdentifier(source.asset), spoken: spoken)
         guard new != wanted else { return }
         wanted = new
         isCutting = true
@@ -113,7 +120,7 @@ final class ExportModel {
         cutter = Task {
             do {
                 if sound == .slowed { try checkSpace(forSoundIn: map, of: source) }
-                let made = try await VideoCut.make(source, map, sound: sound)
+                let made = try await VideoCut.make(source, map, sound: sound, spoken: spoken)
                 guard wanted == new, !Task.isCancelled else { return }
                 cut = made
             } catch {

@@ -29,6 +29,8 @@ struct VideoSource: @unchecked Sendable {
     var files: TemporaryFiles?
     /// The recording that a cut was made from, which has the date and the place.
     var recording: AVAsset?
+    /// Every sound in it is to be heard. Otherwise only the first one, which the times come from.
+    var hasVoice = false
 
     /// Of the first picture, as it is shown.
     var size: CGSize { pictures[0].size }

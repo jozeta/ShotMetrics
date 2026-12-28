@@ -21,7 +21,7 @@ final class SessionStore {
     /// - Parameter file: only for tests. The app uses the standard place.
     static func makeContainer(inMemory: Bool = false, file: URL? = nil) throws -> ModelContainer {
         try ModelContainer(
-            for: Schema(versionedSchema: SessionSchemaV3.self),
+            for: Schema(versionedSchema: SessionSchemaV4.self),
             configurations: file.map { ModelConfiguration(url: $0) } ?? ModelConfiguration(isStoredInMemoryOnly: inMemory)
         )
     }
@@ -149,8 +149,9 @@ final class SessionStore {
         // From a newer version of the app, a copy could lose what this one can't read.
         _ = try document(of: session)
         let id = UUID()
-        try folders.copyVideo(from: session.id, to: id)
+        if !session.videoIsRemoved { try folders.copyVideo(from: session.id, to: id) }
         let copy = Session(id: id, createdAt: session.createdAt, wasRecovered: false, documentData: session.documentData)
+        copy.videoIsRemoved = session.videoIsRemoved
         copy.title = session.title
         copy.shooter = session.shooter
         copy.drill = session.drill
@@ -201,27 +202,6 @@ final class SessionStore {
         try saveOrRollBack()
     }
 
-    func delete(_ session: Session) throws {
-        let id = session.id
-        // Half a comparison is nothing to look at.
-        let comparisons = try comparisons().filter { $0.includes(id) }
-        let didMoveFiles = try folders.moveToTrash(id)
-        comparisons.forEach(context.delete)
-        context.delete(session)
-        do {
-            try saveOrRollBack()
-        } catch {
-            // The session is still in the library, so its video has to come back too. If that fails as well, the
-            // next launch tries again. The user needs to hear why the delete failed, not about the clean-up.
-            if didMoveFiles {
-                try? folders.restoreFromTrash(id)
-            }
-            throw error
-        }
-        // The session is gone at this point. If its files can't be removed now, the next launch tries again.
-        try? folders.removeFromTrash(id)
-    }
-
     /// What a repair at launch achieved.
     struct RecoveryReport {
         var recoveredSessions = 0
@@ -238,12 +218,17 @@ final class SessionStore {
         // Each on its own, so that one problem doesn't cause another.
         do { try folders.removeUnfinishedCopies() } catch { report.problems.append(error) }
         do { try updateResults() } catch { report.problems.append(error) }
-        let known = Set(try sessions().map(\.id))
+        let sessions = try sessions(), known = Set(sessions.map(\.id))
+        let withoutVideo = Set(sessions.filter(\.videoIsRemoved).map(\.id))
+
+        for session in sessions {
+            do { try removeUnusedVoices(of: session) } catch { report.problems.append(error) }
+        }
 
         for id in try folders.trashedSessions() {
             do {
-                // A session that is still in the library needs its video back. Any other was deleted on purpose.
-                if known.contains(id) {
+                // A session that is still in the library needs its video back, unless the user removed it. Any other was deleted.
+                if known.contains(id), !withoutVideo.contains(id) {
                     try folders.restoreFromTrash(id)
                 } else {
                     try folders.removeFromTrash(id)

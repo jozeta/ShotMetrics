@@ -21,7 +21,8 @@ struct ShotList: View {
                     shotsWithoutTime
                     uncertainShots
                     summary
-                    settings
+                    // Nothing is left to search in when the video has been removed.
+                    if model.video != nil { settings }
                 }
                 .card()
             }

@@ -10,7 +10,11 @@ struct VideoCut: Sendable {
     var range: ClosedRange<Double> { 0...map.outputDuration }
 
     /// Every track is cut and stretched in the same way, so that pictures and sound stay together.
-    static func make(_ original: VideoSource, _ map: TimeMap, sound: VideoEffects.Sound) async throws -> VideoCut {
+    ///
+    /// - Parameter spoken: comments, which are heard at their usual speed also in slow motion.
+    static func make(
+        _ original: VideoSource, _ map: TimeMap, sound: VideoEffects.Sound, spoken: [SpokenComment] = []
+    ) async throws -> VideoCut {
         let composition = try await editable(original)
         guard let whole = composition.copy() as? AVComposition else { throw CocoaError(.featureUnsupported) }
         let files = try TemporaryFiles()
@@ -43,7 +47,7 @@ struct VideoCut: Sendable {
         )
         source.files = files
         source.recording = original.recording ?? original.asset
-        return VideoCut(source: source, map: map)
+        return VideoCut(source: try await source.adding(spoken, in: map), map: map)
     }
 
     private static let timescale: CMTimeScale = 48_000

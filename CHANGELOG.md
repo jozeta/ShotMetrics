@@ -4,6 +4,9 @@ All notable changes to ShotMetrics are listed here, newest first.
 
 ## Unreleased
 
+- **Comment** in the editor: speak over a video, and draw lines, arrows and circles on it. Everything is also in the exported video.
+  In slow motion, each spoken comment still starts at its moment and is heard at its usual speed.
+- Remove the video of a run to free space on the phone, and keep its times, scores, notes and place in the statistics.
 - **Settings → Recording**: lens, resolution, frames per second, grid and start signal for all recordings. 1080p at 60 is still the standard.
 - To find the shots more easily: aim the microphone toward the shooter, and choose the sensitivity that new videos start with.
 - Less empty space around lists and between their sections, so that more fits on the screen.

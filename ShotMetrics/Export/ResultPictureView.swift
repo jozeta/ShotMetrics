@@ -34,7 +34,7 @@ struct ResultPictureView: View {
             VStack(spacing: 16) {
                 picture
                 Toggle("Show scoring", isOn: $showsScores)
-                Toggle("Video behind", isOn: $hasVideo).accessibilityIdentifier("video-behind")
+                if editor.source != nil { Toggle("Video behind", isOn: $hasVideo).accessibilityIdentifier("video-behind") }
                 if let data {
                     ShareLink(item: ResultFile(data: data, name: name), preview: SharePreview(name)) {
                         Label("Share", systemImage: "square.and.arrow.up").font(.headline).frame(maxWidth: 400, minHeight: 44)

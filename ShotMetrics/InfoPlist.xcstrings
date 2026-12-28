@@ -22,13 +22,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "ShotMetrics listens for the start beep and the shots."
+            "value": "ShotMetrics listens for the start beep and the shots, and records what you say about a video."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "ShotMetrics lyssnar efter startsignalen och skotten."
+            "value": "ShotMetrics lyssnar efter startsignalen och skotten, och spelar in det du säger om en video."
           }
         }
       }

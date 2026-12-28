@@ -38,6 +38,9 @@ final class OverlayRenderer: Sendable {
     private let logo: @Sendable (UUID) -> CGImage?
     private let cache = OSAllocatedUnfairLock(uncheckedState: [Key: Drawing]())
 
+    /// As large as the frame, so only the last few are kept.
+    private let sketchCache = OSAllocatedUnfairLock(uncheckedState: [SketchKey: CIImage]())
+
     init(logo: @escaping @Sendable (UUID) -> CGImage?) {
         self.logo = logo
     }
@@ -90,6 +93,16 @@ final class OverlayRenderer: Sendable {
             if let drawing = drawing(of: item, in: frame) { boxes[item.elementID] = box(of: item, drawing: drawing, in: frame) }
         }
         return boxes
+    }
+
+    func drawn(_ key: SketchKey, by draw: () -> CIImage?) -> CIImage? {
+        if let known = sketchCache.withLockUnchecked({ $0[key] }) { return known }
+        guard let made = draw() else { return nil }
+        sketchCache.withLockUnchecked { cache in
+            if cache.count >= 3 { cache.removeAll() }
+            cache[key] = made
+        }
+        return made
     }
 
     // MARK: Placing

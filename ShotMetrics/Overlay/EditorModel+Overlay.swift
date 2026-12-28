@@ -23,7 +23,7 @@ extension EditorModel: VideoProject {
     }
 
     var painting: OverlayPainting {
-        OverlayPainting(run: run, template: template, renderer: .standard)
+        OverlayPainting(run: run, template: template, sketches: document.sketches ?? [], renderer: .standard)
     }
 
     /// The part of the recording that is exported.

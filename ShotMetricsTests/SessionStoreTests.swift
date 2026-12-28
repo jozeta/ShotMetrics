@@ -120,7 +120,7 @@ final class SessionStoreTests {
     @Test func aFailedDeleteReportsTheRealReasonAndKeepsTheVideo() throws {
         // A library on disk that can be read but not written makes every save fail.
         let database = root.appending(path: "library.store")
-        let schema = Schema(versionedSchema: SessionSchemaV3.self)
+        let schema = Schema(versionedSchema: SessionSchemaV4.self)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         let withVideo = UUID(), withoutVideo = UUID()
         do {

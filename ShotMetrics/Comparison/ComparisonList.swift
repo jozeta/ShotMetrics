@@ -33,7 +33,7 @@ struct ComparisonList: View {
                 Group {
                     if case .list = request, !comparisons.isEmpty { saved }
                     Section {
-                        ForEach(sessions) { row($0) }
+                        ForEach(sessions.filter { !$0.videoIsRemoved }) { row($0) }
                     } header: {
                         Text("Choose two runs")
                     } footer: {

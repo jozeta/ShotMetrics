@@ -2,9 +2,9 @@ import Foundation
 import ShotMetricsCore
 import SwiftData
 
-typealias ComparisonRecord = SessionSchemaV3.ComparisonRecord
+typealias ComparisonRecord = SessionSchemaV4.ComparisonRecord
 
-extension SessionSchemaV3 {
+extension SessionSchemaV4 {
     /// Two saved runs next to each other. The videos and the shots stay with the runs.
     @Model
     final class ComparisonRecord {
@@ -41,6 +41,7 @@ extension SessionStore {
     /// The one that exists already, whichever of the runs came first, so that nothing is set up twice.
     func compare(_ first: Session, with second: Session) throws -> ComparisonRecord {
         guard first.id != second.id else { throw SameRun() }
+        guard !first.videoIsRemoved, !second.videoIsRemoved else { throw CocoaError(.fileNoSuchFile) }
         if let known = try comparisons().first(where: { $0.includes(first.id) && $0.includes(second.id) }) { return known }
         let record = ComparisonRecord(
             id: UUID(), createdAt: .now, firstID: first.id, secondID: second.id, documentData: try ComparisonDocument().encoded()

@@ -12,6 +12,7 @@ struct EditorView: View {
     @State private var isTakingTimes = false
     @State private var isDesigning = false
     @State private var isExporting = false
+    @State private var isCommenting = false
     /// The list of shots is folded away, so that the video and the sound fill the screen.
     @AppStorage("hidesShotList") private var hidesShots = false
     @State private var width = 0.0
@@ -34,13 +35,15 @@ struct EditorView: View {
             // Swiping back from the edge would take over the drag of the start handle. Done leads back.
             .navigationBarBackButtonHidden(model.isTrimming)
             .toolbar {
-                if case .ready = model.state { toolbar }
+                if case .ready = model.state {
+                    if model.session.videoIsRemoved { undoButtons } else { toolbar }
+                }
             }
             .task { await model.load() }
             // Also covers a video that was only found after trying again.
             .onChange(of: model.video, initial: true) { _, video in
-                guard let video else { return }
-                playback.open(video)
+                guard video != nil else { return }
+                playback.openVideo(of: model)
                 // The run starts at the beep, so that is what the user wants to see first.
                 if let beep = model.document.markers.beep { playback.seek(to: model.seconds(of: beep.position)) }
             }
@@ -69,6 +72,8 @@ struct EditorView: View {
             .fullScreenVideo(playback, range: model.shownRange)
             .fullScreenCover(isPresented: $isDesigning) { DesignerView(model: DesignerModel(editor: model)) }
             .fullScreenCover(isPresented: $isExporting) { ExportView(model: ExportModel(editor: model)) }
+            .fullScreenCover(isPresented: $isCommenting) { CommentsView(model: CommentsModel(editor: model)) }
+            .hearsComments(of: model, in: playback)
             .saveErrorAlert(model)
     }
 
@@ -106,6 +111,8 @@ struct EditorView: View {
                     .buttonStyle(.borderedProminent)
                     .foregroundStyle(Theme.onAccent)
             }
+        case .ready where model.session.videoIsRemoved:
+            TimesWithoutVideo(model: model, isShowingDetails: $isShowingDetails)
         case .ready:
             if heightClass == .compact {
                 // Held sideways, there is no height for everything on top of each other.
@@ -167,6 +174,12 @@ struct EditorView: View {
 
     /// The next steps, once the times are right. In words, because no picture says "overlay".
     @ViewBuilder private var nextSteps: some View {
+        Button("Comment") {
+            playback.pause()
+            isCommenting = true
+        }
+        .disabled(model.source == nil)
+        .accessibilityIdentifier("comment")
         Button("Overlay") {
             playback.pause()
             isDesigning = true
@@ -181,15 +194,21 @@ struct EditorView: View {
         .accessibilityIdentifier("export")
     }
 
+    private var undoButtons: some ToolbarContent {
+        ToolbarItemGroup(placement: .topBarTrailing) {
+            Button("Undo", systemImage: "arrow.uturn.backward") { model.undo() }.disabled(!model.canUndo)
+            Button("Redo", systemImage: "arrow.uturn.forward") { model.redo() }.disabled(!model.canRedo)
+        }
+    }
+
     @ToolbarContentBuilder private var toolbar: some ToolbarContent {
         if heightClass == .compact {
             ToolbarItemGroup(placement: .topBarTrailing) { nextSteps }
         } else {
             ToolbarItemGroup(placement: .bottomBar) { nextSteps }
         }
+        undoButtons
         ToolbarItemGroup(placement: .topBarTrailing) {
-            Button("Undo", systemImage: "arrow.uturn.backward") { model.undo() }.disabled(!model.canUndo)
-            Button("Redo", systemImage: "arrow.uturn.forward") { model.redo() }.disabled(!model.canRedo)
             Menu("More", systemImage: "ellipsis.circle") {
                 Section {
                     Button("Add shot here", systemImage: "plus") { model.addShot(atSeconds: playback.seconds) }

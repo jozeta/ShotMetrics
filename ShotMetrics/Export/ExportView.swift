@@ -121,6 +121,11 @@ struct ExportView: View {
                 Section {
                     ExportPurposePicker(settings: $model.settings)
                     Toggle("Overlay", isOn: $model.settings.hasOverlay)
+                    if !model.editor.spoken.isEmpty {
+                        Toggle("Spoken comments", isOn: Binding { model.settings.leavesOutVoice != true } set: {
+                            model.settings.leavesOutVoice = !$0
+                        })
+                    }
                 }
                 shape
                 EffectsSections(model: model)

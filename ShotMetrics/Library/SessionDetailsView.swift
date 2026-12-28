@@ -62,7 +62,9 @@ struct SessionDetailsView: View {
                     }
                     Section {
                         LabeledContent("Filmed") { Text(verbatim: session.createdAt.dayAndTime) }
-                        if let bytes {
+                        if session.videoIsRemoved {
+                            LabeledContent("Video") { Text("Removed") }
+                        } else if let bytes {
                             LabeledContent("Storage used") { Text(Int64(bytes), format: .byteCount(style: .file)) }
                         }
                     }
