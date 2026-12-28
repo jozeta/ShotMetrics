@@ -1,6 +1,7 @@
 import AVFoundation
 import Foundation
 import ShotMetricsCore
+import ShotMetricsMedia
 import Testing
 @testable import ShotMetrics
 
@@ -25,7 +26,7 @@ struct SlowSoundTests {
         let source = try await cut(sound: sound).source
         let heard = try await withThrowingTaskGroup(of: [Double].self) { group in
             for _ in 0..<40 {
-                group.addTask { try await withTaskExecutorPreference(ExportQueue()) { try await Self.shots(in: source) } }
+                group.addTask { try await withTaskExecutorPreference(WaitingQueue()) { try await Self.shots(in: source) } }
             }
             return try await group.reduce(into: [[Double]]()) { $0.append($1) }
         }

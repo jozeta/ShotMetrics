@@ -49,12 +49,14 @@ public struct AudioFileReader: Sendable {
         guard (8_000...768_000).contains(format.mSampleRate), (1...64).contains(format.mChannelsPerFrame) else {
             throw ReadingError.unreadable
         }
-        return try decode(
-            track, of: asset, sampleRate: min(Int(format.mSampleRate), Self.highestSampleRate), channels: Int(format.mChannelsPerFrame)
-        )
+        let rate = min(Int(format.mSampleRate), Self.highestSampleRate), channels = Int(format.mChannelsPerFrame)
+        return try await withTaskExecutorPreference(WaitingQueue()) {
+            try await decode(track, of: asset, sampleRate: rate, channels: channels)
+        }
     }
 
-    private func decode(_ track: AVAssetTrack, of asset: AVAsset, sampleRate: Int, channels: Int) throws -> MonoAudio {
+    /// Asynchronous only so that it runs on the queue it is given.
+    private func decode(_ track: AVAssetTrack, of asset: AVAsset, sampleRate: Int, channels: Int) async throws -> MonoAudio {
         guard let reader = try? AVAssetReader(asset: asset) else { throw ReadingError.unreadable }
         let output = AVAssetReaderTrackOutput(track: track, outputSettings: [
             AVFormatIDKey: kAudioFormatLinearPCM, AVSampleRateKey: sampleRate, AVNumberOfChannelsKey: channels,

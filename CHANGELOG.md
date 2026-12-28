@@ -4,6 +4,10 @@ All notable changes to ShotMetrics are listed here, newest first.
 
 ## Unreleased
 
+## 0.4.1 (2026-12-28)
+
+- Finding shots in several videos at the same time can no longer get stuck.
+
 ## 0.4.0 (2026-12-28)
 
 - Say how many shots there were, under **Detection** in a run. The app keeps the sounds that are most like shots, never changes the

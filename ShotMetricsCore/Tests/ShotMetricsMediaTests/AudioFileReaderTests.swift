@@ -65,6 +65,19 @@ final class AudioFileReaderTests {
         try await expectShots(detectedSeconds(in: cutOff), at: run.shotSeconds, within: 0.002)
     }
 
+    /// Reading waits for the sound, which must not take the threads that all tasks share. With as many files as threads, nothing would
+    /// be left to do the work that they wait for.
+    @Test func manyFilesCanBeReadAtTheSameTime() async throws {
+        let url = folder.appending(path: "compressed.m4a"), length = run.audio.samples.count
+        try writeCompressed(run.audio, to: url)
+        try await withThrowingTaskGroup(of: Int.self) { group in
+            for _ in 0..<(ProcessInfo.processInfo.activeProcessorCount * 4) {
+                group.addTask { try await AudioFileReader().readAudio(from: url).samples.count }
+            }
+            for try await count in group { #expect(abs(count - length) < 5_000) }
+        }
+    }
+
     @Test func reportsFilesItCannotUse() async throws {
         let text = folder.appending(path: "notes.mov")
         try Data("this is not a movie".utf8).write(to: text)

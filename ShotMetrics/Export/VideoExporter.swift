@@ -25,7 +25,7 @@ struct VideoExporter: Sendable {
     /// - Parameter progress: from 0 to 1.
     func write(to destination: URL, progress: @escaping @Sendable (Double) -> Void) async throws {
         do {
-            try await withTaskExecutorPreference(ExportQueue()) { try await copy(to: destination, progress: progress) }
+            try await withTaskExecutorPreference(WaitingQueue()) { try await copy(to: destination, progress: progress) }
         } catch {
             // Half a video is of no use to anyone.
             try? FileManager.default.removeItem(at: destination)
