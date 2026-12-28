@@ -162,7 +162,7 @@ struct MatchScoreView: View {
     private var result: RunResult {
         var document = document
         document.scoreCard = hits.card
-        document.power = .level(turn.shooter.isMajor ? .major : .minor)
+        document.usePower(of: turn.shooter)
         document.officialTime = isTimeEmpty ? nil : DisplayTime(text: officialTime)
         return RunResult(document, division: turn.shooter.division)
     }

@@ -298,8 +298,11 @@ extension RecorderModel {
                 // A working microphone always has some noise.
                 if piece.samples.contains(where: { $0 != 0 }) { await self?.heardSomething() }
                 if let update {
-                    let sinceBeep = update.beep.map { Double(heard - $0.sampleIndex) / Double(piece.sampleRate) }
-                    await self?.show(update, secondsSinceBeep: sinceBeep)
+                    let end = heard
+                    func secondsSince(_ position: AudioPosition) -> Double { Double(end - position.sampleIndex) / Double(piece.sampleRate) }
+                    await self?.show(
+                        update, secondsSinceBeep: update.beep.map(secondsSince), secondsSinceShot: update.shots.last.map(secondsSince)
+                    )
                 }
             }
         }
@@ -310,12 +313,16 @@ extension RecorderModel {
         if isSilent { isSilent = false }
     }
 
-    private func show(_ update: LiveRun, secondsSinceBeep: Double?) {
+    private func show(_ update: LiveRun, secondsSinceBeep: Double?, secondsSinceShot: Double?) {
         guard state == .recording else { return }
         if update.beep != run?.beep {
             beepTime = secondsSinceBeep.map { Date.now.addingTimeInterval(-$0) }
         }
-        if update.beep != nil, update.shots.count > run?.shots.count ?? 0 { lastShot = .now }
+        if update.beep == nil {
+            lastShot = nil
+        } else if update.beep != run?.beep || update.shots.last != run?.shots.last {
+            lastShot = secondsSinceShot.map { Date.now.addingTimeInterval(-$0) }
+        }
         run = update
     }
 
@@ -344,6 +351,9 @@ extension RecorderModel {
     /// The user has asked the app to end the filming when nobody has fired for a while.
     private var isRunOver: Bool {
         guard signal.settings.isOn, let limit = signal.settings.stopSeconds, let lastShot, !signal.isParComing else { return false }
+        // Others on the range fire too. Their shots say nothing about a run that hasn't started.
+        if case .waiting = signal.state { return false }
+        if let start = signal.soundedAt, lastShot < start { return false }
         return -lastShot.timeIntervalSinceNow >= Double(limit)
     }
 

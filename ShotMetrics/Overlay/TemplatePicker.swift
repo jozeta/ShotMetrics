@@ -32,8 +32,7 @@ struct TemplatePicker: View {
                     Text("A template replaces the whole overlay of this video. You can undo it.")
                 }
                 Section("Your own") {
-                    // A design for two runs says too little about one, and the other way round.
-                    ForEach(store.templates.filter { $0.isForComparisons == isComparison }) { template in
+                    ForEach(store.templates(for: model.editor)) { template in
                         row(template, title: Text(verbatim: template.name)) {
                             Button("Rename", systemImage: "pencil") { ask(.rename(template), template.name) }
                             Button("Duplicate", systemImage: "plus.square.on.square") { ask(.save(template), template.name) }
@@ -71,8 +70,6 @@ struct TemplatePicker: View {
             Button("OK") {}
         } message: { Text(verbatim: problem ?? "") }
     }
-
-    private var isComparison: Bool { model.editor.sideNames != nil }
 
     private var builtIn: [(template: OverlayTemplate, name: String)] {
         guard let comparison = model.editor as? ComparisonModel else {
@@ -121,7 +118,7 @@ struct TemplatePicker: View {
     private func finishNaming() {
         attempt {
             switch naming {
-            case .save(let template): try store.save(template, name: name)
+            case .save(let template): try store.save(template, name: name, from: model.editor)
             case .rename(let template): try store.rename(template, to: name)
             case nil: break
             }

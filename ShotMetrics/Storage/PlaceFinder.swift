@@ -46,6 +46,11 @@ final class PlaceFinder {
     /// On until the user turns it off.
     nonisolated static var isAllowed: Bool { UserDefaults.standard.object(forKey: settingKey) as? Bool ?? true }
 
+    /// Not before the welcome screen has told what is sent.
+    nonisolated static func mayAsk(_ settings: UserDefaults = .standard) -> Bool {
+        settings.bool(forKey: WelcomeView.key) && settings.object(forKey: settingKey) as? Bool ?? true
+    }
+
     private let store: SessionStore
     private let lookup: any PlaceLookup
     private let isAllowed: () -> Bool
@@ -54,7 +59,7 @@ final class PlaceFinder {
     private var shouldLookAgain = false
     private let log = Logger(subsystem: "app.shotmetrics", category: "place")
 
-    init(store: SessionStore, lookup: any PlaceLookup = ApplePlaceLookup(), isAllowed: @escaping () -> Bool = { PlaceFinder.isAllowed }) {
+    init(store: SessionStore, lookup: any PlaceLookup = ApplePlaceLookup(), isAllowed: @escaping () -> Bool = { PlaceFinder.mayAsk() }) {
         self.store = store
         self.lookup = lookup
         self.isAllowed = isAllowed

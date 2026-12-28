@@ -76,6 +76,16 @@ final class PlaceFinderTests {
         #expect(lookup.asked.isEmpty && !session.placeIsSettled)
     }
 
+    /// The welcome screen tells what is sent, so nothing may be sent before it has been read.
+    @Test func nothingIsSentBeforeTheUserHasBeenTold() throws {
+        let settings = try #require(UserDefaults(suiteName: "PlaceFinderTests-\(UUID())"))
+        #expect(!PlaceFinder.mayAsk(settings))
+        settings.set(true, forKey: WelcomeView.key)
+        #expect(PlaceFinder.mayAsk(settings))
+        settings.set(false, forKey: PlaceFinder.settingKey)
+        #expect(!PlaceFinder.mayAsk(settings))
+    }
+
     @Test func isTriedAgainWithoutAConnection() async throws {
         let session = try await addRun(filmedAt: "+59.8586+017.6389/")
         lookup.fails = true

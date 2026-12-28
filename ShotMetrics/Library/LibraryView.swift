@@ -21,6 +21,7 @@ struct LibraryView: View {
     @State private var importModel: ImportModel
     @State private var placeFinder: PlaceFinder
     @AppStorage(PlaceFinder.settingKey) private var findsPlaces = true
+    @AppStorage(WelcomeView.key) private var hasSeenWelcome = false
 
     init(store: SessionStore) {
         self.store = store
@@ -83,6 +84,7 @@ struct LibraryView: View {
             }
             .onChange(of: sessions.count) { findPlaces() }
             .onChange(of: findsPlaces) { findPlaces() }
+            .onChange(of: hasSeenWelcome) { findPlaces() }
             // Something may have been shared while another import was running.
             .onChange(of: importModel.isImporting) { _, isImporting in
                 if !isImporting { importShared(opensResult: false) }

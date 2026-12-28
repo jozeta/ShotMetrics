@@ -78,7 +78,14 @@ struct SessionList: View {
             Button("Ungroup", role: .destructive) { attempt { try store.ungroup(match.id) } }
             Button("Cancel", role: .cancel) {}
         } message: { match in
-            Text("The sessions in “\(match.name)” stay in the library, without their stage numbers.")
+            if planned(match) == nil {
+                Text("The sessions in “\(match.name)” stay in the library, without their stage numbers.")
+            } else {
+                Text("""
+                    The sessions in “\(match.name)” stay in the library, without their stage numbers. The list of shooters, the targets \
+                    and the match results are removed. This can't be undone.
+                    """)
+            }
         }
         .alert(problem.map { Text($0.title) } ?? Text(verbatim: ""), isPresented: isShown($problem), presenting: problem) { _ in
             Button("OK") {}

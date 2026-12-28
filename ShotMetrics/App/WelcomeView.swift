@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Shown once, before anything is filmed.
 struct WelcomeView: View {
-    static let key = "hasSeenWelcome"
+    nonisolated static let key = "hasSeenWelcome"
     let done: () -> Void
 
     var body: some View {

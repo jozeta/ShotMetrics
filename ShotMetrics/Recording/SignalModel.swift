@@ -26,8 +26,11 @@ final class SignalModel {
     private let player: any SignalPlaying
     private let defaults: UserDefaults
     private let chooseDelay: (ClosedRange<Double>) -> Double
+    private let sleep: (Double) async -> Void
     private let log = Logger(subsystem: "app.shotmetrics", category: "signal")
     private var wait: Task<Void, Never>?
+    /// When the start signal of this recording was heard.
+    private(set) var soundedAt: Date?
     /// When the par signal has been heard. Until then it can be lost.
     private var parEnds: Date?
 
@@ -35,11 +38,13 @@ final class SignalModel {
 
     init(
         player: any SignalPlaying, defaults: UserDefaults = .standard,
-        chooseDelay: @escaping (ClosedRange<Double>) -> Double = { .random(in: $0) }
+        chooseDelay: @escaping (ClosedRange<Double>) -> Double = { .random(in: $0) },
+        sleep: @escaping (Double) async -> Void = { try? await Task.sleep(for: .seconds($0)) }
     ) {
         self.player = player
         self.defaults = defaults
         self.chooseDelay = chooseDelay
+        self.sleep = sleep
         let saved = defaults.data(forKey: Self.settingsKey)
         settings = saved.flatMap { try? JSONDecoder().decode(StartSignal.self, from: $0) } ?? StartSignal()
         player.whenInterrupted = { [weak self] in self?.playerStopped() }
@@ -56,8 +61,8 @@ final class SignalModel {
         }
         state = .waiting(isQuiet: player.isQuiet)
         let delay = chooseDelay(settings.delayRange), par = settings.parSeconds
-        wait = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(delay))
+        wait = Task { [weak self, sleep] in
+            await sleep(delay)
             guard !Task.isCancelled else { return }
             self?.sound(par: par)
         }
@@ -70,6 +75,7 @@ final class SignalModel {
         do {
             try player.play(par: par)
             state = .sounded
+            soundedAt = .now
             parEnds = par.map { Date.now.addingTimeInterval($0 + 0.5) }
         } catch {
             fail(error)
@@ -93,6 +99,7 @@ final class SignalModel {
         wait?.cancel()
         wait = nil
         parEnds = nil
+        soundedAt = nil
         guard state != .idle else { return }
         player.stop()
         state = .idle

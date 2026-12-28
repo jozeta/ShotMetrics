@@ -21,6 +21,13 @@ All notable changes to ShotMetrics are listed here, newest first.
   app's timer and your own right on the recording screen, set your own shortest and longest delay, and let the filming end by
   itself after the last shot.
 - Group sessions into a match with a name, and give each a stage number. A match can be folded away in the library.
+- Filming that ends by itself no longer ends because of somebody else's shots before your own start signal.
+- Choosing a video from the library for a match keeps your own title, drill and measured load.
+- Shooters you add to a match again keep Major, and the score that is saved is always the one that was shown.
+- Ungrouping a match with shooters says that the shooters, targets and results are removed.
+- In comparisons, shots that are trimmed away are left out of highlights and slow motion, your own templates follow the runs when they
+  swap places, and names use the font for names.
+- The town of a video isn't looked up until the welcome screen has told about it.
 - A video that only points to pictures and sound in another file is refused when it is imported, instead of being empty later.
 
 ## 0.3.0 (2026-12-27)

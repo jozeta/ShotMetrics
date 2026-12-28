@@ -84,6 +84,33 @@ final class ComparisonModelTests {
         #expect(Set(model.moments.map(model.title(of:))) == Set((1...4).flatMap { ["A \($0)", "B \($0)"] }))
     }
 
+    /// The other run goes on after it, so there is still a picture at that time.
+    @Test func aShotThatIsTrimmedAwayIsNoMoment() async throws {
+        let sessions = try addRuns()
+        let editor = EditorModel(session: sessions[0], store: store, analyser: analyser)
+        await editor.load()
+        editor.trimEnd(atSeconds: 3.7)
+        let model = try #require(ComparisonModel(
+            record: store.compare(sessions[0], with: sessions[1]), sessions: sessions, store: store, analyser: analyser
+        ))
+        await model.load()
+        #expect(model.moments.map(model.title(of:)).sorted() == ["A 1", "A 2", "A 3", "B 1", "B 2", "B 3", "B 4"])
+    }
+
+    /// Each run's texts have to be where the run is, whichever way round the template was saved.
+    @Test func ownTemplatesFollowTheRunsWhenTheySwapPlaces() async throws {
+        let model = try await opened(), templates = TemplateStore(folder: root.appending(path: "Templates"))
+        let sides = model.template.elements.map(\.side)
+        try templates.save(model.template, name: "Straight", from: model)
+        model.change { $0.swapPlaces() }
+        let swapped = model.template.elements.map(\.side)
+        #expect(swapped != sides)
+        try templates.save(model.template, name: "Swapped", from: model)
+        #expect(templates.templates(for: model).map { $0.elements.map(\.side) } == [swapped, swapped])
+        model.change { $0.swapPlaces() }
+        #expect(templates.templates(for: model).map { $0.elements.map(\.side) } == [sides, sides])
+    }
+
     @Test func aFailedChangeCanBeTriedAgain() async throws {
         let sessions = try addRuns()
         var fails = false

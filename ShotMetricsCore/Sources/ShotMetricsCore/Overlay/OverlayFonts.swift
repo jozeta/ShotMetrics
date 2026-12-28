@@ -31,7 +31,7 @@ extension OverlayTemplate {
 extension OverlayElement.Kind {
     /// Names and other words, as opposed to what the run came to.
     fileprivate var isWords: Bool {
-        [.text, .tag, .shooter, .division, .drill, .date].contains(self)
+        [.text, .tag, .shooter, .division, .drill, .date, .runName].contains(self)
     }
 }
 

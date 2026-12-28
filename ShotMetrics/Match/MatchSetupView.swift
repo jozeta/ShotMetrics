@@ -127,9 +127,7 @@ struct MatchSetupView: View {
     private func addShooter(_ name: String) {
         let name = RunNames(shooter: name).trimmed.shooter
         guard !name.isEmpty, plan.shooters.count < MatchPlan.mostShooters else { return }
-        // What they shot in the last time.
-        let last = sessions.first { $0.shooter.lowercased() == name.lowercased() && $0.division != nil }
-        plan.shooters.append(MatchShooter(name: name, division: last?.division))
+        plan.shooters.append(store.shooter(named: name, from: sessions))
         newShooter = ""
     }
 

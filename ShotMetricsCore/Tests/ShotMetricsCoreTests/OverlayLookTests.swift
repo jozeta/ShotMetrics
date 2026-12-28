@@ -16,6 +16,7 @@ struct StandardFontTests {
         let styled = template.using(OverlayFonts(numbers: .rounded, texts: .futura))
         #expect(font(.clock, in: styled) == .rounded && font(.shotNumber, in: styled) == .rounded)
         #expect(font(.shooter, in: styled) == .futura)
+        #expect(OverlayElement.new(.runName).using(OverlayFonts(numbers: .rounded, texts: .futura)).style.font == .futura)
         // Somebody chose this one.
         #expect(font(.split, in: styled) == .serif)
         #expect(template.using(OverlayFonts()) == template)

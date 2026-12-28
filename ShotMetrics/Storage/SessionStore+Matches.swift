@@ -120,13 +120,15 @@ extension SessionStore {
             // Hits that were counted on other targets say nothing here. A run that was replaced has no shooter, only the name.
             let isSamePlace = session.matchID == match.id && session.stageNumber == stage
                 && (session.matchShooterID == shooter.id || session.matchShooterID == nil && session.shooter == shooter.name)
+            // Only what a match has written is replaced, and not what the user has.
+            let oldDrill = session.stageNumber.map { Self.stageName($0, in: session.matchName) }
+            if session.title.isEmpty || session.title == session.shooter { session.title = shooter.name }
+            if session.drill.isEmpty || session.drill == oldDrill { session.drill = Self.stageName(stage, in: match.name) }
             session.matchID = match.id
             session.matchName = match.name
             session.stageNumber = stage
             session.matchShooterID = shooter.id
-            session.title = shooter.name
             session.shooter = shooter.name
-            session.drill = Self.stageName(stage, in: match.name)
             try setPower(of: session, as: shooter, keepsHits: isSamePlace)
         } catch {
             context.rollback()
@@ -135,18 +137,32 @@ extension SessionStore {
         try saveOrRollBack()
     }
 
+    /// Somebody who has shot before gets the division and the power of the last time.
+    /// - Parameter sessions: the newest first.
+    func shooter(named name: String, from sessions: [Session]) -> MatchShooter {
+        let last = sessions.first { $0.shooter.lowercased() == name.lowercased() && $0.division != nil }
+        let level = last.flatMap { try? document(of: $0) }?.level(in: last?.division)
+        return MatchShooter(name: name, division: last?.division, isMajor: level == .major)
+    }
+
     /// The hits on the targets, and the time when it isn't the last shot that was heard.
     func score(_ session: Session, card: ScoreCard, officialTime: DisplayTime?) throws {
         var document = try document(of: session)
         document.scoreCard = card
         document.officialTime = officialTime
+        // The power can have been changed in the editor. In a match, everybody shoots what the plan says.
+        if let match = session.matchID, let id = session.matchShooterID, let record = try record(of: match),
+           let shooter = try plan(of: record).shooters.first(where: { $0.id == id }) {
+            document.usePower(of: shooter)
+            session.division = shooter.division
+        }
         try save(document, to: session)
     }
 
     private func setPower(of session: Session, as shooter: MatchShooter, keepsHits: Bool = true) throws {
         var document = try document(of: session)
         if !keepsHits { document.scoreCard = nil }
-        document.power = .level(shooter.isMajor ? .major : .minor)
+        document.usePower(of: shooter)
         session.documentData = try document.encoded()
         session.division = shooter.division
         session.result = RunResult(document, division: shooter.division)
@@ -155,5 +171,15 @@ extension SessionStore {
     private static func stageName(_ stage: Int, in match: String) -> String {
         let stage = String(localized: "Stage \(stage)")
         return "\(match.prefix(RunNames.longest - stage.count - 2)), \(stage)"
+    }
+}
+
+extension SessionDocument {
+    fileprivate func level(in division: Division?) -> PowerLevel { power.level(in: division, cylinderCapacity: cylinderCapacity) }
+
+    /// Keeps a load that was measured, if it gives the same level.
+    mutating func usePower(of shooter: MatchShooter) {
+        let wanted: PowerLevel = shooter.isMajor ? .major : .minor
+        if power.powerFactor == nil || level(in: shooter.division) != wanted { power = .level(wanted) }
     }
 }

@@ -192,7 +192,8 @@ final class ComparisonModel: VideoProject {
     var moments: [VideoEffects.Moment] {
         guard let timeline = film?.timeline else { return [] }
         return RunSide.allCases.flatMap { side in
-            run(side).moments.map {
+            // After its end, a run stands still while the other one goes on.
+            run(side).moments.filter { timeline.clips[side].contains($0.seconds) }.map {
                 .init(id: Self.momentID($0.id, side), seconds: timeline.outputTime(of: side, atSource: $0.seconds))
             }
         }

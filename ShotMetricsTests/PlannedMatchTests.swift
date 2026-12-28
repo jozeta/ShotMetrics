@@ -72,6 +72,52 @@ struct PlannedMatchTests {
         #expect(try store.runs(in: match.id).first?.isScored == false)
     }
 
+    /// Only what the match wrote may be replaced.
+    @Test func whatTheUserWroteStaysWhenAVideoIsChosenForAMatch() throws {
+        let match = try store.savePlan(plan, name: "Cup"), session = try store.createSession()
+        var document = SessionDocument()
+        document.power = .measured(bulletWeightInGrains: 180, velocity: .feetPerSecond(1_000))
+        try store.save(document, to: session)
+        (session.title, session.shooter, session.drill) = ("New holster", "Alex", "El Presidente")
+        try store.assign(session, to: kim, stage: 1, in: match)
+        #expect(session.title == "New holster" && session.drill == "El Presidente" && session.shooter == "Kim")
+        #expect(try store.document(of: session).power == document.power)
+        // Another level than the load has must win, or the match is scored wrong.
+        try store.assign(session, to: MatchShooter(name: "Sam", division: .open), stage: 1, in: match)
+        #expect(try store.document(of: session).power == .level(.minor))
+    }
+
+    @Test func aRunThatMovesInAMatchChangesItsNames() throws {
+        let match = try store.savePlan(plan, name: "Cup"), session = try store.createSession()
+        try store.assign(session, to: kim, stage: 1, in: match)
+        try store.assign(session, to: robin, stage: 2, in: match)
+        #expect(session.title == "Robin" && session.shooter == "Robin" && session.drill == "Cup, Stage 2")
+    }
+
+    /// The editor can be opened from the score. In a match it is the plan that says what everybody shoots.
+    @Test func theMatchDecidesThePowerOfAScore() throws {
+        let match = try store.savePlan(plan, name: "Cup"), session = try store.createSession()
+        try store.assign(session, to: kim, stage: 1, in: match)
+        var document = try store.document(of: session)
+        document.power = .level(.minor)
+        try store.save(document, division: .production, names: RunNames(shooter: "Kim"), to: session)
+        try store.score(session, card: ScoreCard(charlie: 4), officialTime: time)
+        #expect(session.points == 16 && session.division == .open)
+    }
+
+    @Test func aKnownShooterKeepsDivisionAndPower() throws {
+        let session = try store.createSession()
+        var document = SessionDocument()
+        document.power = .level(.major)
+        try store.save(document, division: .open, names: RunNames(shooter: "Kim"), to: session)
+        let known = store.shooter(named: "kim", from: [session]), new = store.shooter(named: "Sam", from: [session])
+        #expect(known.name == "kim" && known.division == .open && known.isMajor)
+        #expect(new.division == nil && !new.isMajor)
+        // Major isn't possible there.
+        session.division = .production
+        #expect(!store.shooter(named: "Kim", from: [session]).isMajor)
+    }
+
     @Test func ungroupingTakesThePlanAwayAndKeepsTheRuns() throws {
         let match = try store.savePlan(plan, name: "Cup"), id = match.id
         let session = try store.createSession()

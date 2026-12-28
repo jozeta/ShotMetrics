@@ -54,6 +54,7 @@ final class StartSignalModelTests {
 
     /// The shooter is alone and can't reach the phone.
     @Test func endsTheFilmingAfterTheLastShot() async throws {
+        camera.isLive = true
         let recorder = await readyRecorder(StartSignal(isOn: true, stopSeconds: 3))
         await recorder.start()
         try await wait { recorder.run?.shots.count == 4 }
@@ -61,6 +62,25 @@ final class StartSignalModelTests {
         try await wait { recorder.finishedSession != nil }
         // Nothing went wrong, so there is nothing to read.
         #expect(recorder.notice == nil)
+    }
+
+    /// Somebody else's run is over, but the shooter's own hasn't started or has just done so.
+    @Test func othersOnTheRangeDoNotEndTheFilming() async throws {
+        let (moment, signalNow) = AsyncStream.makeStream(of: Void.self)
+        let signal = SignalModel(player: player, defaults: defaults, sleep: { _ in for await _ in moment { return } })
+        signal.settings = StartSignal(isOn: true, stopSeconds: 3)
+        let phone = PhoneConditions(freeBytes: { 50_000_000_000 }, isTooHot: { false })
+        let recorder = RecorderModel(camera: camera, store: store, phone: phone, defaults: defaults, signal: signal)
+        await recorder.prepare()
+        await recorder.start()
+        try await wait { recorder.run?.shots.count == 4 }
+        try await Task.sleep(for: .seconds(4.2))
+        #expect(recorder.state == .recording && signal.state == .waiting(isQuiet: false))
+        signalNow.yield()
+        try await wait { signal.state == .sounded }
+        try await Task.sleep(for: .seconds(2.2))
+        #expect(recorder.state == .recording && recorder.finishedSession == nil)
+        await recorder.stop()
     }
 
     @Test func offTheFilmingIsAsBefore() async {

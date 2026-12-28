@@ -5841,6 +5841,16 @@
         }
       }
     },
+    "The sessions in “%@” stay in the library, without their stage numbers. The list of shooters, the targets and the match results are removed. This can't be undone.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passen i ”%@” finns kvar i biblioteket, utan sina stationsnummer. Listan med skyttar, målen och matchresultaten tas bort. Det går inte att ångra."
+          }
+        }
+      }
+    },
     "The shots are found in the sound. Allow the microphone in Settings to film your runs.": {
       "localizations": {
         "sv": {
