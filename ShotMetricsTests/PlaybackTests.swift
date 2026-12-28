@@ -50,7 +50,7 @@ struct PlaybackTests {
         // Slow and long, so that a busy computer can't reach the end before it is paused.
         let playback = playing(.init(range: 1.0...3.5, repeats: false))
         defer { playback.close() }
-        playback.speed = 0.25
+        playback.speed = 0.1
         for _ in 0..<2_000 where playback.seconds == 1 { try await Task.sleep(for: .milliseconds(10)) }
         playback.pause()
         let place = playback.seconds

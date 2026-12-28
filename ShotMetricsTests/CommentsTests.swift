@@ -56,8 +56,8 @@ final class CommentsTests {
         return file
     }
 
-    /// How strong the voice is in every tenth of a second.
-    private func voice(in file: URL) async throws -> [Double] {
+    /// How strong the voice is in every tenth of a second. Not on the main actor, where other tests wait for a player.
+    @concurrent private nonisolated func voice(in file: URL) async throws -> [Double] {
         let audio = try await AudioFileReader().readAudio(from: file), rate = audio.timeline.sampleRate, size = rate / 10
         return stride(from: 0, to: audio.samples.count - size, by: size).map { start in
             var sine = 0.0, cosine = 0.0
