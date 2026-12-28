@@ -51,10 +51,19 @@ struct ShotPicker {
         func isFree(_ sound: DetectedSound) -> Bool {
             !taken.contains { $0.isWithin(AudioPosition.sameSoundSeconds, of: sound.position) }
         }
+        /// A shot also stands for the louder noise right after it.
+        func likelihood(_ shot: DetectedSound) -> Double {
+            sounds.filter { $0.position >= shot.position && isTooFast(shot.position, $0.position) }.map(\.confidence).max() ?? 0
+        }
         // Several can be equally likely. Then the first ones count.
-        var found = Array(usual.filter(isFree).sorted { ($1.confidence, $0.position) < ($0.confidence, $1.position) }.prefix(count))
+        var found = usual.filter { $0.confidence >= Self.leastConfidence && isFree($0) }
+            .map { (shot: $0, likelihood: likelihood($0)) }
+            .sorted { ($1.likelihood, $0.shot.position) < ($0.likelihood, $1.shot.position) }
+            .prefix(count).map(\.shot)
+        // The user can keep two sounds close to each other, but the app doesn't add one beside another by itself.
+        let near = usual.map(\.position) + kept.map(\.position)
         var left = sounds.filter { sound in
-            sound.confidence >= Self.leastConfidence && isFree(sound) && !usual.contains { isTooFast($0.position, sound.position) }
+            sound.confidence >= Self.leastConfidence && isFree(sound) && !near.contains { isTooFast($0, sound.position) }
         }
         while found.count < count, let best = left.max(by: { ($0.confidence, $1.position) < ($1.confidence, $0.position) }) {
             // A shot comes before the noises it causes, so an earlier sound that is almost as likely is the shot.

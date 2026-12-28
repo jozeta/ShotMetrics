@@ -144,6 +144,36 @@ struct ShotCountTests {
         }
     }
 
+    /// A sound right beside a shot that was placed by hand is that shot, or a noise it caused.
+    @Test func aSoundBesideAnAddedShotDoesNotFillTheCount() {
+        let sounds = analysis([(1, 30), (2, 6), (3, 30)])
+        var track = MarkerTrack()
+        _ = detect(nil, in: sounds, &track)
+        _ = track.addShot(at: position(2.05))
+        #expect(detect(4, in: sounds, &track) == [1, 2.05, 3])
+    }
+
+    /// Two close sounds stand or fall together, by the one that is most like a shot.
+    @Test func aPairIsAsLikelyAsTheClearestOfThem() {
+        let sounds = analysis([(1, 30), (2, 7.3), (2.1, 8.7), (3, 30), (4, 7.6)])
+        var track = MarkerTrack()
+        #expect(detect(4, in: sounds, &track) == [1, 2, 3, 4])
+        #expect(detect(3, in: sounds, &track) == [1, 2, 3])
+    }
+
+    /// The slider for it is hidden when the count is known.
+    @Test func theSensitivityMakesNoShotsUp() {
+        // The last one has a confidence between the lowest limit of the slider and what can be a shot at all.
+        let sounds = analysis([(1, 30), (2, 30), (3, 30), (4, 4.4)])
+        for sensitivity in [0, 0.5, 1] {
+            let result = SignalShotDetector().pickMarkers(
+                from: sounds, settings: DetectionSettings(sensitivity: sensitivity, shotCount: 4), startingAt: nil,
+                ignoring: [], keeping: []
+            )
+            #expect(result.shots.map(\.position) == [position(1), position(2), position(3)])
+        }
+    }
+
     @Test func oldSettingsHaveNoCount() throws {
         let old = Data(#"{"sensitivity":0.5,"echoFilter":0.5}"#.utf8)
         #expect(try JSONDecoder().decode(DetectionSettings.self, from: old) == DetectionSettings())
