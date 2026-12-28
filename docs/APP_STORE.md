@@ -29,7 +29,7 @@ The texts are in [APP_STORE_PAGE.md](APP_STORE_PAGE.md).
 
 - [x] Name, subtitle, description, keywords and notes for the reviewer, as a training aid for a sport
 - [x] Privacy policy: [PRIVACY.md](PRIVACY.md)
-- [ ] **[Johan]** A support address. Apple wants it to lead to real contact details, such as an email address.
+- [x] Support page with an email address: [SUPPORT.md](SUPPORT.md)
 - [ ] **[Johan]** Screenshots without people aiming weapons, and without anybody who hasn't agreed to be shown. At least one of
       1206 × 2622 or 1179 × 2556 pixels, and at most ten.
 - [ ] **[Johan]** App privacy: *Data Not Collected*. A rounded position is sent to Apple's own map service only to get the name of a

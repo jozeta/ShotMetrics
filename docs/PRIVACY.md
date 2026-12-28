@@ -49,5 +49,4 @@ The app collects nothing from anybody, whatever their age.
 ## Changes and questions
 
 Changes to this policy are made on this page, with a new date at the top. Earlier versions can be seen in the page's history.
-Questions can be asked under [Issues](https://github.com/jozeta/ShotMetrics/issues), which everybody can read, so leave out anything
-private.
+Send questions to [johan.zetterstrom@protonmail.com](mailto:johan.zetterstrom@protonmail.com).

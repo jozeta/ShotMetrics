@@ -77,7 +77,7 @@ ShotMetrics is a training aid. Its times are not certified match timing, and sou
 | Category | Sports. Second: Photo & Video |
 | Price | 1.99 US dollars |
 | Privacy policy | https://github.com/jozeta/ShotMetrics/blob/main/docs/PRIVACY.md |
-| Support | Not decided. It has to lead to real contact details |
+| Support | https://github.com/jozeta/ShotMetrics/blob/main/docs/SUPPORT.md |
 | Copyright | 2026 Johan Zetterström |
 | App privacy | Data Not Collected |
 | Sign-in for the reviewer | Not needed |
