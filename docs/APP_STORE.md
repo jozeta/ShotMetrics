@@ -1,6 +1,6 @@
 # App Store checklist
 
-What has to be true before ShotMetrics is sent to Apple. **[Johan]** needs an account, a decision or a real phone.
+What has to be true before ShotMetrics is sent to Apple. Version 1.0.0 has been [on sale](https://apps.apple.com/app/id6853203255) since 2027-01-02; what isn't ticked is still to do. **[Johan]** needs an account, a decision or a real phone.
 
 ## Try on an iPhone first
 
@@ -17,10 +17,10 @@ What has to be true before ShotMetrics is sent to Apple. **[Johan]** needs an ac
 ## The price
 
 - [x] 1.99 US dollars for the app, with everything included and nothing to buy inside it (Johan, 2026-12-28)
-- [ ] **[Johan]** Accept the agreement for paid apps in App Store Connect, with bank and tax details.
+- [x] **[Johan]** Accept the agreement for paid apps in App Store Connect, with bank and tax details.
 - [x] The price in App Store Connect, and the app for sale everywhere except mainland China, which asks for documents of its own. Not on Macs
 - [ ] **[Johan]** Apply for Apple's Small Business Program, where Apple keeps 15 %. The agreement for paid apps has to be accepted first.
-- [ ] **[Johan]** Say whether you are a trader under EU law. Apple asks everybody. A trader's address or PO box, phone number and email
+- [x] **[Johan]** Say whether you are a trader under EU law. Apple asks everybody. A trader's address or PO box, phone number and email
       address are shown on the app's page in the EU.
 
 ## The page in the App Store
@@ -31,11 +31,11 @@ The texts are in [APP_STORE_PAGE.md](APP_STORE_PAGE.md).
 - [x] Privacy policy: [PRIVACY.md](PRIVACY.md)
 - [x] Support page with an email address: [SUPPORT.md](SUPPORT.md)
 - [x] The texts filled in, and a made-up video without people attached for the reviewer
-- [x] Eight screenshots of 1206 × 2622 pixels, with a drawn stage and made-up names. **[Johan]** Better: a real run, where everybody has
-      agreed to be shown and nobody aims at the camera.
+- [x] Eight screenshots of 1206 × 2622 pixels. From 1.0.1 they show a real run, filmed from behind, with nobody else in the picture. The
+      pictures are not in this repository.
 - [x] App privacy: *Data Not Collected*, published. A rounded position is sent to Apple's own map service only to get the name of a
       town, and can be turned off.
-- [ ] **[Johan]** Age rating: answer truthfully about weapons. Content rights are on the same page.
+- [x] **[Johan]** Age rating: answer truthfully about weapons. Content rights are on the same page.
 - [x] Export compliance: the build says that it has no encryption of its own
 
 ## The app
@@ -52,6 +52,6 @@ The texts are in [APP_STORE_PAGE.md](APP_STORE_PAGE.md).
 ## Sending it
 
 - [x] Create the app in App Store Connect, as *ShotMetrics: Split Times* (Johan, 2026-12-28)
-- [ ] Upload a build. The build number (`CURRENT_PROJECT_VERSION`) has to go up for every upload of the same version.
+- [x] Upload a build. The build number (`CURRENT_PROJECT_VERSION`) has to go up for every upload of the same version.
 - [ ] **[Johan]** Try the build from TestFlight.
-- [ ] **[Johan]** Choose the build, fill in the page and send it for review.
+- [x] **[Johan]** Choose the build, fill in the page and send it for review.

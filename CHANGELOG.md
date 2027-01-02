@@ -4,6 +4,10 @@ All notable changes to ShotMetrics are listed here, newest first.
 
 ## Unreleased
 
+## 1.0.1 (2027-01-02)
+
+- New pictures on the page in the App Store, from a real range. The app itself works as before.
+
 ## 1.0.0 (2026-12-28)
 
 - The first version for the App Store.

@@ -16,7 +16,7 @@ see the split times directly in the video and share it with friends from Photos 
 **Status:** phase 1 (foundation) is done. Phase 2 (detection) is done and accepted by Johan. Phase 3
 (recording) is built and waits for checks on an iPhone. Phase 4
 (editor) is built and waits for the same. Phase 5 (overlay and export), phase 6 (library and trends), phase 7 (comparison), phase 8 (slow motion and highlights) and phase 9 (release) are built and wait for the same; `docs/APP_STORE.md` lists what
-is left. Don't start a phase without Johan's go-ahead, and stop at the end of each
+is left. Version 1.0.0 went on sale in the App Store on 2027-01-02. From 1.0.1 its screenshots there show a real range; they are not committed. Don't start a phase without Johan's go-ahead, and stop at the end of each
 one.
 
 ## Core rules (don't break these)

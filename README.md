@@ -9,9 +9,13 @@ you share the video with your friends from Photos or Messages.
 It's for IPSC shooters who want to see what they did during each split, without matching a shot timer's list to
 the footage by hand.
 
-**Version:** 1.0.0 · **Status:** being prepared for the App Store. It records and imports videos, and you can correct and score the shots, design the overlay, export the finished video and follow your progress. Everything is tested in the simulator only: recording, the live preview of the overlay and exporting have not been tried on a real iPhone. Started 2026-12-27.
+**Version:** 1.0.1 · **Status:** [in the App Store](https://apps.apple.com/app/id6853203255) since 2027-01-02. It records and imports videos, and you can correct and score the shots, design the overlay, export the finished video and follow your progress. Everything is tested in the simulator only: recording, the live preview of the overlay and exporting have not been tried on a real iPhone. Started 2026-12-27.
 
 ## What's new
+
+### 1.0.1
+
+- New pictures on the page in the App Store. The app itself works as before.
 
 ### 1.0.0
 
@@ -107,7 +111,7 @@ in full. The full requirements are in
 
 ## Installation
 
-Not on the App Store yet. To run it from source you need a Mac with Xcode 27 and an iPhone with iOS 18 or later,
+Get [ShotMetrics: Split Times](https://apps.apple.com/app/id6853203255) in the App Store, for 1.99 US dollars. To run it from source you need a Mac with Xcode 27 and an iPhone with iOS 18 or later,
 or the simulator:
 
 1. Open `ShotMetrics.xcodeproj`.
